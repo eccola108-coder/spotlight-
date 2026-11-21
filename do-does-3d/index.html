@@ -16,12 +16,12 @@
   "reveal":"https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.esm.js"}}</script>
 <style>
 :root{color-scheme:light;
-  --ink:#18203f; --muted:#5b6386; --glass:rgba(255,255,255,.74); --glass-b:rgba(255,255,255,.9); --glass-s:0 24px 60px rgba(10,14,40,.28);
+  --ink:#18203f; --muted:#5b6386; --glass:rgba(255,255,255,.88); --glass-b:rgba(255,255,255,.9); --glass-s:0 24px 60px rgba(10,14,40,.28);
   --do1:#6fb0ff; --do2:#2463eb; --do3:#173f9e; --does1:#ffbf66; --does2:#f2700f; --does3:#a84a06;
   --yes:#16a34a; --no:#e11d48; --bg:#0b0d1a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --ink:#eef1ff; --muted:#b9c0e6; --glass:rgba(22,26,54,.7); --glass-b:rgba(255,255,255,.16); --glass-s:0 24px 60px rgba(0,0,0,.5)}}
-:root[data-theme="dark"]{color-scheme:dark;--ink:#eef1ff; --muted:#b9c0e6; --glass:rgba(22,26,54,.7); --glass-b:rgba(255,255,255,.16)}
+  --ink:#eef1ff; --muted:#b9c0e6; --glass:rgba(22,26,54,.86); --glass-b:rgba(255,255,255,.16); --glass-s:0 24px 60px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eef1ff; --muted:#b9c0e6; --glass:rgba(22,26,54,.86); --glass-b:rgba(255,255,255,.16)}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .reveal-viewport{background:transparent!important}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;-webkit-user
 @keyframes nglow{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 .reveal .progress{height:6px;background:rgba(255,255,255,.15)}
 .reveal .progress span{background:linear-gradient(90deg,var(--do1),var(--does1))}
-.glass{background:var(--glass);border:1.5px solid var(--glass-b);box-shadow:var(--glass-s);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-radius:40px}
+.glass{background:var(--glass);border:1.5px solid var(--glass-b);box-shadow:var(--glass-s);border-radius:40px}
 .fdo{--c1:var(--do1);--c2:var(--do2);--c3:var(--do3)}
 .fdoes{--c1:var(--does1);--c2:var(--does2);--c3:var(--does3)}
 .chip{position:relative;display:inline-flex;align-items:center;justify-content:center;height:104px;padding:0 42px;border-radius:999px;color:#fff;

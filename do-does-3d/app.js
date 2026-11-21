@@ -160,7 +160,9 @@ function resetAll() { st.forEach(s => { s.q = s.a = s.mq = s.ma = false; }); bui
 function onSlide(sec) {
   $('.reveal .controls .navigate-right')?.classList.remove('glow');
   clearInk();
-  if (world) world.show(sec.dataset.scene, sec.dataset.cam);
+  if (world) { world.show(sec.dataset.scene, sec.dataset.cam);
+    /* build the next scene in the background, one at a time, so the next slide is ready */
+    const nx = sec.nextElementSibling; if (nx && nx.dataset.scene && !world.cache[nx.dataset.scene]) world.prewarm([nx.dataset.scene]); }
   if (sec.classList.contains('s-task')) enterTask(sec);
   if (sec.classList.contains('s-final')) { $('.sn', sec).textContent = score(); gsap && gsap.from($$('.fi', sec), { y: 30, opacity: 0, stagger: .07, duration: .45, delay: .4 });
     setTimeout(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .7, y: .3 } }); }, 900); }
@@ -169,7 +171,6 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   progress: true, slideNumber: false, transition: 'fade', backgroundTransition: 'none', autoAnimateDuration: .9, touch: true, navigationMode: 'linear', viewDistance: 3, pdfMaxPagesPerSlide: 1 }).then(() => {
   onSlide(Reveal.getCurrentSlide());
   Reveal.on('slidechanged', e => onSlide(e.currentSlide));
-  if (world) world.prewarm(['wake', 'stage', 'ball', 'lunch', 'tv', 'pizza', 'bed', 'tennis']);
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
 /* Next on the rule slide first finishes the sorting, one word per press */

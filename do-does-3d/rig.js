@@ -21,6 +21,7 @@
    Needs window.gsap (GreenSock) for actions.
    ===================================================================== */
 import * as THREE from 'three';
+import { PhysMat, mergeStatic, rigidSkin } from './quality.js';
 
 const gs = () => window.gsap;
 const TAU = Math.PI * 2;
@@ -33,20 +34,20 @@ const TOR = (r, t, arc = TAU) => g(`t${r}|${t}|${arc}`, () => new THREE.TorusGeo
 
 export function skinMat(hex) {
   const c = new THREE.Color(hex);
-  return new THREE.MeshPhysicalMaterial({ color: c, roughness: .5, sheen: .9, sheenRoughness: .4,
+  return PhysMat({ color: c, roughness: .5, sheen: .9, sheenRoughness: .4,
     sheenColor: c.clone().lerp(new THREE.Color('#ffd2c2'), .7), clearcoat: .08, clearcoatRoughness: .6 });
 }
 export function clothMat(hex, map = null, rough = .78) {
   const c = new THREE.Color(hex);
-  return new THREE.MeshPhysicalMaterial({ color: map ? 0xffffff : c, map, roughness: rough, sheen: .7, sheenRoughness: .55,
+  return PhysMat({ color: map ? 0xffffff : c, map, roughness: rough, sheen: .7, sheenRoughness: .55,
     sheenColor: c.clone().offsetHSL(0, -.1, .22) });
 }
 export function hairMat(hex) {
   const c = new THREE.Color(hex);
-  return new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, sheen: 1, sheenRoughness: .28,
+  return PhysMat({ color: c, roughness: .38, sheen: 1, sheenRoughness: .28,
     sheenColor: c.clone().offsetHSL(.02, .05, .28), clearcoat: .45, clearcoatRoughness: .3 });
 }
-const glossy = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 }, o));
+const glossy = (hex, o = {}) => PhysMat(Object.assign({ color: hex, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 }, o));
 
 function M(geo, mat, parent, p, s, r) {
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
@@ -152,22 +153,22 @@ export function createCharacter(cfg = {}) {
     M(SPH(.011, 12, 8), hlM, P, [.015, .016, .046]).castShadow = false;
     M(SPH(.006, 10, 6), hlM, P, [-.012, -.018, .044]).castShadow = false;
     const lid = M(new THREE.SphereGeometry(.0695, 28, 14, 0, TAU, 0, Math.PI / 2), skin, E, [0, 0, 0], [1, 1.14, .67]);
-    lid.rotation.x = -.3;
+    lid.rotation.x = -.3; lid.userData.keep = true;
     if (c.girl) { M(CAP(.007, .03), pupilM, lid, [x * .055, .006, .02], null, [0, 0, x * .9]); M(CAP(.006, .022), pupilM, lid, [x * .036, .02, .038], null, [0, 0, x * .5]); }
     eyes.push(P); lids.push(lid);
     const br = M(CAP(.012, .065), hairMat(new THREE.Color(c.hair).multiplyScalar(.8).getHex()), H, [x * .1, .128, .232], null, [0, x * .2, Math.PI / 2 + x * .1]);
-    brows.push(br);
+    br.userData.keep = true; brows.push(br);
   }
   const blushM = new THREE.MeshBasicMaterial({ color: '#ff7f9a', transparent: true, opacity: .28, depthWrite: false });
   for (const x of [1, -1]) { const b = M(new THREE.CircleGeometry(.045, 24), blushM, H, [x * .168, -.065, .205], null, [0, x * .6, 0]); b.castShadow = false; }
   const mouth = bone('mouth', H, [0, -.112, .236]); mouth.rotation.x = -.28;
-  const lip = new THREE.MeshPhysicalMaterial({ color: '#8a3a3a', roughness: .5 });
-  const smile = M(TOR(.048, .011, Math.PI), lip, mouth, [0, .014, 0], null, [0, 0, Math.PI]);
+  const lip = PhysMat({ color: '#8a3a3a', roughness: .5 });
+  const smile = M(TOR(.048, .011, Math.PI), lip, mouth, [0, .014, 0], null, [0, 0, Math.PI]); smile.userData.keep = true;
   const open = bone('open', mouth, [0, 0, 0]);
-  M(SPH(.05), new THREE.MeshPhysicalMaterial({ color: '#4a1420', roughness: .6 }), open, [0, 0, 0], [1.05, 1, .42]);
-  M(SPH(.03), new THREE.MeshPhysicalMaterial({ color: '#e0677a', roughness: .5 }), open, [0, -.024, .01], [1.15, .5, .6]);
+  M(SPH(.05), PhysMat({ color: '#4a1420', roughness: .6 }), open, [0, 0, 0], [1.05, 1, .42]);
+  M(SPH(.03), PhysMat({ color: '#e0677a', roughness: .5 }), open, [0, -.024, .01], [1.15, .5, .6]);
   M(new THREE.BoxGeometry(.06, .014, .012), white, open, [0, .036, .012]);
-  open.scale.set(1, .001, 1); open.visible = false;
+  open.scale.set(1, .001, 1); open.visible = false; open.userData.noskin = true;
 
   /* hair */
   const shellFront = c.hairStyle === 'short' || c.hairStyle === 'curly' ? 1.28 : 1.05;
@@ -340,6 +341,7 @@ export function createCharacter(cfg = {}) {
   }
 
   root.traverse(o => { if (o.isMesh && o.material && o.material.transparent) o.castShadow = false; });
+  mergeStatic(root); rigidSkin(root);
 
   const api = {
     root, rig, bones: B, head: H, cfg: c, props,
@@ -367,6 +369,7 @@ export function createRobot(cfg = {}) {
   M(new THREE.CylinderGeometry(.01, .01, .12), dark, head, [0, .21, 0]); const bulb = M(new THREE.SphereGeometry(.035, 16, 12), new THREE.MeshStandardMaterial({ color: '#fda4af', emissive: '#fb7185', emissiveIntensity: 4 }), head, [0, .28, 0]);
   const arms = [1, -1].map(x => { const a = new THREE.Group(); a.position.set(x * .25, .52, 0); rig.add(a); M(new THREE.CapsuleGeometry(.045, .2, 6, 12), body, a, [0, -.13, 0]); M(new THREE.SphereGeometry(.06, 16, 12), dark, a, [0, -.27, 0]); a.rotation.z = x * .15; return a; });
   M(new THREE.CylinderGeometry(.12, .16, .14, 24), dark, rig, [0, .12, 0]); M(new THREE.TorusGeometry(.13, .05, 10, 24), dark, rig, [0, .05, 0], null, [Math.PI / 2, 0, 0]);
+  eyes.forEach(e => e.userData.keep = true); sm.userData.keep = true; bulb.userData.keep = true; mergeStatic(root);
   let t0 = 0, talk = 0;
   return { root, rig, head, update(dt, t) { t0 += dt; rig.position.y = .03 * Math.sin(t0 * 2.2); head.rotation.y = .2 * Math.sin(t0 * .6);
       const s = 1 + (talk > 0 ? .6 * Math.abs(Math.sin(t0 * 14)) : 0); if (talk > 0) talk -= dt; sm.scale.set(1, s, 1);
@@ -395,7 +398,7 @@ export function makeCamera() {
   const g = new THREE.Group();
   M(new THREE.BoxGeometry(.16, .1, .07), glossy('#111827', { roughness: .35 }), g, [0, 0, 0]);
   M(new THREE.CylinderGeometry(.038, .042, .06, 24), glossy('#374151', { metalness: .7, roughness: .25 }), g, [0, 0, .06], null, [Math.PI / 2, 0, 0]);
-  M(new THREE.CircleGeometry(.03, 24), new THREE.MeshPhysicalMaterial({ color: '#1e3a8a', roughness: .05, clearcoat: 1, metalness: .2 }), g, [0, 0, .0905]);
+  M(new THREE.CircleGeometry(.03, 24), PhysMat({ color: '#1e3a8a', roughness: .05, clearcoat: 1, metalness: .2 }), g, [0, 0, .0905]);
   M(new THREE.BoxGeometry(.03, .02, .02), glossy('#ef4444'), g, [.05, .06, 0]);
   return g;
 }

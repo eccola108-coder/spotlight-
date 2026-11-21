@@ -38,3 +38,9 @@ Open `index.html` through any static server (ES modules need http, not file://).
 `Do_or_Does_3D_offline.html` — everything (three.js, reveal.js, GSAP, confetti, fonts, code) in one ~1 MB file.
 Opens straight from disk in Safari, Files, or HTML-viewer apps, with no internet. Rebuild with
 `npm i esbuild three@0.169.0 reveal.js@5.1.0 gsap@3.12.5 canvas-confetti@1.9.3 @fontsource/baloo-2 @fontsource/nunito && node build-offline.mjs ./node_modules`.
+
+## Performance (tablets)
+`quality.js` switches iPad/phones to a light mode: MeshStandard instead of MeshPhysical, 30 fps cap,
+adaptive resolution, half-res bloom, smaller shadow maps, no glass blur. Static meshes are merged per material,
+and each kid is **rigidly skinned** — all parts of one material become one `SkinnedMesh` bound to the rig's bones
+(stage scene: 709 → 237 meshes). Force a mode with `?low` or `?high` in the URL.

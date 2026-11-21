@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LOW } from './quality.js';
 
 const Grade = {
   uniforms: { tDiffuse: { value: null }, uVig: { value: .32 }, uTint: { value: new THREE.Color(1, 1, 1) }, uTime: { value: 0 }, uGrain: { value: .025 }, uSat: { value: 1.08 } },
@@ -19,16 +20,16 @@ const Grade = {
 export class World {
   constructor(canvas, builders) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    this.maxPR = LOW ? 1 : Math.min(window.devicePixelRatio || 1, 1.5); this.pr = LOW ? .85 : this.maxPR; r.setPixelRatio(this.pr);
     r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     this.cam = new THREE.PerspectiveCamera(36, 1, .05, 3000);
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LOW ? 2 : 4 });
     this.composer = new EffectComposer(r, rt);
     this.rp = new RenderPass(new THREE.Scene(), this.cam); this.composer.addPass(this.rp);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .55, .9); this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
-    this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade);
+    this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); if (LOW) this.grade.uniforms.uGrain.value = 0;
     this.pmrem = new THREE.PMREMGenerator(r);
     this.roomEnv = this.pmrem.fromScene(new RoomEnvironment(), .04).texture;
     this.builders = builders; this.cache = {}; this.cur = null; this.curKey = null;
@@ -41,8 +42,8 @@ export class World {
     r.setAnimationLoop(() => this.frame());
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.composer.setSize(w, h);
-    this.bloom.resolution.set(w / 2, h / 2); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.composer.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.composer.setSize(w, h);
+    const bw = Math.round(w * this.pr / (LOW ? 2 : 1)), bh = Math.round(h * this.pr / (LOW ? 2 : 1)); this.bloom.setSize(bw, bh); this.bloom.resolution.set(bw / 2, bh / 2); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
   get(key) { if (!this.cache[key]) this.cache[key] = this.builders[key](this); return this.cache[key]; }
   prewarm(keys) {   // build + compile scenes in idle time so slide changes stay smooth
@@ -74,6 +75,14 @@ export class World {
   }
   frame() {
     if (!this.running || !this.cur) return;
+    /* tablets: 30 fps cap + adaptive resolution (drops pixel ratio when frames get slow) */
+    const now = performance.now(); if (LOW && now - (this.last || 0) < 31) return;
+    const real = now - (this.last || now); this.last = now;
+    this.acc = (this.acc || 0) + real; this.frames = (this.frames || 0) + 1;
+    if (this.acc > 2000) { const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
+      const lo = LOW ? .55 : .7, target = LOW ? 40 : 24;
+      if (avg > target * 1.25 && this.pr > lo) { this.pr = Math.max(lo, this.pr - .15); this.resize(); }
+      else if (avg < target * .8 && this.pr < this.maxPR) { this.pr = Math.min(this.maxPR, this.pr + .1); this.resize(); } }
     const dt = Math.min(this.clock.getDelta(), .05); this.t += dt; const t = this.t;
     this.cur.update && this.cur.update(dt, t);
     const cam = this.cam, v = this.view;

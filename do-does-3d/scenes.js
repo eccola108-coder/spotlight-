@@ -5,6 +5,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createCharacter, createRobot, makeRacket, makeCamera, makeSpoon, makeApple, POSES } from './rig.js';
 import { CAST } from './cast.js';
+import { PhysMat, mergeStatic, LOW } from './quality.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const G = () => window.gsap;
@@ -93,7 +94,7 @@ function textTex(lines, { w = 1024, h = 512, bg = '#1f4d3a', ink = '#f8fafc', fo
 
 /* ---------------- materials + mesh helpers ---------------- */
 const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .78 }, o));
-const phy = (color, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: .5 }, o));
+const phy = (color, o = {}) => PhysMat(Object.assign({ color, roughness: .5 }, o));
 const emis = (color, k = 3) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: .4 });
 function add(parent, geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = null, shadow = true) {
   const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (s) m.scale.set(...s);
@@ -125,7 +126,7 @@ function dust(parent, center, size, n = 160, color = '#ffe2b0') {
 function sunLight(sc, color, k, pos, target, box = 6, map = 2048) {
   const l = new THREE.DirectionalLight(color, k); l.position.copy(pos); l.target.position.copy(target); sc.add(l, l.target);
   l.castShadow = true; l.shadow.mapSize.set(map, map); Object.assign(l.shadow.camera, { left: -box, right: box, top: box, bottom: -box, near: .5, far: 80 });
-  l.shadow.bias = -.0003; l.shadow.normalBias = .025; l.shadow.radius = 3; return l;
+  l.shadow.bias = -.0003; l.shadow.normalBias = .025; l.shadow.radius = 3; if (LOW) l.shadow.mapSize.set(1024, 1024); return l;
 }
 function addSky(world, sc, elev, azim, o = {}) {
   const sky = new Sky(); sky.scale.setScalar(4500); const u = sky.material.uniforms;
@@ -277,7 +278,7 @@ spb(world) {
   add(boat, new THREE.ConeGeometry(1.25, 1.6, 4), phy('#f8fafc', { roughness: .3 }), [4.9, .35, 0], [0, Math.PI / 4, -Math.PI / 2], [1, 1, .7]);
   // gulls
   const gulls = []; for (let i = 0; i < 6; i++) { const g = group(sc, [0, 0, 0]); const wm = std('#f8fafc');
-    const wl = add(g, new THREE.BoxGeometry(.6, .03, .18), wm, [-.3, 0, 0], [0, 0, 0], null, false), wr = add(g, new THREE.BoxGeometry(.6, .03, .18), wm, [.3, 0, 0], [0, 0, 0], null, false);
+    const wl = add(g, new THREE.BoxGeometry(.6, .03, .18), wm, [-.3, 0, 0], [0, 0, 0], null, false), wr = add(g, new THREE.BoxGeometry(.6, .03, .18), wm, [.3, 0, 0], [0, 0, 0], null, false); wl.userData.keep = wr.userData.keep = true;
     add(g, new THREE.CapsuleGeometry(.07, .25, 4, 8), wm, [0, 0, 0], [Math.PI / 2, 0, 0], null, false); gulls.push({ g, wl, wr, r: 8 + srand() * 10, h: 7 + srand() * 6, s: .25 + srand() * .2, o: srand() * 6, cx: -10 + srand() * 20, cz: -25 - srand() * 20 }); }
   // clouds lit by the sun
   const cm = std('#ffe2cf', { emissive: '#ff9f7a', emissiveIntensity: .25, roughness: 1 });
@@ -288,6 +289,7 @@ spb(world) {
   mia.lookAt(leo.head); leo.lookAt(mia.head);
   const flash = new THREE.PointLight('#ffffff', 0, 4); camProp.add(flash); flash.position.set(0, 0, .2);
   let photoIn = 4;
+  mergeStatic(sc);
   return { scene: sc, exposure: .58, bloom: { strength: .45, radius: .55, threshold: 2.2 }, grade: { vig: .4, tint: '#fff2e6', sat: 1.2 },
     cams: { cover: { pos: V(.2, 1.5, 9.5), tgt: V(-14, 8, -60), fov: 44, shift: 0, from: V(-1, 1.2, 7) }, task: { pos: V(1.6, 1.5, 6.6), tgt: V(.2, 1.9, -8), fov: 38, shift: .17 } },
     update(dt, t) { mia.update(dt, t); leo.update(dt, t); water.material.uniforms.uT.value = t;
@@ -347,6 +349,7 @@ wake(world) {
   add(sc, new THREE.CircleGeometry(1.2, 64), std('#ffffff', { map: tex(512, 512, (x) => { for (let r = 256; r > 0; r -= 32) { x.fillStyle = ['#f472b6', '#fde68a', '#93c5fd', '#a7f3d0'][(r / 32) % 4]; x.beginPath(); x.arc(256, 256, r, 0, 7); x.fill(); } }), roughness: 1 }), [.6, .01, -.2], [-Math.PI / 2, 0, 0]);
   plant(sc, [-1.6, 0, -2.7], 1.1);
   for (const s of [-1, 1]) add(sc, new THREE.CapsuleGeometry(.06, .14, 6, 12), phy('#60a5fa', { sheen: 1, roughness: .9 }), [.9 + s * .1, .05, -.2], [Math.PI / 2, 0, .2]);
+  mergeStatic(sc);
   return { scene: sc, exposure: 1.0, bloom: { strength: .45, radius: .6, threshold: 1.1 }, grade: { vig: .4, tint: '#fff2e2' },
     cams: { task: { pos: V(.1, 1.55, 2.4), tgt: V(1.35, 1.1, -2.1), fov: 40, shift: .17 } },
     update(dt, t) { tom.update(dt, t); dustU(t); gl.rotation.y = t * .3;
@@ -397,6 +400,7 @@ ball(world) {
   for (let r = 0; r < 4; r++) box(sc, 8, .3, .7, std(['#ef4444', '#3b82f6', '#facc15', '#22c55e'][r]), [7.5, .3 + r * .4, -6 - r * .7], [0, -.25, 0], .04);
   for (let i = 0; i < 9; i++) { const h = 4 + srand() * 5; box(sc, 6, h, 6, std(['#fde68a', '#bfdbfe', '#fecaca', '#ddd6fe', '#d9f99d'][i % 5], { roughness: .9 }), [-24 + i * 6.5, h / 2, -45 - srand() * 8]); }
   let pieceT = 3, ballTl = null;
+  mergeStatic(sc);
   return { scene: sc, exposure: .7, bloom: { strength: .3, radius: .5, threshold: 2.2 }, grade: { vig: .3, tint: '#fffaf0' },
     cams: { task: { pos: V(2.6, 1.55, 2.6), tgt: V(.35, .9, -2.2), fov: 38, shift: .17 } },
     update(dt, t) { sam.update(dt, t); zoe.update(dt, t);
@@ -449,6 +453,7 @@ lunch(world) {
   add(sc, new THREE.PlaneGeometry(.7, .96), std('#ffffff', { map: posterTex('food'), roughness: .7 }), [-4.92, 1.9, 1.0], [0, Math.PI / 2, 0]);
   wallClock(sc, [1.3, 2.95, -3.45], 12, 30, .25);
   plant(sc, [-4.4, 0, -3.1], 1.3); plant(sc, [4.4, 0, -3.1], 1.1);
+  mergeStatic(sc);
   return { scene: sc, exposure: .78, bloom: { strength: .35, radius: .5, threshold: 1.4 }, grade: { vig: .32, tint: '#fffaf2', sat: 1.12 },
     cams: { task: { pos: V(.9, 1.5, 1.55), tgt: V(-.15, 1.05, -1.25), fov: 40, shift: .17 } },
     update(dt, t) { anna.update(dt, t); k1.update(dt, t); k2.update(dt, t);
@@ -506,6 +511,7 @@ tv(world) {
       const x = (t * 70) % 380 - 30, y = 120 - Math.abs(Math.sin(t * 5)) * 40; cx.fillStyle = '#f97316'; cx.beginPath(); cx.arc(x, y, 16, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x + 6, y - 4, 5, 0, 7); cx.fill(); cx.fillStyle = '#111'; cx.beginPath(); cx.arc(x + 7, y - 4, 2.5, 0, 7); cx.fill(); }
     tvT.needsUpdate = true; }
   let tvAcc = 0;
+  mergeStatic(sc);
   return { scene: sc, exposure: 1.0, bloom: { strength: .6, radius: .65, threshold: 1.0 }, grade: { vig: .45, tint: '#f2f0ff', sat: 1.15 },
     cams: { task: { pos: V(.15, 1.35, 2.1), tgt: V(-1.55, .85, -1.8), fov: 40, shift: .15 } },
     update(dt, t) { sam.update(dt, t); zoe.update(dt, t); tvAcc += dt; if (tvAcc > 1 / 20) { tvAcc = 0; drawTV(t); }
@@ -554,6 +560,7 @@ pizza(world) {
   const plate = group(sc, [-.45, .8, -.45]); add(plate, new THREE.CylinderGeometry(.18, .14, .03, 40), phy('#ffffff', { clearcoat: 1, roughness: .15 }), [0, .015, 0]);
   const apple = makeApple(.06); apple.position.set(0, .09, 0); plate.add(apple);
   const max = kid(sc, 'max', [-.2, 0, -1.45], .1); max.lookAt(pz);
+  mergeStatic(sc);
   return { scene: sc, exposure: .85, bloom: { strength: .4, radius: .55, threshold: 1.3 }, grade: { vig: .34, tint: '#fff6ea', sat: 1.12 },
     cams: { task: { pos: V(.9, 1.38, 1.5), tgt: V(-.2, 1.05, -1.0), fov: 40, shift: .17 } },
     update(dt, t) { max.update(dt, t); if (!this.taken) slice.position.y = .07 + Math.max(0, Math.sin(t * 1.4)) * .06; },
@@ -605,6 +612,7 @@ bed(world) {
   const zt = tex(128, 128, (x) => { x.fillStyle = '#e0e7ff'; x.font = 'bold 110px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('z', 64, 64); });
   const zz = []; for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zt, transparent: true, depthWrite: false })); sc.add(s); zz.push({ s, o: i / 3 }); }
   let calm = 0;
+  mergeStatic(sc);
   return { scene: sc, exposure: 1.35, bloom: { strength: .6, radius: .65, threshold: .9 }, grade: { vig: .45, tint: '#eef0ff', sat: 1.1 },
     cams: { task: { pos: V(-.5, 1.7, .75), tgt: V(-1.6, .85, -2.0), fov: 40, shift: .16 } },
     update(dt, t) { kate.update(dt, t);
@@ -651,6 +659,7 @@ tennis(world) {
   const tball = add(sc, new THREE.SphereGeometry(.036, 16, 12), phy('#d9f99d', { sheen: 1, sheenColor: new THREE.Color('#fef08a'), roughness: .9, emissive: '#a3e635', emissiveIntensity: .15 }), [0, 1, 0]);
   const trail = []; for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: '#ecfccb', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.12 - i * .008); sc.add(s); trail.push(s); }
   const hist = []; let rally = 0;
+  mergeStatic(sc);
   return { scene: sc, exposure: .72, bloom: { strength: .3, radius: .5, threshold: 2.2 }, grade: { vig: .28, tint: '#fffbf2' },
     cams: { task: { pos: V(2.1, 1.45, 3.2), tgt: V(-.3, 1.0, -1.2), fov: 38, shift: .17 } },
     update(dt, t) { ema.update(dt, t); mia.update(dt, t);
@@ -697,11 +706,12 @@ stage(world) {
   const extra = ['max', 'kate', 'ema'].map((k, i) => { const c = kid(sc, k, [-1.2 + i * 1.2, 0, -1.6], 0); c.root.visible = false; return c; });
   const everyone = [...L, ...Rk, ...extra];
   // 3D confetti
-  const N = 260, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.06, .1), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .5, metalness: .3 }), N);
+  const N = LOW ? 140 : 260, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.06, .1), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .5, metalness: .3 }), N);
   const cd = []; const dummy = new THREE.Object3D(), cols = ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fb923c', '#ffffff'];
   for (let i = 0; i < N; i++) { cd.push({ p: V(rand(-6, 6), rand(6, 14), rand(-3, 2.5)), v: rand(.6, 1.3), r: V(rand(0, 6), rand(0, 6), rand(0, 6)), w: rand(1, 4) }); conf.setColorAt(i, new THREE.Color(cols[i % 7])); }
   conf.visible = false; sc.add(conf);
   let mode = 'rule';
+  mergeStatic(sc);
   return { scene: sc, exposure: 1.1, bloom: { strength: .55, radius: .6, threshold: 1.0 }, grade: { vig: .5, tint: '#fff4f0', sat: 1.12 },
     cams: { rule: { pos: V(0, 1.6, 7.0), tgt: V(0, 1.0, -.6), fov: 40, shift: 0 }, final: { pos: V(0, 2.0, 11.2), tgt: V(-1.5, 1.1, -1), fov: 40, shift: .1 } },
     mode(m) { mode = m; const fin = m === 'final'; extra.forEach(e => e.root.visible = fin); conf.visible = fin;
