@@ -33,3 +33,8 @@ kid.lookAt(otherKid.head);  // head + eyes follow a target
 // every frame: kid.update(dt, t)  — breathing, blinking, look-at, hair springs
 ```
 Open `index.html` through any static server (ES modules need http, not file://).
+
+## Offline single file
+`Do_or_Does_3D_offline.html` — everything (three.js, reveal.js, GSAP, confetti, fonts, code) in one ~1 MB file.
+Opens straight from disk in Safari, Files, or HTML-viewer apps, with no internet. Rebuild with
+`npm i esbuild three@0.169.0 reveal.js@5.1.0 gsap@3.12.5 canvas-confetti@1.9.3 @fontsource/baloo-2 @fontsource/nunito && node build-offline.mjs ./node_modules`.
