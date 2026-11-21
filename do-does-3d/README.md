@@ -1,0 +1,35 @@
+# Do or Does? — 3D interactive deck
+
+Spotlight exercise 2 (*Fill in do, does, don't or doesn't*) as a 3D lesson game.
+
+Built on open-source projects from GitHub:
+- [hakimel/reveal.js](https://github.com/hakimel/reveal.js) — the presentation engine (slides, auto-animate, controls, progress)
+- [mrdoob/three.js](https://github.com/mrdoob/three.js) — real-time 3D: PBR materials, soft shadows, ACES tone mapping,
+  `Sky` (physical sky), `UnrealBloomPass`, `RoomEnvironment`, `RoundedBoxGeometry`
+- [greensock/GSAP](https://github.com/greensock/GSAP) — animation timelines for the rig and the UI
+- [catdad/canvas-confetti](https://github.com/catdad/canvas-confetti) — confetti
+
+## Files
+| file | what |
+|---|---|
+| `index.html` | the deck (reveal.js slides + glass UI over a full-screen WebGL canvas) |
+| `app.js` | game logic: drag & drop, hints, scoring, Apple Pencil ink, sounds |
+| `rig.js` | **character rig** — procedural rigged kids (bones, face rig, hair springs, poses, actions) + robot + props |
+| `cast.js` | the nine characters (configs for the rig) |
+| `world.js` | renderer, post-processing (bloom + colour grade + vignette), cinematic camera |
+| `scenes.js` | nine lit sets: St Petersburg on the Neva, bedroom at sunrise, sports ground, school canteen, living room with TV glow, kitchen, bedroom at night, tennis court, theatre stage |
+| `rig-demo.html` | rig playground: all characters + buttons for every action |
+
+## Rig API
+```js
+import { createCharacter } from './rig.js';
+const kid = createCharacter({ girl: true, hairStyle: 'ponytail', top: '#ef4444' });
+scene.add(kid.root);
+kid.act('wave');            // wave nod shake cheer clap stretch think refuse eat swing laugh point jump chew
+kid.say(1.5);               // lip-flap for 1.5 s
+kid.expr('big');            // happy big sad surprised yawn neutral
+kid.setPose('sit', .4);     // rest sit sitHands lie holdR photo racket chin
+kid.lookAt(otherKid.head);  // head + eyes follow a target
+// every frame: kid.update(dt, t)  — breathing, blinking, look-at, hair springs
+```
+Open `index.html` through any static server (ES modules need http, not file://).

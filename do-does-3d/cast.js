@@ -1,0 +1,27 @@
+/* The cast of the Do / Does deck — configs for rig.js */
+import * as THREE from 'three';
+
+function stripes(a, b, n = 8, vertical = false) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = a; x.fillRect(0, 0, 256, 256); x.fillStyle = b;
+  for (let i = 0; i < n; i++) vertical ? x.fillRect(i * 256 / n, 0, 256 / n / 2, 256) : x.fillRect(0, i * 256 / n, 256, 256 / n / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function dots(a, b) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = a; x.fillRect(0, 0, 256, 256); x.fillStyle = b;
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.beginPath(); x.arc(i * 32 + (j % 2) * 16 + 8, j * 32 + 8, 6, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+export const CAST = {
+  mia:  () => ({ name: 'mia', girl: true, skin: '#f5cfb2', hair: '#4a2c1d', hairStyle: 'long', eyes: '#3f6d3a', top: '#8b5cf6', outfit: 'hoodie', bottom: '#1e293b', shoes: '#f472b6' }),
+  leo:  () => ({ name: 'leo', skin: '#f1c7a4', hair: '#e3b04b', hairStyle: 'short', eyes: '#2f6db5', top: '#16a34a', bottom: '#3b4b6b', legs: 'shorts', shoes: '#f97316', acc: ['cap', 'backpack'], capColor: '#2563eb', packColor: '#f59e0b' }),
+  tom:  () => ({ name: 'tom', skin: '#f6d0b5', hair: '#c2562b', hairStyle: 'short', eyes: '#4b7a3a', top: '#ffffff', topMap: stripes('#93c5fd', '#e0f2fe'), outfit: 'pajamas', shoes: '#64748b' }),
+  sam:  () => ({ name: 'sam', skin: '#8d5a3b', hair: '#1c1310', hairStyle: 'curly', eyes: '#3b2416', top: '#facc15', bottom: '#1e3a8a', shoes: '#ffffff' }),
+  zoe:  () => ({ name: 'zoe', girl: true, skin: '#f3c9a8', hair: '#d9a441', hairStyle: 'ponytail', eyes: '#2f6db5', top: '#ef4444', bottom: '#334155', legs: 'shorts', shoes: '#22c55e', tie: '#22d3ee' }),
+  anna: () => ({ name: 'anna', girl: true, skin: '#eebd98', hair: '#2a1a14', hairStyle: 'buns', eyes: '#4a2c1d', top: '#2563eb', outfit: 'dress', shoes: '#1f2937', tie: '#fde047' }),
+  max:  () => ({ name: 'max', skin: '#e9b48f', hair: '#1f1712', hairStyle: 'short', eyes: '#3b2416', top: '#f97316', outfit: 'hoodie', bottom: '#475569', shoes: '#0ea5e9', acc: ['glasses'] }),
+  kate: () => ({ name: 'kate', girl: true, skin: '#f7d6bf', hair: '#e8c27a', hairStyle: 'long', eyes: '#2f6db5', top: '#ffffff', topMap: dots('#fbcfe8', '#ffffff'), outfit: 'pajamas', shoes: '#f9a8d4' }),
+  ema:  () => ({ name: 'ema', girl: true, skin: '#f1c6a1', hair: '#6b3a1f', hairStyle: 'ponytail', eyes: '#5b3a1e', top: '#ffffff', bottom: '#0f766e', outfit: 'dress', shoes: '#ffffff', acc: ['headband'], bandColor: '#14b8a6', tie: '#14b8a6' })
+};
