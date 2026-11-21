@@ -19,17 +19,19 @@ const Grade = {
 
 export class World {
   constructor(canvas, builders) {
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    this.maxPR = LOW ? 1 : Math.min(window.devicePixelRatio || 1, 1.5); this.pr = LOW ? .85 : this.maxPR; r.setPixelRatio(this.pr);
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: LOW, powerPreference: 'high-performance' }); this.direct = LOW;
+    this.maxPR = Math.min(window.devicePixelRatio || 1, LOW ? 1.4 : 1.5); this.pr = LOW ? Math.min(1.1, this.maxPR) : this.maxPR; r.setPixelRatio(this.pr);
     r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
-    r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; if (LOW) r.shadowMap.autoUpdate = false;
     this.cam = new THREE.PerspectiveCamera(36, 1, .05, 3000);
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LOW ? 2 : 4 });
-    this.composer = new EffectComposer(r, rt);
-    this.rp = new RenderPass(new THREE.Scene(), this.cam); this.composer.addPass(this.rp);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .55, .9); this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
-    this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); if (LOW) this.grade.uniforms.uGrain.value = 0;
+    if (!LOW) {   /* desktop: HDR composer with bloom + colour grade; iPad renders in one direct pass */
+      const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LOW ? 2 : 4 });
+      this.composer = new EffectComposer(r, rt);
+      this.rp = new RenderPass(new THREE.Scene(), this.cam); this.composer.addPass(this.rp);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .55, .9); this.composer.addPass(this.bloom);
+      this.composer.addPass(new OutputPass());
+      this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); if (LOW) this.grade.uniforms.uGrain.value = 0;
+    }
     this.pmrem = new THREE.PMREMGenerator(r);
     this.roomEnv = this.pmrem.fromScene(new RoomEnvironment(), .04).texture;
     this.builders = builders; this.cache = {}; this.cur = null; this.curKey = null;
@@ -42,7 +44,9 @@ export class World {
     r.setAnimationLoop(() => this.frame());
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.composer.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.composer.setSize(w, h);
+    const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    if (this.direct) return;
+    this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h);
     const bw = Math.round(w * this.pr / (LOW ? 2 : 1)), bh = Math.round(h * this.pr / (LOW ? 2 : 1)); this.bloom.setSize(bw, bh); this.bloom.resolution.set(bw / 2, bh / 2); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
   get(key) { if (!this.cache[key]) this.cache[key] = this.builders[key](this); return this.cache[key]; }
@@ -57,11 +61,11 @@ export class World {
     const changed = key !== this.curKey;
     if (changed) {
       if (this.cur && this.cur.leave) this.cur.leave();
-      this.cur = S; this.curKey = key; this.rp.scene = S.scene;
+      this.cur = S; this.curKey = key; if (this.rp) this.rp.scene = S.scene;
       this.r.toneMappingExposure = S.exposure ?? 1;
-      const b = S.bloom || {}; this.bloom.strength = b.strength ?? .5; this.bloom.radius = b.radius ?? .55; this.bloom.threshold = b.threshold ?? .9;
-      const gr = S.grade || {}; this.grade.uniforms.uVig.value = gr.vig ?? .32; this.grade.uniforms.uTint.value.set(gr.tint || '#ffffff'); this.grade.uniforms.uSat.value = gr.sat ?? 1.08;
-      if (S.enter) S.enter(camKey);
+      if (this.bloom) { const b = S.bloom || {}; this.bloom.strength = b.strength ?? .5; this.bloom.radius = b.radius ?? .55; this.bloom.threshold = b.threshold ?? .9;
+      const gr = S.grade || {}; this.grade.uniforms.uVig.value = gr.vig ?? .32; this.grade.uniforms.uTint.value.set(gr.tint || '#ffffff'); this.grade.uniforms.uSat.value = gr.sat ?? 1.08; }
+      if (S.enter) S.enter(camKey); this.r.shadowMap.needsUpdate = true;
       const from = C.from || C.pos.clone().add(new THREE.Vector3(.6, .35, 1.6));
       this.view.pos.copy(instant ? C.pos : from); this.view.tgt.copy(C.tgt); this.view.fov = C.fov || 36; this.view.shift = C.shift ?? .14;
     }
@@ -80,7 +84,7 @@ export class World {
     const real = now - (this.last || now); this.last = now;
     this.acc = (this.acc || 0) + real; this.frames = (this.frames || 0) + 1;
     if (this.acc > 2000) { const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
-      const lo = LOW ? .55 : .7, target = LOW ? 40 : 24;
+      const lo = LOW ? .75 : .7, target = LOW ? 34 : 24;
       if (avg > target * 1.25 && this.pr > lo) { this.pr = Math.max(lo, this.pr - .15); this.resize(); }
       else if (avg < target * .8 && this.pr < this.maxPR) { this.pr = Math.min(this.maxPR, this.pr + .1); this.resize(); } }
     const dt = Math.min(this.clock.getDelta(), .05); this.t += dt; const t = this.t;
@@ -94,6 +98,7 @@ export class World {
     const a = cam.aspect, s = a > 1.15 ? v.shift : 0;
     cam.filmOffset = -s * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * a * cam.filmGauge * Math.min(a, 1);
     cam.updateProjectionMatrix();
+    if (this.direct) { this.fc = (this.fc || 0) + 1; if (this.fc % 2 === 0) this.r.shadowMap.needsUpdate = true; this.r.render(this.cur.scene, cam); return; }
     this.grade.uniforms.uTime.value = t;
     this.composer.render(dt);
   }

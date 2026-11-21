@@ -4,6 +4,8 @@ import { World } from './world.js';
 import { SCENES } from './scenes.js';
 import { renderPortraits } from './rig.js';
 import { CAST } from './cast.js';
+import { LOW } from './quality.js';
+if (LOW) document.documentElement.classList.add('low');
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const gsap = window.gsap;
@@ -37,7 +39,7 @@ const SFX = { tap: () => tone(740, .09, { vol: .1 }), pick: () => tone(420, .14,
   right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { at: i * .08, vol: .13 })), wrong: () => { tone(220, .22, { type: 'square', vol: .05 }); tone(175, .28, { type: 'square', vol: .05, at: .12 }); },
   type: () => [0, .1, .2].forEach(a => tone(1300, .05, { at: a, vol: .04 })), msg: () => tone(660, .18, { to: 1320, vol: .1 }), win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
 document.addEventListener('pointerdown', () => ac(), { once: true, capture: true });
-const boom = o => { if (window.confetti) window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
+const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.particleCount = Math.round(o.particleCount * .5); window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
 
 /* ---------------- 3D world ---------------- */
 let world = null, portraits = {};

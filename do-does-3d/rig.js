@@ -21,16 +21,17 @@
    Needs window.gsap (GreenSock) for actions.
    ===================================================================== */
 import * as THREE from 'three';
-import { PhysMat, mergeStatic, rigidSkin } from './quality.js';
+import { PhysMat, mergeStatic, rigidSkin, LOW } from './quality.js';
 
 const gs = () => window.gsap;
 const TAU = Math.PI * 2;
 const cache = new Map();
 const g = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
-const SPH = (r, w = 32, h = 24) => g(`s${r}|${w}|${h}`, () => new THREE.SphereGeometry(r, w, h));
-const CAP = (r, l) => g(`c${r}|${l}`, () => new THREE.CapsuleGeometry(r, l, 8, 24));
-const CYL = (a, b, h, s = 24) => g(`y${a}|${b}|${h}|${s}`, () => new THREE.CylinderGeometry(a, b, h, s));
-const TOR = (r, t, arc = TAU) => g(`t${r}|${t}|${arc}`, () => new THREE.TorusGeometry(r, t, 10, 32, arc));
+const Q = LOW ? .55 : 1, n = (v, m = 6) => Math.max(m, Math.round(v * Q));   // tablets: lighter meshes
+const SPH = (r, w = 32, h = 24) => g(`s${r}|${w}|${h}`, () => new THREE.SphereGeometry(r, n(w, 8), n(h, 6)));
+const CAP = (r, l) => g(`c${r}|${l}`, () => new THREE.CapsuleGeometry(r, l, n(8, 4), n(24, 10)));
+const CYL = (a, b, h, s = 24) => g(`y${a}|${b}|${h}|${s}`, () => new THREE.CylinderGeometry(a, b, h, n(s, 10)));
+const TOR = (r, t, arc = TAU) => g(`t${r}|${t}|${arc}`, () => new THREE.TorusGeometry(r, t, n(10, 6), n(32, 14), arc));
 
 export function skinMat(hex) {
   const c = new THREE.Color(hex);
@@ -49,6 +50,19 @@ export function hairMat(hex) {
 }
 const glossy = (hex, o = {}) => PhysMat(Object.assign({ color: hex, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 }, o));
 
+const IRIS_GEO = new THREE.SphereGeometry(.0649, 40, 14, 0, TAU, 0, .74);
+const LASH_GEO = new THREE.TorusGeometry(.0695, .0078, 8, 36, Math.PI);
+const irisCache = {};
+function irisTex(hex) {
+  if (irisCache[hex]) return irisCache[hex];
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 256; const x = cv.getContext('2d'), base = new THREE.Color(hex);
+  const css = c => '#' + c.getHexString(), lt = base.clone().offsetHSL(0, .05, .16), dk = base.clone().multiplyScalar(.55), rim = base.clone().multiplyScalar(.22);
+  const g = x.createLinearGradient(0, 0, 0, 256);           // top of canvas = centre of the eye
+  g.addColorStop(0, '#07070c'); g.addColorStop(.36, '#07070c'); g.addColorStop(.41, css(dk)); g.addColorStop(.48, css(lt));
+  g.addColorStop(.7, css(base)); g.addColorStop(.84, css(dk)); g.addColorStop(.88, css(rim)); g.addColorStop(1, css(rim));
+  x.fillStyle = g; x.fillRect(0, 0, 16, 256);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (irisCache[hex] = t);
+}
 function M(geo, mat, parent, p, s, r) {
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
   if (p) m.position.set(p[0], p[1], p[2]); if (s) m.scale.set(s[0], s[1], s[2]); if (r) m.rotation.set(r[0], r[1], r[2]);
@@ -137,23 +151,26 @@ export function createCharacter(cfg = {}) {
 
   /* head + face */
   const H = bone('H', B.head, [0, .21, 0]);
-  M(SPH(.27, 48, 36), skin, H, [0, 0, 0], [1, .97, .95]);
+  M(SPH(.27, LOW ? 40 : 48, LOW ? 30 : 36), skin, H, [0, 0, 0], [1, .97, .95]);
   M(SPH(.2, 32, 24), skin, H, [0, -.085, .055], [1.08, .78, .9]);                     // cheeks / jaw
   M(SPH(.055), skin, H, [.262, -.01, 0], [.45, 1, .75]); M(SPH(.055), skin, H, [-.262, -.01, 0], [.45, 1, .75]);
   M(SPH(.032), skinDk, H, [0, -.035, .255], [1.15, .85, .95]);
-  const eyeWhite = glossy('#fbfbfb', { roughness: .15 }), iris = glossy(c.eyes, { roughness: .2 }), pupilM = glossy('#120c0a', { roughness: .1 });
-  const hlM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const eyeWhite = glossy('#ffffff', { roughness: .12 }), pupilM = glossy('#120c0a', { roughness: .1 });
+  const itex = irisTex(c.eyes), irisM = new THREE.MeshStandardMaterial({ map: itex, emissive: '#ffffff', emissiveMap: itex, emissiveIntensity: .32, roughness: .18 });
+  const lashM = new THREE.MeshStandardMaterial({ color: '#1c1216', roughness: .5 });
+  const hlM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const eyes = [], lids = [], brows = [];
   for (const x of [1, -1]) {
     const E = bone('eye', H, [x * .097, .03, .218]); E.rotation.y = x * .14;
-    M(SPH(.064), eyeWhite, E, [0, 0, 0], [1, 1.14, .6]);
+    M(SPH(.064, 40, 30), eyeWhite, E, [0, 0, 0], [1, 1.14, .6]);
     const P = bone('pupil', E, [0, 0, 0]);
-    M(SPH(.044), iris, P, [0, -.004, .027], [1, 1.06, .42]);
-    M(SPH(.024), pupilM, P, [0, -.004, .039], [1, 1.06, .3]);
-    M(SPH(.011, 12, 8), hlM, P, [.015, .016, .046]).castShadow = false;
-    M(SPH(.006, 10, 6), hlM, P, [-.012, -.018, .044]).castShadow = false;
+    /* iris = a curved cap with a crisp painted texture (pupil, iris gradient, dark rim) — sharp at any resolution */
+    const cap = M(IRIS_GEO, irisM, P, [0, -.003, 0], [1, .6, 1.14], [Math.PI / 2, 0, 0]); cap.castShadow = false;
+    M(SPH(.0135, 16, 12), hlM, P, [.016, .012, .046]).castShadow = false;
+    M(SPH(.007, 12, 8), hlM, P, [-.013, -.02, .045]).castShadow = false;
     const lid = M(new THREE.SphereGeometry(.0695, 28, 14, 0, TAU, 0, Math.PI / 2), skin, E, [0, 0, 0], [1, 1.14, .67]);
-    lid.rotation.x = -.3; lid.userData.keep = true;
+    lid.rotation.x = -.78; lid.userData.keep = true;
+    const lash = M(LASH_GEO, lashM, lid, [0, 0, 0], null, [Math.PI / 2, 0, 0]); lash.castShadow = false; lash.userData.keep = true;
     if (c.girl) { M(CAP(.007, .03), pupilM, lid, [x * .055, .006, .02], null, [0, 0, x * .9]); M(CAP(.006, .022), pupilM, lid, [x * .036, .02, .038], null, [0, 0, x * .5]); }
     eyes.push(P); lids.push(lid);
     const br = M(CAP(.012, .065), hairMat(new THREE.Color(c.hair).multiplyScalar(.8).getHex()), H, [x * .1, .128, .232], null, [0, x * .2, Math.PI / 2 + x * .1]);
@@ -173,8 +190,8 @@ export function createCharacter(cfg = {}) {
   /* hair */
   const shellFront = c.hairStyle === 'short' || c.hairStyle === 'curly' ? 1.28 : 1.05;
   const shellLen = { short: .58, curly: .6, long: .74, ponytail: .64, buns: .66, bob: .7 }[c.hairStyle] || .62;
-  const cap = M(new THREE.SphereGeometry(.288, 44, 24, 0, TAU, 0, Math.PI * .42), hairM, H, [0, .014, -.006]); cap.rotation.x = -.36;
-  M(new THREE.SphereGeometry(.284, 44, 28, Math.PI / 2 + shellFront, TAU - 2 * shellFront, 0, Math.PI * shellLen), hairM, H, [0, .006, -.012], c.hairStyle === 'bob' ? [1.07, 1, 1.05] : null);
+  const cap = M(new THREE.SphereGeometry(.288, n(44, 24), n(24, 12), 0, TAU, 0, Math.PI * .42), hairM, H, [0, .014, -.006]); cap.rotation.x = -.36;
+  M(new THREE.SphereGeometry(.284, n(44, 24), n(28, 14), Math.PI / 2 + shellFront, TAU - 2 * shellFront, 0, Math.PI * shellLen), hairM, H, [0, .006, -.012], c.hairStyle === 'bob' ? [1.07, 1, 1.05] : null);
   const fr = c.girl ? 7 : 6;
   for (let i = 0; i < (c.acc.includes('cap') ? 0 : fr); i++) {
     const a = -.82 + 1.64 * i / (fr - 1), p = Math.PI * (c.girl ? .33 : .3) + (c.girl ? .04 * Math.sin(i * 1.7) : 0);
@@ -218,7 +235,7 @@ export function createCharacter(cfg = {}) {
 
   /* ---------------- state + procedural layer ---------------- */
   const st = { t: Math.random() * 10, blinkIn: 1 + Math.random() * 3, blink: 0, sleep: false, squint: 0, talk: 0, expr: 'happy',
-    look: null, yaw: 0, pitch: 0, lidOpen: -.3, prevHead: new THREE.Quaternion(), prevY: 0, seed: Math.random() * 10 };
+    look: null, yaw: 0, pitch: 0, lidOpen: -.78, prevHead: new THREE.Quaternion(), prevY: 0, seed: Math.random() * 10 };
   const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpM = new THREE.Matrix4();
 
   function setExpr(name) {

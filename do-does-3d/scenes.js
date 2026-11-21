@@ -100,7 +100,7 @@ function add(parent, geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = null, shadow = 
   const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (s) m.scale.set(...s);
   m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
 }
-const RB = (w, h, d, r = .04, s = 3) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001));
+const RB = (w, h, d, r = .04, s = LOW ? 2 : 3) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001));
 const box = (parent, w, h, d, mat, p, r, rad = .03) => add(parent, RB(w, h, d, rad), mat, p, r);
 function group(parent, p = [0, 0, 0], r = [0, 0, 0]) { const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); parent.add(g); return g; }
 
@@ -132,10 +132,11 @@ function addSky(world, sc, elev, azim, o = {}) {
   const sky = new Sky(); sky.scale.setScalar(4500); const u = sky.material.uniforms;
   u.turbidity.value = o.turbidity ?? 6; u.rayleigh.value = o.rayleigh ?? 2; u.mieCoefficient.value = o.mie ?? .005; u.mieDirectionalG.value = o.mieG ?? .8;
   const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim)); u.sunPosition.value.copy(sun);
-  sc.add(sky);
+  if (!LOW) sc.add(sky);
   const es = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(4500); s2.material.uniforms.sunPosition.value.copy(sun);
   ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG'].forEach(k => s2.material.uniforms[k].value = u[k].value); es.add(s2);
   sc.environment = world.pmrem.fromScene(es).texture; sc.environmentIntensity = o.env ?? .6;
+  if (LOW) sc.background = sc.environment;   // tablets: pre-baked sky instead of the per-pixel sky shader
   return sun;
 }
 function kid(sc, key, p, ry = 0, pose = 'rest') { const k = createCharacter(CAST[key]()); k.root.position.set(...p); k.root.rotation.y = ry; k.setPose(pose); sc.add(k.root); return k; }
