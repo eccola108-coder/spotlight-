@@ -211,9 +211,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 let AC=null;
 function tone(f,d=.12,type='sine',v=.18,when=0){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
   const t=AC.currentTime+when, o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
-  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(_){} }
+  g.gain.setValueAtTime(v*.3,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(_){} }
 const SND={tap:()=>tone(660,.06,'triangle',.12), pick:()=>tone(520,.08,'triangle',.14), drop:()=>tone(380,.1,'triangle',.16),
-  right:()=>{tone(660,.12);tone(880,.16,'sine',.18,.1);}, wrong:()=>{tone(220,.18,'square',.08);tone(180,.2,'square',.07,.12);},
+  right:()=>{tone(660,.12);tone(880,.16,'sine',.18,.1);}, wrong:()=>{tone(220,.18,'triangle',.12);tone(180,.2,'triangle',.1,.12);},
   msg:()=>tone(990,.07,'sine',.1), ring:()=>{for(let i=0;i<4;i++)tone(i%2?1320:1100,.08,'sine',.08,i*.09);},
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.16,i*.12))};
 
