@@ -239,9 +239,9 @@ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); S=Ob
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(_){} }
 
 /* ================= SOUND ================= */
-let AC=null;
+let AC=null; const VOL=0.22; /* общая громкость: 0.22 = тихо */
 function tone(f,d=.12,type='sine',v=.18,when=0){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime+when, o=AC.createOscillator(), g=AC.createGain();
-  o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(_){} }
+  o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v*VOL,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(_){} }
 const SND={tap:()=>tone(660,.08,'triangle'), on:()=>{tone(620,.08,'triangle');tone(930,.12,'triangle',.16,.07);}, off:()=>tone(330,.12,'triangle',.14),
   no:()=>{tone(220,.16,'square',.08);tone(180,.2,'square',.08,.1);}, win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.11))};
 
