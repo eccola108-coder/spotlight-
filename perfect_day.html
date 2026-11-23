@@ -87,8 +87,8 @@ input{-webkit-user-select:text;user-select:text}
 .sn.hid{display:none}
 .top2{position:absolute;left:36px;right:36px;top:22px;height:92px;display:flex;align-items:center;gap:14px}
 .top2 .lb{font:600 28px/1.1 'Fredoka',sans-serif;color:var(--muted);margin-right:4px}
-.pre{height:84px;padding:0 22px;border-radius:26px;background:var(--panel);box-shadow:0 6px 0 var(--line);font:600 28px/1 'Fredoka',sans-serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
-.pre .e{font-size:40px}
+.pre{height:84px;padding:0 16px;border-radius:26px;background:var(--panel);box-shadow:0 6px 0 var(--line);font:600 26px/1 'Fredoka',sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pre .e{font-size:36px}
 .pre:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .pre.on{background:var(--accent);color:#fff;box-shadow:0 6px 0 var(--accent-dk)}
 .top2 .sp{flex:1}
@@ -205,24 +205,24 @@ const FRIEND='@friend';
 const SLOTS={
  day:{q:'Твой идеальный день?',own:0,opts:[['📅','Monday'],['📅','Tuesday'],['📅','Wednesday'],['📅','Thursday'],['🎈','Friday'],['🎉','Saturday'],['☀️','Sunday']]},
  time:{q:'Во сколько начинается день?',own:0,opts:[['⏰','7'],['⏰','8'],['⏰','9'],['⏰','10'],['😴','11']]},
- food:{q:'С чего начинается день?',opts:[['🍳','a big breakfast'],['🥞','pancakes with jam'],['🥣','porridge'],['🧇','waffles and tea'],['🥪','sandwiches'],['🍞','eggs and toast'],['☕','a cup of hot chocolate']]},
+ food:{q:'С чего начинается день?',opts:[['🍳','a big breakfast'],['🥞','pancakes with jam'],['🥣','porridge'],['🧇','waffles and tea'],['🥪','sandwiches'],['🍞','eggs and toast'],['☕','a cup of hot chocolate'],['🥛','cereal and milk']]},
  clothes:{q:'Что ты надеваешь?',opts:[['🎽','my special uniform'],['👖','my favourite jeans'],['🩳','my sports clothes'],['🧥','my warm jacket'],['👕','my old clothes'],['👗','my best dress'],['🥾','my boots']]},
  who:{q:'С кем ты отправляешься?',opts:[['🤝',FRIEND],['👨‍👩‍👧','my mum and dad'],['👪','my family'],['👵','my grandma'],['👦','my brother'],['👧','my sister'],['🐶','my dog']]},
- dest:{q:'Куда?',opts:[['⛺','the Scout Club'],['🚉','the railway station'],['🏡','our dacha'],['🏙️','the city centre'],['🏟️','the sports centre'],['🌳','the park'],['⛸️','the skating rink']]},
+ dest:{q:'Куда?',opts:[['⛺','the Scout Club'],['🚉','the railway station'],['🏡','our dacha'],['🏙️','the city centre'],['🎪','the youth club'],['🏟️','the sports centre'],['🌳','the park'],['⛸️','the skating rink']]},
  meet:{q:'С кем вы встречаетесь там?',opts:[['🧭','the Scout leader and the rest of the team'],['👴','my grandma and grandpa'],['👫','my cousins'],['🙌','our friends'],['🏅','the coach and the rest of the team'],['🏘️','our neighbours']]},
- act:{q:'Что вы делаете вместе?',opts:[['🏕️','go camping'],['🚆','take the train'],['🚗','go by car'],['🛍️','go shopping'],['🏋️','start our training'],['🛷','go sledging'],['🚶','go for a walk']]},
- place:{q:'Куда вы приезжаете?',opts:[['🌲','the forest'],['🏡','our dacha'],['🏞️','the lake'],['🌊','the river'],['🌳','the park'],['🏟️','the stadium'],['⛸️','the skating rink'],['🦒','the zoo']]},
- do:{q:'Что вы там делаете?',opts:[['⛺','put up our tents'],['🐔','feed the chickens'],['🧺','have a picnic'],['🌷','water the flowers'],['🤸','warm up'],['⛸️','put on our skates'],['🏊','go for a swim'],['🐕','play with our dog']]},
+ act:{q:'Что вы делаете вместе?',opts:[['🏕️','go camping'],['🚆','take the train'],['🚗','go by car'],['🛍️','go shopping'],['🏋️','start our training'],['🛷','go sledging'],['🚶','go for a walk'],['🎬','go to the cinema'],['🛶','go rafting'],['🥾','go hiking'],['📸','go sightseeing']]},
+ place:{q:'Куда вы приезжаете?',opts:[['🌲','the forest'],['🏡','our dacha'],['🏞️','the lake'],['🌊','the river'],['🌳','the park'],['🏟️','the stadium'],['⛸️','the skating rink'],['🦒','the zoo'],['🛍️','the shopping centre'],['🎬','the cinema']]},
+ do:{q:'Что вы там делаете?',opts:[['⛺','put up our tents'],['🐔','feed the chickens'],['🧺','have a picnic'],['🌷','water the flowers'],['🤸','warm up'],['⛸️','put on our skates'],['🏊','go for a swim'],['🐕','play with our dog'],['🥪','have lunch'],['🗺️','look around']]},
  teacher:{q:'Кто учит вас новому?',opts:[['🧭','the leader'],['👴','my grandpa'],['👵','my grandma'],['👨','my dad'],['👩','my mum'],['🏅','the coach'],['👦','my big brother']]},
- learn:{q:'Чему вас учат? (how to …)',opts:[['🪢','tie knots and build fires'],['🌱','plant flowers and pick berries'],['🎣','catch fish'],['🪵','make a birdhouse'],['🥧','bake pies'],['⛸️','skate backwards'],['⚽','kick the ball hard'],['♟️','play chess']]},
+ learn:{q:'Чему вас учат? (how to …)',opts:[['🪢','tie knots and build fires'],['🌱','plant flowers and pick berries'],['🎣','catch fish'],['🪵','make a birdhouse'],['🥧','bake pies'],['⛸️','skate backwards'],['⚽','kick the ball hard'],['♟️','play chess'],['🧸','make puppets'],['🎨','paint pictures'],['🧩','do puzzles']]},
  pmA:{q:'Что вы делаете днём?',opts:null},
  pmB:{q:'…или что ещё? (or …)',opts:null},
  etime:{q:'Во сколько ужин?',own:0,opts:[['🕔','5'],['🕕','6'],['🕖','7'],['🕗','8']]},
- dinner:{q:'Что вы делаете в это время?',opts:[['🔥','cook dinner on the campfire'],['🍖','have a barbecue'],['🍲','have dinner with our grandparents'],['🥞','have pancakes and tea'],['🍕','eat pizza'],['🍽️','have dinner in a café'],['🥣','cook soup together']]},
- after:{q:'Что после ужина?',opts:[['⛺','go to our tents'],['🧖','go to the banya'],['🫖','drink tea with jam'],['🔥','sit by the fire'],['📺','watch a film'],['🚗','go back home'],['🏠','go into the house']]},
- bed:{q:'Что вы делаете перед сном?',opts:[['🗣️','tell stories'],['🌟','look at the stars'],['🎸','sing songs'],['📚','read books'],['🎲','play board games'],['🎧','listen to music'],['💬','talk about our day']]}
+ dinner:{q:'Что вы делаете в это время?',opts:[['🔥','cook dinner on the campfire'],['🍖','have a barbecue'],['🍲','have dinner with our grandparents'],['🥞','have pancakes and tea'],['🍕','eat pizza'],['🍽️','have dinner in a café'],['🥣','cook soup together'],['🍔','eat out'],['🍽️','have dinner at home']]},
+ after:{q:'Что после ужина?',opts:[['⛺','go to our tents'],['🧖','go to the banya'],['🫖','drink tea with jam'],['🔥','sit by the fire'],['📺','watch a film'],['🚗','go back home'],['🏠','go into the house'],['📺','watch TV'],['📀','watch a DVD'],['🎮','play computer games'],['🎧','listen to music']]},
+ bed:{q:'Что вы делаете перед сном?',opts:[['🗣️','tell stories'],['🌟','look at the stars'],['🎸','sing songs'],['📚','read books'],['🎲','play board games'],['🎧','listen to music'],['💬','talk about our day'],['🚿','have a shower'],['💻','chat online'],['🦷','brush our teeth']]}
 };
-SLOTS.pmA.opts=SLOTS.pmB.opts=[['⚽','play football'],['🧗','go climbing'],['🏊','swim in the river'],['🍓','pick strawberries'],['🍄','pick mushrooms'],['🎣','go fishing'],['🚲','ride our bikes'],['🏸','play badminton'],['⛄','make a snowman'],['❄️','play snowballs'],['🎬','go to the cinema'],['🎲','play board games']];
+SLOTS.pmA.opts=SLOTS.pmB.opts=[['⚽','play football'],['🧗','go climbing'],['🏊','swim in the river'],['🍓','pick strawberries'],['🍄','pick mushrooms'],['🎣','go fishing'],['🚲','ride our bikes'],['🏸','play badminton'],['⛄','make a snowman'],['❄️','play snowballs'],['🎬','go to the cinema'],['🎲','play board games'],['📀','watch a DVD'],['🛍️','go shopping'],['🙌','hang out with our friends'],['💻','surf the Net'],['🎮','play computer games'],['♟️','play chess'],['🧩','do puzzles'],['🍔','eat out'],['🏛️','go to a museum']];
 
 const ANN={day:'Saturday',time:'9',food:'a big breakfast',clothes:'my special uniform',who:FRIEND,dest:'the Scout Club',meet:'the Scout leader and the rest of the team',act:'go camping',place:'the forest',do:'put up our tents',teacher:'the leader',learn:'tie knots and build fires',pmA:'play football',pmB:'go climbing',etime:'6',dinner:'cook dinner on the campfire',after:'go to our tents',bed:'tell stories'};
 const PRESETS=[
@@ -230,6 +230,7 @@ const PRESETS=[
  {name:'Dacha',e:'🏡',v:{day:'Saturday',time:'8',food:'pancakes with jam',clothes:'my old clothes',who:'my mum and dad',dest:'the railway station',meet:'my grandma and grandpa',act:'take the train',place:'our dacha',do:'feed the chickens',teacher:'my grandpa',learn:'catch fish',pmA:'swim in the river',pmB:'pick strawberries',etime:'7',dinner:'have a barbecue',after:'go to the banya',bed:'look at the stars'}},
  {name:'Winter',e:'⛄',v:{day:'Sunday',time:'10',food:'a cup of hot chocolate',clothes:'my warm jacket',who:'my family',dest:'the park',meet:'our friends',act:'go sledging',place:'the skating rink',do:'put on our skates',teacher:'my dad',learn:'skate backwards',pmA:'make a snowman',pmB:'play snowballs',etime:'6',dinner:'have pancakes and tea',after:'watch a film',bed:'read books'}},
  {name:'City',e:'🏙️',v:{day:'Sunday',time:'10',food:'waffles and tea',clothes:'my favourite jeans',who:'my sister',dest:'the city centre',meet:'my cousins',act:'go shopping',place:'the zoo',do:'have a picnic',teacher:'my mum',learn:'bake pies',pmA:'go to the cinema',pmB:'play board games',etime:'7',dinner:'eat pizza',after:'go back home',bed:'talk about our day'}},
+ {name:'Teen life',e:'🎧',v:{day:'Saturday',time:'10',food:'cereal and milk',clothes:'my favourite jeans',who:FRIEND,dest:'the youth club',meet:'our friends',act:'go to the cinema',place:'the shopping centre',do:'have lunch',teacher:'my big brother',learn:'play chess',pmA:'hang out with our friends',pmB:'go shopping',etime:'7',dinner:'eat out',after:'watch a DVD',bed:'chat online'}},
  {name:'Sport',e:'⚽',v:{day:'Saturday',time:'8',food:'porridge',clothes:'my sports clothes',who:FRIEND,dest:'the sports centre',meet:'the coach and the rest of the team',act:'start our training',place:'the stadium',do:'warm up',teacher:'the coach',learn:'kick the ball hard',pmA:'play football',pmB:'ride our bikes',etime:'6',dinner:'cook soup together',after:'sit by the fire',bed:'listen to music'}}
 ];
 
