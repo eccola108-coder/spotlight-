@@ -75,9 +75,12 @@ img{-webkit-user-drag:none;user-select:none}
 .w.shake{animation:shake .45s}
 .w.pulse{animation:glow .5s 3}
 .w.good{box-shadow:0 0 0 .06em var(--ok),0 .08em 0 var(--line)}
+.w.spr{transition:transform .18s ease-out}
+.caret{position:absolute;width:10px;border-radius:5px;background:var(--accent);box-shadow:0 0 0 5px rgba(47,123,234,.2),0 0 18px rgba(47,123,234,.6);z-index:65;pointer-events:none;opacity:0;transform:scaleY(1.25);transition:opacity .12s,left .12s,top .12s}
+.caret.show{opacity:1}
 .ins{display:inline-block;border:.055em dashed var(--accent);border-radius:.42em;background:rgba(47,123,234,.09);margin:.11em .09em;flex:none}
 .tg{display:inline-block;width:.62em;height:1.3em;border:.06em dashed var(--accent);border-radius:.3em;margin:0 .06em;cursor:pointer;animation:tgb 1s infinite;background:rgba(47,123,234,.08)}
-.ghost{position:absolute!important;z-index:60;pointer-events:none;margin:0!important;box-shadow:0 22px 40px rgba(20,30,80,.3)!important}
+.ghost{position:absolute!important;z-index:60;opacity:.85;pointer-events:none;margin:0!important;box-shadow:0 22px 40px rgba(20,30,80,.3)!important}
 .pd{font:600 1em/1 'Fredoka',sans-serif;margin-left:.02em;align-self:center;animation:pop .4s both}
 
 /* layout pieces */
@@ -263,7 +266,7 @@ function tone(f,dur,o={}){ const c=ac(); if(!c) return; const t=c.currentTime+(o
   v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(o.vol||.16,t+.012); v.gain.exponentialRampToValueAtTime(.0008,t+dur);
   osc.connect(v); v.connect(master); osc.start(t); osc.stop(t+dur+.03); }
 const SFX={
- tap:()=>tone(700,.08,{type:'triangle',vol:.12}), pick:()=>tone(440,.12,{to:760,vol:.13}), drop:()=>tone(820,.14,{to:420,type:'triangle',vol:.14}),
+ tap:()=>tone(700,.08,{type:'triangle',vol:.12}), tick:()=>tone(1400,.03,{type:'triangle',vol:.05}), pick:()=>tone(440,.12,{to:760,vol:.13}), drop:()=>tone(820,.14,{to:420,type:'triangle',vol:.14}),
  right:()=>[660,880,1175].forEach((f,i)=>tone(f,.18,{at:i*.09,vol:.15})), wrong:()=>{ tone(240,.2,{type:'square',vol:.06}); tone(180,.26,{type:'square',vol:.06,at:.13}); },
  charge:p=>{ const n=Math.max(1,Math.round(p/20)); for(let i=0;i<n;i++) tone(400+i*120,.12,{at:i*.11,type:'triangle',vol:.1}); if(!p) tone(200,.4,{type:'sawtooth',vol:.05,to:90}); },
  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,{at:i*.11,type:'triangle',vol:.14}))
@@ -338,28 +341,42 @@ function Sent(slideEl, host, spec, ui){
     const src=tk.el; const wasSel=o.sel===tk; $$('.tg',host).forEach(g=>g.remove()); if(o.sel){ o.sel.el.classList.remove('sel'); o.sel=null; }
     const gh=makeGhost(src); dragging=true; SFX.pick();
     const toks=rowToks(src), rects=toks.map(x=>x.getBoundingClientRect()), rr=o.row.getBoundingClientRect();
-    const ins=document.createElement('span'); ins.className='ins'; ins.style.width=gh.style.width; ins.style.height=gh.style.height;
+    const gaps=gapList(rects, rr);
+    const car=document.createElement('i'); car.className='caret'; deck.appendChild(car);
+    const g0=gh.getBoundingClientRect(), ox=e.clientX-(g0.left+g0.width/2), oy=e.clientY-(g0.top+g0.height/2);
     const sx=e.clientX, sy=e.clientY, pid=e.pointerId; let moved=false, idx=-1;
     gh.style.transform='scale(1.07)';
+    const spread=gp=>{ toks.forEach((x,k)=>{ x.classList.add('spr'); let s=0; if(gp&&rects[k].top===gp.line){ s=k<gp.i?-40:40; } x.style.transform=s?`translateX(${s}px)`:''; }); };
     const mv=ev=>{ if(ev.pointerId!==pid) return; const dx=(ev.clientX-sx)/K, dy=(ev.clientY-sy)/K; if(Math.hypot(dx,dy)>10) moved=true;
-      gh._dx=dx; gh._dy=dy; gh.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-6,Math.min(6,dx/50))}deg) scale(1.07)`;
+      gh._dx=dx; gh._dy=dy; gh.style.transform=`translate(${dx}px,${dy}px) scale(1.07)`;
       if(!moved) return;
-      const inside=ev.clientX>rr.left-60&&ev.clientX<rr.right+60&&ev.clientY>rr.top-70*K&&ev.clientY<rr.bottom+50*K;
-      const i=inside?insIndex(rects,ev.clientX,ev.clientY):-1;
-      if(i!==idx){ idx=i; if(i<0) ins.remove(); else o.row.insertBefore(ins,toks[i]||null); } };
+      const cx=ev.clientX-ox, cy=ev.clientY-oy;   /* the centre of the dragged word decides, not the finger */
+      const inside=cx>rr.left-90*K&&cx<rr.right+90*K&&cy>rr.top-90*K&&cy<rr.bottom+70*K;
+      const gp=inside?nearestGap(gaps,cx,cy):null; const i=gp?gp.i:-1;
+      if(i!==idx){ idx=i; spread(gp);
+        if(gp){ const D=deck.getBoundingClientRect(); Object.assign(car.style,{left:((gp.x-D.left)/K-5)+'px',top:((gp.top-D.top)/K)+'px',height:(gp.h/K)+'px'}); car.classList.add('show'); SFX.tick(); }
+        else car.classList.remove('show'); } };
     const up=ev=>{ if(ev.pointerId!==pid) return; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
-      dragging=false; ins.remove();
-      if(!moved){ gh.remove(); src.classList.remove('ph'); if(!wasSel) select(tk); return; }
-      if(idx>=0) drop(tk,idx,gh); else out(tk,gh); };
+      dragging=false; car.remove();
+      if(!moved){ unspread(true); gh.remove(); src.classList.remove('ph'); if(!wasSel) select(tk); return; }
+      if(idx>=0) drop(tk,idx,gh); else { unspread(true); out(tk,gh); } };
     document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
   }
-  function insIndex(rects,x,y){
-    if(!rects.length) return 0;
-    let best=null; rects.forEach(r=>{ const cy=(r.top+r.bottom)/2; if(best===null||Math.abs(cy-y)<Math.abs(best-y)) best=cy; });
-    let last=-1;
-    for(let i=0;i<rects.length;i++){ const r=rects[i], cy=(r.top+r.bottom)/2; if(Math.abs(cy-best)>12) continue; last=i; if((r.left+r.right)/2>x) return i; }
-    return last+1;
+  /* every possible insertion point, measured once at drag start (nothing reflows while dragging) */
+  function gapList(rects,rr){
+    if(!rects.length) return [{i:0,x:rr.left+20*K,cy:(rr.top+rr.bottom)/2,top:(rr.top+rr.bottom)/2-50*K,h:100*K,line:null}];
+    const g=[];
+    rects.forEach((r,k)=>{ const prev=rects[k-1], same=prev&&prev.top===r.top;
+      g.push({i:k,x:same?(prev.right+r.left)/2:r.left-6*K,cy:(r.top+r.bottom)/2,top:r.top,h:r.height,line:r.top});
+      const nx=rects[k+1]; if(!nx||nx.top!==r.top) g.push({i:k+1,x:r.right+6*K,cy:(r.top+r.bottom)/2,top:r.top,h:r.height,line:r.top}); });
+    return g;
   }
+  function nearestGap(gaps,x,y){
+    let ly=null; gaps.forEach(g=>{ if(ly===null||Math.abs(g.cy-y)<Math.abs(ly-y)) ly=g.cy; });
+    let best=null; gaps.forEach(g=>{ if(Math.abs(g.cy-ly)>2) return; if(!best||Math.abs(g.x-x)<Math.abs(best.x-x)) best=g; });
+    return best;
+  }
+  function unspread(anim){ Array.from(o.row.querySelectorAll('.w.spr')).forEach(x=>{ if(!anim){ x.style.transition='none'; } x.style.transform=''; x.classList.remove('spr'); if(!anim){ void x.offsetWidth; x.style.transition=''; } }); }
   function select(tk){
     SFX.tap(); o.sel=tk; tk.el.classList.add('sel');
     const toks=rowToks(tk.el);
@@ -368,7 +385,7 @@ function Sent(slideEl, host, spec, ui){
   }
   function flip(mutate){
     const all=$$('.w',slideEl).filter(x=>!x.classList.contains('ghost')), before=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
-    mutate();
+    unspread(false); mutate();
     all.forEach(x=>{ const b=before.get(x), a=x.getBoundingClientRect(); const dx=(b.left-a.left)/K, dy=(b.top-a.top)/K;
       if((dx||dy)&&x.animate&&b.width) x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,.8,.3,1)'}); });
   }
@@ -380,7 +397,7 @@ function Sent(slideEl, host, spec, ui){
     const a=gh.animate([{transform:gh.style.transform||'none'},{transform:`translate(${t.x-gx}px,${t.y-gy}px)`}],{duration:340,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'}); a.onfinish=fin;
   }
   function flyHome(tk,gh){
-    const src=tk.el; const fin=()=>{ gh.remove(); src.classList.remove('ph'); again(src,'shake'); };
+    unspread(true); const src=tk.el; const fin=()=>{ gh.remove(); src.classList.remove('ph'); again(src,'shake'); };
     if(!gh.animate||RM){ fin(); return; }
     const a=gh.animate([{transform:gh.style.transform||'none'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}); a.onfinish=fin;
   }
