@@ -110,7 +110,11 @@ img{-webkit-user-drag:none;user-select:none}
 .cover .sub{position:absolute;left:0;right:0;top:310px;text-align:center;font-size:44px;color:var(--muted)}
 .cover .cbat{position:absolute;left:560px;top:420px;width:440px;height:210px;--bw:15px}
 .cover .cpc{position:absolute;left:560px;width:440px;top:650px;text-align:center;font:700 64px/1 'Fredoka',sans-serif}
-.start{position:absolute;left:600px;top:760px;width:400px;height:124px;border-radius:62px;background:var(--ok);color:#fff;font:600 60px/1 'Fredoka',sans-serif;box-shadow:0 10px 0 #12703A}
+.skip{position:absolute;left:810px;top:760px;width:400px;height:124px;border-radius:62px;background:var(--panel);color:var(--accent);box-shadow:0 10px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.skip b{font:600 50px/1 'Fredoka',sans-serif}
+.skip span{font:800 24px/1 'Nunito',sans-serif;color:var(--muted)}
+.skip:active{transform:translateY(6px);box-shadow:0 4px 0 var(--line)}
+.start{position:absolute;left:390px;top:760px;width:380px;height:124px;border-radius:62px;background:var(--ok);color:#fff;font:600 60px/1 'Fredoka',sans-serif;box-shadow:0 10px 0 #12703A}
 .start:active{transform:translateY(6px);box-shadow:0 4px 0 #12703A}
 .pol{position:absolute;width:300px;height:280px;border-radius:26px;overflow:hidden;border:10px solid var(--panel);box-shadow:var(--shadow);animation:floaty 5s ease-in-out infinite}
 .pol img{width:100%;height:100%;object-fit:cover}
@@ -461,7 +465,7 @@ const cover=el(`<section class="slide cover">
   <div class="pol" style="right:60px;top:620px;--r:-5deg;animation-delay:-3.5s">${pic('dad')}</div>
   <h1>How often?</h1><p class="sub hand">Exercise 4 · adverbs of frequency</p>
   ${batHTML('cbat charging')}<div class="cpc">0%</div>
-  <button class="start">Start</button></section>`);
+  <button class="start">Start</button><button class="skip"><b>Exercise 4 ›</b><span>сразу к упражнению</span></button></section>`);
 let coverT=0;
 function coverLoop(){ clearTimeout(coverT); const b=$('.cbat',cover), pc=$('.cpc',cover); let k=0;
   const steps=[0,15,50,70,90,100];
@@ -469,6 +473,7 @@ function coverLoop(){ clearTimeout(coverT); const b=$('.cbat',cover), pc=$('.cpc
   st(); }
 S.push({el:cover,label:'Start',enter:coverLoop});
 $('.start',cover).addEventListener('click',()=>{ SFX.tap(); go(1); });
+$('.skip',cover).addEventListener('click',()=>{ SFX.tap(); go(S.indexOf(TASKS[0])); });
 
 /* ---------------- 1. explainer: tap a word → battery + % + picture + example ---------------- */
 const xp=el(`<section class="slide xp">
