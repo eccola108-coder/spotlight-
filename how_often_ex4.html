@@ -79,7 +79,8 @@ img{-webkit-user-drag:none;user-select:none}
 .caret{position:absolute;width:10px;border-radius:5px;background:var(--accent);box-shadow:0 0 0 5px rgba(47,123,234,.2),0 0 18px rgba(47,123,234,.6);z-index:65;pointer-events:none;opacity:0;transform:scaleY(1.25);transition:opacity .12s,left .12s,top .12s}
 .caret.show{opacity:1}
 .ins{display:inline-block;border:.055em dashed var(--accent);border-radius:.42em;background:rgba(47,123,234,.09);margin:.11em .09em;flex:none}
-.tg{display:inline-block;width:.62em;height:1.3em;border:.06em dashed var(--accent);border-radius:.3em;margin:0 .06em;cursor:pointer;animation:tgb 1s infinite;background:rgba(47,123,234,.08)}
+.tg{display:inline-block;flex:none;width:.6em;height:1.3em;border:.06em dashed var(--accent);border-radius:.3em;margin:0 .05em;cursor:pointer;background:rgba(47,123,234,.08);transition:transform .12s,background .12s}
+.tg.hot{background:var(--accent);border-style:solid;transform:scaleX(1.7);box-shadow:0 0 18px rgba(47,123,234,.6)}
 .ghost{position:absolute!important;z-index:60;opacity:.85;pointer-events:none;margin:0!important;box-shadow:0 22px 40px rgba(20,30,80,.3)!important}
 .pd{font:600 1em/1 'Fredoka',sans-serif;margin-left:.02em;align-self:center;animation:pop .4s both}
 
@@ -313,7 +314,7 @@ function Sent(slideEl, host, spec, ui){
     o.solved=false; o.miss=false; o.sel=null; let id=0;
     o.target=[]; const mov=[];
     spec.toks.forEach(t=>{
-      if(t.fx){ t.t.split(' ').forEach(w=>o.target.push({t:w,fx:1,v:t.v,be:t.be,id:id++})); }
+      if(t.fx){ const ch=id; t.t.split(' ').forEach(w=>o.target.push({t:w,fx:1,v:t.v,be:t.be,ch,id:id++})); }
       else { const k={...t,id:id++}; o.target.push(k); mov.push(k); }
     });
     o.mov=mov;
@@ -342,54 +343,43 @@ function Sent(slideEl, host, spec, ui){
   function lift(e,tk){
     if(o.solved||dragging||e.button>0) return;
     e.preventDefault(); e.stopPropagation();
-    const src=tk.el; const wasSel=o.sel===tk; $$('.tg',host).forEach(g=>g.remove()); if(o.sel){ o.sel.el.classList.remove('sel'); o.sel=null; }
+    const src=tk.el; const wasSel=o.sel===tk; clearGaps();
     const gh=makeGhost(src); dragging=true; SFX.pick();
-    const toks=rowToks(src), rects=toks.map(x=>x.getBoundingClientRect()), rr=o.row.getBoundingClientRect();
-    const gaps=gapList(rects, rr);
-    const car=document.createElement('i'); car.className='caret'; deck.appendChild(car);
+    /* visible drop slots between all words; measured ONCE, after they are in place */
+    const slots=makeSlots(tk), sr=slots.map(s=>{ const r=s.getBoundingClientRect(); return {x:(r.left+r.right)/2, y:(r.top+r.bottom)/2, h:r.height}; });
+    const rr=o.row.getBoundingClientRect();
     const g0=gh.getBoundingClientRect(), ox=e.clientX-(g0.left+g0.width/2), oy=e.clientY-(g0.top+g0.height/2);
     const sx=e.clientX, sy=e.clientY, pid=e.pointerId; let moved=false, idx=-1;
     gh.style.transform='scale(1.07)';
-    const spread=gp=>{ toks.forEach((x,k)=>{ x.classList.add('spr'); let s=0; if(gp&&rects[k].top===gp.line){ s=k<gp.i?-40:40; } x.style.transform=s?`translateX(${s}px)`:''; }); };
     const mv=ev=>{ if(ev.pointerId!==pid) return; const dx=(ev.clientX-sx)/K, dy=(ev.clientY-sy)/K; if(Math.hypot(dx,dy)>10) moved=true;
       gh._dx=dx; gh._dy=dy; gh.style.transform=`translate(${dx}px,${dy}px) scale(1.07)`;
       if(!moved) return;
-      const cx=ev.clientX-ox, cy=ev.clientY-oy;   /* the centre of the dragged word decides, not the finger */
-      const inside=cx>rr.left-90*K&&cx<rr.right+90*K&&cy>rr.top-90*K&&cy<rr.bottom+70*K;
-      const gp=inside?nearestGap(gaps,cx,cy):null; const i=gp?gp.i:-1;
-      if(i!==idx){ idx=i; spread(gp);
-        if(gp){ const D=deck.getBoundingClientRect(); Object.assign(car.style,{left:((gp.x-D.left)/K-5)+'px',top:((gp.top-D.top)/K)+'px',height:(gp.h/K)+'px'}); car.classList.add('show'); SFX.tick(); }
-        else car.classList.remove('show'); } };
+      const cx=ev.clientX-ox, cy=ev.clientY-oy;   /* the centre of the dragged word decides */
+      const inside=cx>rr.left-120*K&&cx<rr.right+120*K&&cy>rr.top-110*K&&cy<rr.bottom+90*K;
+      let i=-1;
+      if(inside){ /* nearest line first, then nearest slot on that line */
+        let ly=null; sr.forEach(s=>{ if(ly===null||Math.abs(s.y-cy)<Math.abs(ly-cy)) ly=s.y; });
+        let bd=1e9; sr.forEach((s,k)=>{ if(Math.abs(s.y-ly)>s.h*.5) return; const d=Math.abs(s.x-cx); if(d<bd){ bd=d; i=k; } }); }
+      if(i!==idx){ if(idx>=0) slots[idx].classList.remove('hot'); idx=i; if(i>=0){ slots[i].classList.add('hot'); SFX.tick(); } } };
     const up=ev=>{ if(ev.pointerId!==pid) return; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
-      dragging=false; car.remove();
-      if(!moved){ unspread(true); gh.remove(); src.classList.remove('ph'); if(!wasSel) select(tk); return; }
-      if(idx>=0) drop(tk,idx,gh); else { unspread(true); out(tk,gh); } };
+      dragging=false;
+      if(!moved){ gh.remove(); src.classList.remove('ph'); if(wasSel){ clearGaps(); return; } o.sel=tk; src.classList.add('sel'); SFX.tap(); return; }
+      if(idx>=0) drop(tk,slots[idx]._i,gh); else { clearGaps(); out(tk,gh); } };
     document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
   }
-  /* every possible insertion point, measured once at drag start (nothing reflows while dragging) */
-  function gapList(rects,rr){
-    if(!rects.length) return [{i:0,x:rr.left+20*K,cy:(rr.top+rr.bottom)/2,top:(rr.top+rr.bottom)/2-50*K,h:100*K,line:null}];
-    const g=[];
-    rects.forEach((r,k)=>{ const prev=rects[k-1], same=prev&&prev.top===r.top;
-      g.push({i:k,x:same?(prev.right+r.left)/2:r.left-6*K,cy:(r.top+r.bottom)/2,top:r.top,h:r.height,line:r.top});
-      const nx=rects[k+1]; if(!nx||nx.top!==r.top) g.push({i:k+1,x:r.right+6*K,cy:(r.top+r.bottom)/2,top:r.top,h:r.height,line:r.top}); });
-    return g;
+  function makeSlots(tk){
+    const toks=rowToks(tk.el), out=[];
+    for(let i=0;i<=toks.length;i++){ const a=toks[i-1]&&toks[i-1]._tk, b=toks[i]&&toks[i]._tk;
+      if(a&&b&&a.ch!==undefined&&a.ch===b.ch) continue;   /* no slot inside a fixed phrase like "board games" */
+      const g=document.createElement('span'); g.className='tg'; g._i=i; o.row.insertBefore(g,toks[i]||null); out.push(g);
+      g.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); ev.preventDefault(); const t=o.sel; if(!t){ return; } o.sel=null; t.el.classList.remove('sel'); const gh=makeGhost(t.el); drop(t,i,gh); }); }
+    return out;
   }
-  function nearestGap(gaps,x,y){
-    let ly=null; gaps.forEach(g=>{ if(ly===null||Math.abs(g.cy-y)<Math.abs(ly-y)) ly=g.cy; });
-    let best=null; gaps.forEach(g=>{ if(Math.abs(g.cy-ly)>2) return; if(!best||Math.abs(g.x-x)<Math.abs(best.x-x)) best=g; });
-    return best;
-  }
-  function unspread(anim){ Array.from(o.row.querySelectorAll('.w.spr')).forEach(x=>{ if(!anim){ x.style.transition='none'; } x.style.transform=''; x.classList.remove('spr'); if(!anim){ void x.offsetWidth; x.style.transition=''; } }); }
-  function select(tk){
-    SFX.tap(); o.sel=tk; tk.el.classList.add('sel');
-    const toks=rowToks(tk.el);
-    for(let i=0;i<=toks.length;i++){ const g=document.createElement('span'); g.className='tg'; o.row.insertBefore(g,toks[i]||null);
-      g.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); ev.preventDefault(); const t=o.sel; clearGaps(); if(!t) return; const gh=makeGhost(t.el); drop(t,i,gh); }); }
-  }
+  function unspread(){}
+  function select(tk){ SFX.tap(); o.sel=tk; tk.el.classList.add('sel'); makeSlots(tk); }
   function flip(mutate){
     const all=$$('.w',slideEl).filter(x=>!x.classList.contains('ghost')), before=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
-    unspread(false); mutate();
+    $$('.tg',host).forEach(g=>g.remove()); mutate();
     all.forEach(x=>{ const b=before.get(x), a=x.getBoundingClientRect(); const dx=(b.left-a.left)/K, dy=(b.top-a.top)/K;
       if((dx||dy)&&x.animate&&b.width) x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,.8,.3,1)'}); });
   }
@@ -401,7 +391,7 @@ function Sent(slideEl, host, spec, ui){
     const a=gh.animate([{transform:gh.style.transform||'none'},{transform:`translate(${t.x-gx}px,${t.y-gy}px)`}],{duration:340,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'}); a.onfinish=fin;
   }
   function flyHome(tk,gh){
-    unspread(true); const src=tk.el; const fin=()=>{ gh.remove(); src.classList.remove('ph'); again(src,'shake'); };
+    $$('.tg',host).forEach(g=>g.remove()); const src=tk.el; const fin=()=>{ gh.remove(); src.classList.remove('ph'); again(src,'shake'); };
     if(!gh.animate||RM){ fin(); return; }
     const a=gh.animate([{transform:gh.style.transform||'none'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}); a.onfinish=fin;
   }
