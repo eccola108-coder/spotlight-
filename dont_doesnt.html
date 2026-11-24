@@ -359,7 +359,6 @@ const sort=el(`<section class="slide sort"><div class="cnt">0 / ${SORT.length}</
 const first=ITEMS.map(()=>true), solvedT=ITEMS.map(()=>false), taskSlides=[];
 ITEMS.forEach((t,i)=>{
   const sl=el(`<section class="slide task">
-   <div class="ru">${t.ru}</div>
    <div class="num">${ITEMS.map((_,j)=>`<i data-j="${j}"></i>`).join('')}<span style="margin-left:10px">${i+1} / ${ITEMS.length}</span></div>
    <div class="sent"><div>${t.pre} <span class="subj">${t.subj}</span> <span class="gap a" data-kind="aux"></span> <span class="gap v" data-kind="verb"></span> ${t.post}</div></div>
    <div class="card">${img(t.img)}<div class="stamp">NOT!</div></div>
