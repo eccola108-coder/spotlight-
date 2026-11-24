@@ -643,6 +643,9 @@ $('#clr').addEventListener('click',()=>{ INK.length=0; redraw(); });
 
 window.addEventListener('resize',fit);
 fit(); go(0);
+/* link ending in #ex opens straight on the exercise */
+const toEx=()=>{ if((location.hash||'').toLowerCase()==='#ex') go(S.indexOf(TASKS[0])); };
+toEx(); window.addEventListener('hashchange',toEx);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 window.__deck={go,get cur(){return cur;},S,TASKS,stars};
 })();
