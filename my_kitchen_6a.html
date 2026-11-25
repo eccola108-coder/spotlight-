@@ -298,7 +298,7 @@ function confetti(n,x=800,y=560){ if(RM) return; const cs=ORDER.map(c=>CONT[c].c
 const FUR={
  fridge:{x:30,y:28,w:540,place:'fridge',lines:[[.325,.13,.61,74],[.50,.13,.61,66],[.68,.13,.61,66],[.89,.16,.58,62],[.285,.665,.93,52],[.55,.665,.93,52],[.80,.665,.93,52]]},
  shelf:{x:620,y:20,w:430,place:'kitchen',lines:[[.43,.30,.76,66],[.83,.12,.88,80]]},
- table:{x:630,y:262,w:420,place:'kitchen',lines:[[.12,.06,.94,86]]},
+ table:{x:630,y:262,w:420,place:'kitchen',lines:[[.085,.05,.95,66],[.20,.07,.97,74]]},
  cupboard:{x:1080,y:190,w:450,place:'kitchen',lines:[[.47,.18,.82,84],[.835,.18,.82,80]]}};
 for(const f in FUR){ const F=FUR[f]; F.h=F.w/AR(f); F.lines=F.lines.map(([y,x0,x1,h])=>({y,x0,x1,h,used:0}));
   const d=document.createElement('div'); d.className='fur'; d.style.cssText=`left:${F.x}px;top:${F.y}px;width:${F.w}px;height:${F.h}px`;
@@ -308,13 +308,19 @@ const nb=$('#nb');
 const ITEMS=[];
 function placeItem(pid,f){
   const F=FUR[f], ar=AR(pid);
-  for(const L of F.lines){ const w=Math.min(L.h*ar,L.h*1.45), need=w*2.25, room=(L.x1-L.x0)*F.w-L.used;
-    if(need<=room){ const el=document.createElement('div'); el.className='item new';
-      el.style.cssText=`left:${F.x+L.x0*F.w+L.used}px;top:${F.y+L.y*F.h-L.h}px;width:${need}px;height:${L.h}px`;
-      const it={pid,f,L,need,w,el,n:0}; L.used+=need; scene.insertBefore(el,nb); setCount(it,1); ITEMS.push(it); return it; } }
+  for(const L of F.lines){ const w=Math.min(L.h*ar,L.h*1.45), room=(L.x1-L.x0)*F.w-L.used-8;
+    if(w<=room){ const el=document.createElement('div'); el.className='item new';
+      el.style.cssText=`left:${F.x+L.x0*F.w+L.used}px;top:${F.y+L.y*F.h-L.h}px;width:${w}px;height:${L.h}px`;
+      const it={pid,f,F,L,need:w+8,w,el,n:0}; L.used+=it.need; scene.insertBefore(el,nb); setCount(it,1); ITEMS.push(it); return it; } }
   return null; }
-function setCount(it,n){ while(it.n<n){ const im=document.createElement('img'); im.src=SRC[it.pid]; im.alt=''; im.draggable=false; im.style.left=(it.n*it.w*.62)+'px'; im.style.maxWidth=it.w+'px'; im.style.zIndex=10-it.n; it.el.appendChild(im); it.n++; }
-  while(it.n>n){ it.el.lastChild.remove(); it.n--; } }
+/* copies sit side by side; if the shelf is short of room they overlap more (the item being built is always the last one on its line) */
+function setCount(it,n){ const L=it.L, F=it.F, w=it.w;
+  const free=(L.x1-L.x0)*F.w-(L.used-it.need)-8;
+  const off=n>1?Math.max(w*.22,Math.min(w*.6,(free-w)/(n-1))):0;
+  L.used-=it.need; it.need=w+off*(n-1)+8; L.used+=it.need; it.el.style.width=(it.need-8)+'px';
+  while(it.n<n){ const im=document.createElement('img'); im.src=SRC[it.pid]; im.alt=''; im.draggable=false; im.style.maxWidth=w+'px'; im.style.zIndex=10-it.n; it.el.appendChild(im); it.n++; }
+  while(it.n>n){ it.el.lastChild.remove(); it.n--; }
+  Array.from(it.el.children).forEach((im,i)=>im.style.left=(i*off)+'px'); }
 function removeItem(it){ it.el.remove(); it.L.used-=it.need; ITEMS.splice(ITEMS.indexOf(it),1); }
 function clearScene(){ ITEMS.slice().forEach(removeItem); for(const f in FUR) FUR[f].lines.forEach(L=>L.used=0); }
 
@@ -339,7 +345,7 @@ function dragify(el,o){
       ghost.style.transform=`translate(${r.x}px,${r.y}px)`; deck.appendChild(ghost); el.classList.add('lift'); zones=o.zones().map(z=>({z,r:dpos(z)})); }
     ghost.style.transform=`translate(${st.r.x+dx}px,${st.r.y+dy}px) scale(${o.scale||1.08})`;
     const d=deck.getBoundingClientRect(), px=(e.clientX-d.left)/K, py=(e.clientY-d.top)/K;
-    const f=zones.find(q=>px>q.r.x-10&&px<q.r.x+q.r.w+10&&py>q.r.y-10&&py<q.r.y+q.r.h+10), nz=f?f.z:null;
+    const inz=m=>q=>px>q.r.x-m&&px<q.r.x+q.r.w+m&&py>q.r.y-m&&py<q.r.y+q.r.h+m; const f=zones.filter(inz(0)).pop()||zones.find(inz(14)), nz=f?f.z:null;
     if(nz!==hov){ if(hov) o.hover(hov,false); hov=nz; if(hov) o.hover(hov,true); } });
   const end=e=>{ if(!st||e.pointerId!==st.id) return; const was=st; st=null;
     if(!was.drag){ if(e.type==='pointerup') o.tap(); return; }
@@ -431,7 +437,7 @@ function builder(cfg){
   let sel=null;
   function pickOff(){ if(sel) sel.classList.remove('sel'); sel=null; scene.classList.remove('pick'); }
   function placeFrom(pc,f){ const pid=pc.dataset.p; pickOff();
-    if(!start(pid,f,true)){ SND.wrong(); say('Здесь нет места — выбери другое место'); panel.className='panel stA'; return false; }
+    if(!start(pid,f,true)){ SND.wrong(); say('Тут уже нет места — поставь в другое место'); panel.className='panel stA'; return false; }
     pc.classList.add('used'); SND.thud(); }
   if(cfg.free){
     $$('.pc',sl).forEach(pc=>dragify(pc,{scale:1.15,zones:()=>Object.values(FUR).map(F=>F.fz),hover:(z,on)=>z.classList.toggle('hov',on),
