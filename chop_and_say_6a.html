@@ -150,6 +150,8 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .chef img{display:block;height:100%;width:auto}
 .chef.L{left:0;height:470px;transform-origin:0 100%}
 .chef.R{right:0;height:450px;transform-origin:100% 100%}
+.chef.RT{right:0;height:500px;transform-origin:100% 100%}
+.chef.RT img{transform:scaleX(-1)}
 </style>
 <script>
 /* Chefs peek out from the screen edges to praise a finished answer. CHEF(side?,{long}) — side 'L', 'R', 'both' or nothing to alternate. */
@@ -161,7 +163,7 @@ function tone(f,d,at,v,f2){ try{ if(!AC) AC=new (window.AudioContext||window.web
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.02); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch(_){} }
 function wow(long){ tone(392,.22,0,.12,784); tone(523,.26,.2,.12,1046); if(long){ tone(1318,.35,.42,.1); tone(1568,.4,.5,.08); } }
 function el(s){ if(els[s]) return els[s]; const deck=document.getElementById('deck'); const d=document.createElement('div'); d.className='chef '+s;
-  d.innerHTML='<img alt="" draggable="false" src="'+SRC[s]+'">'; deck.appendChild(d); return els[s]=d; }
+  d.innerHTML='<img alt="" draggable="false" src="'+SRC[s==='RT'?'L':s]+'">'; deck.appendChild(d); return els[s]=d; }
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function peek(s,long,delay){ const d=el(s), sg=s==='L'?-1:1, dur=long?2700:1900; if(d._an) d._an.cancel(); d.style.visibility='visible';
   const out=`translateX(${sg*106}%) rotate(${sg*-9}deg)`;
@@ -290,7 +292,7 @@ function burst(){ if(RM) return; const [cx,cy]=SAUS.cut; const b=document.create
   b.innerHTML='<svg viewBox="0 0 120 120" width="120" height="120"><g stroke="#FFC531" stroke-width="8" stroke-linecap="round"><path d="M60 10v22"/><path d="M95 25 82 40"/><path d="M25 25l13 15"/><path d="M110 62H88"/><path d="M10 62h22"/></g></svg>';
   game.appendChild(b); const an=b.animate([{opacity:1,transform:'scale(.5)'},{opacity:0,transform:'scale(1.3)'}],{duration:380,easing:'ease-out'}); an.onfinish=()=>b.remove(); }
 function finish(){ G.state='done'; pz.hidden=true; DONE.add(G.speed.id); saveDone();
-  SND.win(); confetti(60); if(window.CHEF) CHEF('both',{delay:200});
+  SND.win(); confetti(60); if(window.CHEF) CHEF('RT',{long:true,delay:200});
   const idx=SPEEDS.indexOf(G.speed), nxt=SPEEDS[idx+1];
   card.className='card'; card.style.cssText='';
   card.innerHTML=`<h3>Bravo!<small>Все 8 кусочков — ${G.speed.name.toLowerCase()}</small></h3><div class="row"><button class="btn rep">Ещё раз</button>${nxt?`<button class="btn main fx">${nxt.name}!</button>`:`<button class="btn main nx">Дальше</button>`}</div>`;
