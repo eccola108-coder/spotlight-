@@ -289,8 +289,10 @@ function flySlice(n){ const [cx,cy]=SAUS.face; const s=document.createElement('d
   s.innerHTML='<svg viewBox="0 0 78 58" width="78" height="58"><ellipse cx="39" cy="29" rx="36" ry="26" fill="#EE9C9C" stroke="#5A2A20" stroke-width="4"/><ellipse cx="39" cy="29" rx="29" ry="20" fill="#E88787"/><circle cx="28" cy="22" r="4" fill="#FBE3E3"/><circle cx="48" cy="25" r="3.5" fill="#FBE3E3"/><circle cx="36" cy="38" r="3" fill="#FBE3E3"/><circle cx="52" cy="38" r="2.5" fill="#FBE3E3"/></svg>';
   game.appendChild(s); G.slices.push(s);
   /* slices lie in a row along the front of the board, the newest next to the knife */
-  const x1=505-n*44+(Math.random()-.5)*6, y1=790+(Math.random()-.5)*6, x0=cx-39, y0=cy-29, rot=(Math.random()-.5)*10;
-  s.style.zIndex=String(20-n);
+  /* slices land in a loose heap on the board in front of the knife, each a bit different */
+  const PILE=[[470,792],[430,800],[490,812],[400,786],[450,818],[372,806],[420,826],[505,796]];
+  const [px,py]=PILE[n%8], x1=px+(Math.random()-.5)*26, y1=py+(Math.random()-.5)*14, x0=cx-39, y0=cy-29, rot=(Math.random()-.5)*50;
+  s.style.zIndex=String(Math.round(y1));
   if(RM||!s.animate){ s.style.transform=`translate(${x1}px,${y1}px) rotate(${rot}deg) scaleY(.72)`; return; }
   s.animate([{transform:`translate(${x0}px,${y0}px) rotate(-12deg) scaleX(.28)`},{transform:`translate(${x0-10}px,${y0+18}px) rotate(-40deg) scaleX(.55)`,offset:.3},
    {transform:`translate(${x1}px,${y1-10}px) rotate(${rot}deg) scaleY(.6)`,offset:.82},{transform:`translate(${x1}px,${y1}px) rotate(${rot}deg) scaleY(.72)`}],{duration:460,easing:'cubic-bezier(.4,.1,.5,1)',fill:'forwards'}); }
