@@ -431,7 +431,7 @@ const slides=$$('.slide');
 function showFin(){ const ns=NOTES.slice().sort((a,b)=>a.n-b.n);
   $('ol',fin).innerHTML=ns.map(x=>`<li><i>${x.n}.</i><span>${x.html}</span></li>`).join('');
   $('.sn',fin).textContent=ns.filter(x=>x.clean).length; $('.st',fin).textContent=ns.length;
-  const mk=$('.minik',fin); mk.innerHTML=''; const cl=scene.cloneNode(true); cl.removeAttribute('id'); cl.className='sc'; cl.id='';
+  const mk=$('.minik',fin); mk.innerHTML=''; const cl=scene.cloneNode(true); cl.removeAttribute('id'); const nbc=cl.querySelector('#nb'); if(nbc) nbc.remove(); cl.className='sc'; cl.id='';
   cl.style.cssText='position:absolute;width:1560px;height:510px;border-radius:0;overflow:hidden;background:'+getComputedStyle(scene).background;
   $$('[id]',cl).forEach(e=>e.removeAttribute('id')); $$('.item',cl).forEach(e=>e.classList.remove('new','hop')); mk.appendChild(cl);
   setTimeout(()=>{ if(slides[cur]===fin){ confetti(70,800,420); SND.win(); } },350); }
