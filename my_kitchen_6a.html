@@ -11,6 +11,7 @@
  --accent:#E2483A; --accent-dk:#A8291E; --ok:#1E9E55; --bad:#D93C31;
  --wall:#F3F8F6; --tileln:#DCEBE6; --floor:#D9A46C; --floor-dk:#B37A44;
  --st:#24476B; --st-b:#DCE8F5; --nm:#0F7C74; --nm-b:#D2F1EC;
+ --pl:#4F5B66; --pl-b:#E6EAEE;
  --paper:#FFFDF6; --rule:#BFD3EA;
  --disp:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif; --hand:'Playpen Sans','Nunito',sans-serif;
  --shadow:0 16px 34px rgba(30,60,60,.14)}
@@ -118,6 +119,14 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .hint.show{opacity:1}
 .chips{position:absolute;left:30px;right:30px;display:flex;justify-content:center;gap:14px}
 .r1{top:206px}.r2{top:296px}
+.chips.pl{display:none}
+.panel.ph2 .chips:not(.pl){display:none}
+.panel.ph2 .chips.pl{display:flex;animation:pop .35s both}
+.chip.place{display:flex;align-items:center;gap:12px;padding:0 28px 0 16px}
+.chip.place img{height:56px;width:auto;max-width:76px;object-fit:contain}
+.slot[data-k="place"]{min-width:230px}
+.strip .dot{margin-left:-10px}
+.ftag{position:absolute;transform:translate(-50%,-50%);padding:2px 14px;border-radius:12px;background:rgba(255,255,255,.92);border:2px solid var(--pl);color:var(--pl);font:600 24px/1.25 var(--disp);pointer-events:none;white-space:nowrap;z-index:2}
 .chips .gapx{width:40px}
 .chip{height:80px;padding:0 26px;border-radius:40px;background:var(--cb);color:var(--cf);box-shadow:0 6px 0 var(--cf);font:600 42px/1 var(--disp);white-space:nowrap;position:relative;transition:opacity .2s}
 .chip:active{transform:translateY(4px);box-shadow:0 2px 0 var(--cf)}
@@ -259,7 +268,8 @@ const P=id=>PROD.find(p=>p.id===id);
 const STARTS=['We’ve got','There is','There are'], NUMS=['a','two','three'];
 const NUMN={a:1,two:2,three:3};
 const colC=c=>`--cb:${CONT[c].cb};--cf:${CONT[c].cf};`;
-const COLK={start:'--cb:var(--st-b);--cf:var(--st);',num:'--cb:var(--nm-b);--cf:var(--nm);'};
+const COLK={start:'--cb:var(--st-b);--cf:var(--st);',num:'--cb:var(--nm-b);--cf:var(--nm);',place:'--cb:var(--pl-b);--cf:var(--pl);'};
+const PLACES=[['in the fridge','fridge'],['on the shelf','shelf'],['in the cupboard','cupboard'],['on the table','table'],['in the kitchen','']];
 function contTxt(c,n,html){ if(n<2) return c; const pl=CONT[c].pl; let i=0; while(i<c.length&&c[i]===pl[i]) i++; return html?pl.slice(0,i)+'<u>'+pl.slice(i)+'</u>':pl; }
 
 /* pictures -> blob URLs once */
@@ -296,13 +306,14 @@ function confetti(n,x=800,y=560){ if(RM) return; const cs=ORDER.map(c=>CONT[c].c
 
 /* ---- the kitchen: furniture boxes (scene px) and the shelf lines items stand on (fractions of the box) ---- */
 const FUR={
- fridge:{x:30,y:28,w:540,place:'fridge',lines:[[.325,.13,.61,74],[.50,.13,.61,66],[.68,.13,.61,66],[.89,.16,.58,62],[.285,.665,.93,52],[.55,.665,.93,52],[.80,.665,.93,52]]},
- shelf:{x:620,y:20,w:430,place:'kitchen',lines:[[.43,.30,.76,66],[.83,.12,.88,80]]},
- table:{x:630,y:262,w:420,place:'kitchen',lines:[[.085,.05,.95,66],[.20,.07,.97,74]]},
- cupboard:{x:1080,y:190,w:450,place:'kitchen',lines:[[.47,.18,.82,84],[.835,.18,.82,80]]}};
+ fridge:{x:30,y:28,w:540,place:'in the fridge',tag:[.37,.955],lines:[[.325,.13,.61,74],[.50,.13,.61,66],[.68,.13,.61,66],[.89,.16,.58,62],[.285,.665,.93,52],[.55,.665,.93,52],[.80,.665,.93,52]]},
+ shelf:{x:620,y:20,w:430,place:'on the shelf',tag:[.5,.475],lines:[[.43,.30,.76,66],[.83,.12,.88,80]]},
+ table:{x:630,y:262,w:420,place:'on the table',tag:[.5,.37],lines:[[.085,.05,.95,66],[.20,.07,.97,74]]},
+ cupboard:{x:1080,y:190,w:450,place:'in the cupboard',tag:[.5,.05],lines:[[.47,.18,.82,84],[.835,.18,.82,80]]}};
 for(const f in FUR){ const F=FUR[f]; F.h=F.w/AR(f); F.lines=F.lines.map(([y,x0,x1,h])=>({y,x0,x1,h,used:0}));
   const d=document.createElement('div'); d.className='fur'; d.style.cssText=`left:${F.x}px;top:${F.y}px;width:${F.w}px;height:${F.h}px`;
-  d.innerHTML=pic(f,'fi')+`<div class="fz" data-f="${f}"></div>`; scene.appendChild(d); F.el=d; F.fz=$('.fz',d); }
+  d.innerHTML=pic(f,'fi')+`<div class="fz" data-f="${f}"></div>`; scene.appendChild(d); F.el=d; F.fz=$('.fz',d);
+  d.insertAdjacentHTML('beforeend',`<span class="ftag" style="left:${F.tag[0]*100}%;top:${F.tag[1]*100}%">${f}</span>`); }
 scene.insertAdjacentHTML('beforeend',`<button id="nb" aria-label="Тетрадь"><span class="t">My kitchen</span><span class="cnt">0</span><div class="ls"></div></button>`);
 const nb=$('#nb');
 const ITEMS=[];
@@ -326,7 +337,7 @@ function clearScene(){ ITEMS.slice().forEach(removeItem); for(const f in FUR) FU
 
 /* ---- notebook ---- */
 let NOTES=[];
-function noteHTML(s){ return `${s.start} ${s.num} <b style="${colC(s.cont)}">${contTxt(s.cont,NUMN[s.num])}</b> of ${s.prod} in the ${s.place}.`; }
+function noteHTML(s){ return `${s.start} ${s.num} <b style="${colC(s.cont)}">${contTxt(s.cont,NUMN[s.num])}</b> of ${s.prod} ${s.place}.`; }
 function drawNotes(){ const ns=NOTES.slice().sort((a,b)=>a.n-b.n);
   $('.cnt',nb).textContent=ns.length; $('.ls',nb).innerHTML=ns.slice(-3).map(x=>`<div>${x.n}. ${x.html}</div>`).join('');
   $('ol',ov).innerHTML=ns.map(x=>`<li><i>${x.n}.</i><span>${x.html}</span></li>`).join(''); }
@@ -385,26 +396,27 @@ function builder(cfg){
    <div class="top"></div><div class="strip"><div class="sw"></div></div><div class="hint"></div>
    <div class="chips r1">${STARTS.map(v=>`<button class="chip" data-k="start" data-v="${v}" style="${COLK.start}">${v}</button>`).join('')}<span class="gapx"></span>${NUMS.map(v=>`<button class="chip" data-k="num" data-v="${v}" style="${COLK.num}">${v}</button>`).join('')}</div>
    <div class="chips r2">${ORDER.map(c=>`<button class="chip" data-k="cont" data-v="${c}" style="${colC(c)}">${c}</button>`).join('')}</div>
+   ${[PLACES.slice(0,3),PLACES.slice(3)].map((row,ri)=>`<div class="chips pl r${ri+1}">${row.map(([v,ic])=>`<button class="chip place" data-k="place" data-v="${v}" style="${COLK.place}">${ic?pic(ic):''}<span>${v}</span></button>`).join('')}</div>`).join('')}
    ${cfg.free?`<div class="tray">${PROD.map(p=>`<button class="pc" data-p="${p.id}" aria-label="${p.w}">${pic(p.id)}</button>`).join('')}</div><div class="full-note" hidden>Тетрадь заполнена — молодец!</div>`:''}
   </div></section>`);
   const panel=$('.panel',sl), top=$('.top',sl), strip=$('.strip',sl), sw=$('.sw',sl), hint=$('.hint',sl), chips=$$('.chip',sl);
   const B={sl,cfg,solved:false,count:0,s:null};
-  function fresh(pid,f){ const p=P(pid); return {pid,f,prod:p.w,need:p.c,place:FUR[f].place,start:null,num:null,cont:null,miss:false,contMiss:0,item:null}; }
+  function fresh(pid,f){ const p=P(pid); return {pid,f,prod:p.w,need:p.c,where:FUR[f].place,start:null,num:null,cont:null,place:null,miss:false,contMiss:0,item:null}; }
   function n(){ return cfg.free?3+B.count:cfg.n; }
   function topBar(){
     if(!cfg.free) top.innerHTML=`<span class="pill"><b>Образец</b><em>${cfg.text}</em></span>`;
-    else if(panel.classList.contains('stA')) top.innerHTML=`<span class="pill">Что есть у тебя? Перетащи продукт в холодильник или на кухню</span>`;
+    else if(panel.classList.contains('stA')) top.innerHTML=`<span class="pill">Что есть у тебя? Перетащи продукт в холодильник, на полку, на стол или в шкаф</span>`;
     else { top.innerHTML=`<span class="pill">Собери предложение про ${B.s.prod}</span><button class="cancel">↺ Другой продукт</button>`; $('.cancel',top).addEventListener('click',cancel); } }
   function draw(){ const s=B.s, nn=NUMN[s.num]||1;
     const slot=k=>{ const v=s[k]; if(!v) return `<button class="slot" data-k="${k}"></button>`;
       const st=k==='cont'?colC(v):COLK[k]; return `<button class="slot full" data-k="${k}" style="${st}"><span>${k==='cont'?contTxt(v,nn):v}</span></button>`; };
-    sw.innerHTML=`<span class="nn">${n()}.</span>${slot('start')}${slot('num')}${slot('cont')}<span class="w">of</span><span class="w pw">${s.prod}</span><span class="w">in the ${s.place}.</span>`;
+    sw.innerHTML=`<span class="nn">${n()}.</span>${slot('start')}${slot('num')}${slot('cont')}<span class="w">of</span><span class="w pw">${s.prod}</span>${slot('place')}<span class="w dot">.</span>`;
     const firstEmpty=$('.slot:not(.full)',sw); if(firstEmpty) firstEmpty.classList.add('next');
     $$('.slot.full',sw).forEach(b=>b.addEventListener('click',()=>{ if(B.solved&&!cfg.free) return; SND.tap(); const k=b.dataset.k; s[k]=null; if(k==='num') setCount(s.item,1); sync(); }));
     let fs=52; strip.style.fontSize=fs+'px'; while(sw.offsetWidth>1530&&fs>34){ fs-=2; strip.style.fontSize=fs+'px'; } }
   function sync(){ const s=B.s, nn=NUMN[s.num]||1;
     chips.forEach(c=>{ const k=c.dataset.k, v=c.dataset.v; c.classList.toggle('used',s[k]===v); if(k==='cont') c.innerHTML=contTxt(v,nn,true); });
-    draw(); }
+    panel.classList.toggle('ph2',!!(s.start&&s.num&&s.cont)); draw(); }
   function say(t){ hint.textContent=t; hint.classList.add('show'); clearTimeout(hint._t); hint._t=setTimeout(()=>hint.classList.remove('show'),2200); }
   function wrong(chip,t){ B.s.miss=true; SND.wrong(); again(chip,'no'); setTimeout(()=>chip.classList.remove('no'),500); say(t); }
   function put(chip){
@@ -415,11 +427,12 @@ function builder(cfg){
       const st=k==='start'?v:s.start, nm=k==='num'?v:s.num;
       if(st==='There is'&&nm&&nm!=='a') return wrong(chip,'There is → a (один)');
       if(st==='There are'&&nm==='a') return wrong(chip,'There are → two, three (много)');
+      if(k==='place'&&v!==s.where&&!(v==='in the kitchen'&&s.f!=='fridge')){ if(s.item) again(s.item.el,'hop'); return wrong(chip,'Посмотри, где стоит продукт!'); }
     }
     s[k]=v; hint.classList.remove('show');
     if(k==='num'&&s.item){ setCount(s.item,NUMN[v]); SND.thud(); } else SND.drop();
     sync();
-    if(s.start&&s.num&&s.cont) success(); }
+    if(s.start&&s.num&&s.cont&&s.place) success(); }
   function success(){ const s=B.s; B.done=true; strip.classList.add('done'); $$('.slot,.w,.nn',sw).forEach((e,i)=>e.style.animationDelay=(i*.05)+'s');
     if(s.item) again(s.item.el,'hop'); SND.right(); confetti(40); if(window.CHEF) CHEF(null,{long:!s.miss});
     addNote(n(),s); panel.classList.add('done-row');
@@ -451,8 +464,8 @@ function builder(cfg){
   B.next=()=>cfg.free?B.count>=4:B.solved;
   return B;
 }
-const ex1=builder({n:1,pid:'oil',f:'shelf',target:{start:'We’ve got',num:'a',cont:'bottle'},text:'We’ve got a bottle of olive oil in the kitchen.'});
-const ex2=builder({n:2,pid:'milkC',f:'fridge',target:{start:'There are',num:'two',cont:'carton'},text:'There are two cartons of milk in the fridge.'});
+const ex1=builder({n:1,pid:'oil',f:'shelf',target:{start:'We’ve got',num:'a',cont:'bottle',place:'in the kitchen'},text:'We’ve got a bottle of olive oil in the kitchen.'});
+const ex2=builder({n:2,pid:'milkC',f:'fridge',target:{start:'There are',num:'two',cont:'carton',place:'in the fridge'},text:'There are two cartons of milk in the fridge.'});
 const own=builder({free:true});
 const BLD=[ex1,ex2,own];
 
