@@ -163,19 +163,16 @@ b.w-much{color:#ea580c}b.w-many{color:#2563eb}b.w-lot{color:#16a34a}
 .fun{position:absolute;right:60px;top:110px;padding:14px 26px;border-radius:22px;background:#fde047;color:#7c2d12;font:800 40px/1.1 'Baloo 2';box-shadow:0 8px 0 #ca8a04,0 18px 30px rgba(0,0,0,.25);display:none;transform:rotate(-4deg)}
 .fun.show{display:block}
 .s-task .toast{left:900px;width:660px;top:806px}
-.s-rule .toast{left:0;right:0;width:auto;top:600px}
 .rtitle{top:30px}
-.bin{position:absolute;top:150px;width:520px;min-height:330px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;transition:transform .2s,box-shadow .2s}
-.bin.hot{transform:scale(1.04);box-shadow:0 0 0 6px #fde047,var(--glass-s)}.bin.no{animation:shake .45s}
-.bin .bh{font:800 34px/1.2 'Baloo 2';text-align:center;color:var(--ink)}.bin .bh b{font-size:28px;color:var(--muted)}
-.bin .got{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:70px}
-.food{display:inline-flex;align-items:center;height:66px;padding:0 24px;border-radius:20px;background:#fff;color:#18203f;font:800 38px/1 'Baloo 2';box-shadow:0 6px 0 #c7cde3,0 12px 24px rgba(0,0,0,.18);touch-action:none;cursor:grab}
-.bin[data-k=cnt] .got .food{background:#dbeafe;box-shadow:0 5px 0 #2563eb}.bin[data-k=unc] .got .food{background:#ffedd5;box-shadow:0 5px 0 #ea580c}
-.spool{position:absolute;left:0;right:0;bottom:60px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:0 60px}
-.rulebox{display:none;align-items:center;gap:12px;font:800 28px/1.2 'Nunito';color:var(--ink)}
-.rulebox .chip{height:66px;font-size:38px;padding:0 22px;cursor:default}
-.sorted .rulebox{display:flex}
-.rulebox.mid{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;padding:16px 26px;white-space:nowrap}
+.rcard{position:absolute;top:150px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ink)}
+.rcard.r1{left:60px;width:520px}.rcard.r2{right:60px;width:880px}
+.rcard .kind{height:64px;font-size:30px;padding:0 24px}.kinds{display:flex;gap:14px}
+.rcard .arr{font:800 50px/1 'Baloo 2';color:var(--muted)}
+.rcard .chip{height:104px;font-size:60px;padding:0 44px;cursor:default}
+.rcard .ex{font:700 32px/1.4 'Baloo 2';text-align:center;margin-top:6px}
+.split{display:flex;gap:24px;width:100%}.split .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:24px;background:rgba(255,255,255,.55)}
+.split .nb{padding:10px 16px;border-radius:14px;color:#fff;font:800 28px/1 'Nunito'}.split .nb.cnt{background:#2563eb}.split .nb.unc{background:#ea580c}
+.split small{font:700 24px/1 'Nunito';color:var(--muted)}
 .flist.one .fi{font-size:30px}
 </style>
 </head>
@@ -192,14 +189,18 @@ b.w-much{color:#ea580c}b.w-many{color:#2563eb}b.w-lot{color:#16a34a}
     </div>
   </section>
   <section class="s-rule" data-scene="stage" data-cam="rule">
-    <div class="rtitle glass">Можно посчитать? <small>Перетащи слова в нужную корзину</small></div>
-    <div class="bin glass" data-k="cnt" style="left:40px"><div class="bh">🔢 можно посчитать<br><b>one, two, three…</b></div><div class="got"></div>
-      <div class="rulebox"><span class="chip w-many">many</span> в вопросах <b>?</b> и с <b>not</b></div></div>
-    <div class="bin glass" data-k="unc" style="right:40px"><div class="bh">🫙 нельзя посчитать<br><b>no -s!</b></div><div class="got"></div>
-      <div class="rulebox"><span class="chip w-much">much</span> в вопросах <b>?</b> и с <b>not</b></div></div>
-    <div class="rulebox mid glass"><span class="chip w-lot">a lot of</span> с любыми словами — в утверждениях ✓</div>
-    <div class="spool" data-prevent-swipe></div>
-    <div class="toast"><span></span></div>
+    <div class="rtitle glass">How much? How many?<small>Как выбрать слово — запомни!</small></div>
+    <div class="rcard r1 glass">
+      <span class="kind kp">✓ утверждение</span><div class="arr">↓</div><span class="chip w-lot">a lot of</span>
+      <div class="ex">There are <b class="w-lot">a lot of</b> apples.<br>There is <b class="w-lot">a lot of</b> milk.</div>
+    </div>
+    <div class="rcard r2 glass">
+      <div class="kinds"><span class="kind kq">? вопрос</span><span class="kind kn">✗ not</span></div><div class="arr">↓</div>
+      <div class="split">
+        <div class="col"><span class="nb cnt">🔢 можно посчитать</span><small>apples, books…</small><span class="chip w-many">many</span><div class="ex">Are there <b class="w-many">many</b> apples?</div></div>
+        <div class="col"><span class="nb unc">🫙 нельзя посчитать</span><small>milk, honey…</small><span class="chip w-much">much</span><div class="ex">There isn’t <b class="w-much">much</b> milk.</div></div>
+      </div>
+    </div>
   </section>
   <section class="s-final" data-scene="stage" data-cam="final">
     <div class="fin-card glass">

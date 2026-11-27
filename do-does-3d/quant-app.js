@@ -23,7 +23,6 @@ const D = [
 ];
 const FUN = ['🥔 Potato rain!', '📚 Oops… that’s a LOT of books!', '🍫 Chocolate avalanche!', '🍬 Sugar, sugar, sugar…', '🔎 Only three beans?!', '🧸 Who ate the honey?', '🍞 Scrape, scrape… empty!', '🌭 Sausage party!'];
 const WCOL = { 'a lot of': 'lot', much: 'much', many: 'many' };
-const SORT = [['potatoes', 'cnt'], ['honey', 'unc'], ['books', 'cnt'], ['sugar', 'unc'], ['sausages', 'cnt'], ['chocolate', 'unc'], ['beans', 'cnt'], ['jam', 'unc']];
 
 /* ---------------- sounds ---------------- */
 let AC = null, master = null;
@@ -75,20 +74,7 @@ const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.class
 function toast(sec, text) { const t = $('.toast', sec); $('span', t).textContent = text; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3000); }
 function glowNext() { const n = $('.reveal .controls .navigate-right'); n && n.classList.add('glow'); }
 
-/* ---------------- rule slide: sort the food — can you count it? ---------------- */
-const rule = $('.s-rule'), bins = $$('.bin', rule), pool = $('.spool', rule);
-function buildSort() { pool.innerHTML = SORT.map(([w, k]) => `<span class="food" data-k="${k}">${w}</span>`).join(''); $$('.bin .got', rule).forEach(b => b.innerHTML = ''); rule.classList.remove('sorted');
-  $$('.food', pool).forEach(f => f.addEventListener('pointerdown', e => { if (f.classList.contains('lifted')) return;
-    drag(e, f, bins, (over, gh, moved) => { const right = bins.find(b => b.dataset.k === f.dataset.k);
-      if (!moved) return sortInto(f, right, gh); if (!over) return flyHome(gh, f); if (over === right) return sortInto(f, right, gh);
-      SFX.wrong(); again(over, 'no'); flyHome(gh, f); toast(rule, f.dataset.k === 'cnt' ? `${f.textContent} — можно посчитать: one, two, three…` : `${f.textContent} — не посчитать (нельзя сказать «two ${f.textContent}s»)`); }); })); }
-function sortInto(f, bin, gh) { const n = document.createElement('span'); n.className = 'food'; n.textContent = f.textContent; n.style.visibility = 'hidden'; $('.got', bin).appendChild(n);
-  flyTo(gh, n, () => { gh.remove(); n.style.visibility = ''; f.remove(); SFX.drop(); gsap && gsap.from(n, { scale: 1.5, duration: .35, ease: 'back.out(3)' });
-    if (!$('.food', pool)) { rule.classList.add('sorted'); SFX.right(); gsap && gsap.from($$('.rulebox', rule), { y: 30, opacity: 0, stagger: .15, duration: .5 }); glowNext(); } }); }
-function autoSort() { const f = $('.food', pool); if (!f) return false; const r = f.getBoundingClientRect(), gh = f.cloneNode(true), sc = Reveal.getScale(); gh.id = 'ghost';
-  Object.assign(gh.style, { position: 'fixed', zIndex: 50, left: r.left + 'px', top: r.top + 'px', width: r.width / sc + 'px', height: r.height / sc + 'px', transform: `scale(${sc})`, transformOrigin: '0 0', margin: 0 }); document.body.appendChild(gh);
-  f.classList.add('lifted'); sortInto(f, bins.find(b => b.dataset.k === f.dataset.k), gh); return true; }
-buildSort();
+const rule = $('.s-rule');
 
 /* ---------------- task logic ---------------- */
 $$('.s-task').forEach(sec => { const i = +sec.dataset.i;
@@ -116,15 +102,14 @@ function enterFinal(sec) { $('.sn', sec).textContent = score();
 /* ---------------- reveal ---------------- */
 function onSlide(sec) { $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
   if (world) { world.show(sec.dataset.scene, sec.dataset.cam); let nx = sec.nextElementSibling; while (nx && nx.dataset.scene === sec.dataset.scene) nx = nx.nextElementSibling; if (nx && nx.dataset.scene && !world.cache[nx.dataset.scene]) world.prewarm([nx.dataset.scene]); }
+  if (sec === rule && gsap) gsap.fromTo($$('.rcard, .rcard .chip, .split .col', rule), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: .15, duration: .5, ease: 'back.out(1.6)', delay: .3 });
   if (sec.classList.contains('s-task')) enterTask(sec); if (sec.classList.contains('s-final')) enterFinal(sec); }
 Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale: 4, center: false, hash: false, controls: true, controlsTutorial: false, controlsLayout: 'bottom-right',
   progress: true, slideNumber: false, transition: 'fade', backgroundTransition: 'none', touch: true, navigationMode: 'linear', viewDistance: 3 }).then(() => {
   onSlide(Reveal.getCurrentSlide()); Reveal.on('slidechanged', e => onSlide(e.currentSlide));
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0); });
-Reveal.addKeyBinding({ keyCode: 39, key: '→', description: 'next' }, () => { if (Reveal.getCurrentSlide() === rule && autoSort()) return; Reveal.next(); });
-document.addEventListener('click', e => { if (e.target.closest('.navigate-right') && Reveal.getCurrentSlide() === rule && $('.food', pool)) { e.stopPropagation(); e.preventDefault(); autoSort(); } }, true);
 $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
-$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; }); buildSort(); Reveal.slide(1); });
+$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; }); Reveal.slide(1); });
 window.__deck = { Reveal, world, st, D };
 
 /* ---------------- Apple Pencil ink ---------------- */
