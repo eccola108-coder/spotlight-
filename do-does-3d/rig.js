@@ -464,6 +464,8 @@ export function renderPortraits(list, size = 256) {
       const k = new THREE.DirectionalLight('#fff2e0', 2.6); k.position.set(1.5, 2.5, 2.2); sc.add(k);
       const rim = new THREE.DirectionalLight(bg || '#9cc9ff', 2.2); rim.position.set(-2, 1.8, -1.5); sc.add(rim);
       const ch = createCharacter(cfg); sc.add(ch.root); ch.update(.016, 0); ch.state.yaw = .12; ch.update(.016, 0);
+      { ch.root.updateMatrixWorld(true); const h = ch.head.getWorldPosition(new THREE.Vector3()), k = cfg.scale || 1;   // frame the face whatever the character's size
+        cam.position.set(h.x + .35 * k, h.y + .15 * k, h.z + 1.95 * k); cam.lookAt(h.x, h.y - .01 * k, h.z); }
       r.setClearColor(0x000000, 0); r.render(sc, cam); out[key] = r.domElement.toDataURL('image/png');
     }
     r.dispose(); r.forceContextLoss?.();
