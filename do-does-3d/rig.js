@@ -189,7 +189,7 @@ export function createCharacter(cfg = {}) {
 
   /* hair */
   const shellFront = c.hairStyle === 'short' || c.hairStyle === 'curly' ? 1.28 : 1.05;
-  const shellLen = { short: .58, curly: .6, long: .74, ponytail: .64, buns: .66, bob: .7 }[c.hairStyle] || .62;
+  const shellLen = { short: .58, curly: .6, long: .74, curlylong: .74, ponytail: .64, buns: .66, bob: .7 }[c.hairStyle] || .62;
   const cap = M(new THREE.SphereGeometry(.288, n(44, 24), n(24, 12), 0, TAU, 0, Math.PI * .42), hairM, H, [0, .014, -.006]); cap.rotation.x = -.36;
   M(new THREE.SphereGeometry(.284, n(44, 24), n(28, 14), Math.PI / 2 + shellFront, TAU - 2 * shellFront, 0, Math.PI * shellLen), hairM, H, [0, .006, -.012], c.hairStyle === 'bob' ? [1.07, 1, 1.05] : null);
   const fr = c.girl ? 7 : 6;
@@ -206,10 +206,14 @@ export function createCharacter(cfg = {}) {
       const d = new THREE.Vector3(Math.cos(th) * rr, y, Math.sin(th) * rr); if (d.y < -.25 || (d.z > .35 && d.y < .55)) continue;
       M(SPH(.075 + .02 * ((i * 7) % 3) / 2, 14, 10), hairM, H, [d.x * .28, d.y * .28 + .02, d.z * .28 - .01]); }
   }
-  if (c.hairStyle === 'long' || c.hairStyle === 'bob') {
-    const len = c.hairStyle === 'long' ? .26 : .08;
+  if (c.hairStyle === 'long' || c.hairStyle === 'bob' || c.hairStyle === 'curlylong') {
+    const len = c.hairStyle === 'bob' ? .08 : .26;
     M(CAP(.2, len), hairM, H, [0, -.13 - len / 2, -.13], [1.25, 1, .52]);
     for (const x of [1, -1]) { const lk = bone('lock', H, [x * .235, -.03, .07]); M(CAP(.058, len + .04), hairM, lk, [0, -.1 - len / 2, 0], [1, 1, .8]); springs.push({ b: lk, k: 40, d: 5, v: 0, a: 0, axis: 'x' }); }
+  }
+  if (c.hairStyle === 'curlylong') {   // long curly hair: rows of curls over the back and sides
+    [.06, -.06, -.18, -.3, -.42].forEach((y, r) => { const R = .275 - r * .012, cut = 1.15 + r * .12, k = 9;
+      for (let i = 0; i < k; i++) { const ph = cut + (TAU - 2 * cut) * i / (k - 1) + (r % 2) * .12; M(SPH(.07 - r * .004, 14, 10), hairM, H, [Math.sin(ph) * R, y, Math.cos(ph) * R - .05]); } });
   }
   if (c.hairStyle === 'ponytail') {
     M(TOR(.035, .016), glossy(c.tie || '#ff4f8b'), H, [0, .14, -.265], null, [.6, 0, 0]);
@@ -347,7 +351,15 @@ export function createCharacter(cfg = {}) {
       tl.to(B.chest.rotation, { x: 0, duration: .2 }).to(B.head.rotation, { x: 0, duration: .2 }, '<').call(() => setExpr('happy')); },
     point(tl) { tl.to(...R('armR', { x: -1.45, z: -.15 }, .3)).to(...R('elbowR', { x: -.1 }, .3), '<').to({}, { duration: .9 }); backTo(tl); },
     jump(tl) { tl.to(rig.position, { y: .22, duration: .22, ease: 'power2.out' }).to(rig.position, { y: 0, duration: .22, ease: 'power2.in' }); },
-    chew(tl) { tl.call(() => api.say(1.2)).to({}, { duration: 1.2 }); }
+    chew(tl) { tl.call(() => api.say(1.2)).to({}, { duration: 1.2 }); },
+    dance(tl, o) { setExpr('big');
+      for (let i = 0; i < (o.beats || 4); i++) { const s = i % 2 ? 1 : -1;
+        tl.to(B.armL.rotation, { x: -.3, z: s > 0 ? 2.5 : .9, duration: .25, ease: 'sine.inOut' }).to(B.armR.rotation, { x: -.3, z: s > 0 ? -.9 : -2.5, duration: .25, ease: 'sine.inOut' }, '<')
+          .to(B.elbowL.rotation, { x: -.8, duration: .25 }, '<').to(B.elbowR.rotation, { x: -.8, duration: .25 }, '<')
+          .to(B.chest.rotation, { y: s * .35, z: s * .08, duration: .25 }, '<').to(B.head.rotation, { z: -s * .15, duration: .25 }, '<')
+          .to(B.thighL.rotation, { x: s > 0 ? -.35 : 0, duration: .25 }, '<').to(B.kneeL.rotation, { x: s > 0 ? .6 : 0, duration: .25 }, '<')
+          .to(rig.position, { y: .06, duration: .125, yoyo: true, repeat: 1, ease: 'sine.out' }, '<'); }
+      tl.to(B.chest.rotation, { y: 0, z: 0, duration: .25 }).to(B.head.rotation, { z: 0, duration: .25 }, '<').call(() => setExpr('happy')); backTo(tl, .35); }
   };
   let running = null;
   function act(name, o = {}) {
@@ -422,6 +434,15 @@ export function makeCamera() {
 export function makeSpoon() {
   const g = new THREE.Group(), m = glossy('#d1d5db', { metalness: 1, roughness: .2 });
   M(new THREE.CylinderGeometry(.006, .008, .14, 8), m, g, [0, 0, 0]); M(new THREE.SphereGeometry(.025, 16, 10), m, g, [0, .08, 0], [1, 1.3, .35]); return g;
+}
+export function makeScript() {
+  const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: '#fdfcf7', roughness: .9, side: THREE.DoubleSide });
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 180; const x = cv.getContext('2d'); x.fillStyle = '#fdfcf7'; x.fillRect(0, 0, 128, 180);
+  x.fillStyle = '#ef4444'; x.font = 'bold 16px sans-serif'; x.fillText('ROLE', 40, 22); x.fillStyle = '#64748b'; for (let i = 0; i < 12; i++) x.fillRect(14, 36 + i * 11, 70 + (i * 37) % 30, 4);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  M(new THREE.PlaneGeometry(.2, .28), new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: THREE.DoubleSide }), g, [0, 0, 0]);
+  M(new THREE.PlaneGeometry(.2, .28), pap, g, [.012, -.006, -.004], null, [0, 0, -.06]);
+  return g;
 }
 export function makeApple(r = .06) {
   const g = new THREE.Group();

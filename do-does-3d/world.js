@@ -95,7 +95,7 @@ export class World {
     cam.position.copy(v.pos).addScaledVector(side, this.ptrS.x * .18 + .05 * Math.sin(t * .23)).add(new THREE.Vector3(0, -this.ptrS.y * .1 + .03 * Math.sin(t * .31), 0));
     cam.lookAt(v.tgt);
     cam.fov = v.fov;
-    const a = cam.aspect, s = a > 1.15 ? v.shift : 0;
+    const a = cam.aspect, s = a > 1.15 ? v.shift + (this.shiftAdd || 0) : 0;
     cam.filmOffset = -s * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * a * cam.filmGauge * Math.min(a, 1);
     cam.updateProjectionMatrix();
     if (this.direct) { this.fc = (this.fc || 0) + 1; if (this.fc % 2 === 0) this.r.shadowMap.needsUpdate = true; this.r.render(this.cur.scene, cam); return; }

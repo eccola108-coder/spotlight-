@@ -47,3 +47,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Match the questions to the answers (ex. 9)
 `match.html` + `match-app.js` + `match-scenes.js` (bus stop, bedroom, homework, cinema, breakfast, stage). Offline file: `Match_Answers_3D_offline.html` — build with `node build-offline.mjs <node_modules> match.html match-app.js Match_Answers_3D_offline.html`.
+
+## Translate the situations: Masha (ex. 11)
+`story.html` + `story-app.js` + `story-scenes.js` (film studio, hiking camp, dance party + recast older sets). Offline: `Masha_Story_3D_offline.html` (`node build-offline.mjs <nm> story.html story-app.js Masha_Story_3D_offline.html`).
