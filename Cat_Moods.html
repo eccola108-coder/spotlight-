@@ -60,13 +60,13 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .wall .pc::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:8px;border-radius:4px;background:var(--c)}
 
 /* ---------- meet ---------- */
-.zone{position:absolute;top:130px;height:700px;border-radius:44px;padding:22px 25px}
+.zone{position:absolute;top:122px;height:756px;border-radius:44px;padding:22px 25px}
 .zone.g{left:50px;width:840px;background:var(--pos2);box-shadow:inset 0 0 0 4px #BDEBDF}
 .zone.b{left:920px;width:630px;background:var(--neg2);box-shadow:inset 0 0 0 4px #D5CEFF}
 .zh{height:84px;display:flex;align-items:center;justify-content:center;gap:40px;font:700 46px/1 var(--F)}
 .zh span{display:flex;align-items:center;gap:12px}.zh .fc{font-size:50px}
 .zone.g .zh{color:var(--pos)}.zone.b .zh{color:var(--neg)}
-.zg{display:grid;grid-template-columns:repeat(var(--n),180px);gap:24px 20px;justify-content:center;margin-top:12px}
+.zg{display:grid;grid-template-columns:repeat(var(--n),180px);gap:14px 20px;justify-content:center;margin-top:12px}
 .mc{width:180px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .2s var(--spring)}
 .mc:active{transform:scale(.94)}
 .mc .pic{width:180px;height:180px;border-radius:28px}
@@ -74,6 +74,8 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .mc.seen .lb{color:#fff;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.14);animation:pop .45s var(--spring)}
 .mc:not(.seen) .pic{animation:bob 2.2s ease-in-out infinite alternate}
 .mc.seen .pic img{animation:none}
+.mc .ru{width:200px;min-height:44px;margin-top:-2px;font:800 19px/1.15 var(--R);color:var(--ink);text-align:center;opacity:0;transition:opacity .3s}
+.mc.seen .ru,.fgrid .mc .ru{opacity:1}
 /* zoom */
 .zoom{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(42,36,64,.42);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .zoom.on{opacity:1;visibility:visible;transition:opacity .3s}
@@ -364,7 +366,7 @@ document.addEventListener('dragstart',e=>e.preventDefault());
 /* ---------- 2 · meet the cats ---------- */
 (()=>{const s=$('#s-meet'),zg=$('.zone.g',s),zb=$('.zone.b',s),zoom=$('#zoom'),seen=new Set();
  $('.zh',zg).innerHTML=`<span>${F(1,3)} love</span><span>${F(1,1)} like</span>`;$('.zh',zb).innerHTML=`<span>${F(0,1)} don’t like</span><span>${F(0,3)} hate</span>`;
- const card=d=>`<button class="mc" data-w="${d.w}" style="--c:${C(d)}"><span class="pic">${img(d)}</span><span class="lb" style="font-size:${fs(d.w,34,170)}px">?</span></button>`;
+ const card=d=>`<button class="mc" data-w="${d.w}" style="--c:${C(d)}"><span class="pic">${img(d)}</span><span class="lb" style="font-size:${fs(d.w,34,170)}px">?</span><span class="ru">${d.ru.replace(" (","<br>(")}</span></button>`;
  $('.zg',zg).innerHTML=W.filter(d=>d.g).map(card).join('');$('.zg',zb).innerHTML=W.filter(d=>!d.g).map(card).join('');
  $$('.mc',s).forEach((b,k)=>{b.style.setProperty('--k',k);$('.pic',b).style.animationDelay=`-${(k*.31).toFixed(2)}s`;
   b.onclick=()=>{const d=W.find(x=>x.w===b.dataset.w);open(d);if(!seen.has(d.w)){seen.add(d.w);b.classList.add('seen');$('.lb',b).textContent=d.w}}});
@@ -467,7 +469,7 @@ let QS=0,SS=0;
 
 /* ---------- 6 · final ---------- */
 (()=>{const s=$('#s-fin');
- $('#fgrid').innerHTML=W.map((d,k)=>`<div class="mc" data-w="${d.w}" style="--c:${C(d)};--k:${k}"><span class="pic">${img(d)}</span><span class="lb" style="font-size:${fs(d.w,30,170)}px">${d.w}</span></div>`).join('');
+ $('#fgrid').innerHTML=W.map((d,k)=>`<div class="mc" data-w="${d.w}" style="--c:${C(d)};--k:${k}"><span class="pic">${img(d)}</span><span class="lb" style="font-size:${fs(d.w,30,170)}px">${d.w}</span><span class="ru">${d.ru.replace(" (","<br>(")}</span></div>`).join('');
  $$('#fgrid .mc').forEach(m=>m.onclick=()=>SAY.word(m.dataset.w,m,false));
  hooks['s-fin']={enter(){$('#fst').innerHTML=`${STAR}${QS+SS}`;SND.win();setTimeout(confetti,300)}};
  $('#again').onclick=()=>{SND.tap();window.__quizReset();window.__memReset();window.__spellReset();QS=SS=0;go(1)}})();
