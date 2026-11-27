@@ -62,3 +62,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Shop stock (ex. 8)
 `stock.html` + `stock-app.js` + `stock-scenes.js` (funny saleswoman). Offline: `Shop_Stock_3D_offline.html`.
+
+## May I…? part 2 (workbook ex. 9)
+`may2.html` + `may2-app.js` + `may2-scenes.js` (classroom, home with snowy window/TV/cake, birthday party, icy lake with a penguin). Offline: `May_I_2_3D_offline.html`.
