@@ -65,3 +65,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## May I…? part 2 (workbook ex. 9)
 `may2.html` + `may2-app.js` + `may2-scenes.js` (classroom, home with snowy window/TV/cake, birthday party, icy lake with a penguin). Offline: `May_I_2_3D_offline.html`.
+
+## may / have to / can (Spotlight 4, ex. 10)
+`modal.html` + `modal-app.js` + `modal-scenes.js` (magic uniforms, snowy window, dishes tower, thunderstorm, salt). Offline: `May_HaveTo_Can_3D_offline.html`.

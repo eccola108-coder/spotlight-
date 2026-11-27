@@ -75,7 +75,7 @@ export const MAY2_SCENES = {
     teacher.lookAt(zoe.head); zoe.lookAt(teacher.head); anna.lookAt(teacher.head);
     let walk = 0;
     mergeStatic(sc);
-    return { scene: sc, exposure: .92, bloom: { strength: .35, radius: .5, threshold: 1.3 }, grade: { vig: .3, tint: '#fffaf2', sat: 1.12 },
+    return { scene: sc, kids: [zoe, anna], teacher, max, exposure: .92, bloom: { strength: .35, radius: .5, threshold: 1.3 }, grade: { vig: .3, tint: '#fffaf2', sat: 1.12 },
       cams: { task: { pos: V(2.2, 1.65, 3.4), tgt: V(1.05, 1.2, -2.0), fov: 42, shift: .17 }, cover: { pos: V(1.4, 1.7, 3.8), tgt: V(-.6, 1.3, -2.0), fov: 44, shift: .1 } },
       mode() { d.hinge.rotation.y = 0; max.root.position.set(1.6, 0, -4.4); max.root.rotation.y = 0; max.expr('happy'); walk = 0; teacher.lookAt(zoe.head); },
       update(dt, t) { [zoe, anna, teacher, max].forEach(k => k.update(dt, t)); max.rig.position.y = walk ? Math.abs(Math.sin(t * 9)) * .04 : 0; },

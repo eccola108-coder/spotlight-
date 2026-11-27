@@ -64,7 +64,7 @@ export const MAY_SCENES = {
     const mia = kid(sc, 'mia', [-6, 0, -1.6], Math.PI / 2); mia.root.visible = false;
     let mode = 'potatoes', steamK = .5;
     mergeStatic(sc);
-    return { scene: sc, exposure: .95, bloom: { strength: .4, radius: .55, threshold: 1.2 }, grade: { vig: .32, tint: '#fff6ea', sat: 1.12 },
+    return { scene: sc, tom, mum, exposure: .95, bloom: { strength: .4, radius: .55, threshold: 1.2 }, grade: { vig: .32, tint: '#fff6ea', sat: 1.12 },
       cams: { task: { pos: V(1.9, 1.75, 3.6), tgt: V(.35, 1.05, -1.3), fov: 40, shift: .17 }, cover: { pos: V(1.6, 1.8, 4.2), tgt: V(-.2, 1.2, -1.3), fov: 42, shift: .12 } },
       mode(m) { mode = m === 'task' || m === 'cover' ? mode : m; dish.visible = mode === 'potatoes' || mode === 'friend'; pie.visible = mode === 'pie';
         pots.forEach((p, i) => { p.visible = true; if (p.userData.home) p.position.copy(p.userData.home); }); steamK = .5;
