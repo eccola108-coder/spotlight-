@@ -18,7 +18,7 @@ document.body.innerHTML = document.body.innerHTML.replaceAll('%STAR%', STAR);
 const S = [
   { p: 'a', n: 1, sc: 'studio', ru: 'Маше двенадцать лет.', t: 'Masha|is|twelve|years old.', x: 'has', h: 'Возраст: Masha is twelve, а не has' },
   { p: 'a', n: 1, sc: 'studio', ru: 'Она красивая стройная девочка с длинными вьющимися тёмными волосами.', t: 'She is|a beautiful|slim girl|with|long curly|dark hair.', x: 'dark hairs.', h: 'hair (волосы на голове) — без -s' },
-  { p: 'a', n: 1, sc: 'studio', ru: 'Маша учится в школе, в шестом классе, и работает.', t: 'Masha|goes to school.|She is|in the sixth form|and|she works.', x: 'she work.', h: 'she → works (с -s)' },
+  { p: 'a', n: 1, sc: 'studio', ru: 'Маша учится в школе, в шестом классе, и работает.', t: 'Masha|is|in year six|at school|and|she works.', x: 'she work.', h: 'she → works (с -s)' },
   { p: 'a', n: 1, sc: 'studio', ru: 'Маша — маленькая актриса.', t: 'Masha|is|a little|actress.', x: 'are', h: 'Masha → is' },
   { p: 'a', n: 1, sc: 'studio', ru: 'Вы можете её увидеть в программе «Ералаш» и в фильме «Если завтра в поход».', t: 'You can|see her|in the programme|“Yeralash”|and in the film|“If Tomorrow We Go Hiking”.', x: 'see she', h: 'её → her' },
   { p: 'a', n: 1, sc: 'studio', ru: 'Это очень интересный фильм.', t: 'It is|a very|interesting|film.', x: 'an very', h: 'very начинается с согласной → a very' },
