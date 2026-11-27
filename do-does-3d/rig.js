@@ -172,12 +172,12 @@ export function createCharacter(cfg = {}) {
     const lash = M(LASH_GEO, lashM, lid, [0, 0, 0], null, [Math.PI / 2, 0, 0]); lash.castShadow = false; lash.userData.keep = true;
     if (c.girl) { M(CAP(.007, .03), pupilM, lid, [x * .055, .006, .02], null, [0, 0, x * .9]); M(CAP(.006, .022), pupilM, lid, [x * .036, .02, .038], null, [0, 0, x * .5]); }
     eyes.push(P); lids.push(lid);
-    const br = M(CAP(.012, .065), hairMat(new THREE.Color(c.hair).multiplyScalar(.8).getHex()), H, [x * .1, .128, .232], null, [0, x * .2, Math.PI / 2 + x * .1]);
+    const br = M(CAP(.012, .065), hairMat(new THREE.Color(c.hair).multiplyScalar(.8).getHex()), H, [x * .1, .128, .218], null, [0, x * .2, Math.PI / 2 + x * .1]);
     br.userData.keep = true; brows.push(br);
   }
   const blushM = new THREE.MeshBasicMaterial({ color: '#ff7f9a', transparent: true, opacity: .28, depthWrite: false });
-  for (const x of [1, -1]) { const b = M(new THREE.CircleGeometry(.045, 24), blushM, H, [x * .168, -.065, .205], null, [0, x * .6, 0]); b.castShadow = false; }
-  const mouth = bone('mouth', H, [0, -.112, .236]); mouth.rotation.x = -.28;
+  for (const x of [1, -1]) { const b = M(new THREE.CircleGeometry(.045, 24), blushM, H, [x * .168, -.065, .193], null, [0, x * .7, 0]); b.castShadow = false; }
+  const mouth = bone('mouth', H, [0, -.112, .222]); mouth.rotation.x = -.42;
   const lip = PhysMat({ color: '#8a3a3a', roughness: .5 });
   const smile = M(TOR(.048, .011, Math.PI), lip, mouth, [0, .014, 0], null, [0, 0, Math.PI]); smile.userData.keep = true;
   const open = bone('open', mouth, [0, 0, 0]);
