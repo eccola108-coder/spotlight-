@@ -37,7 +37,7 @@ const S = [
   { p: 'b', sc: 'bus', sp: 'B', ru: '— Думаю, да. А что?', t: 'I think so.|Why?', x: 'I think yes.', h: '«Думаю, да» → I think so' },
   { p: 'b', sc: 'cinema', sp: 'A', ru: '— Пойдём в кино. В кинотеатре «Россия» новая комедия.', t: 'Let’s go|to the cinema.|There is|a new comedy|at the “Rossiya” cinema.', x: 'There are', h: 'a new comedy — одна → There is' },
   { p: 'b', sc: 'cinema', sp: 'B', ru: '— Замечательно. Я очень люблю комедии, особенно комедии ситуаций.', t: 'Great!|I like|comedies|very much,|especially|sitcoms.', x: 'I likes', h: 'I → like (без -s)' },
-  { p: 'b', sc: 'bus', sp: 'A', ru: '— Тогда встретимся в 4.30 у автобусной остановки.', t: 'Then|let’s meet|at half past four|at the bus stop.', x: 'let’s meeting', h: 'let’s + глагол без -ing' },
+  { p: 'b', sc: 'bus', sp: 'A', ru: '— Тогда встретимся в 4.30 у автобусной остановки.', t: 'Let’s meet|at half past four|at the bus stop|then.', x: 'Let’s meeting', h: 'let’s + глагол без -ing' },
   { p: 'b', sc: 'bus', sp: 'B', ru: '— Хорошо, до встречи.', t: 'OK,|see you!', x: 'look you!', h: '«до встречи» → see you' }
 ];
 S.forEach(s => { s.tiles = s.t.split('|'); });
