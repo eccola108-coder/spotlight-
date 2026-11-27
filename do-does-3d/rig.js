@@ -45,8 +45,8 @@ export function clothMat(hex, map = null, rough = .78) {
 }
 export function hairMat(hex) {
   const c = new THREE.Color(hex);
-  return PhysMat({ color: c, roughness: .38, sheen: 1, sheenRoughness: .28,
-    sheenColor: c.clone().offsetHSL(.02, .05, .28), clearcoat: .45, clearcoatRoughness: .3 });
+  return PhysMat({ color: c, roughness: .38, sheen: c.getHSL({}).l < .15 ? .55 : 1, sheenRoughness: .28,
+    sheenColor: c.clone().offsetHSL(.02, .05, c.getHSL({}).l < .15 ? .07 : .2), clearcoat: .45, clearcoatRoughness: .3 });
 }
 const glossy = (hex, o = {}) => PhysMat(Object.assign({ color: hex, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 }, o));
 
