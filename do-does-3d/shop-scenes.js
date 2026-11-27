@@ -28,7 +28,7 @@ function lumpy(r, seed) { const g = new THREE.SphereGeometry(r, 18, 14), p = g.a
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .09 * Math.sin(v.x * 60 + seed) * Math.cos(v.y * 50 + seed * 2) + .06 * Math.sin(v.z * 80 + seed * 3); v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); return g; }
 const POTATO_T = tex(256, 256, (x) => { x.fillStyle = '#c9a063'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${90 + srand() * 40},${60 + srand() * 30},30,${.25 + srand() * .4})`; x.beginPath(); x.arc(srand() * 256, srand() * 256, 1 + srand() * 3, 0, 7); x.fill(); } });
-const MAKE = {
+export const MAKE = {
   biscuits() { const g = new THREE.Group();
     const t = tex(512, 256, (x) => { x.fillStyle = '#f472b6'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#fbcfe8'; x.fillRect(0, 170, 512, 86); x.fillStyle = '#fde047'; x.save(); x.translate(256, 128); x.rotate(-.3); x.fillRect(-300, -12, 600, 24); x.restore();
       for (let i = 0; i < 3; i++) { x.fillStyle = '#c2803c'; x.beginPath(); x.arc(110 + i * 70, 200, 34, 0, 7); x.fill(); x.fillStyle = '#8a5524'; for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(100 + i * 70 + (k % 3) * 10, 190 + (k / 3 | 0) * 18, 3, 0, 7); x.fill(); } }
@@ -149,7 +149,7 @@ export const SHOP_SCENES = {
     const counterSpot = k => V(1.75 + ((k % 3) - 1) * .22, 1.065, -1.05 + Math.floor(k / 3) * .3 + .15);
     function resetItems(keep = []) { items.forEach((it, i) => { G() && G().killTweensOf(it.g.position); if (keep.includes(i)) { it.g.position.copy(counterSpot(keep.indexOf(i))); } else it.g.position.copy(it.home); it.g.rotation.copy(it.homeRot); }); }
     mergeStatic(sc);
-    return { scene: sc, exposure: .9, bloom: { strength: .35, radius: .5, threshold: 1.3 }, grade: { vig: .3, tint: '#fffaf0', sat: 1.12 }, cams,
+    return { scene: sc, exposure: .9, bloom: { strength: .35, radius: .5, threshold: 1.3 }, grade: { vig: .3, tint: '#fffaf0', sat: 1.12 }, cams, keeper, max,
       items, showPrice,
       mode(m) { if (m === 'final') { resetItems([0, 1, 2, 3, 4, 5, 6, 7]); keeper.act('wave'); max.act('cheer'); } else if (!/^item/.test(m)) resetItems(onCounter.slice());
         selected = /^item(\d)/.test(m) ? +m.slice(4) : -1; drawer.position.z = .02; },

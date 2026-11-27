@@ -26,5 +26,6 @@ export const CAST = {
   masha: () => ({ name: 'masha', girl: true, skin: '#f4cfb4', hair: '#120906', hairStyle: 'curlylong', eyes: '#3f6d3a', top: '#ec4899', outfit: 'dress', shoes: '#fbbf24', scale: 1.04 }),
   mum:  () => ({ name: 'mum', girl: true, skin: '#f1c9a8', hair: '#7a3b1e', hairStyle: 'bob', eyes: '#2f6db5', top: '#0ea5e9', outfit: 'dress', shoes: '#7c3aed', scale: 1.32 }),
   shopkeeper: () => ({ name: 'shopkeeper', skin: '#e8b48f', hair: '#2a1a12', hairStyle: 'short', eyes: '#3b2416', top: '#16a34a', outfit: 'tee', bottom: '#334155', shoes: '#1f2937', scale: 1.32, acc: ['glasses'] }),
+  saleswoman: () => ({ name: 'saleswoman', girl: true, skin: '#f6c9a3', hair: '#f43f5e', hairStyle: 'buns', eyes: '#16a34a', top: '#facc15', outfit: 'dress', shoes: '#7c3aed', tie: '#22d3ee', scale: 1.3, acc: ['glasses'] }),
   ema:  () => ({ name: 'ema', girl: true, skin: '#f1c6a1', hair: '#6b3a1f', hairStyle: 'ponytail', eyes: '#5b3a1e', top: '#ffffff', bottom: '#0f766e', outfit: 'dress', shoes: '#ffffff', acc: ['headband'], bandColor: '#14b8a6', tie: '#14b8a6' })
 };
