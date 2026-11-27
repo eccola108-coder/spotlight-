@@ -26,7 +26,7 @@ const S = [
   { p: 'a', n: 1, sc: 'camp', ru: 'Она умеет ставить палатку и разводить костёр.', t: 'She can|put up|a tent|and|build a fire.', x: 'She cans', h: 'can — всегда без -s: she can' },
   { p: 'a', n: 2, sc: 'breakfast', ru: 'Каждый день Маша встаёт рано, в семь часов утра, и завтракает.', t: 'Every day|Masha gets up|early,|at seven o’clock|in the morning,|and has breakfast.', x: 'Masha get up', h: 'Masha → gets up (с -s)' },
   { p: 'a', n: 2, sc: 'bus', ru: 'Затем она одевается и идёт в школу.', t: 'Then|she gets dressed|and|goes to school.', x: 'go to school.', h: 'she → goes (с -es)' },
-  { p: 'a', n: 2, sc: 'homework', ru: 'После школы она делает уроки, иногда помогает родителям по дому.', t: 'After school|she does|her homework|and sometimes|helps her parents|about the house.', x: 'she do', h: 'she → does' },
+  { p: 'a', n: 2, sc: 'homework', ru: 'После школы она делает уроки, иногда помогает родителям по дому.', t: 'After school|she does|her homework|and sometimes|helps her parents|around the house.', x: 'she do', h: 'she → does' },
   { p: 'a', n: 2, sc: 'dance', ru: 'Её увлечение — танцы.', t: 'Her hobby|is|dancing.', x: 'His hobby', h: 'её → her (его → his)' },
   { p: 'a', n: 2, sc: 'dance', ru: 'Она часто приглашает к себе своих друзей.', t: 'She often|invites|her friends|to her place.', x: 'invite', h: 'she → invites (с -s)' },
   { p: 'a', n: 2, sc: 'dance', ru: 'Они приходят потанцевать, посмотреть телевизор или видео, послушать современную музыку.', t: 'They come|to dance,|watch TV|or videos|and listen to|modern music.', x: 'They comes', h: 'they → come (без -s)' },
