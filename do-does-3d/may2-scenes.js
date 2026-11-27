@@ -227,24 +227,24 @@ export const MAY2_SCENES = {
     for (let i = 0; i < 30; i++) { const x = -30 + i * 2.1 + srand(), z = -24 - srand() * 5; const g = group(sc, [x, 0, z]); const s = 1 + srand() * 1.5; g.scale.setScalar(s);
       add(g, new THREE.CylinderGeometry(.12, .16, .8, 6), std('#4a3020'), [0, .4, 0]); for (let k = 0; k < 3; k++) { add(g, new THREE.ConeGeometry(1 - k * .25, 1.2, 8), std('#2f5d3a', { roughness: .9 }), [0, 1.1 + k * .6, 0]); add(g, new THREE.ConeGeometry(.5 - k * .12, .4, 8), snowM, [0, 1.5 + k * .6, 0]); } }
     const floes = []; for (let i = 0; i < 7; i++) { const f = add(sc, new THREE.CylinderGeometry(.6 + srand() * .6, .65 + srand() * .6, .12, 7), phy('#f1f5f9', { roughness: .3, clearcoat: .8 }), [-3.4 + i * 1.3 + srand() * .5, -.06, -2.8 - srand() * 6], [0, srand() * 3, 0], [1, 1, .6 + srand() * .5]); f.userData.keep = true; f.userData.o = srand() * 6; floes.push(f); }
-    const pfloe = floes[3]; pfloe.position.set(1.3, -.06, -3.6); pfloe.scale.set(1.1, 1, .9);
-    const peng = penguin(); peng.position.set(1.3, .0, -3.6); peng.scale.setScalar(1.5); peng.rotation.y = .4; sc.add(peng); peng.traverse(o => o.isMesh && (o.userData.keep = true));
+    const pfloe = floes[3]; pfloe.position.set(1.75, -.06, -4.2); pfloe.scale.set(1.1, 1, .9);
+    const peng = penguin(); peng.position.set(1.75, .0, -4.2); peng.scale.setScalar(1.5); peng.rotation.y = .4; sc.add(peng); peng.traverse(o => o.isMesh && (o.userData.keep = true));
     // pier + sign
     const wood = std('#8b5a2b', { roughness: .8 }); for (let i = 0; i < 8; i++) box(sc, .9, .05, .22, wood, [-1.8, .1, -1.0 - i * .26], [0, 0, 0], .01); for (const z of [-1.1, -2.9]) for (const s of [-1, 1]) add(sc, new THREE.CylinderGeometry(.05, .05, .6, 8), wood, [-1.8 + s * .4, -.15, z]);
-    const sign = group(sc, [2.8, 0, -1.5], [0, -.5, 0]); add(sign, new THREE.CylinderGeometry(.04, .04, 1.4, 8), wood, [0, .7, 0]);
+    const sign = group(sc, [3.7, 0, -2.4], [0, -.5, 0]); add(sign, new THREE.CylinderGeometry(.04, .04, 1.4, 8), wood, [0, .7, 0]);
     box(sign, .8, .45, .04, std('#ffffff', { map: textTex(['WATER', '+8°C  brrr!'], { w: 512, h: 288, bg: '#e0f2fe', ink: '#1d4ed8', font: 'bold 70px sans-serif', frame: '#1d4ed8' }) }), [0, 1.35, 0], [0, 0, 0], .01);
     const th = group(sign, [.5, 1.2, .03]); add(th, new THREE.CylinderGeometry(.02, .02, .4, 10), phy('#ffffff', { transparent: true, opacity: .6 }), [0, .1, 0]); add(th, new THREE.SphereGeometry(.04, 12, 10), emis('#3b82f6', 1.2), [0, -.12, 0]); add(th, new THREE.CylinderGeometry(.012, .012, .1, 8), emis('#3b82f6', 1.2), [0, -.05, 0]);
     const snowU = snow(sc, [-6, 6, 0, 4, -9, .8], LOW ? 160 : 320, .035);
     // people
-    const max = kid(sc, 'max', [.3, 0, -.5], .45), mum = kid(sc, 'mum', [2.3, 0, .1], -.9);
+    const max = kid(sc, 'max', [.9, 0, -.6], .45), mum = kid(sc, 'mum', [2.75, 0, -.9], -.95);
     const ring = add(max.bones.hips, new THREE.TorusGeometry(.2, .06, 12, 28), std('#ffffff', { map: tex(256, 16, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ef4444' : '#ffffff'; x.fillRect(i * 32, 0, 32, 16); } }), roughness: .4 }), [0, .02, 0], [Math.PI / 2, 0, 0], null, false);
     const scarf = add(mum.bones.neck, new THREE.TorusGeometry(.09, .035, 10, 20), std('#dc2626', { roughness: .8 }), [0, 0, 0], [Math.PI / 2, 0, 0], null, false);
     max.lookAt(mum.head); mum.lookAt(max.head);
     let shiver = 0, pState = 0, wave = 0;
     mergeStatic(sc);
     return { scene: sc, exposure: .6, bloom: { strength: .25, radius: .5, threshold: 2.5 }, grade: { vig: .32, tint: '#f3f8ff', sat: 1.12 },
-      cams: { task: { pos: V(1.8, 1.55, 3.4), tgt: V(.1, .9, -1.8), fov: 42, shift: .17 } },
-      mode() { max.root.position.set(.3, 0, -.5); max.root.rotation.y = .45; max.setPose('rest'); max.expr('happy'); shiver = 0; pState = 0; wave = 0; peng.position.set(1.3, .0, -3.6); peng.rotation.set(0, -.2, 0); max.lookAt(mum.head); },
+      cams: { task: { pos: V(2.3, 1.7, 4.4), tgt: V(.95, 1.0, -1.8), fov: 44, shift: .17 } },
+      mode() { max.root.position.set(.9, 0, -.6); max.root.rotation.y = .45; max.setPose('rest'); max.expr('happy'); shiver = 0; pState = 0; wave = 0; peng.position.set(1.75, .0, -4.2); peng.rotation.set(0, -.2, 0); max.lookAt(mum.head); },
       update(dt, t) { max.update(dt, t); mum.update(dt, t); snowU(dt, t);
         floes.forEach(f => { f.position.y = -.06 + Math.sin(t * 1.2 + f.userData.o) * .015; f.rotation.z = Math.sin(t + f.userData.o) * .02; });
         if (pState === 0) { peng.position.y = pfloe.position.y + .06; peng.rotation.z = Math.sin(t * 4) * .08; }
@@ -252,11 +252,11 @@ export const MAY2_SCENES = {
         if (shiver > 0) { shiver -= dt; max.rig.position.x = Math.sin(t * 70) * .015; } else max.rig.position.x = 0; },
       talk(w, s) { (w === 'A' ? max : mum).say(s); },
       react() { const g = G(); if (!g) return; mum.act('refuse');
-        g.timeline({ delay: 1.2 }).call(() => { max.lookAt(V(.2, 0, -1.6)); }).to(max.root.position, { z: -.95, duration: .5 })
+        g.timeline({ delay: 1.2 }).call(() => { max.lookAt(V(.8, 0, -1.8)); }).to(max.root.position, { z: -1.0, duration: .5 })
           .call(() => max.setPose({ thighR: [-.7, 0, -.02], kneeR: [.3, 0, 0], armL: [0, 0, .6], armR: [0, 0, -.6] }, .35)).to({}, { duration: .6 })
-          .call(() => { max.expr('surprised'); max.setPose('rest', .15); max.act('jump'); }).to(max.root.position, { z: -.3, duration: .4, ease: 'power2.out' })
+          .call(() => { max.expr('surprised'); max.setPose('rest', .15); max.act('jump'); }).to(max.root.position, { z: -.4, duration: .4, ease: 'power2.out' })
           .call(() => { shiver = 2.4; max.setPose({ armL: [-1.1, 0, .9], elbowL: [-1.9, 0, 0], armR: [-1.1, 0, -.9], elbowR: [-1.9, 0, 0] }, .3); })
-          .to(peng.rotation, { x: .9, duration: .3 }).call(() => { pState = 1; }).to(peng.position, { z: -2.9, y: -.45, duration: .6, ease: 'power2.in' })
+          .to(peng.rotation, { x: .9, duration: .3 }).call(() => { pState = 1; }).to(peng.position, { z: -3.5, y: -.45, duration: .6, ease: 'power2.in' })
           .to({}, { duration: .9 }).set(peng.rotation, { x: 0 }).to(peng.position, { y: -.18, duration: .4, ease: 'back.out(2)' }).call(() => { wave = 2.2; max.lookAt(peng); mum.act('laugh'); })
           .to({}, { duration: 2 }).call(() => { max.setPose('rest', .4); max.expr('happy'); max.act('laugh'); }); },
       wrong() { max.act('think'); }
