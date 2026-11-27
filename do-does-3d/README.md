@@ -56,3 +56,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Corner shop (6a)
 `shop.html` + `shop-app.js` + `shop-scenes.js`. Offline: `Corner_Shop_3D_offline.html`.
+
+## much / many / a lot of
+`quant.html` + `quant-app.js` + `quant-scenes.js`. Offline: `Much_Many_3D_offline.html`.
