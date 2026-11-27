@@ -44,3 +44,6 @@ Opens straight from disk in Safari, Files, or HTML-viewer apps, with no internet
 adaptive resolution, half-res bloom, smaller shadow maps, no glass blur. Static meshes are merged per material,
 and each kid is **rigidly skinned** — all parts of one material become one `SkinnedMesh` bound to the rig's bones
 (stage scene: 709 → 237 meshes). Force a mode with `?low` or `?high` in the URL.
+
+## Match the questions to the answers (ex. 9)
+`match.html` + `match-app.js` + `match-scenes.js` (bus stop, bedroom, homework, cinema, breakfast, stage). Offline file: `Match_Answers_3D_offline.html` — build with `node build-offline.mjs <node_modules> match.html match-app.js Match_Answers_3D_offline.html`.

@@ -334,7 +334,7 @@ wake(world) {
   const ns = group(sc, [2.95, 0, -2.55]); box(ns, .55, .55, .45, wood, [0, .275, 0], [0, 0, 0], .04); box(ns, .45, .14, .02, std('#a87554'), [0, .38, .23]);
   const alarm = group(ns, [-.08, .64, .02], [0, .35, 0]);
   add(alarm, new THREE.CylinderGeometry(.09, .09, .06, 32), phy('#ef4444', { roughness: .25, clearcoat: 1 }), [0, 0, 0], [Math.PI / 2, 0, 0]);
-  add(alarm, new THREE.CircleGeometry(.075, 32), new THREE.MeshStandardMaterial({ map: clockTex(6, 30), emissive: '#ffffff', emissiveMap: clockTex(6, 30), emissiveIntensity: .25 }), [0, 0, .032], [0, 0, 0], null, false);
+  add(alarm, new THREE.CircleGeometry(.075, 32), new THREE.MeshStandardMaterial({ map: clockTex(7, 0), emissive: '#ffffff', emissiveMap: clockTex(7, 0), emissiveIntensity: .25 }), [0, 0, .032], [0, 0, 0], null, false);
   for (const s of [-1, 1]) { add(alarm, new THREE.SphereGeometry(.035, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), phy('#fbbf24', { metalness: .8, roughness: .2 }), [s * .06, .085, 0], [0, 0, s * .5]); add(alarm, new THREE.CylinderGeometry(.008, .008, .05), std('#334155'), [s * .05, -.09, 0], [0, 0, s * .3]); }
   const lmp = lamp(ns, [.14, .55, -.05], '#ffe7b0', 1.2);
   // desk, shelf, posters, rug, plant, slippers, globe
@@ -357,7 +357,7 @@ wake(world) {
       const ring = this.ring !== false; alarm.rotation.z = ring ? Math.sin(t * 60) * .12 : 0; alarm.position.y = .64 + (ring ? Math.abs(Math.sin(t * 30)) * .01 : 0);
       sunDisc.position.y = .9 + Math.min(t * .02, .6); },
     enter() { this.ring = true; },
-    talk(w, s) {},
+    talk(w, s) { if (w === 'B') tom.say(s); },
     react() { this.ring = false; tom.state.squint = 0; tom.act('stretch', { then: () => { tom.expr('big'); tom.act('wave'); setTimeout(() => tom.expr('happy'), 1400); } });
       G() && G().to(sunL, { intensity: 10, duration: 2 }); },
     wrong() { tom.act('think'); }
@@ -734,3 +734,7 @@ stage(world) {
   };
 }
 };
+
+/* shared building blocks, reused by other decks (match-scenes.js) */
+export const H = { V, G, rand, srand: () => srand(), setSeed: v => { SEED = v; }, tex, shade, woodTex, tileTex, wallTex, stoneTex, grassTex, GLOW, clockTex, skyBackdrop, posterTex, textTex,
+  std, phy, emis, add, RB, box, group, shaft, aim, dust, sunLight, addSky, kid, windowFrame, curtain, roomShell, backdrop, bookshelf, plant, lamp, wallClock };
