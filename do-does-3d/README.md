@@ -53,3 +53,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## May I…? (6b ex. 1)
 `may.html` + `may-app.js` + `may-scenes.js` (dining room, hallway, living room; new character: mum). Offline: `May_I_3D_offline.html`.
+
+## Corner shop (6a)
+`shop.html` + `shop-app.js` + `shop-scenes.js`. Offline: `Corner_Shop_3D_offline.html`.
