@@ -22,28 +22,69 @@ function priceTag(text) { const g = new THREE.Group();
   add(g, new THREE.PlaneGeometry(.17, .085), new THREE.MeshStandardMaterial({ map: textTex([text], { w: 256, h: 128, bg: '#fffef5', ink: '#111827', font: 'bold 72px sans-serif', frame: '#111827' }), roughness: .8, side: THREE.DoubleSide }), [0, 0, 0], [0, 0, 0], null, false);
   return g; }
 
-/* the eight products (each ~25–35 cm, origin at the bottom centre) */
+/* the eight products (origin at the bottom centre, ~25–30 cm) — modelled after the book pictures */
+const L2 = (pts) => pts.map(p => new THREE.Vector2(p[0], p[1]));
+function lumpy(r, seed) { const g = new THREE.SphereGeometry(r, 18, 14), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .09 * Math.sin(v.x * 60 + seed) * Math.cos(v.y * 50 + seed * 2) + .06 * Math.sin(v.z * 80 + seed * 3); v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g; }
+const POTATO_T = tex(256, 256, (x) => { x.fillStyle = '#c9a063'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${90 + srand() * 40},${60 + srand() * 30},30,${.25 + srand() * .4})`; x.beginPath(); x.arc(srand() * 256, srand() * 256, 1 + srand() * 3, 0, 7); x.fill(); } });
 const MAKE = {
-  biscuits() { const g = new THREE.Group(); box(g, .3, .12, .16, std('#ffffff', { map: label(['BISCUITS'], '#ec4899', '#ffffff', 512, 256, 'bold 90px sans-serif') }), [0, .06, 0], [0, 0, 0], .015);
-    for (let i = 0; i < 4; i++) add(g, new THREE.CylinderGeometry(.05, .05, .015, 20), std('#c2803c', { roughness: .8 }), [.17, .04 + i * .02, 0], [0, 0, Math.PI / 2]); return g; },
-  chocolate() { const g = new THREE.Group(); box(g, .26, .025, .12, phy('#facc15', { metalness: .8, roughness: .25 }), [0, .013, 0], [0, 0, 0], .006);
-    box(g, .17, .03, .115, std('#ffffff', { map: label(['CHOCO'], '#7c2d12', '#fde68a', 512, 256, 'bold 110px sans-serif') }), [-.04, .016, 0], [0, 0, 0], .006);
-    for (let i = 0; i < 3; i++) box(g, .035, .02, .05, std('#5b2a10', { roughness: .4 }), [.1 + (i % 2) * .0, .03, -.03 + i * .03], [0, 0, 0], .004); return g; },
-  potatoes() { const g = new THREE.Group(); add(g, new THREE.CylinderGeometry(.11, .14, .22, 16, 1, true), std('#d97706', { roughness: .9, side: THREE.DoubleSide, wireframe: false, transparent: true, opacity: .55 }), [0, .11, 0]);
-    for (let i = 0; i < 12; i++) add(g, new THREE.SphereGeometry(.045, 12, 8), std('#c9a15b', { roughness: .85 }), [(srand() - .5) * .16, .04 + srand() * .2, (srand() - .5) * .16], [srand(), srand(), 0], [1.25, .9, 1]);
-    add(g, new THREE.TorusGeometry(.1, .012, 6, 20), std('#b45309'), [0, .23, 0], [Math.PI / 2, 0, 0]); return g; },
-  bread() { const g = new THREE.Group(); add(g, new THREE.CapsuleGeometry(.075, .2, 6, 16), std('#d59a4a', { roughness: .65 }), [0, .065, 0], [0, 0, Math.PI / 2], [1, 1, .85]);
-    for (let i = -1; i <= 1; i++) add(g, new THREE.BoxGeometry(.012, .006, .1), std('#f6d79b'), [i * .07, .13, 0], [0, .5, 0]); return g; },
-  jam() { const g = new THREE.Group(); add(g, new THREE.CylinderGeometry(.07, .07, .14, 24), phy('#dc2626', { roughness: .1, clearcoat: 1, transparent: true, opacity: .9 }), [0, .07, 0]);
-    add(g, new THREE.CylinderGeometry(.071, .071, .055, 24), std('#ffffff', { map: label(['JAM'], '#fde68a', '#b91c1c', 256, 128, 'bold 80px sans-serif') }), [0, .07, 0]);
-    add(g, new THREE.CylinderGeometry(.075, .075, .03, 24), std('#ffffff', { map: tex(64, 64, (x) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? '#dc2626' : '#ffffff'; x.fillRect(i * 8, j * 8, 8, 8); } }) }), [0, .155, 0]); return g; },
-  milk() { const g = new THREE.Group(); box(g, .11, .2, .11, std('#ffffff', { map: label(['MILK'], '#ffffff', '#2563eb', 256, 512, 'bold 70px sans-serif') }), [0, .1, 0], [0, 0, 0], .008);
-    add(g, new THREE.ConeGeometry(.08, .07, 4), std('#93c5fd'), [0, .235, 0], [0, Math.PI / 4, 0]); return g; },
-  coke() { const g = new THREE.Group(); const glass = phy('#4a1d0c', { roughness: .08, clearcoat: 1, transparent: true, opacity: .92 });
-    add(g, new THREE.CylinderGeometry(.042, .045, .17, 20), glass, [0, .085, 0]); add(g, new THREE.CylinderGeometry(.018, .042, .07, 20), glass, [0, .205, 0]); add(g, new THREE.CylinderGeometry(.018, .018, .04, 16), glass, [0, .26, 0]);
-    add(g, new THREE.CylinderGeometry(.02, .02, .015, 16), std('#ef4444', { metalness: .6 }), [0, .285, 0]); add(g, new THREE.CylinderGeometry(.0455, .0455, .06, 20, 1, true), std('#ef4444', { side: THREE.DoubleSide }), [0, .1, 0]); return g; },
-  beans() { const g = new THREE.Group(); add(g, new THREE.CylinderGeometry(.06, .06, .13, 24), std('#d1d5db', { metalness: .9, roughness: .3 }), [0, .065, 0]);
-    add(g, new THREE.CylinderGeometry(.061, .061, .09, 24, 1, true), std('#ffffff', { map: label(['BEANS'], '#16a34a', '#ffffff', 512, 160, 'bold 90px sans-serif') }), [0, .065, 0]); return g; }
+  biscuits() { const g = new THREE.Group();
+    const t = tex(512, 256, (x) => { x.fillStyle = '#f472b6'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#fbcfe8'; x.fillRect(0, 170, 512, 86); x.fillStyle = '#fde047'; x.save(); x.translate(256, 128); x.rotate(-.3); x.fillRect(-300, -12, 600, 24); x.restore();
+      for (let i = 0; i < 3; i++) { x.fillStyle = '#c2803c'; x.beginPath(); x.arc(110 + i * 70, 200, 34, 0, 7); x.fill(); x.fillStyle = '#8a5524'; for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(100 + i * 70 + (k % 3) * 10, 190 + (k / 3 | 0) * 18, 3, 0, 7); x.fill(); } }
+      x.fillStyle = '#ffffff'; x.font = 'bold 64px sans-serif'; x.fillText('Biscuits', 40, 90); });
+    box(g, .28, .1, .13, std('#ffffff', { map: t, roughness: .45 }), [-.03, .05, 0], [0, 0, 0], .012);
+    const bt = tex(128, 128, (x) => { x.fillStyle = '#d08a42'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#a0632b'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke(); x.fillStyle = '#8a5524'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(34 + (i % 3) * 30, 34 + (i / 3 | 0) * 30, 4, 0, 7); x.fill(); } });
+    const bm = [std('#c27c38', { roughness: .85 }), std('#ffffff', { map: bt, roughness: .85 }), std('#ffffff', { map: bt, roughness: .85 })];
+    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .014, 28), bm); m.position.set(.13 + i * .016, .05, 0); m.rotation.set(0, 0, Math.PI / 2 + .12); m.castShadow = true; g.add(m); }
+    box(g, .02, .1, .13, std('#ec4899', { roughness: .5 }), [.12, .05, -.072], [0, -.9, 0], .004); return g; },
+  chocolate() { const g = new THREE.Group(), choc = phy('#5b2a12', { roughness: .35, clearcoat: .4 });
+    box(g, .26, .014, .12, choc, [0, .007, 0], [0, 0, 0], .004);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) box(g, .036, .014, .034, choc, [.03 + i * .04, .019, -.04 + j * .04], [0, 0, 0], .006);
+    const wt = tex(512, 256, (x) => { x.fillStyle = '#7c3aed'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#fde68a'; x.font = 'bold 96px sans-serif'; x.fillText('CHOCO', 60, 150); x.fillStyle = '#ffffff'; x.font = 'bold 40px sans-serif'; x.fillText('milk chocolate', 70, 210); });
+    box(g, .14, .032, .13, std('#ffffff', { map: wt, roughness: .5 }), [-.065, .016, 0], [0, 0, 0], .006);
+    const foil = new THREE.PlaneGeometry(.09, .13, 10, 6), fp = foil.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, (Math.sin(fp.getX(i) * 120) * Math.cos(fp.getY(i) * 90)) * .006 + Math.max(0, fp.getX(i) + .045) * .5); foil.computeVertexNormals();
+    add(g, foil, phy('#facc15', { metalness: 1, roughness: .25, side: THREE.DoubleSide }), [.03, .034, 0], [-Math.PI / 2, 0, 0]); return g; },
+  potatoes() { const g = new THREE.Group(), pm = std('#ffffff', { map: POTATO_T, roughness: .85 });
+    const sx = srand; for (let i = 0; i < 11; i++) { const r = .042 + sx() * .015; add(g, lumpy(r, i * 1.7), pm, [(sx() - .5) * .13, .04 + (i / 4 | 0) * .055 + sx() * .02, (sx() - .5) * .13], [sx() * 3, sx() * 3, 0], [1.35, .95, 1]); }
+    const net = tex(128, 128, (x) => { x.strokeStyle = '#f97316'; x.lineWidth = 7; for (let i = -128; i < 256; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke(); x.beginPath(); x.moveTo(i + 128, 0); x.lineTo(i, 128); x.stroke(); } }, [3, 2]);
+    add(g, new THREE.LatheGeometry(L2([[0, 0], [.1, .01], [.12, .08], [.115, .17], [.06, .25], [.02, .28]]), 28), new THREE.MeshStandardMaterial({ map: net, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 }), [0, 0, 0]);
+    add(g, new THREE.CylinderGeometry(.018, .022, .03, 12), std('#dc2626'), [0, .29, 0]);
+    add(g, new THREE.PlaneGeometry(.12, .07), std('#ffffff', { map: label(['1 kg'], '#fef3c7', '#b45309', 256, 150, 'bold 90px sans-serif'), side: THREE.DoubleSide }), [0, .14, .121], [0, 0, 0], null, false); return g; },
+  bread() { const g = new THREE.Group(); const geo = new THREE.SphereGeometry(.09, 36, 20), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y < 0 ? y * .25 : y); } geo.computeVertexNormals();
+    const crust = tex(64, 256, (x) => { const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#8a4a1c'); gr.addColorStop(.35, '#b86b2a'); gr.addColorStop(.5, '#e0a85a'); gr.addColorStop(1, '#e8c182'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(255,240,200,${srand() * .25})`; x.fillRect(srand() * 64, srand() * 256, 2, 2); } });
+    add(g, geo, std('#ffffff', { map: crust, roughness: .7 }), [0, .022, 0], [0, 0, 0], [1.9, .95, 1.05]);
+    const cut = std('#f3d29b', { roughness: .8 }); for (let i = -1; i <= 1; i++) add(g, new THREE.CapsuleGeometry(.008, .07, 4, 8), cut, [i * .06, .105, 0], [Math.PI / 2, 0, .6]); return g; },
+  jam() { const g = new THREE.Group();
+    add(g, new THREE.LatheGeometry(L2([[0, 0], [.06, 0], [.068, .01], [.07, .04], [.07, .125], [.062, .145], [.058, .152]]), 36), phy('#ffffff', { transparent: true, opacity: .12, roughness: .05, clearcoat: 1, side: THREE.DoubleSide }), [0, 0, 0], [0, 0, 0], null, false);
+    add(g, new THREE.CylinderGeometry(.064, .064, .125, 32), phy('#c1121f', { roughness: .15, clearcoat: 1, emissive: '#5a0010', emissiveIntensity: .4 }), [0, .068, 0]);
+    for (let i = 0; i < 7; i++) add(g, new THREE.SphereGeometry(.012, 10, 8), phy('#e11d48', { roughness: .2 }), [Math.cos(i) * .062, .03 + i * .014, Math.sin(i) * .062]);
+    add(g, new THREE.CylinderGeometry(.0705, .0705, .05, 32, 1, true), std('#ffffff', { map: label(['Strawberry', 'JAM'], '#fff7ed', '#b91c1c', 512, 200, 'bold 64px sans-serif') }), [0, .075, 0]);
+    const ging = tex(128, 128, (x) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 128); x.fillStyle = 'rgba(220,38,38,.6)'; for (let i = 0; i < 8; i++) { x.fillRect(i * 16, 0, 8, 128); x.fillRect(0, i * 16, 128, 8); } }, [2, 2]);
+    const cloth = new THREE.CylinderGeometry(.06, .095, .045, 40, 3, true), cp = cloth.attributes.position; for (let i = 0; i < cp.count; i++) { const a = Math.atan2(cp.getZ(i), cp.getX(i)); if (cp.getY(i) < 0) cp.setY(i, cp.getY(i) - Math.abs(Math.sin(a * 4)) * .015); } cloth.computeVertexNormals();
+    add(g, cloth, std('#ffffff', { map: ging, side: THREE.DoubleSide, roughness: .9 }), [0, .14, 0]); add(g, new THREE.CircleGeometry(.06, 32), std('#ffffff', { map: ging, roughness: .9 }), [0, .1625, 0], [-Math.PI / 2, 0, 0]);
+    add(g, new THREE.TorusGeometry(.064, .004, 6, 32), std('#a16207'), [0, .148, 0], [Math.PI / 2, 0, 0]); return g; },
+  milk() { const g = new THREE.Group();
+    const mt = tex(256, 512, (x) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 512); x.fillStyle = '#2563eb'; x.fillRect(0, 0, 256, 70); x.fillStyle = '#16a34a'; x.beginPath(); x.moveTo(0, 512); for (let i = 0; i <= 256; i += 16) x.lineTo(i, 420 - Math.sin(i * .05) * 20); x.lineTo(256, 512); x.fill();
+      x.fillStyle = '#111827'; [[50, 300, 26], [140, 340, 20], [200, 280, 16], [90, 380, 14]].forEach(([a, b, r]) => { x.beginPath(); x.ellipse(a, b, r, r * .7, .4, 0, 7); x.fill(); }); x.fillStyle = '#2563eb'; x.font = 'bold 70px sans-serif'; x.textAlign = 'center'; x.fillText('MILK', 128, 180); x.font = 'bold 30px sans-serif'; x.fillText('fresh • 1 litre', 128, 225); });
+    box(g, .11, .19, .11, std('#ffffff', { map: mt, roughness: .55 }), [0, .095, 0], [0, 0, 0], .005);
+    const sh = new THREE.Shape(); sh.moveTo(-.055, 0); sh.lineTo(.055, 0); sh.lineTo(0, .045); sh.lineTo(-.055, 0); const roof = new THREE.ExtrudeGeometry(sh, { depth: .11, bevelEnabled: false }); roof.translate(0, 0, -.055);
+    add(g, roof, std('#dbeafe', { roughness: .6 }), [0, .19, 0], [0, Math.PI / 2, 0]); box(g, .11, .025, .008, std('#dbeafe'), [0, .245, 0], [0, 0, 0], .002);
+    add(g, new THREE.CylinderGeometry(.014, .014, .012, 16), std('#2563eb'), [0, .225, .03], [.8, 0, 0]); return g; },
+  coke() { const g = new THREE.Group();
+    const prof = [[0, 0], [.036, 0], [.04, .008], [.041, .04], [.034, .07], [.041, .1], [.043, .14], [.038, .17], [.026, .2], [.017, .235], [.016, .26], [.018, .265], [.015, .27]];
+    add(g, new THREE.LatheGeometry(L2(prof), 36), phy('#3b1206', { roughness: .06, clearcoat: 1, transparent: true, opacity: .9 }), [0, 0, 0]);
+    const lt = tex(512, 128, (x) => { x.fillStyle = '#dc2626'; x.fillRect(0, 0, 512, 128); x.strokeStyle = '#ffffff'; x.lineWidth = 10; x.beginPath(); for (let i = 0; i <= 512; i += 8) x.lineTo(i, 96 + Math.sin(i * .03) * 12); x.stroke(); x.fillStyle = '#ffffff'; x.font = 'italic bold 64px serif'; x.fillText('Cola', 60, 74); x.fillText('Cola', 316, 74); });
+    add(g, new THREE.CylinderGeometry(.0425, .0425, .045, 36, 1, true), std('#ffffff', { map: lt, roughness: .4 }), [0, .12, 0]);
+    add(g, new THREE.CylinderGeometry(.019, .019, .014, 20), phy('#dc2626', { metalness: .7, roughness: .3 }), [0, .272, 0]);
+    add(g, new THREE.CapsuleGeometry(.005, .1, 4, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .35 }), [.025, .13, .03], [0, 0, 0], null, false); return g; },
+  beans() { const g = new THREE.Group(); const prof = [[0, 0], [.058, 0], [.061, .006]]; for (let y = .012; y < .12; y += .012) prof.push([y % .024 < .012 ? .061 : .0595, y]); prof.push([.061, .126], [.058, .13], [0, .13]);
+    add(g, new THREE.LatheGeometry(L2(prof), 36), phy('#d1d5db', { metalness: 1, roughness: .25 }), [0, 0, 0]);
+    const bt = tex(512, 160, (x) => { x.fillStyle = '#15803d'; x.fillRect(0, 0, 512, 160); x.fillStyle = '#f97316'; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(260 + (srand() - .5) * 200, 110 + (srand() - .5) * 50, 12, 8, srand() * 3, 0, 7); x.fill(); }
+      x.fillStyle = '#ffffff'; x.font = 'bold 70px sans-serif'; x.fillText('BEANS', 20, 70); x.fillText('BEANS', 290, 70); x.fillStyle = '#fde047'; x.fillRect(0, 0, 512, 10); x.fillRect(0, 150, 512, 10); });
+    add(g, new THREE.CylinderGeometry(.0615, .0615, .085, 36, 1, true), std('#ffffff', { map: bt, roughness: .45 }), [0, .065, 0]);
+    add(g, new THREE.TorusGeometry(.014, .003, 6, 16), phy('#9ca3af', { metalness: 1, roughness: .2 }), [.025, .131, 0], [Math.PI / 2, 0, 0]); return g; }
 };
 
 export const SHOP_SCENES = {
@@ -103,7 +144,7 @@ export const SHOP_SCENES = {
     // cameras: overview, counter, and a close-up for each product
     const cams = { cover: { pos: V(2.6, 1.9, 5.2), tgt: V(-.8, 1.3, -2.6), fov: 44, shift: .08 }, task: { pos: V(2.9, 1.75, 3.6), tgt: V(1.55, 1.2, -1.0), fov: 40, shift: .17 },
       price: { pos: V(3.6, 1.9, 3.4), tgt: V(1.4, 1.3, -1.6), fov: 40, shift: .17 }, final: { pos: V(2.9, 1.8, 3.4), tgt: V(1.7, 1.1, -.9), fov: 40, shift: .17 } };
-    items.forEach((it, i) => { const p = it.home; cams['item' + i] = { pos: V(p.x + .35, p.y + .35, p.z + 1.25), tgt: V(p.x + .05, p.y + .2, p.z), fov: 34, shift: .14 }; });
+    items.forEach((it, i) => { const p = it.home; cams['item' + i] = { pos: V(p.x + .3, p.y + .3, p.z + 1.35), tgt: V(p.x + .05, p.y - .04, p.z), fov: 32, shift: .14 }; });
     let selected = -1, onCounter = [];
     const counterSpot = k => V(1.75 + ((k % 3) - 1) * .22, 1.065, -1.05 + Math.floor(k / 3) * .3 + .15);
     function resetItems(keep = []) { items.forEach((it, i) => { G() && G().killTweensOf(it.g.position); if (keep.includes(i)) { it.g.position.copy(counterSpot(keep.indexOf(i))); } else it.g.position.copy(it.home); it.g.rotation.copy(it.homeRot); }); }
@@ -115,7 +156,7 @@ export const SHOP_SCENES = {
       select(i) { selected = i; },
       pickAt(ndc, cam) { const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, cam); const hit = rc.intersectObjects(items.map(it => it.g), true)[0]; return hit ? hit.object.userData.product : -1; },
       update(dt, t) { keeper.update(dt, t); max.update(dt, t);
-        if (selected >= 0) { const it = items[selected]; highlight.position.copy(it.g.position).add(V(0, .2, .1)); highlight.material.opacity = .35 + .15 * Math.sin(t * 4); it.g.rotation.y = Math.sin(t * 1.5) * .35; } else highlight.material.opacity = 0; },
+        if (selected >= 0) { const it = items[selected]; highlight.position.copy(it.g.position).add(V(0, .2, .1)); highlight.material.opacity = .12 + .06 * Math.sin(t * 4); it.g.rotation.y = Math.sin(t * 1.5) * .35; } else highlight.material.opacity = 0; },
       talk(w, s) { (w === 'A' ? max : keeper).say(s); },
       buy(i) { const g = G(); const it = items[i]; if (!onCounter.includes(i)) onCounter.push(i); keeper.act('point'); if (!g) return;
         const to = counterSpot(onCounter.indexOf(i)), from = it.g.position.clone(), mid = from.clone().lerp(to, .5).add(V(0, .9, .6));

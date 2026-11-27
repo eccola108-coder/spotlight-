@@ -33,7 +33,7 @@ const SFX = { tap: () => tone(740, .09, { vol: .1 }), pick: () => tone(420, .14,
   ching: () => { [1568, 2093, 2637].forEach((f, i) => tone(f, .5, { at: .9 + i * .05, vol: .08, type: 'sine' })); [0, .1, .2, .3].forEach(a => tone(1200 + a * 900, .05, { at: .3 + a, vol: .04, type: 'square' })); },
   win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
 document.addEventListener('pointerdown', () => ac(), { once: true, capture: true });
-function speak(t) { try { const s = window.speechSynthesis; if (!s) return; const u = new SpeechSynthesisUtterance(t), vs = s.getVoices();
+function speak(t) { return; try { const s = window.speechSynthesis; if (!s) return; const u = new SpeechSynthesisUtterance(t), vs = s.getVoices();
   const v = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v; u.lang = 'en-GB'; u.rate = .88; s.cancel(); s.speak(u); } catch (e) {} }
 const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.particleCount = Math.round(o.particleCount * .5); window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
 
@@ -53,8 +53,8 @@ PRODUCTS.forEach((p, i) => {
   const s = document.createElement('section'); s.className = 's-task'; s.dataset.scene = 'shop'; s.dataset.cam = 'task'; s.dataset.i = i;
   s.innerHTML = `<div class="hud"><span class="badge">${i + 1} / 8</span><span class="instr glass">Chit-Chat: go shopping!</span><span class="tagb">🏷️ ${p.price}</span></div>
     <div class="chat glass" data-prevent-swipe>
-      <div class="row a">${avatar('max', 'A')}<div class="bub">Can I have a <span class="gap" data-k="c"></span> of ${p.w}, please?<button class="spk" data-say="Can I have a ${p.c} of ${p.w}, please?">${SPK}</button></div></div>
-      <div class="row b hidden">${avatar('shopkeeper', 'B')}<div class="bub">Yes, of course. Here you are. That’s <span class="gap wide" data-k="p"></span>, please.<button class="spk" data-say="Yes, of course. Here you are. That's ${SAY[p.price]}, please.">${SPK}</button></div><div class="typing"><i></i><i></i><i></i></div></div>
+      <div class="row a">${avatar('max', 'A')}<div class="bub">Can I have a <span class="gap" data-k="c"></span> of ${p.w}, please?</div></div>
+      <div class="row b hidden">${avatar('shopkeeper', 'B')}<div class="bub">Yes, of course. Here you are. That’s <span class="gap wide" data-k="p"></span>, please.</div><div class="typing"><i></i><i></i><i></i></div></div>
     </div>
     <div class="tray glass" data-prevent-swipe></div>
     <div class="toast"><span></span></div>`;
@@ -85,7 +85,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.spk'); if
 /* ---------------- learn slide: tap a product (in the list or on the 3D shelf) ---------------- */
 const seen = new Set();
 function showProduct(i) { const p = PRODUCTS[i]; seen.add(i); $$('.pbtn', learn).forEach(b => b.classList.toggle('on', +b.dataset.i === i)); $$('.pbtn', learn)[i].classList.add('seen');
-  const card = $('.pcard', learn); card.innerHTML = `<div class="ph">${phrase(p, true)}</div><div class="pp"><span class="tag">${p.price}</span>${SAY[p.price]}</div><button class="spk big" data-say="${phrase(p)}. ${SAY[p.price]}">${SPK}</button>`;
+  const card = $('.pcard', learn); card.innerHTML = `<div class="ph">${phrase(p, true)}</div><div class="pp"><span class="tag">${p.price}</span>${SAY[p.price]}</div>`;
   card.classList.add('show'); gsap && gsap.fromTo(card, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .4 });
   if (world) { world.show('shop', 'item' + i); S() && S().select && S().select(i); } SFX.tap();
   if (seen.size === PRODUCTS.length) glowNext(); }
