@@ -23,7 +23,7 @@ const S = [
   { p: 'a', n: 1, sc: 'studio', ru: 'Вы можете её увидеть в программе «Ералаш» и в фильме «Если завтра в поход».', t: 'You can|see her|in the programme|“Yeralash”|and in the film|“If Tomorrow We Go Hiking”.', x: 'see she', h: 'её → her' },
   { p: 'a', n: 1, sc: 'studio', ru: 'Это очень интересный фильм.', t: 'It is|a very|interesting|film.', x: 'an very', h: 'very начинается с согласной → a very' },
   { p: 'a', n: 1, sc: 'camp', ru: 'Маша теперь любит ходить в поход.', t: 'Now|Masha|likes|going hiking.', x: 'like', h: 'Masha → likes (с -s)' },
-  { p: 'a', n: 1, sc: 'camp', ru: 'Она умеет ставить палатку и разводить костёр.', t: 'She can|put up|a tent|and|make a fire.', x: 'She cans', h: 'can — всегда без -s: she can' },
+  { p: 'a', n: 1, sc: 'camp', ru: 'Она умеет ставить палатку и разводить костёр.', t: 'She can|put up|a tent|and|build a fire.', x: 'She cans', h: 'can — всегда без -s: she can' },
   { p: 'a', n: 2, sc: 'breakfast', ru: 'Каждый день Маша встаёт рано, в семь часов утра, и завтракает.', t: 'Every day|Masha gets up|early,|at seven o’clock|in the morning,|and has breakfast.', x: 'Masha get up', h: 'Masha → gets up (с -s)' },
   { p: 'a', n: 2, sc: 'bus', ru: 'Затем она одевается и идёт в школу.', t: 'Then|she gets dressed|and|goes to school.', x: 'go to school.', h: 'she → goes (с -es)' },
   { p: 'a', n: 2, sc: 'homework', ru: 'После школы она делает уроки, иногда помогает родителям по дому.', t: 'After school|she does|her homework|and sometimes|helps her parents|about the house.', x: 'she do', h: 'she → does' },
