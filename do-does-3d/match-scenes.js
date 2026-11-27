@@ -213,8 +213,32 @@ export const MATCH_SCENES = {
       cams: { task: { pos: V(1.15, 1.45, 1.45), tgt: V(.15, 1.0, -1.1), fov: 40, shift: .17 } },
       update(dt, t) { anna.update(dt, t); dustU(t); },
       talk(w, s) { if (w === 'B') anna.say(s); },
-      react() { anna.lookAt(null); anna.attach(milk, 'R', [0, -.08, .05], [0, 0, 0]); anna.setPose({ armR: [-.55, 0, -.2], elbowR: [-.9, 0, 0], armL: [-.75, 0, .1], elbowL: [-1.05, 0, 0] }, .4);
-        setTimeout(() => anna.act('eat', { times: 2, then: () => { anna.expr('big'); setTimeout(() => anna.expr('happy'), 1400); } }), 500); },
+      react() {
+        const g = G(), B = anna.bones; anna.lookAt(null); anna.state.lockNeck = true; B.neck.rotation.set(0, 0, 0);
+        anna.attach(milk, 'R', [0, -.075, .03], [0, 0, 0]);
+        /* tiny IK: search shoulder + elbow angles that put the glass rim right at her lips */
+        const solve = (tilt) => { const keep = [B.armR.rotation.clone(), B.elbowR.rotation.clone(), B.handR.rotation.clone()];
+          anna.root.updateMatrixWorld(true); const lips = anna.head.localToWorld(new THREE.Vector3(.03, -.1, .27)); const rim = new THREE.Vector3(); let best = null;
+          B.handR.rotation.set(tilt, 0, 0);
+          for (let ax = -1.7; ax <= -.3; ax += .1) for (let az = -.7; az <= .35; az += .07) for (let ay = -.8; ay <= .8; ay += .2) for (let ex = -2.5; ex <= -.6; ex += .1) {
+            B.armR.rotation.set(ax, ay, az); B.elbowR.rotation.set(ex, 0, 0); B.armR.updateMatrixWorld(true);
+            milk.localToWorld(rim.set(0, .07, .045)); const d = rim.distanceToSquared(lips); if (!best || d < best.d) best = { d, ax, ay, az, ex }; }
+          B.armR.rotation.copy(keep[0]); B.elbowR.rotation.copy(keep[1]); B.handR.rotation.copy(keep[2]); anna.root.updateMatrixWorld(true); return best; };
+        const near = solve(0), sip = solve(-.55);
+        anna.setPose({ armR: [-.55, 0, -.2], elbowR: [-.9, 0, 0], armL: [-.75, 0, .1], elbowL: [-1.05, 0, 0] }, .3);
+        if (!g) return;
+        const tl = g.timeline({ delay: .45 });
+        for (let k = 0; k < 2; k++) {
+          tl.to(B.armR.rotation, { x: near.ax, y: near.ay, z: near.az, duration: .55, ease: 'power2.inOut' })
+            .to(B.elbowR.rotation, { x: near.ex, duration: .55, ease: 'power2.inOut' }, '<')
+            .to(B.armR.rotation, { x: sip.ax, y: sip.ay, z: sip.az, duration: .35 }).to(B.elbowR.rotation, { x: sip.ex, duration: .35 }, '<')
+            .to(B.handR.rotation, { x: -.55, duration: .35 }, '<').to(B.head.rotation, { x: -.12, duration: .35 }, '<')
+            .call(() => { anna.state.squint = .7; }).to({}, { duration: .7 })
+            .call(() => { anna.state.squint = 0; }).to(B.handR.rotation, { x: 0, duration: .3 }).to(B.head.rotation, { x: 0, duration: .3 }, '<')
+            .to(B.armR.rotation, { x: -.55, y: 0, z: -.2, duration: .5, ease: 'power2.inOut' }).to(B.elbowR.rotation, { x: -.9, duration: .5 }, '<');
+        }
+        tl.call(() => { anna.expr('big'); anna.say(.8); anna.state.lockNeck = false; }).to({}, { duration: 1.4 }).call(() => anna.expr('happy'));
+      },
       wrong() { anna.act('think'); }
     };
   }
