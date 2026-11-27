@@ -50,3 +50,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Translate the situations: Masha (ex. 11)
 `story.html` + `story-app.js` + `story-scenes.js` (film studio, hiking camp, dance party + recast older sets). Offline: `Masha_Story_3D_offline.html` (`node build-offline.mjs <nm> story.html story-app.js Masha_Story_3D_offline.html`).
+
+## May I…? (6b ex. 1)
+`may.html` + `may-app.js` + `may-scenes.js` (dining room, hallway, living room; new character: mum). Offline: `May_I_3D_offline.html`.

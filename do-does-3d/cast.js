@@ -24,5 +24,6 @@ export const CAST = {
   max:  () => ({ name: 'max', skin: '#e9b48f', hair: '#1f1712', hairStyle: 'short', eyes: '#3b2416', top: '#f97316', outfit: 'hoodie', bottom: '#475569', shoes: '#0ea5e9', acc: ['glasses'] }),
   kate: () => ({ name: 'kate', girl: true, skin: '#f7d6bf', hair: '#e8c27a', hairStyle: 'long', eyes: '#2f6db5', top: '#ffffff', topMap: dots('#fbcfe8', '#ffffff'), outfit: 'pajamas', shoes: '#f9a8d4' }),
   masha: () => ({ name: 'masha', girl: true, skin: '#f4cfb4', hair: '#120906', hairStyle: 'curlylong', eyes: '#3f6d3a', top: '#ec4899', outfit: 'dress', shoes: '#fbbf24', scale: 1.04 }),
+  mum:  () => ({ name: 'mum', girl: true, skin: '#f1c9a8', hair: '#7a3b1e', hairStyle: 'bob', eyes: '#2f6db5', top: '#0ea5e9', outfit: 'dress', shoes: '#7c3aed', scale: 1.32 }),
   ema:  () => ({ name: 'ema', girl: true, skin: '#f1c6a1', hair: '#6b3a1f', hairStyle: 'ponytail', eyes: '#5b3a1e', top: '#ffffff', bottom: '#0f766e', outfit: 'dress', shoes: '#ffffff', acc: ['headband'], bandColor: '#14b8a6', tie: '#14b8a6' })
 };
