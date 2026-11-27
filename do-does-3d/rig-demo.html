@@ -42,7 +42,7 @@ const say = document.createElement('button'); say.textContent = 'talk'; say.oncl
 const clock = new THREE.Clock();
 r.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime; kids.forEach(k => k.update(dt, t)); bot.update(dt, t); ctl.update(); r.render(sc, cam); });
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
-window.__kids = kids;
+window.__kids = kids; window.__cam = cam; window.__ctl = ctl;
 </script>
 </body>
 </html>

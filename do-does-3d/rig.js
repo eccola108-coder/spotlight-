@@ -51,7 +51,7 @@ export function hairMat(hex) {
 const glossy = (hex, o = {}) => PhysMat(Object.assign({ color: hex, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 }, o));
 
 const IRIS_GEO = new THREE.SphereGeometry(.0649, 40, 14, 0, TAU, 0, .74);
-const LASH_GEO = new THREE.TorusGeometry(.0695, .0078, 8, 36, Math.PI);
+const LASH_GEO = new THREE.TorusGeometry(.0735, .0078, 8, 36, Math.PI);
 const irisCache = {};
 function irisTex(hex) {
   if (irisCache[hex]) return irisCache[hex];
@@ -152,7 +152,6 @@ export function createCharacter(cfg = {}) {
   /* head + face */
   const H = bone('H', B.head, [0, .21, 0]);
   M(SPH(.27, LOW ? 40 : 48, LOW ? 30 : 36), skin, H, [0, 0, 0], [1, .97, .95]);
-  M(SPH(.2, 32, 24), skin, H, [0, -.085, .055], [1.08, .78, .9]);                     // cheeks / jaw
   M(SPH(.055), skin, H, [.262, -.01, 0], [.45, 1, .75]); M(SPH(.055), skin, H, [-.262, -.01, 0], [.45, 1, .75]);
   M(SPH(.032), skinDk, H, [0, -.035, .255], [1.15, .85, .95]);
   const eyeWhite = glossy('#ffffff', { roughness: .12 }), pupilM = glossy('#120c0a', { roughness: .1 });
@@ -168,7 +167,7 @@ export function createCharacter(cfg = {}) {
     const cap = M(IRIS_GEO, irisM, P, [0, -.003, 0], [1, .6, 1.14], [Math.PI / 2, 0, 0]); cap.castShadow = false;
     M(SPH(.0135, 16, 12), hlM, P, [.016, .012, .046]).castShadow = false;
     M(SPH(.007, 12, 8), hlM, P, [-.013, -.02, .045]).castShadow = false;
-    const lid = M(new THREE.SphereGeometry(.0695, 28, 14, 0, TAU, 0, Math.PI / 2), skin, E, [0, 0, 0], [1, 1.14, .67]);
+    const lid = M(new THREE.SphereGeometry(.0735, 32, 14, 0, TAU, 0, Math.PI / 2), skin, E, [0, 0, 0], [1.01, 1.14, .74]);
     lid.rotation.x = -.78; lid.userData.keep = true;
     const lash = M(LASH_GEO, lashM, lid, [0, 0, 0], null, [Math.PI / 2, 0, 0]); lash.castShadow = false; lash.userData.keep = true;
     if (c.girl) { M(CAP(.007, .03), pupilM, lid, [x * .055, .006, .02], null, [0, 0, x * .9]); M(CAP(.006, .022), pupilM, lid, [x * .036, .02, .038], null, [0, 0, x * .5]); }
