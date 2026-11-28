@@ -68,7 +68,7 @@ export const MATCH_SCENES = {
     mia.root.position.y = .5 - .52 + .1; leo.lookAt(mia.head); mia.lookAt(leo.head);
     let busX = -40, busTarget = -40;
     mergeStatic(sc);
-    return { scene: sc, exposure: .7, bloom: { strength: .35, radius: .5, threshold: 2.2 }, grade: { vig: .3, tint: '#fffaf0', sat: 1.12 },
+    return { scene: sc, leo, mia, exposure: .7, bloom: { strength: .35, radius: .5, threshold: 2.2 }, grade: { vig: .3, tint: '#fffaf0', sat: 1.12 },
       cams: { cover: { pos: V(6.5, 2.6, 10.5), tgt: V(-4, 3.5, -10), fov: 42, shift: 0, from: V(4, 1.8, 7) }, task: { pos: V(4.2, 1.6, 6.8), tgt: V(-.2, 1.35, -2.2), fov: 38, shift: .17 } },
       update(dt, t) { leo.update(dt, t); mia.update(dt, t);
         const prev = busX; busX += (busTarget - busX) * (1 - Math.exp(-dt * 1.7)); if (Math.abs(busTarget - busX) < .02) busX = busTarget;
@@ -120,7 +120,7 @@ export const MATCH_SCENES = {
     add(sc, new THREE.CircleGeometry(1.1, 48), std('#a78bfa', { roughness: 1 }), [.5, .01, -.6], [-Math.PI / 2, 0, 0]);
     let writing = true;
     mergeStatic(sc);
-    return { scene: sc, exposure: 1.2, bloom: { strength: .55, radius: .6, threshold: 1 }, grade: { vig: .45, tint: '#fff3e6', sat: 1.1 },
+    return { scene: sc, max, exposure: 1.2, bloom: { strength: .55, radius: .6, threshold: 1 }, grade: { vig: .45, tint: '#fff3e6', sat: 1.1 },
       cams: { task: { pos: V(.6, 1.65, 1.6), tgt: V(1.2, .95, -2.0), fov: 40, shift: .17 } },
       update(dt, t) { max.update(dt, t); if (writing) { max.bones.handR.rotation.z = Math.sin(t * 9) * .25; max.bones.elbowR.rotation.y = Math.sin(t * 2.3) * .12; } },
       talk(w, s) { if (w === 'B') max.say(s); },

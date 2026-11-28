@@ -23,10 +23,12 @@ const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const font = (fam, file, w, range) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(`${NM}/@fontsource/${file}`).toString('base64')}) format('woff2');${range ? `unicode-range:${range};` : ''}}`;
 const fonts = [600, 700, 800].map(w => font('Baloo 2', `baloo-2/files/baloo-2-latin-${w}-normal.woff2`, w)).join('') +
   [700, 800, 900].map(w => font('Nunito', `nunito/files/nunito-latin-${w}-normal.woff2`, w, 'U+0000-00FF,U+2000-206F,U+2190-21FF') + font('Nunito', `nunito/files/nunito-cyrillic-${w}-normal.woff2`, w, 'U+0400-04FF')).join('');
+/* Baloo 2 has no Cyrillic: let Russian text in Baloo headings use Nunito instead of a serif fallback */
+const fontsCyr = [[600, 700], [700, 800], [800, 900]].map(([w, n]) => font('Baloo 2', `nunito/files/nunito-cyrillic-${n}-normal.woff2`, w, 'U+0400-04FF')).join('');
 
 let html = fs.readFileSync(path.join(here, PAGE), 'utf8');
 html = html.replace(/<link rel="preconnect"[^>]*>\n?/g, '').replace(/<link href="https:\/\/fonts\.googleapis[^>]*>\n?/, '')
-  .replace('<link rel="stylesheet" href="reveal.css">', `<style>${fonts}\n${fs.readFileSync(path.join(here, 'reveal.css'), 'utf8')}</style>`)
+  .replace('<link rel="stylesheet" href="reveal.css">', `<style>${fonts}${fontsCyr}\n${fs.readFileSync(path.join(here, 'reveal.css'), 'utf8')}</style>`)
   .replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*><\/script>\n?/g, '').replace(/<script type="importmap">[\s\S]*?<\/script>\n?/, '')
   .replace(`<script type="module" src="./${APP}"></script>`, () => `<script>${js}</script>`);
 const dst = path.join(here, OUT); fs.writeFileSync(dst, html);

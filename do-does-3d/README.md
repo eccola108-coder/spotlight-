@@ -68,3 +68,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## may / have to / can (Spotlight 4, ex. 10)
 `modal.html` + `modal-app.js` + `modal-scenes.js` (magic uniforms, snowy window, dishes tower, thunderstorm, salt). Offline: `May_HaveTo_Can_3D_offline.html`.
+
+## May I …, please? (Spotlight 4, ex. 11)
+`polite.html` + `polite-app.js` + `polite-scenes.js`. Offline: `May_I_Please_3D_offline.html`. Offline builds now map Cyrillic in Baloo 2 headings to Nunito.
