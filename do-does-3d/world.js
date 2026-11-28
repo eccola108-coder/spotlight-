@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LOW } from './quality.js';
+import { LOW, pruneShadows } from './quality.js';
 
 const Grade = {
   uniforms: { tDiffuse: { value: null }, uVig: { value: .32 }, uTint: { value: new THREE.Color(1, 1, 1) }, uTime: { value: 0 }, uGrain: { value: .025 }, uSat: { value: 1.08 } },
@@ -22,7 +22,8 @@ export class World {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: LOW, powerPreference: 'high-performance' }); this.direct = LOW;
     this.maxPR = Math.min(window.devicePixelRatio || 1, LOW ? 1.4 : 1.5); this.pr = LOW ? Math.min(1.1, this.maxPR) : this.maxPR; r.setPixelRatio(this.pr);
     r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
-    r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; if (LOW) r.shadowMap.autoUpdate = false;
+    r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
+    this.shadowEvery = LOW ? 3 : 2;   /* shadow map is redrawn every N-th frame (only the kids move) */
     this.cam = new THREE.PerspectiveCamera(36, 1, .05, 3000);
     if (!LOW) {   /* desktop: HDR composer with bloom + colour grade; iPad renders in one direct pass */
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LOW ? 2 : 4 });
@@ -49,7 +50,7 @@ export class World {
     this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h);
     const bw = Math.round(w * this.pr / (LOW ? 2 : 1)), bh = Math.round(h * this.pr / (LOW ? 2 : 1)); this.bloom.setSize(bw, bh); this.bloom.resolution.set(bw / 2, bh / 2); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
-  get(key) { if (!this.cache[key]) this.cache[key] = this.builders[key](this); return this.cache[key]; }
+  get(key) { if (!this.cache[key]) { const S = this.cache[key] = this.builders[key](this); pruneShadows(S.scene); } return this.cache[key]; }
   prewarm(keys) {   // build + compile scenes in idle time so slide changes stay smooth
     const next = () => { const k = keys.shift(); if (!k) return; const S = this.get(k);
       try { this.r.compile(S.scene, this.cam); } catch (e) {} later(next, 60); };
@@ -86,6 +87,9 @@ export class World {
     if (this.acc > 2000) { const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
       const lo = LOW ? .75 : .7, target = LOW ? 34 : 24;
       if (avg > target * 1.25 && this.pr > lo) { this.pr = Math.max(lo, this.pr - .15); this.resize(); }
+      /* still too slow at the lowest resolution: drop bloom/grade post-processing and redraw shadows less often */
+      else if (avg > target * 1.25 && !this.direct) { this.direct = true; this.shadowEvery = 3; this.r.setPixelRatio(this.pr); }
+      else if (avg > target * 1.25 && this.shadowEvery < 4) this.shadowEvery++;
       else if (avg < target * .8 && this.pr < this.maxPR) { this.pr = Math.min(this.maxPR, this.pr + .1); this.resize(); } }
     const dt = Math.min(this.clock.getDelta(), .05); this.t += dt; const t = this.t;
     this.cur.update && this.cur.update(dt, t);
@@ -98,7 +102,8 @@ export class World {
     const a = cam.aspect, s = a > 1.15 ? v.shift + (this.shiftAdd || 0) : 0;
     cam.filmOffset = -s * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * a * cam.filmGauge * Math.min(a, 1);
     cam.updateProjectionMatrix();
-    if (this.direct) { this.fc = (this.fc || 0) + 1; if (this.fc % 2 === 0) this.r.shadowMap.needsUpdate = true; this.r.render(this.cur.scene, cam); return; }
+    this.fc = (this.fc || 0) + 1; if (this.fc % this.shadowEvery === 0) this.r.shadowMap.needsUpdate = true;
+    if (this.direct) { this.r.render(this.cur.scene, cam); return; }
     this.grade.uniforms.uTime.value = t;
     this.composer.render(dt);
   }

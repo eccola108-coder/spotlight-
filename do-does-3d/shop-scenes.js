@@ -112,7 +112,7 @@ export const SHOP_SCENES = {
     // fridge with glowing inside
     const fr = group(sc, [-4.55, 0, -1.2], [0, Math.PI / 2, 0]); box(fr, 1.6, 2.2, .7, phy('#e2e8f0', { metalness: .5, roughness: .3 }), [0, 1.1, -.1], [0, 0, 0], .05);
     add(fr, new THREE.PlaneGeometry(1.4, 1.9), emis('#e0f2fe', .9), [0, 1.15, .26], [0, 0, 0], null, false);
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const m = MAKE[['milk', 'coke', 'jam', 'milk'][r]](); m.position.set(-.55 + i * .22, .3 + r * .45, .2); fr.add(m); }
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const m = MAKE[['milk', 'coke', 'jam', 'milk'][r]](); m.userData.bake = true; m.position.set(-.55 + i * .22, .3 + r * .45, .2); fr.add(m); }
     add(fr, new THREE.PlaneGeometry(1.42, 1.92), phy('#bfdbfe', { transparent: true, opacity: .18, roughness: .02 }), [0, 1.15, .3], [0, 0, 0], null, false);
     const frL = new THREE.PointLight('#cfeaff', 2.5, 3, 1.5); frL.position.set(-4.0, 1.3, -1.2); sc.add(frL);
     // featured products on the shelves, two per shelf level, in book order

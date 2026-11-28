@@ -13,14 +13,34 @@ export function PhysMat(o = {}) {
   const p = Object.assign({}, o); STRIP.forEach(k => delete p[k]); return new THREE.MeshStandardMaterial(p);
 }
 
-/* Merge child meshes that share a material and never move on their own into one mesh.
-   Meshes with userData.keep (eyelids, brows, mouth, wings…) are left alone. */
+/* Merge child meshes that look the same and never move on their own into one mesh (fewer draw calls).
+   Meshes are grouped by material *look* (not just the same material object), so a shelf of 40 boxes made with
+   40 separate std('#ef4444') calls becomes one draw. Transparent / emissive / non-PBR materials (the ones scenes
+   animate) are only merged with their own material object. Meshes with userData.keep (eyelids, brows, mouth,
+   wings…) are left alone. Groups marked userData.bake are static decoration: their meshes are lifted into the
+   parent first so they can merge too. */
+const SIG = ['color', 'roughness', 'metalness', 'map', 'normalMap', 'roughnessMap', 'side', 'flatShading', 'vertexColors', 'envMapIntensity', 'alphaTest',
+  'clearcoat', 'clearcoatRoughness', 'sheen', 'sheenRoughness', 'sheenColor', 'transmission', 'thickness', 'ior', 'specularIntensity', 'polygonOffset', 'depthWrite', 'wireframe', 'fog'];
+const matKey = m => {
+  const pbr = m.isMeshStandardMaterial && !m.transparent && !(m.emissive && m.emissive.getHex() && m.emissiveIntensity);
+  if (!pbr) return m.uuid;
+  return m.type + SIG.map(k => { const v = m[k]; return v && v.isColor ? v.getHexString() : v && v.isTexture ? v.uuid : v; }).join('|');
+};
+function bake(o) {
+  for (const g of [...o.children]) {
+    if (g.isMesh || !g.userData.bake || g.isBone) continue;
+    bake(g); g.updateMatrix();
+    for (const c of [...g.children]) { c.updateMatrix(); c.matrix.premultiply(g.matrix); c.matrix.decompose(c.position, c.quaternion, c.scale); o.add(c); }
+    o.remove(g);
+  }
+}
 export function mergeStatic(root) {
-  const ok = c => c.isMesh && !c.isInstancedMesh && c.children.length === 0 && !c.userData.keep && !Array.isArray(c.material) &&
+  const ok = c => c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && c.children.length === 0 && !c.userData.keep && !Array.isArray(c.material) &&
     !c.material.isShaderMaterial && c.geometry.index && ['position', 'normal', 'uv'].every(a => c.geometry.attributes[a]) && Object.keys(c.geometry.attributes).length === 3;
   const walk = o => {
+    bake(o);
     const groups = new Map();
-    for (const c of o.children) if (ok(c)) { const k = c.material.uuid + '|' + c.visible; (groups.get(k) || groups.set(k, []).get(k)).push(c); }
+    for (const c of o.children) if (ok(c)) { const k = matKey(c.material) + '|' + c.visible + '|' + c.renderOrder; (groups.get(k) || groups.set(k, []).get(k)).push(c); }
     for (const list of groups.values()) {
       if (list.length < 2) continue;
       const geos = list.map(m => { m.updateMatrix(); return m.geometry.clone().applyMatrix4(m.matrix); });
@@ -32,6 +52,16 @@ export function mergeStatic(root) {
     for (const c of [...o.children]) if (!c.isMesh) walk(c);
   };
   walk(root); return root;
+}
+
+/* Tiny props (sugar cubes, beans, buttons…) don't need to be drawn into the shadow map again. */
+export function pruneShadows(root, minR = .03) {
+  const s = new THREE.Vector3();
+  root.updateMatrixWorld(true);
+  root.traverse(o => { if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); o.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
+    if (g.boundingSphere.radius * Math.max(s.x, s.y, s.z) < minR) o.castShadow = false; });
+  return root;
 }
 
 /* Rigid skinning: every mesh of a character that shares a material is merged into ONE SkinnedMesh;
