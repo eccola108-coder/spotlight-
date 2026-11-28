@@ -173,9 +173,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .ana-lines { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; z-index: 3; pointer-events: none; }
 .ana-lines path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; opacity: .55; transition: stroke .3s, opacity .3s, stroke-width .3s; }
 .ana-lines path.on { stroke: var(--accent); opacity: 1; stroke-width: 4; }
-.ana-lines circle.dot { fill: var(--accent); }
-.ana-lines circle.ring { fill: none; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: ping 2.2s var(--e-out) infinite; }
-@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
 .callout { position: absolute; z-index: 4; width: 400px; display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; padding: 20px 24px; border-radius: 26px;
   transition: background .35s, transform .45s var(--e-back), box-shadow .35s; cursor: default; }
 .callout:hover, .callout.on { background: var(--card); transform: scale(1.04); box-shadow: 0 30px 60px -30px rgba(var(--shadow), .45); }
@@ -2297,8 +2294,6 @@ body.idle .chrome:hover { opacity: 1; }
         const dx = (ex - sx) * 0.55;
         const g = svgEl('g', {}, svg);
         const path = svgEl('path', { d: `M${sx} ${sy}C${sx + dx} ${sy} ${ex - dx * 0.4} ${ey} ${ex} ${ey}` }, g);
-        const ring = svgEl('circle', { class: 'ring', cx: ex, cy: ey, r: 9 }, g);
-        const dot = svgEl('circle', { class: 'dot', cx: ex, cy: ey, r: 7 }, g);
         const start = svgEl('circle', { cx: sx, cy: sy, r: 4.5, fill: 'currentColor', opacity: .5 }, g);
         const on = () => {
           this.items.forEach(it => { it.c.classList.remove('on'); it.path.classList.remove('on'); });
@@ -2308,7 +2303,7 @@ body.idle .chrome:hover { opacity: 1; }
         };
         c.addEventListener('pointerenter', () => { this.manual = true; on(); });
         c.addEventListener('pointerleave', () => { c.classList.remove('on'); path.classList.remove('on'); bird.highlight(null); bird.lookAt(null); });
-        return { c, path, ring, dot, start, on, g };
+        return { c, path, start, on, g };
       });
     },
     enter(slide) {
@@ -2316,7 +2311,7 @@ body.idle .chrome:hover { opacity: 1; }
       this.items.forEach((it, i) => {
         it.c.classList.remove('on'); it.path.classList.remove('on');
         Motion.draw(it.path, 900 + i * 90, 900, slide);
-        [it.dot, it.ring, it.start].forEach(el => Motion.track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500 + i * 90, fill: 'both' })));
+        [it.start].forEach(el => Motion.track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500 + i * 90, fill: 'both' })));
       });
       let i = 0;
       later(slide, 2600, () => {

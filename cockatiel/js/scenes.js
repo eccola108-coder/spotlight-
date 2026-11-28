@@ -84,8 +84,6 @@
         const dx = (ex - sx) * 0.55;
         const g = svgEl('g', {}, svg);
         const path = svgEl('path', { d: `M${sx} ${sy}C${sx + dx} ${sy} ${ex - dx * 0.4} ${ey} ${ex} ${ey}` }, g);
-        const ring = svgEl('circle', { class: 'ring', cx: ex, cy: ey, r: 9 }, g);
-        const dot = svgEl('circle', { class: 'dot', cx: ex, cy: ey, r: 7 }, g);
         const start = svgEl('circle', { cx: sx, cy: sy, r: 4.5, fill: 'currentColor', opacity: .5 }, g);
         const on = () => {
           this.items.forEach(it => { it.c.classList.remove('on'); it.path.classList.remove('on'); });
@@ -95,7 +93,7 @@
         };
         c.addEventListener('pointerenter', () => { this.manual = true; on(); });
         c.addEventListener('pointerleave', () => { c.classList.remove('on'); path.classList.remove('on'); bird.highlight(null); bird.lookAt(null); });
-        return { c, path, ring, dot, start, on, g };
+        return { c, path, start, on, g };
       });
     },
     enter(slide) {
@@ -103,7 +101,7 @@
       this.items.forEach((it, i) => {
         it.c.classList.remove('on'); it.path.classList.remove('on');
         Motion.draw(it.path, 900 + i * 90, 900, slide);
-        [it.dot, it.ring, it.start].forEach(el => Motion.track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500 + i * 90, fill: 'both' })));
+        [it.start].forEach(el => Motion.track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500 + i * 90, fill: 'both' })));
       });
       let i = 0;
       later(slide, 2600, () => {

@@ -160,9 +160,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .ana-lines { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; z-index: 3; pointer-events: none; }
 .ana-lines path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; opacity: .55; transition: stroke .3s, opacity .3s, stroke-width .3s; }
 .ana-lines path.on { stroke: var(--accent); opacity: 1; stroke-width: 4; }
-.ana-lines circle.dot { fill: var(--accent); }
-.ana-lines circle.ring { fill: none; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: ping 2.2s var(--e-out) infinite; }
-@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
 .callout { position: absolute; z-index: 4; width: 400px; display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; padding: 20px 24px; border-radius: 26px;
   transition: background .35s, transform .45s var(--e-back), box-shadow .35s; cursor: default; }
 .callout:hover, .callout.on { background: var(--card); transform: scale(1.04); box-shadow: 0 30px 60px -30px rgba(var(--shadow), .45); }
