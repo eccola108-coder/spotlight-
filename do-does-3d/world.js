@@ -21,6 +21,8 @@ export class World {
   constructor(canvas, builders) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: LOW, powerPreference: 'high-performance' }); this.direct = LOW;
     this.maxPR = Math.min(window.devicePixelRatio || 1, LOW ? 1.4 : 1.5); this.pr = LOW ? Math.min(1.1, this.maxPR) : this.maxPR; r.setPixelRatio(this.pr);
+    /* production: don't stall on getProgramInfoLog after every shader link (very slow in Safari on iPad) */
+    r.debug.checkShaderErrors = new URLSearchParams(location.search).has('debug');
     r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true; r.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
     this.shadowEvery = LOW ? 3 : 2;   /* shadow map is redrawn every N-th frame (only the kids move) */
@@ -34,7 +36,8 @@ export class World {
       this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); if (LOW) this.grade.uniforms.uGrain.value = 0;
     }
     this.pmrem = new THREE.PMREMGenerator(r);
-    this.roomEnv = this.pmrem.fromScene(new RoomEnvironment(), .04).texture;
+    /* iPad: no PBR environment map — smaller shaders that compile and draw faster */
+    this.roomEnv = LOW ? null : this.pmrem.fromScene(new RoomEnvironment(), .04).texture;
     this.builders = builders; this.cache = {}; this.cur = null; this.curKey = null;
     this.view = { pos: new THREE.Vector3(0, 1.5, 6), tgt: new THREE.Vector3(0, 1, 0), fov: 36, shift: 0 };
     this.ptr = new THREE.Vector2(); this.ptrS = new THREE.Vector2();
@@ -50,10 +53,19 @@ export class World {
     this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h);
     const bw = Math.round(w * this.pr / (LOW ? 2 : 1)), bh = Math.round(h * this.pr / (LOW ? 2 : 1)); this.bloom.setSize(bw, bh); this.bloom.resolution.set(bw / 2, bh / 2); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
-  get(key) { if (!this.cache[key]) { const S = this.cache[key] = this.builders[key](this); pruneShadows(S.scene); } return this.cache[key]; }
+  get(key) { if (!this.cache[key]) { const S = this.cache[key] = this.builders[key](this); pruneShadows(S.scene);
+      /* iPad has no environment map: replace its soft fill light with a plain ambient light */
+      if (LOW) S.scene.add(new THREE.AmbientLight('#ffffff', (S.scene.environmentIntensity ?? 1) * 4.2)); }
+    return this.cache[key]; }
+  /* compile a scene's shaders without blocking the page (KHR_parallel_shader_compile where available) */
+  warm(S) {
+    if (!S._warm) S._warm = (this.r.compileAsync ? this.r.compileAsync(S.scene, this.cam) : Promise.resolve(this.r.compile(S.scene, this.cam)))
+      .catch(() => {}).then(() => new Promise(res => setTimeout(res, 30))).then(() => { S._ready = true; });
+    return S._warm;
+  }
   prewarm(keys) {   // build + compile scenes in idle time so slide changes stay smooth
-    const next = () => { const k = keys.shift(); if (!k) return; const S = this.get(k);
-      try { this.r.compile(S.scene, this.cam); } catch (e) {} later(next, 60); };
+    const next = () => { if (this.cur && !this.cur._ready) return later(next, 300);   // let the visible scene finish first
+      const k = keys.shift(); if (!k) return; const S = this.get(k); this.warm(S).then(() => later(next, 200)); };
     const later = (f, ms) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: ms * 10 }) : setTimeout(f, ms);
     later(next, 400);
   }
@@ -66,7 +78,7 @@ export class World {
       this.r.toneMappingExposure = S.exposure ?? 1;
       if (this.bloom) { const b = S.bloom || {}; this.bloom.strength = b.strength ?? .5; this.bloom.radius = b.radius ?? .55; this.bloom.threshold = b.threshold ?? .9;
       const gr = S.grade || {}; this.grade.uniforms.uVig.value = gr.vig ?? .32; this.grade.uniforms.uTint.value.set(gr.tint || '#ffffff'); this.grade.uniforms.uSat.value = gr.sat ?? 1.08; }
-      if (S.enter) S.enter(camKey); this.r.shadowMap.needsUpdate = true;
+      if (S.enter) S.enter(camKey); this.r.shadowMap.needsUpdate = true; this.warm(S);
       const from = C.from || C.pos.clone().add(new THREE.Vector3(.6, .35, 1.6));
       this.view.pos.copy(instant ? C.pos : from); this.view.tgt.copy(C.tgt); this.view.fov = C.fov || 36; this.view.shift = C.shift ?? .14;
     }
@@ -79,7 +91,8 @@ export class World {
     return S;
   }
   frame() {
-    if (!this.running || !this.cur) return;
+    if (!this.running || !this.cur || !this.cur._ready) { this.last = 0; this.acc = this.frames = 0; return; }   // keep the last picture until the new scene's shaders are ready
+    if (!this.shown) { this.shown = true; this.r.domElement.classList.add('on'); }
     /* tablets: 30 fps cap + adaptive resolution (drops pixel ratio when frames get slow) */
     const now = performance.now(); if (LOW && now - (this.last || 0) < 31) return;
     const real = now - (this.last || now); this.last = now;
