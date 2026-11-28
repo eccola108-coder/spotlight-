@@ -29,29 +29,61 @@
 
   const EASE = { out: 'cubic-bezier(.16,1,.3,1)', io: 'cubic-bezier(.76,0,.24,1)', back: 'cubic-bezier(.34,1.56,.64,1)' };
 
-  function split(el) {
+  /* Kinetic-type splitter that keeps typography intact:
+     · words in <em>/<i> and words with ligatures (ff, fi, fl, ft…) stay whole, so swashes and ligatures survive
+     · other words split into letters, then every letter is nudged by its measured kerning offset,
+       so the split title is pixel-identical to the unsplit one
+     · nothing is clipped (no overflow masks), so ascenders, descenders and italic overhangs are never cut */
+  const LIGATURE = /ff|fi|fl|ft|fj|Th/;
+  const fontsReady = () => !document.fonts || document.fonts.status === 'loaded';
+  function splitChars(w, idx) {
+    const text = w.textContent, tn = w.firstChild;
+    const wr = w.getBoundingClientRect(), cssW = parseFloat(getComputedStyle(w).width);
+    const k = cssW > 0 && wr.width > 0 && fontsReady() ? wr.width / cssW : 0;
+    const xs = [];
+    if (k) { const r = document.createRange(); for (let j = 0; j < text.length; j++) { r.setStart(tn, j); r.setEnd(tn, j + 1); xs.push((r.getBoundingClientRect().left - wr.left) / k); } }
+    w.textContent = '';
+    const cs = [...text].map(ch => { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; c.style.setProperty('--i', idx.n++); w.appendChild(c); return c; });
+    if (k && xs.length === cs.length) {
+      const left = w.getBoundingClientRect().left;
+      cs.forEach((c, j) => { const d = xs[j] - (c.getBoundingClientRect().left - left) / k; if (Math.abs(d) > 0.04) c.style.marginLeft = d.toFixed(2) + 'px'; });
+    }
+  }
+  function split(el, mode) {
     if (el.dataset.split) return el;
-    el.dataset.split = '1';
-    let i = 0;
-    const walk = node => {
+    mode = mode || (el.dataset.in === 'words' ? 'words' : 'chars');
+    el.dataset.split = mode;
+    const label = el.textContent.replace(/\s+/g, ' ').trim();
+    const words = [], idx = { n: 0 };
+    const walk = (node, italic) => {
       [...node.childNodes].forEach(n => {
         if (n.nodeType === 3) {
           const frag = document.createDocumentFragment();
           n.textContent.split(/(\s+)/).forEach(part => {
             if (!part) return;
             if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-            const w = document.createElement('span'); w.className = 'w';
-            [...part].forEach(ch => { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; c.style.setProperty('--i', i++); w.appendChild(c); });
-            frag.appendChild(w);
+            const w = document.createElement('span'); w.className = 'w'; w.textContent = part;
+            frag.appendChild(w); words.push({ w, italic });
           });
           n.replaceWith(frag);
-        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n, italic || /^(EM|I)$/.test(n.tagName));
       });
     };
-    walk(el);
-    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    walk(el, false);
+    words.forEach(({ w, italic }) => {
+      if (mode === 'chars' && !italic && !LIGATURE.test(w.textContent)) splitChars(w, idx);
+      else { w.classList.add('w--whole'); w.style.setProperty('--i', idx.n); idx.n += Math.max(1, Math.round(w.textContent.length * 0.6)); }
+    });
+    el.setAttribute('aria-label', label);
     return el;
   }
+  /* animation units in reading order: letters of split words, whole words otherwise */
+  function units(el) {
+    const out = [];
+    el.querySelectorAll('.w').forEach(w => { const cs = w.querySelectorAll('.c'); if (cs.length) cs.forEach(c => out.push(c)); else out.push(w); });
+    return out;
+  }
+  function prepare(root) { root.querySelectorAll('[data-in="chars"], [data-in="words"]').forEach(el => split(el)); }
 
   const PRESETS = {
     up: { k: [{ transform: 'translateY(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], dur: 1100, ease: EASE.out },
@@ -72,23 +104,23 @@
     const els = slide.querySelectorAll('[data-in]');
     els.forEach(el => {
       const type = el.dataset.in, d = (parseFloat(el.dataset.d) || 0) * 1000 + base;
-      if (reduce) { track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: d * 0.3, fill: 'both' })); return; }
+      if (reduce) { track(slide, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: d * 0.3, fill: 'backwards' })); return; }
       if (type === 'chars' || type === 'words') {
         split(el);
-        const units = type === 'chars' ? el.querySelectorAll('.c') : el.querySelectorAll('.w');
+        const list = type === 'chars' ? units(el) : [...el.querySelectorAll('.w')];
         const sp = spring(150, 15);
-        units.forEach((u, i) => {
+        list.forEach((u, i) => {
           const kf = type === 'chars'
-            ? [{ transform: 'translateY(115%) rotate(14deg) scale(.9)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }]
-            : [{ transform: 'translateY(60%)', filter: 'blur(10px)', opacity: 0 }, { transform: 'none', filter: 'blur(0)', opacity: 1 }];
-          track(slide, u.animate(kf, { duration: type === 'chars' ? sp.duration : 900, easing: type === 'chars' ? sp.easing : EASE.out, delay: d + i * (type === 'chars' ? 34 : 70), fill: 'both' }));
+            ? [{ transform: 'translateY(.42em) rotate(6deg) scale(.94)', opacity: 0 }, { opacity: 1, offset: 0.22 }, { transform: 'none', opacity: 1 }]
+            : [{ transform: 'translateY(.35em)', filter: 'blur(8px)', opacity: 0 }, { transform: 'none', filter: 'blur(0)', opacity: 1 }];
+          track(slide, u.animate(kf, { duration: type === 'chars' ? sp.duration : 900, easing: type === 'chars' ? sp.easing : EASE.out, delay: d + i * (type === 'chars' ? 34 : 70), fill: 'backwards' }));
         });
         return;
       }
       const p = PRESETS[type] || PRESETS.up;
       const dur = parseFloat(el.dataset.dur) || (p.spring ? spring(...p.spring).duration : p.dur);
       const easing = p.spring ? spring(...p.spring).easing : p.ease;
-      track(slide, el.animate(p.k, { duration: dur, easing, delay: d, fill: 'both' }));
+      track(slide, el.animate(p.k, { duration: dur, easing, delay: d, fill: 'backwards' }));
     });
     /* stroke drawing for [data-draw] */
     slide.querySelectorAll('[data-draw]').forEach((path, i) => draw(path, 900 + base + i * 60, 1100, slide));
@@ -124,5 +156,5 @@
     if (slide) track(slide, { cancel() { cancelAnimationFrame(id.raf); el.textContent = to; } });
   }
 
-  window.Motion = { spring, split, enter, reset, draw, count, EASE, reduce, track };
+  window.Motion = { spring, split, units, prepare, enter, reset, draw, count, EASE, reduce, track };
 })();

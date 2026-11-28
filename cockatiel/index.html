@@ -9,13 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Manrope:wght@500..800&display=swap" rel="stylesheet">
+<link rel="icon" id="favicon" href="data:,">
 <link rel="stylesheet" href="css/deck.css">
 </head>
 <body>
 
 <div class="loader" id="loader" aria-hidden="true">
-  <svg viewBox="0 0 120 120"><circle cx="60" cy="68" r="34" fill="#FFD45A"/><g fill="none" stroke="#2B2140" stroke-width="5" stroke-linecap="round"><path class="ld" d="M54 36C50 22 54 10 70 3"/><path class="ld" d="M61 35C62 22 70 13 86 9"/><path class="ld" d="M67 37C72 27 82 21 96 22"/></g><circle cx="44" cy="82" r="9" fill="#FF8E3C"/><circle cx="76" cy="82" r="9" fill="#FF8E3C"/><circle cx="48" cy="66" r="5" fill="#2B2140"/><circle cx="72" cy="66" r="5" fill="#2B2140"/><path d="M55 74Q60 70 65 74L60 84Z" fill="#968B93"/></svg>
-  <p>Fluffing feathers…</p>
+  <div class="loader__card">
+    <chubby-cockatiel id="loader-bird" perch="none" mood="happy" idle="low"></chubby-cockatiel>
+    <p class="loader__title">Cockatiel</p>
+    <p class="loader__sub">a field guide</p>
+    <i class="loader__bar"></i>
+  </div>
 </div>
 
 <main class="viewport" id="viewport">
@@ -27,23 +32,11 @@
       <div class="blob" style="--c:var(--b3);left:-420px;top:-520px;--s:1300px;--dx:120px;--dy:60px"></div>
       <div class="blob" style="--c:var(--b2);left:240px;top:620px;--s:1000px;--o:.55;--t:30s"></div>
       <div class="blob" style="--c:var(--b1);left:1100px;top:-200px;--s:1400px;--o:.6;--dx:-60px;--t:22s"></div>
-      <div class="abs rays parallax" data-depth="0.6"></div>
+      <svg class="abs rays parallax" data-depth="0.6" viewBox="-750 -750 1500 1500" aria-hidden="true"><defs><radialGradient id="rg-hero" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="750"><stop offset=".26" stop-color="#FFC94D" stop-opacity="0"/><stop offset=".31" stop-color="#FFC94D" stop-opacity=".55"/><stop offset=".45" stop-color="#FFC94D" stop-opacity=".5"/><stop offset=".7" stop-color="#FFC94D" stop-opacity="0"/></radialGradient></defs><path d="M0 0L750.0 0.0L747.1 65.4ZM0 0L738.6 130.2L724.4 194.1ZM0 0L704.8 256.5L679.7 317.0ZM0 0L649.5 375.0L614.4 430.2ZM0 0L574.5 482.1L530.3 530.3ZM0 0L482.1 574.5L430.2 614.4ZM0 0L375.0 649.5L317.0 679.7ZM0 0L256.5 704.8L194.1 724.4ZM0 0L130.2 738.6L65.4 747.1ZM0 0L0.0 750.0L-65.4 747.1ZM0 0L-130.2 738.6L-194.1 724.4ZM0 0L-256.5 704.8L-317.0 679.7ZM0 0L-375.0 649.5L-430.2 614.4ZM0 0L-482.1 574.5L-530.3 530.3ZM0 0L-574.5 482.1L-614.4 430.2ZM0 0L-649.5 375.0L-679.7 317.0ZM0 0L-704.8 256.5L-724.4 194.1ZM0 0L-738.6 130.2L-747.1 65.4ZM0 0L-750.0 0.0L-747.1 -65.4ZM0 0L-738.6 -130.2L-724.4 -194.1ZM0 0L-704.8 -256.5L-679.7 -317.0ZM0 0L-649.5 -375.0L-614.4 -430.2ZM0 0L-574.5 -482.1L-530.3 -530.3ZM0 0L-482.1 -574.5L-430.2 -614.4ZM0 0L-375.0 -649.5L-317.0 -679.7ZM0 0L-256.5 -704.8L-194.1 -724.4ZM0 0L-130.2 -738.6L-65.4 -747.1ZM0 0L-0.0 -750.0L65.4 -747.1ZM0 0L130.2 -738.6L194.1 -724.4ZM0 0L256.5 -704.8L317.0 -679.7ZM0 0L375.0 -649.5L430.2 -614.4ZM0 0L482.1 -574.5L530.3 -530.3ZM0 0L574.5 -482.1L614.4 -430.2ZM0 0L649.5 -375.0L679.7 -317.0ZM0 0L704.8 -256.5L724.4 -194.1ZM0 0L738.6 -130.2L747.1 -65.4Z" fill="url(#rg-hero)"/></svg>
       <div class="abs sun parallax" data-depth="0.9" data-in="pop" data-d=".15" data-dur="1500"></div>
       <svg class="abs ring-text" viewBox="0 0 950 950" aria-hidden="true"><defs><path id="ringp" d="M475 475m-430 0a430 430 0 1 1 860 0a430 430 0 1 1-860 0"/></defs>
         <text><textPath href="#ringp">NYMPHICUS HOLLANDICUS · QUARRION · WEERO · NYMPHICUS HOLLANDICUS · QUARRION · WEERO ·</textPath></text></svg>
-      <svg class="abs hero-branch parallax" data-depth="1.4" viewBox="0 0 1000 260" aria-hidden="true" data-in="right" data-d=".3" data-dur="1400">
-        <defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C49167"/><stop offset=".5" stop-color="#8D603E"/><stop offset="1" stop-color="#5E3D27"/></linearGradient></defs>
-        <path d="M120 128C90 96 70 60 30 40" fill="none" stroke="#8D603E" stroke-width="10" stroke-linecap="round"/>
-        <path d="M60 116C240 98 520 92 760 104C860 108 940 116 1040 126L1040 162C940 150 860 144 760 140C520 128 240 136 66 150C46 150 40 120 60 116Z" fill="url(#hb)"/>
-        <path d="M100 120C300 104 560 100 1040 128" fill="none" stroke="#D9A97E" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-        <path d="M160 140C220 136 280 135 330 134M560 131C620 130 690 132 740 134M860 140C900 142 950 146 990 150" stroke="#5E3D27" stroke-width="2.5" stroke-linecap="round" opacity=".5" fill="none"/>
-        <path d="M860 118C880 80 900 50 940 30" fill="none" stroke="#8D603E" stroke-width="8" stroke-linecap="round"/>
-        <g fill="#8DB89C"><path d="M30 40C10 20 8 -10 20 -30C40 -8 44 20 30 40Z"/><path d="M60 64C78 34 104 22 130 26C118 52 90 66 60 64Z"/><path d="M940 30C930 0 940 -26 962 -40C972 -14 964 12 940 30Z"/><path d="M900 66C920 44 950 36 976 42C962 64 932 72 900 66Z"/></g>
-        <g fill="#5F9478"><path d="M44 52C34 24 40 -2 60 -18C68 8 62 34 44 52Z"/><path d="M920 46C900 24 894 -2 904 -24C922 -2 928 22 920 46Z"/></g>
-        <g fill="#7A5236"><circle cx="980" cy="70" r="11"/><circle cx="1000" cy="80" r="10"/><circle cx="12" cy="58" r="9"/></g>
-        <g fill="#C49167"><circle cx="980" cy="66" r="4"/><circle cx="1000" cy="76" r="3.5"/></g>
-      </svg>
-      <chubby-cockatiel class="abs parallax" id="hero-bird" data-depth="1.2" perch="none" track mood="calm" data-in="drop" data-d=".55"></chubby-cockatiel>
+      <chubby-cockatiel class="abs parallax" id="hero-bird" data-depth="1.2" perch="tree" track mood="calm" data-in="drop" data-d=".55"></chubby-cockatiel>
       <!-- floating seeds & feathers -->
       <svg class="abs floaty parallax" data-depth="2.2" style="left:1010px;top:160px;width:56px;--t:6s" viewBox="0 0 40 60" aria-hidden="true"><path d="M20 58C6 44 4 22 20 2C36 22 34 44 20 58Z" fill="#B9BBC4"/><path d="M20 58V6" stroke="#8E909A" stroke-width="2"/></svg>
       <svg class="abs floaty parallax" data-depth="1.8" style="left:1810px;top:250px;width:44px;--t:8s;--fr:-20deg" viewBox="0 0 40 60" aria-hidden="true"><path d="M20 58C6 44 4 22 20 2C36 22 34 44 20 58Z" fill="#FFE07A"/><path d="M20 58V6" stroke="#E2B64A" stroke-width="2"/></svg>
@@ -160,6 +153,7 @@
       <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.7"></div>
       <div class="blob" style="--c:var(--b2);left:500px;top:600px;--s:900px;--o:.35;--t:34s"></div>
       <svg class="abs map" id="map" viewBox="0 0 1060 920" aria-label="Map of Australia showing the cockatiel's range across the inland"></svg>
+      <svg class="abs map map-fx" id="map-fx" viewBox="0 0 1060 920" aria-hidden="true"></svg>
       <div class="abs map-legend" data-in="up" data-d="1.4"><span><i style="background:radial-gradient(circle,#C9531F 30%,transparent 34%) 0 0/8px 8px,#FBEFD9;box-shadow:inset 0 0 0 2px #3A2418"></i>Wild range</span><span><i style="border-radius:50%;box-shadow:inset 0 0 0 3px #3E8FB0"></i>Waterholes they visit</span></div>
       <div class="abs outback-copy">
         <p class="eyebrow" data-in="left"><b>04</b> Habitat</p>
@@ -277,8 +271,13 @@
     <!-- ═════════ 10 · DAY CYCLE ═════════ -->
     <section class="slide" id="s-day" data-theme="sky" data-transition="shutter" data-title="A day in the flock" aria-label="Daily rhythm">
       <div class="slide__bg"></div>
-      <svg class="abs sky-svg" id="sky" viewBox="-3000 0 7920 1080" aria-hidden="true"></svg>
-      <chubby-cockatiel class="abs" id="day-bird" mood="alert" data-in="pop" data-d=".2"></chubby-cockatiel>
+      <div class="abs sky-stars" id="sky-stars" aria-hidden="true"></div>
+      <div class="abs sky-body" id="sun" aria-hidden="true"><i class="sun__glow"></i><i class="sun__disc"></i></div>
+      <div class="abs sky-body sky-moon" id="moon" aria-hidden="true"><i class="moon__glow"></i><svg viewBox="-70 -70 140 140"><path d="M28-62A64 64 0 1 0 60 38 52 52 0 1 1 28-62Z" fill="#F4F1FF"/><circle cx="-14" cy="18" r="7" fill="#DCD6F2"/><circle cx="-30" cy="-8" r="4" fill="#DCD6F2"/></svg></div>
+      <div class="abs clouds" id="clouds" aria-hidden="true"></div>
+      <svg class="abs land" id="land-day" viewBox="-3000 0 7920 1080" aria-hidden="true"></svg>
+      <svg class="abs land land--night" id="land-night" viewBox="-3000 0 7920 1080" aria-hidden="true"></svg>
+      <chubby-cockatiel class="abs" id="day-bird" perch="tree" mood="alert" data-in="pop" data-d=".2"></chubby-cockatiel>
       <div class="abs day-copy">
         <p class="eyebrow" data-in="left"><b>09</b> Daily rhythm</p>
         <h2 class="title" data-in="chars" data-d=".1">A day in the <em>flock</em></h2>
@@ -335,7 +334,7 @@
       <div class="blob" style="--c:var(--b1);left:300px;top:200px;--s:1400px"></div>
       <div class="blob" style="--c:var(--b2);left:-500px;top:-400px;--s:1200px;--o:.55"></div>
       <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.8"></div>
-      <div class="abs rays" style="left:210px;top:40px;opacity:.45"></div>
+      <svg class="abs rays" style="left:210px;top:40px;opacity:.8" viewBox="-750 -750 1500 1500" aria-hidden="true"><defs><radialGradient id="rg-fin" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="750"><stop offset=".26" stop-color="#FFC94D" stop-opacity="0"/><stop offset=".31" stop-color="#FFC94D" stop-opacity=".55"/><stop offset=".45" stop-color="#FFC94D" stop-opacity=".5"/><stop offset=".7" stop-color="#FFC94D" stop-opacity="0"/></radialGradient></defs><path d="M0 0L750.0 0.0L747.1 65.4ZM0 0L738.6 130.2L724.4 194.1ZM0 0L704.8 256.5L679.7 317.0ZM0 0L649.5 375.0L614.4 430.2ZM0 0L574.5 482.1L530.3 530.3ZM0 0L482.1 574.5L430.2 614.4ZM0 0L375.0 649.5L317.0 679.7ZM0 0L256.5 704.8L194.1 724.4ZM0 0L130.2 738.6L65.4 747.1ZM0 0L0.0 750.0L-65.4 747.1ZM0 0L-130.2 738.6L-194.1 724.4ZM0 0L-256.5 704.8L-317.0 679.7ZM0 0L-375.0 649.5L-430.2 614.4ZM0 0L-482.1 574.5L-530.3 530.3ZM0 0L-574.5 482.1L-614.4 430.2ZM0 0L-649.5 375.0L-679.7 317.0ZM0 0L-704.8 256.5L-724.4 194.1ZM0 0L-738.6 130.2L-747.1 65.4ZM0 0L-750.0 0.0L-747.1 -65.4ZM0 0L-738.6 -130.2L-724.4 -194.1ZM0 0L-704.8 -256.5L-679.7 -317.0ZM0 0L-649.5 -375.0L-614.4 -430.2ZM0 0L-574.5 -482.1L-530.3 -530.3ZM0 0L-482.1 -574.5L-430.2 -614.4ZM0 0L-375.0 -649.5L-317.0 -679.7ZM0 0L-256.5 -704.8L-194.1 -724.4ZM0 0L-130.2 -738.6L-65.4 -747.1ZM0 0L-0.0 -750.0L65.4 -747.1ZM0 0L130.2 -738.6L194.1 -724.4ZM0 0L256.5 -704.8L317.0 -679.7ZM0 0L375.0 -649.5L430.2 -614.4ZM0 0L482.1 -574.5L530.3 -530.3ZM0 0L574.5 -482.1L614.4 -430.2ZM0 0L649.5 -375.0L679.7 -317.0ZM0 0L704.8 -256.5L724.4 -194.1ZM0 0L738.6 -130.2L747.1 -65.4Z" fill="url(#rg-fin)"/></svg>
       <canvas class="abs" id="confetti" width="1920" height="1080" aria-hidden="true"></canvas>
       <div class="abs fin-copy">
         <p class="eyebrow" data-in="fade"><b>12</b> Fin</p>
@@ -355,16 +354,14 @@
 </main>
 
 <!-- transition + ambient layers -->
-<canvas id="ambient" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
+<div id="ambient" aria-hidden="true"></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
 <div class="slats" id="slats" aria-hidden="true"></div>
 <div class="wave-layer" id="wave-layer" aria-hidden="true"></div>
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
 <header class="chrome topbar">
-  <div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="68" r="34" fill="#FFD45A"/><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M54 36C50 22 54 10 70 3"/><path d="M61 35C62 22 70 13 86 9"/><path d="M67 37C72 27 82 21 96 22"/></g><circle cx="44" cy="82" r="9" fill="#FF8E3C"/><circle cx="76" cy="82" r="9" fill="#FF8E3C"/><circle cx="48" cy="66" r="5" fill="#2B2140"/><circle cx="72" cy="66" r="5" fill="#2B2140"/></svg>Cockatiel <span>· a field guide</span></div>
+  <div class="brand"><span class="brand__mark" id="brand-mark" aria-hidden="true"></span><span class="brand__word">Cockatiel</span><span class="brand__sub">a field guide</span></div>
   <div class="tools">
     <div class="counter" aria-live="polite"><span class="roll" id="roll-a"></span><span class="roll" id="roll-b"></span><span class="of">/ 13</span></div>
     <button class="icon-btn" id="btn-full" aria-label="Toggle fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -382,6 +379,7 @@
 <script src="js/motion.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/transitions.js"></script>
+<script src="js/illustrations.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/deck.js"></script>
 </body>

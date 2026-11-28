@@ -16,8 +16,9 @@ const mk = d => fs.mkdirSync(path.join(OUT, d), { recursive: true });
 Object.keys(rig.PALETTES).forEach(m => {
   fs.writeFileSync(path.join(OUT, 'svg', `cockatiel-${m}.svg`), rig.build({ id: `ck-${m}`, palette: m, viewBox: rig.EXPORT_VIEWBOX, width: 580 }));
   fs.writeFileSync(path.join(OUT, 'svg', `cockatiel-${m}-noperch.svg`), rig.build({ id: `ck-${m}-np`, palette: m, perch: 'none', viewBox: rig.EXPORT_VIEWBOX, width: 580 }));
+  fs.writeFileSync(path.join(OUT, 'svg', `cockatiel-${m}-branch.svg`), rig.build({ id: `ck-${m}-tr`, palette: m, perch: 'tree', viewBox: '-280 -90 1120 740', width: 1120 }));
 });
-console.log('svg: ', Object.keys(rig.PALETTES).length * 2, 'files');
+console.log('svg: ', Object.keys(rig.PALETTES).length * 3, 'files');
 
 /* 2 · PNGs + sprites rendered by the live rig in Chromium */
 (async () => {

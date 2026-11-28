@@ -41,11 +41,27 @@ fall back to a soft fade.
 | `js/motion.js` | spring physics → CSS `linear()` easing, kinetic-type splitter, declarative entrances (`data-in`) |
 | `js/transitions.js` | the five transitions |
 | `js/scenes.js` | per-slide motion graphics and interactivity |
+| `js/illustrations.js` | hand-drawn life-cycle art (egg, hatchling, pin feathers, fledgling, weaned, moult) + brand mark cut from the rig |
 | `js/audio.js` | the cockatiel whistle synthesiser + analyser |
 | `js/deck.js` | controller: scaling, navigation, chrome, ambient particles, parallax, loader |
 | `assets/cockatiel/` | **the reusable rig**, playground, exported SVG/PNG/sprite assets |
 | `tools/build-offline.mjs` | builds `Cockatiel_offline.html` |
 | `tools/export-assets.js` | regenerates the SVG/PNG/sprite assets from the rig |
+
+## Performance
+Everything that moves is either GPU-composited (transform/opacity) or a small SVG repaint:
+- no `backdrop-filter`, blend modes or full-screen filters; cards use opaque gradients
+- film grain and vignette are baked into each slide's static background
+- colour blobs are rasterised at ¼ size and scaled on the GPU; sun rays are a static SVG that only rotates
+- ambient feathers and dust are CSS-animated elements (no per-frame JS)
+- the map, the day sky and the life path keep static art and moving parts on separate layers
+- entrance animations release their layers when they finish; nothing animates on hidden slides
+- the rig writes only changed attributes, and small birds update at half rate
+
+## Typography
+Kinetic titles are split by `Motion.split()`. Italic words and words with ligatures (ff, fi, fl…) stay whole, other
+words split into letters, and each letter is nudged by its measured kerning offset, so split titles are pixel-identical to
+plain text. Nothing is clipped.
 
 ## Rebuild
 ```bash

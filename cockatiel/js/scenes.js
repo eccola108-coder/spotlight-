@@ -35,9 +35,9 @@
   }
 
   /* hi-dpi canvas sizing inside the scaled stage */
-  function fitCanvas(cv) {
+  function fitCanvas(cv, cap = 2) {
     const cssW = parseFloat(getComputedStyle(cv).width), cssH = parseFloat(getComputedStyle(cv).height);
-    const r = clamp((window.devicePixelRatio || 1) * (window.Deck ? Deck.scale : 1), 0.5, 2);
+    const r = clamp((window.devicePixelRatio || 1) * (window.Deck ? Deck.scale : 1), 0.5, cap);
     const w = Math.round(cssW * r), h = Math.round(cssH * r);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const cx = cv.getContext('2d'); cx.setTransform(r, 0, 0, r, 0, 0);
@@ -140,6 +140,7 @@
       for (let a = -40; a <= 90; a += 10) { const [x0, y0] = pt(a, R - 30), [x1, y1] = pt(a, R - 44); svgEl('line', { class: 'tick', x1: x0, y1: y0, x2: x1, y2: y1 }, svg); }
       this.needle = svgEl('g', {}, svg);
       svgEl('line', { class: 'needle', x1: cx, y1: cy - 150, x2: cx, y2: cy - R + 20 }, this.needle);
+      svgEl('circle', { class: 'halo', cx, cy: cy - R, r: 30 }, this.needle);
       svgEl('circle', { class: 'knob', cx, cy: cy - R, r: 15 }, this.needle);
       svgEl('circle', { cx, cy: cy - R, r: 6, fill: '#221C3D' }, this.needle);
       this.bird = $('#mood-bird');
@@ -211,8 +212,9 @@
       for (let i = 0; i < 9; i++) { const y = 330 + i * 34, x = 260 + (i % 3) * 60; svgEl('path', { d: `M${x} ${y}q40 -14 80 0t80 0t80 0`, }, dunes); }
       this.title = svgEl('text', { x: proj([133.5, -21.6])[0], y: proj([133.5, -21.6])[1], 'text-anchor': 'middle', class: 'label', style: 'font-size:22px;letter-spacing:.5em;fill:#3A2418;opacity:.55' }, svg);
       this.title.textContent = 'AUSTRALIA';
+      const fx = $('#map-fx');
       /* waterholes */
-      this.water = svgEl('g', {}, svg);
+      this.water = svgEl('g', {}, fx);
       [[137.3, -28.4], [134.4, -24.6], [145.5, -31.0], [119.6, -22.6], [136.6, -19.6], [143.2, -22.9]].forEach(([lo, la], i) => {
         const [x, y] = proj([lo, la]);
         for (let r = 0; r < 2; r++) svgEl('circle', { class: 'water', cx: x, cy: y, r: 14, style: `animation-delay:${-(i * 0.7 + r * 1.5)}s` }, this.water);
@@ -230,7 +232,7 @@
       });
       /* compass + scale */
       const [cx0, cy0] = [965, 760];
-      const comp = svgEl('g', { transform: `translate(${cx0} ${cy0})` }, svg);
+      const comp = svgEl('g', { transform: `translate(${cx0} ${cy0})` }, fx);
       svgEl('circle', { r: 46, fill: 'none', stroke: '#3A2418', 'stroke-width': 2, opacity: .35 }, comp);
       this.compass = svgEl('g', {}, comp);
       svgEl('path', { d: 'M0-40L9 0 0 40-9 0Z', fill: '#3A2418', opacity: .25 }, this.compass);
@@ -243,7 +245,7 @@
       const loop = [[121.5, -21], [128, -17.8], [136, -18.6], [142.5, -23], [146, -29.5], [141, -32], [133.5, -29], [126.5, -27.5], [120.5, -24.8]].map(proj);
       this.route = svgEl('path', { d: smoothPath(loop, true, 0.55), fill: 'none', stroke: '#3A2418', 'stroke-width': 2, 'stroke-dasharray': '2 12', 'stroke-linecap': 'round', opacity: .35 }, svg);
       this.routeLen = this.route.getTotalLength ? this.route.getTotalLength() : 1;
-      this.flockG = svgEl('g', { class: 'flock' }, svg);
+      this.flockG = svgEl('g', { class: 'flock' }, fx);
       this.flock = Array.from({ length: 8 }, (_, i) => {
         const g = svgEl('g', {}, this.flockG);
         svgEl('path', { d: 'M-8 0L-30 3-29 7-6 4Z', fill: '#5C5E6A', stroke: '#3A2418', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
@@ -316,16 +318,15 @@
       [...this.splash.children].slice(0, -1).forEach(o => o.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 700, delay: 300, fill: 'forwards' }).finished.then(() => o.remove()));
       /* rolling name */
       const nameEl = $('#morph-name');
-      const mk = txt => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap'; d.textContent = txt; return Motion.split(d); };
-      if (!this.nameNode) { const first = mk(nameEl.textContent.trim()); nameEl.textContent = ''; nameEl.appendChild(first); this.nameNode = first; }
+      const mk = txt => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap'; d.textContent = txt; nameEl.appendChild(d); return Motion.split(d, 'chars'); };
+      if (!this.nameNode) { const t = nameEl.textContent.trim(); nameEl.textContent = ''; this.nameNode = mk(t); }
       const old = this.nameNode;
-      $$('.c', old).forEach((c, i) => c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110%) rotate(-10deg)', opacity: 0 }], { duration: 420, delay: i * 18, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }));
+      Motion.units(old).forEach((c, i) => c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110%) rotate(-10deg)', opacity: 0 }], { duration: 420, delay: i * 18, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }));
       setTimeout(() => old.remove(), 900);
       const next = mk(info.name);
       this.nameNode = next;
-      nameEl.appendChild(next);
       const s2 = spring(160, 14);
-      $$('.c', next).forEach((c, i) => c.animate([{ transform: 'translateY(115%) rotate(12deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1 }], { duration: s2.duration, delay: 180 + i * 30, easing: s2.easing, fill: 'both' }));
+      Motion.units(next).forEach((c, i) => c.animate([{ transform: 'translateY(115%) rotate(12deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1 }], { duration: s2.duration, delay: 180 + i * 30, easing: s2.easing, fill: 'both' }));
       nameEl.setAttribute('aria-label', info.name);
       const note = $('#morph-note');
       note.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 200, fill: 'forwards' }).finished.then(() => {
@@ -365,7 +366,7 @@
       this.tid = setTimeout(() => { btn.classList.remove('playing'); this.bird.setMood('calm'); this.bird.setAudioLevel(0); this.bird.emit('sparkle', 2); }, dur * 1000 + 250);
     },
     enter() { this.resize(); },
-    resize() { this.c1 = fitCanvas(this.ring); this.c2 = fitCanvas(this.wave); },
+    resize() { this.c1 = fitCanvas(this.ring, 1.5); this.c2 = fitCanvas(this.wave, 1.25); },
     leave() { this.bird.setMood('calm'); $$('.voice-btn').forEach(b => b.classList.remove('playing')); },
     frame(t) {
       if (!this.c1) return;
@@ -495,7 +496,9 @@
     },
   };
 
-  /* ═════════ 10 · DAY CYCLE ═════════ */
+  /* ═════════ 10 · DAY CYCLE ═════════
+     Layered for speed: the sky gradient repaints only when its colour changes; sun, moon, stars, clouds and the
+     night tint are separate GPU layers moved by transform/opacity; the landscape is painted once. */
   const SKY = [[0, '#0B1030', '#1E2452'], [5, '#141A44', '#3A3466'], [6, '#3B4B8F', '#FF9E7A'], [7.2, '#7FB8F0', '#FFD6A0'], [10, '#6EC0FF', '#CFEBFF'], [13, '#5DB6FF', '#D6F0FF'],
     [17, '#7AA8E8', '#FFD0A0'], [18.5, '#5A4C9A', '#FF8A5B'], [19.5, '#232A66', '#6A4C8A'], [21, '#0F1438', '#24204F'], [24, '#0B1030', '#1E2452']];
   const PHASES = [
@@ -507,39 +510,39 @@
     [18, 19, 'Sunset chatter', 'One last loud chat before bedtime.', 'alert', '#FF8B6B'],
     [19, 24, 'Lights out', 'Dark, quiet and covered. A dim night-light helps.', 'sleepy', '#2B2D63'],
   ];
+  const BRANCH_DAY = { perchLight: '#C49167', perch: '#8D603E', perchDark: '#5E3D27', leaf: '#8DB89C', leafDark: '#5F9478' };
+  const BRANCH_NIGHT = { perchLight: '#5A4E72', perch: '#3A3152', perchDark: '#241E38', leaf: '#3E5A6E', leafDark: '#2C4256' };
+  const landscape = (night) => {
+    const C = night ? { h2: '#26305A', h1: '#1A2245', trunk: '#1A1630', trunkL: '#2A2446', leaf: '#1E2A48', leaf2: '#243458' }
+      : { h2: '#A6CF8F', h1: '#7DB36E', trunk: '#7A5236', trunkL: '#A8784F', leaf: '#5F9478', leaf2: '#8DB89C' };
+    return `<path d="M-3000 900C-1200 820 0 760 400 800S1200 900 1700 820 3000 760 4920 860V1080H-3000Z" fill="${C.h2}"/>
+      <path d="M-3000 960C-1000 940 200 880 700 930S1400 1010 1900 940 3400 900 4920 980V1080H-3000Z" fill="${C.h1}"/>
+      <g fill="${C.leaf}"><ellipse cx="1880" cy="640" rx="190" ry="110"/><ellipse cx="1740" cy="690" rx="120" ry="70"/><ellipse cx="2010" cy="720" rx="130" ry="80"/></g>
+      <g fill="${C.leaf2}" opacity=".85"><ellipse cx="1830" cy="610" rx="110" ry="60"/><ellipse cx="1960" cy="660" rx="90" ry="50"/></g>
+      <path d="M1858 1080C1852 980 1850 900 1846 820C1842 760 1830 720 1808 690L1826 682C1852 712 1868 756 1874 820C1880 900 1884 980 1890 1080Z" fill="${C.trunk}"/>
+      <path d="M1866 1080C1862 980 1860 900 1857 830" stroke="${C.trunkL}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+      <path d="M1872 760C1900 720 1930 700 1970 690L1974 702C1940 712 1910 730 1886 770Z" fill="${C.trunk}"/>`;
+  };
   Scenes['s-day'] = {
     init(slide) {
-      const sky = $('#sky');
-      sky.innerHTML = `<defs>
-          <radialGradient id="sunglow"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".35" stop-color="#FFD45A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB04F" stop-opacity="0"/></radialGradient>
-          <radialGradient id="moonglow"><stop offset="0" stop-color="#F4F1FF" stop-opacity=".9"/><stop offset=".3" stop-color="#C9C2FF" stop-opacity=".35"/><stop offset="1" stop-color="#C9C2FF" stop-opacity="0"/></radialGradient>
-        </defs>
-        <g id="stars"></g>
-        <g id="sun"><circle r="230" fill="url(#sunglow)"/><circle r="74" fill="#FFE07A"/><circle r="60" fill="#FFF0B0"/></g>
-        <g id="moon"><circle r="200" fill="url(#moonglow)"/><path d="M28-62A64 64 0 1 0 60 38 52 52 0 1 1 28-62Z" fill="#F4F1FF"/></g>
-        <g id="clouds"></g>
-        <path id="hill2" d="M-3000 900C-1200 820 0 760 400 800S1200 900 1700 820 3000 760 4920 860V1080H-3000Z"/>
-        <path id="hill1" d="M-3000 960C-1000 940 200 880 700 930S1400 1010 1900 940 3400 900 4920 980V1080H-3000Z"/>
-        <g id="tree"><path d="M1850 1080C1846 980 1840 900 1810 856C1790 836 1760 832 1740 836L1742 848C1770 846 1796 860 1806 880C1824 930 1826 1000 1822 1080Z"/>
-          <path d="M1812 880C1840 830 1870 800 1910 780L1914 790C1880 812 1850 840 1830 890Z"/>
-          <g id="canopy"><ellipse cx="1880" cy="720" rx="150" ry="90"/><ellipse cx="1780" cy="760" rx="110" ry="60"/><ellipse cx="1950" cy="800" rx="100" ry="60"/></g></g>`;
-      const stars = $('#stars', sky);
-      for (let i = 0; i < 90; i++) {
-        const x = rnd(-600, 2520), y = rnd(20, 640), r = rnd(1, 3.2);
-        svgEl('circle', { cx: x.toFixed(0), cy: y.toFixed(0), r: r.toFixed(1), fill: '#fff', style: `animation:twinkle ${rnd(1.6, 4).toFixed(1)}s ${rnd(-4, 0).toFixed(1)}s ease-in-out infinite alternate` }, stars);
-      }
-      const clouds = $('#clouds', sky);
-      this.clouds = [[200, 220, 1], [980, 140, 0.8], [1500, 300, 1.2], [-300, 380, 0.9]].map(([x, y, s]) => {
-        const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${s})` }, clouds);
-        g.innerHTML = '<path d="M0 60C-40 60-50 20-20 10C-20-20 20-30 40-10C60-40 120-30 120 10C150 10 160 60 120 60Z" fill="#fff"/>';
-        return { g, x, y, s, v: rnd(8, 18) };
+      const stars = $('#sky-stars');
+      ['a', 'b', 'c'].forEach((k, j) => {
+        const g = svgEl('svg', { class: 'star-layer star-' + k, viewBox: '-1000 0 3920 700', preserveAspectRatio: 'none' }, stars);
+        for (let i = 0; i < 34; i++) svgEl('circle', { cx: rnd(-1000, 2920).toFixed(0), cy: rnd(20, 640).toFixed(0), r: rnd(1, 3.2).toFixed(1), fill: '#fff' }, g);
       });
-      if (!document.getElementById('twinkle-kf')) { const st = document.createElement('style'); st.id = 'twinkle-kf'; st.textContent = '@keyframes twinkle{from{opacity:.15}to{opacity:1}}'; document.head.appendChild(st); }
-      this.el = { sun: $('#sun', sky), moon: $('#moon', sky), stars, hill1: $('#hill1', sky), hill2: $('#hill2', sky), tree: $('#tree', sky), canopy: $('#canopy', sky) };
+      $('#land-day').innerHTML = landscape(false);
+      $('#land-night').innerHTML = landscape(true);
+      this.clouds = [[200, 220, 1], [980, 140, 0.8], [1500, 300, 1.2], [-300, 380, 0.9]].map(([x, y, s]) => {
+        const el = document.createElement('div'); el.className = 'cloud';
+        el.innerHTML = '<svg viewBox="-60 -40 230 110"><path d="M0 60C-40 60-50 20-20 10C-20-20 20-30 40-10C60-40 120-30 120 10C150 10 160 60 120 60Z" fill="#fff"/><path d="M-10 52C20 56 90 56 124 52" stroke="#E3EEF8" stroke-width="6" stroke-linecap="round" fill="none"/></svg>';
+        $('#clouds').appendChild(el);
+        return { el, x, y, s, v: rnd(8, 18) };
+      });
+      this.el = { sun: $('#sun'), moon: $('#moon'), stars, night: $('#land-night'), tip: $('.night-tip', slide), label: $('#clock-label'), time: $('#clock-time'), thumb: $('#scrub-thumb'), scrub: $('#scrub') };
       /* scrubber */
       const tr = $('#scrub-track');
       PHASES.forEach(([a, b, , , , col]) => tr.insertAdjacentHTML('beforeend', `<i style="flex:${b - a};background:${col}"></i>`));
-      const scrub = $('#scrub'), thumb = $('#scrub-thumb');
+      const scrub = this.el.scrub, thumb = this.el.thumb;
       const setFromX = cx => { const r = scrub.getBoundingClientRect(); this.hour = clamp((cx - r.left) / r.width, 0, 0.9999) * 24; this.hold = performance.now() + 5000; };
       thumb.addEventListener('pointerdown', e => { e.stopPropagation(); this.drag = true; thumb.setPointerCapture(e.pointerId); });
       thumb.addEventListener('pointermove', e => { if (this.drag) setFromX(e.clientX); });
@@ -548,43 +551,45 @@
       scrub.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.stopPropagation(); e.preventDefault(); this.hour = (this.hour + (e.key === 'ArrowRight' ? 1 : -1) + 24) % 24; this.hold = performance.now() + 5000; } });
       this.bird = $('#day-bird');
       this.hour = 6;
+      this.cache = {};
     },
-    enter() { this.hour = 5.6; this.phase = -1; this.hold = 0; },
+    enter() { this.hour = 5.6; this.phase = -1; this.hold = 0; this.cache = {}; this.done = false; },
     leave() { this.bird.setMood('calm'); },
+    set(key, el, prop, val) { if (this.cache[key] !== val) { this.cache[key] = val; el.style.setProperty(prop, val); } },
     frame(t, dt) {
       if (!this.el) return;
       if (!this.drag && performance.now() > this.hold) this.hour = (this.hour + dt * (24 / 22)) % 24;
-      const h = this.hour, slide = $('#s-day');
-      /* sky gradient */
+      const h = this.hour, slide = $('#s-day'), E = this.el;
       let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] <= h) i++;
       const [h0, a0, b0] = SKY[i], [h1, a1, b1] = SKY[i + 1], u = clamp((h - h0) / (h1 - h0), 0, 1);
-      slide.style.setProperty('--sky-top', mix(a0, a1, u)); slide.style.setProperty('--sky-bot', mix(b0, b1, u));
+      this.set('top', slide, '--sky-top', mix(a0, a1, u)); this.set('bot', slide, '--sky-bot', mix(b0, b1, u));
       const night = h < 6 ? 1 - clamp((h - 5) / 1, 0, 1) : h > 18.5 ? clamp((h - 18.5) / 1.2, 0, 1) : 0;
-      slide.style.setProperty('--day-ink', mix('#1D2340', '#F3F0FF', night));
-      slide.style.setProperty('--day-muted', mix('#3E4766', '#C8C2E6', night));
-      const tip = $('.night-tip', slide); tip.style.background = night > 0.5 ? 'rgba(255,255,255,.08)' : '';
-      /* sun & moon arcs */
+      const nq = Math.round(night * 40) / 40;
+      this.set('ink', slide, '--day-ink', mix('#1D2340', '#F3F0FF', nq));
+      this.set('muted', slide, '--day-muted', mix('#3E4766', '#C8C2E6', nq));
+      this.set('tipbg', E.tip, 'background', nq > 0.5 ? 'rgba(255,255,255,.1)' : '');
+      this.set('night', E.night, 'opacity', String(nq));
+      this.set('stars', E.stars, 'opacity', String(nq));
+      Object.keys(BRANCH_DAY).forEach(k => this.set('br-' + k, this.bird, '--ck-' + k, mix(BRANCH_DAY[k], BRANCH_NIGHT[k], nq)));
+      /* sun & moon ride an arc behind the bird */
       const arcPos = u2 => [960 + u2 * 1060, 900 - Math.sin(u2 * Math.PI) * 720];
       const su = (h - 6) / 13, mu = ((h - 19 + 24) % 24) / 11;
       const [sx, sy] = arcPos(clamp(su, -0.1, 1.1)), [mx, my] = arcPos(clamp(mu, -0.1, 1.1));
-      this.el.sun.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
-      this.el.sun.setAttribute('opacity', (su > -0.05 && su < 1.05 ? 1 : 0));
-      this.el.moon.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
-      this.el.moon.setAttribute('opacity', (mu > -0.05 && mu < 1.05 ? 1 : 0));
-      this.el.stars.setAttribute('opacity', night.toFixed(3));
-      this.el.hill2.setAttribute('fill', mix('#A6CF8F', '#26305A', night));
-      this.el.hill1.setAttribute('fill', mix('#7DB36E', '#1A2245', night));
-      this.el.tree.setAttribute('fill', mix('#6E4A32', '#1A1630', night));
-      this.el.canopy.setAttribute('fill', mix('#5F9478', '#1E2A48', night));
-      this.clouds.forEach(c => { c.x += c.v * dt; if (c.x > 2400) c.x = -700; c.g.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y}) scale(${c.s})`); c.g.setAttribute('opacity', (1 - night * 0.8).toFixed(2)); });
+      E.sun.style.transform = `translate(${(sx - 230).toFixed(1)}px, ${(sy - 230).toFixed(1)}px)`;
+      this.set('sunO', E.sun, 'opacity', su > -0.05 && su < 1.05 ? '1' : '0');
+      E.moon.style.transform = `translate(${(mx - 200).toFixed(1)}px, ${(my - 200).toFixed(1)}px)`;
+      this.set('moonO', E.moon, 'opacity', mu > -0.05 && mu < 1.05 ? '1' : '0');
+      this.clouds.forEach(c => { c.x += c.v * dt; if (c.x > 2400) c.x = -700; c.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y}px) scale(${c.s})`; });
+      this.set('cloudO', $('#clouds'), 'opacity', (1 - nq * 0.8).toFixed(2));
       /* clock + phase */
       const hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 5) * 5;
-      $('#clock-time').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      const time = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      if (this.cache.time !== time) { this.cache.time = time; E.time.textContent = time; E.scrub.setAttribute('aria-valuenow', hh); }
       const pi = PHASES.findIndex(p => h >= p[0] && h < p[1]);
       if (pi !== this.phase) {
         this.phase = pi;
         const [, , title, text, mood] = PHASES[pi];
-        const lab = $('#clock-label');
+        const lab = E.label;
         lab.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 200, fill: 'forwards' }).finished.then(() => {
           lab.innerHTML = `${title}<small>${text}</small>`;
           lab.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: Motion.EASE.out, fill: 'forwards' });
@@ -596,10 +601,8 @@
       }
       if ((this.phase === 1 || this.phase === 5) && Math.random() < dt * 1.4) this.bird.chirp();
       if (this.phase === 2 && Math.random() < dt * 0.3) this.bird.bob(1.6);
-      const thumb = $('#scrub-thumb');
-      thumb.style.left = (h / 24 * 100) + '%';
-      thumb.style.setProperty('--thumb', night > 0.5 ? '#C9C2FF' : '#FFC83A');
-      $('#scrub').setAttribute('aria-valuenow', h.toFixed(1));
+      E.thumb.style.transform = `translateX(${(h / 24 * (this.sw || (this.sw = E.scrub.offsetWidth))).toFixed(1)}px)`;
+      this.set('thumb', E.thumb, '--thumb', nq > 0.5 ? '#C9C2FF' : '#FFC83A');
     },
   };
 
@@ -613,15 +616,6 @@
     ['6–12 months', 'First moult', 'Adult plumage; males get bright faces.'],
     ['15–25+ yrs', 'Golden years', 'A long life of whistles with good care.'],
   ];
-  const ICONS = [
-    '<g class="wob"><path d="M52 10C72 10 86 42 86 64a34 34 0 0 1-68 0C18 42 32 10 52 10Z" fill="#FFF7E6" stroke="#2B2140" stroke-width="4"/><path d="M30 58l9-7 8 8 9-9 8 8 9-6" fill="none" stroke="#2B2140" stroke-width="3.5" stroke-linejoin="round"/><circle cx="62" cy="34" r="3" fill="#E1C9A6"/><circle cx="40" cy="76" r="3.5" fill="#E1C9A6"/><circle cx="66" cy="80" r="2.5" fill="#E1C9A6"/></g>',
-    '<path d="M22 74a30 30 0 0 0 60 0L74 66 66 74 58 66 50 74 42 66 34 74 26 66Z" fill="#FFF7E6" stroke="#2B2140" stroke-width="3.5" stroke-linejoin="round"/><g class="wob"><circle cx="52" cy="50" r="26" fill="#FFE58A" stroke="#2B2140" stroke-width="3.5"/><path d="M38 28l4 6M50 24v7M62 27l-3 6" stroke="#2B2140" stroke-width="3" stroke-linecap="round"/><path d="M38 48q4 3 8 0M58 48q4 3 8 0" fill="none" stroke="#2B2140" stroke-width="3" stroke-linecap="round"/><path d="M48 54h8l-4 7Z" fill="#C8A2A0"/><circle cx="38" cy="58" r="4" fill="#FFB0A0"/><circle cx="66" cy="58" r="4" fill="#FFB0A0"/></g>',
-    '<g class="wob"><circle cx="52" cy="58" r="30" fill="#D9D3C8" stroke="#2B2140" stroke-width="3.5"/><path d="M28 40l-8-6M24 56H14M30 76l-8 6M76 40l8-6M80 56h10M74 76l8 6M44 30l-3-9M60 30l3-9" stroke="#2B2140" stroke-width="3.5" stroke-linecap="round"/><circle cx="52" cy="46" r="15" fill="#FFE58A"/><circle cx="46" cy="45" r="3.4" fill="#2B2140"/><circle cx="58" cy="45" r="3.4" fill="#2B2140"/><path d="M49 51h6l-3 6Z" fill="#968B93"/></g>',
-    '<g class="wob"><path d="M20 46C30 30 42 34 46 46M84 46C74 30 62 34 58 46" fill="#9294A0" stroke="#2B2140" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="52" cy="60" rx="18" ry="22" fill="#9294A0" stroke="#2B2140" stroke-width="3.5"/><circle cx="52" cy="40" r="15" fill="#FFE58A" stroke="#2B2140" stroke-width="3.5"/><path d="M50 26C48 18 52 12 58 10" fill="none" stroke="#2B2140" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="39" r="3" fill="#2B2140"/><circle cx="57" cy="39" r="3" fill="#2B2140"/><circle cx="44" cy="46" r="3.5" fill="#FF8E3C"/><circle cx="60" cy="46" r="3.5" fill="#FF8E3C"/></g>',
-    '<g class="wob"><circle cx="48" cy="50" r="26" fill="#FFD64A" stroke="#2B2140" stroke-width="3.5"/><path d="M44 24C42 14 46 8 54 4M50 25c2-8 8-12 16-12" fill="none" stroke="#2B2140" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="48" r="3.6" fill="#2B2140"/><circle cx="32" cy="58" r="6" fill="#FF8E3C"/><path d="M56 50l16 2-14 8Z" fill="#968B93" stroke="#2B2140" stroke-width="2.5" stroke-linejoin="round"/></g><path d="M78 64C84 58 92 60 92 66C92 72 84 76 78 70Z" fill="#E1B35A" stroke="#2B2140" stroke-width="3"/>',
-    '<g class="wob"><path d="M52 92C30 74 26 40 52 10C78 40 74 74 52 92Z" fill="#B9BBC4" stroke="#2B2140" stroke-width="3.5"/><path d="M52 92V18" stroke="#2B2140" stroke-width="3"/><path d="M52 40l-12-8M52 52l-14-8M52 64l-14-8M52 40l12-8M52 52l14-8M52 64l14-8" stroke="#2B2140" stroke-width="2" opacity=".45"/></g><path d="M84 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#FFC93C"/>',
-    'BIRD',
-  ];
   Scenes['s-life'] = {
     init(slide) {
       const pts = [[230, 540], [470, 690], [710, 520], [950, 690], [1190, 520], [1430, 690], [1680, 540]];
@@ -630,42 +624,48 @@
       const d = smoothPath(full, false, 0.6);
       svgEl('path', { class: 'track', d }, svg);
       this.path = svgEl('path', { class: 'draw', d }, svg);
-      this.marker = svgEl('circle', { r: 12, fill: '#E1771A', style: 'filter:drop-shadow(0 0 10px #FFC83A)' }, svg);
+      this.marker = svgEl('g', { class: 'life-marker' }, svg);
+      svgEl('circle', { r: 24, fill: '#FFC83A', opacity: .35 }, this.marker);
+      svgEl('circle', { r: 12, fill: '#E1771A' }, this.marker);
       const total = this.path.getTotalLength();
       const host = $('#life-nodes');
+      if (!document.getElementById('illus-css')) { const st = document.createElement('style'); st.id = 'illus-css'; st.textContent = Illustrations.css; document.head.appendChild(st); }
       this.nodes = pts.map((p, i) => {
         const el = document.createElement('div');
         el.className = 'life-node';
-        el.style.left = p[0] + 'px'; el.style.top = (p[1] - 75) + 'px';
-        const icon = ICONS[i] === 'BIRD' ? '<chubby-cockatiel perch="none" mood="happy" idle="low" style="width:116px;margin-top:6px"></chubby-cockatiel>' : `<svg viewBox="0 0 104 104">${ICONS[i]}</svg>`;
+        el.style.left = p[0] + 'px'; el.style.top = (p[1] - 88) + 'px';
+        const art = Illustrations.life[i];
+        const icon = art ? `<svg viewBox="0 0 200 200" role="img" aria-label="${STAGES[i][1]}">${art()}</svg>` : '<chubby-cockatiel perch="none" mood="happy" idle="low" style="width:132px;margin-top:4px"></chubby-cockatiel>';
         el.innerHTML = `<div class="badge">${icon}</div><span class="when">${STAGES[i][0]}</span><h4>${STAGES[i][1]}</h4><p>${STAGES[i][2]}</p>`;
         host.appendChild(el);
-        /* arc-length fraction of this node on the path (binary search) */
         let lo = 0, hi = total;
         for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; (this.path.getPointAtLength(mid).x < p[0] ? (lo = mid) : (hi = mid)); }
         return { el, f: lo / total };
       });
       this.total = total;
-      if (!document.getElementById('wob-kf')) { const st = document.createElement('style'); st.id = 'wob-kf'; st.textContent = '.life-node .wob{transform-box:fill-box;transform-origin:50% 90%;animation:wob 2.4s ease-in-out infinite}@keyframes wob{0%,100%{rotate:-5deg}50%{rotate:5deg}}'; document.head.appendChild(st); }
     },
     enter(slide) {
+      this.done = false;
       const D = 3200;
       Motion.draw(this.path, 500, D, slide);
       this.t0 = performance.now() + 500; this.D = D;
       const sp = spring(150, 12);
-      this.nodes.forEach((n, i) => {
+      this.nodes.forEach(n => {
         const b = n.el.querySelector('.badge'), rest = [...n.el.children].slice(1);
         const delay = 500 + n.f * D * 0.92;
-        Motion.track(slide, b.animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'none' }], { duration: sp.duration, easing: sp.easing, delay, fill: 'both' }));
-        rest.forEach((r, j) => Motion.track(slide, r.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: Motion.EASE.out, delay: delay + 150 + j * 80, fill: 'both' })));
+        Motion.track(slide, b.animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'none' }], { duration: sp.duration, easing: sp.easing, delay, fill: 'backwards' }));
+        rest.forEach((r, j) => Motion.track(slide, r.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: Motion.EASE.out, delay: delay + 150 + j * 80, fill: 'backwards' })));
         later(slide, delay + 200, () => { const bird = n.el.querySelector('chubby-cockatiel'); if (bird) { bird.chirp(); bird.emit('heart', 3); } });
       });
     },
     frame() {
       if (!this.path || !this.t0) return;
-      const p = clamp((performance.now() - this.t0) / this.D, 0, 1), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const p = clamp((performance.now() - this.t0) / this.D, 0, 1);
+      if (p >= 1 && this.done) return;
+      this.done = p >= 1;
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const pt = this.path.getPointAtLength(e * this.total);
-      this.marker.setAttribute('cx', pt.x.toFixed(1)); this.marker.setAttribute('cy', pt.y.toFixed(1));
+      this.marker.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
       this.marker.setAttribute('opacity', p > 0 && p < 1 ? 1 : 0);
     },
   };
@@ -718,16 +718,18 @@
       }
     },
     enter(slide) {
-      this.c = fitCanvas(this.cv);
+      this.c = fitCanvas(this.cv, 1.25);
       later(slide, 900, () => { this.burst(560, 700, 70); this.burst(1360, 700, 70); this.bird.chirp(); });
       later(slide, 1600, () => this.bird.dance(3.4));
       every(slide, 5200, () => (Math.random() < 0.5 ? this.bird.dance(3) : (this.bird.heartWings(1.6), this.bird.emit('heart', 3))));
     },
     leave() { this.parts = []; if (this.c) this.c.cx.clearRect(0, 0, this.c.w, this.c.h); },
-    resize() { this.c = fitCanvas(this.cv); },
+    resize() { this.c = fitCanvas(this.cv, 1.25); },
     frame(t, dt) {
       if (!this.c) return;
       const { cx, w, h } = this.c;
+      if (!this.parts.length) { if (this.dirty) { cx.clearRect(0, 0, w, h); this.dirty = false; } return; }
+      this.dirty = true;
       cx.clearRect(0, 0, w, h);
       for (let i = this.parts.length - 1; i >= 0; i--) {
         const p = this.parts[i];

@@ -7,7 +7,7 @@
  *
  * Attributes : morph  normal | lutino | pearl | pied | cinnamon | whiteface | albino
  *              mood   calm | happy | alert | curious | angry | sleepy | love | singing
- *              perch  branch (default) | none
+ *              perch  branch (default) | tree (long eucalyptus limb) | none (ground shadow) | bare
  *              track  (boolean) head & eyes follow the pointer
  *              idle   full (default) | low | none — amount of idle motion
  *              paused (boolean) freeze the update loop
@@ -104,6 +104,40 @@
     return `<path d="${s}" fill="none" stroke="${c('bodyDark')}" stroke-width="2.2" stroke-linecap="round" opacity=".16"/>`;
   }
 
+  /* ───────────────────────────── perches ───────────────────────────── */
+  const leaf = (x, y, rot, len, fill, vein) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0C${len * 0.16} ${-len * 0.3} ${len * 0.12} ${-len * 0.74} ${-len * 0.04} ${-len}C${-len * 0.2} ${-len * 0.68} ${-len * 0.17} ${-len * 0.26} 0 0Z" fill="${fill}"/><path d="M0 -4C${len * 0.02} ${-len * 0.4} 0 ${-len * 0.7} ${-len * 0.04} ${-len * 0.94}" fill="none" stroke="${vein}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g>`;
+  const gumnut = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0-14V-2" stroke="${c('perchDark')}" stroke-width="2.4"/><path d="M-8 0C-8-6 8-6 8 0C8 8 4 12 0 12C-4 12-8 8-8 0Z" fill="${c('perch')}"/><ellipse cy="-1" rx="7" ry="2.6" fill="${c('perchLight')}"/><path d="M-3 7C-1 9 1 9 3 7" stroke="${c('perchDark')}" stroke-width="1.6" fill="none"/></g>`;
+  function perchMarkup(mode, c, u) {
+    if (mode === 'bare') return '';
+    if (mode === 'none') return `<ellipse data-rig="shadow" cx="250" cy="538" rx="130" ry="13" fill="#1a1424" opacity=".16"/>`;
+    if (mode === 'tree') {
+      return `<g data-rig="perch">
+      <path d="M-160 520C-176 494-196 474-226 456" fill="none" stroke="${c('perch')}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-196 478C-214 476-232 488-246 500" fill="none" stroke="${c('perch')}" stroke-width="5" stroke-linecap="round"/>
+      ${leaf(-226, 456, -38, 78, c('leaf'), c('leafDark'))}${leaf(-246, 500, -96, 62, c('leafDark'), c('leaf'))}${leaf(-200, 470, 28, 66, c('leafDark'), c('leaf'))}${leaf(-176, 494, -74, 56, c('leaf'), c('leafDark'))}
+      <path d="M-236 510C-120 520 40 524 200 527C330 530 470 525 600 515C680 509 740 501 812 492L820 538C740 546 680 552 600 557C470 563 330 562 200 558C40 554-120 540-234 522Z" fill="${u('perch')}" stroke="${c('line')}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-200 513C-100 521 60 525 200 529C340 532 480 527 640 515" fill="none" stroke="${c('perchLight')}" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>
+      <path d="M-120 529C-80 531-40 532 0 532M60 541C100 542 140 543 170 543M300 546C360 547 420 546 470 543M520 541C560 540 600 538 650 534M690 529C720 527 750 524 790 519" fill="none" stroke="${c('perchDark')}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>
+      <ellipse cx="440" cy="544" rx="13" ry="6.5" fill="${c('perchDark')}" opacity=".55"/><ellipse cx="440" cy="543" rx="7" ry="3" fill="none" stroke="${c('perchLight')}" stroke-width="1.6" opacity=".55"/>
+      ${gumnut(-118, 538, c)}${gumnut(-100, 542, c)}
+      <path d="M700 508C712 484 730 468 756 456" fill="none" stroke="${c('perch')}" stroke-width="6" stroke-linecap="round"/>
+      ${leaf(756, 456, 40, 70, c('leaf'), c('leafDark'))}${leaf(732, 472, -30, 58, c('leafDark'), c('leaf'))}
+      ${leaf(540, 556, 172, 64, c('leafDark'), c('leaf'))}${leaf(560, 554, 140, 52, c('leaf'), c('leafDark'))}
+      <ellipse cx="250" cy="530" rx="106" ry="6.5" fill="#1a1424" opacity=".24"/>
+    </g>`;
+    }
+    return `<g data-rig="perch">
+      <path d="M44 524C34 504 26 490 10 474" fill="none" stroke="${c('perch')}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M22 488C4 486-6 472-4 456C12 458 24 472 22 488Z" fill="${c('leaf')}"/>
+      <path d="M36 500C42 480 58 472 74 476C70 492 54 502 36 500Z" fill="${c('leafDark')}"/>
+      <path d="M-30 528C110 516 380 518 520 530C526 532 528 550 520 554C380 544 110 544-30 554Z" fill="${u('perch')}"/>
+      <path d="M40 536C80 532 110 534 140 533M300 538C340 535 380 536 420 539M180 545C220 542 260 543 290 544" fill="none" stroke="${c('perchDark')}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      <path d="M-10 530C120 521 380 523 510 533" fill="none" stroke="${c('perchLight')}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="420" cy="541" rx="11" ry="5" fill="${c('perchDark')}" opacity=".5"/>
+      <ellipse cx="250" cy="529" rx="120" ry="7" fill="#1a1424" opacity=".22"/>
+    </g>`;
+  }
+
   /* ───────────────────────────── SVG builder ───────────────────────────── */
   function build(opts) {
     opts = opts || {};
@@ -113,7 +147,7 @@
     const a = k => (pal ? pal[k] : `var(--ck-${k})`);
     const u = n => `url(#${id}-${n})`;
     const stop = (o, col, op) => `<stop offset="${o}" style="stop-color:${col};stop-opacity:${op == null ? 1 : op}"/>`;
-    const perch = opts.perch !== 'none';
+    const perchMode = ['branch', 'tree', 'none', 'bare'].includes(opts.perch) ? opts.perch : 'branch';
 
     const L = c('line');
     const wingInner = side => `
@@ -184,16 +218,7 @@
       <path d="M250 486C251 540 252 590 252 630" fill="none" stroke="${c('bodyDark')}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
       <path d="M232 500C234 548 240 586 248 616M268 500C266 548 262 586 256 616" fill="none" stroke="${c('bodyLight')}" stroke-width="1.6" stroke-linecap="round" opacity=".3"/>
     </g>
-    ${perch ? `<g data-rig="perch">
-      <path d="M44 524C34 504 26 490 10 474" fill="none" stroke="${c('perch')}" stroke-width="7" stroke-linecap="round"/>
-      <path d="M22 488C4 486-6 472-4 456C12 458 24 472 22 488Z" fill="${c('leaf')}"/>
-      <path d="M36 500C42 480 58 472 74 476C70 492 54 502 36 500Z" fill="${c('leafDark')}"/>
-      <path d="M-30 528C110 516 380 518 520 530C526 532 528 550 520 554C380 544 110 544-30 554Z" fill="${u('perch')}"/>
-      <path d="M40 536C80 532 110 534 140 533M300 538C340 535 380 536 420 539M180 545C220 542 260 543 290 544" fill="none" stroke="${c('perchDark')}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
-      <path d="M-10 530C120 521 380 523 510 533" fill="none" stroke="${c('perchLight')}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
-      <ellipse cx="420" cy="541" rx="11" ry="5" fill="${c('perchDark')}" opacity=".5"/>
-      <ellipse cx="250" cy="529" rx="120" ry="7" fill="#1a1424" opacity=".22"/>
-    </g>` : `<ellipse data-rig="shadow" cx="250" cy="538" rx="130" ry="13" fill="#1a1424" opacity=".16"/>`}
+    ${perchMarkup(perchMode, c, u)}
     <g data-rig="feet" data-part="feet">
       ${[212, 229, 271, 288].map(x => `<path d="M${x - 8} 506C${x - 9} 524 ${x - 9} 538 ${x - 5} 547C${x - 2} 551 ${x + 2} 551 ${x + 5} 547C${x + 9} 538 ${x + 9} 524 ${x + 8} 506Z" fill="${u('feet')}" stroke="${c('feetDark')}" stroke-width="1.6"/><path d="M${x - 3} 546C${x - 2} 555 ${x + 3} 557 ${x + 7} 550C${x + 2} 551 ${x} 550 ${x - 3} 546Z" fill="${c('line')}"/><path d="M${x - 5} 523h10M${x - 5} 534h10" stroke="${c('feetDark')}" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>`).join('')}
     </g>
@@ -248,6 +273,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const sa = (el, k, v) => { const m = el.__ck || (el.__ck = {}); if (m[k] !== v) { m[k] = v; el.setAttribute(k, v); } };
   const bell = t => Math.sin(clamp(t, 0, 1) * Math.PI);
   const hex2rgb = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
   const rgb2hex = r => '#' + r.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
@@ -338,10 +364,10 @@
 
     _render() {
       this.shadowRoot.innerHTML = `<style>
-        :host{display:inline-block;position:relative;aspect-ratio:500/640;line-height:0;-webkit-tap-highlight-color:transparent}
+        :host{display:inline-block;position:relative;aspect-ratio:500/640;line-height:0;-webkit-tap-highlight-color:transparent;contain:layout style}
         svg{width:100%;height:100%;overflow:visible;display:block}
         [data-part]{transition:filter .35s ease}
-        .hl{filter:drop-shadow(0 0 7px var(--ck-glow,#FFC93C)) drop-shadow(0 0 2px var(--ck-glow,#FFC93C)) brightness(1.08)}
+        .hl{filter:drop-shadow(0 0 6px var(--ck-glow,#FFC93C)) brightness(1.08)}
       </style>${build({ id: this._id, perch: this.getAttribute('perch') || 'branch' })}`;
       const q = n => this.shadowRoot.querySelector(`[data-rig="${n}"]`);
       this._g = {};
@@ -505,7 +531,7 @@
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       });
     }
-    step(dt = 1 / 30) { this._update(dt, performance.now() / 1000); }
+    step(dt = 1 / 30) { this._full = true; this._update(dt, performance.now() / 1000); }
 
     /* ── particles ── */
     emit(type, n = 1) {
@@ -539,14 +565,18 @@
         else p.vy *= 1 - 0.6 * dt;
         p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
         const pop = Math.min(1, k * 6), sc = p.sc * (p.type === 'z' ? 0.6 + k * 0.9 : 0.4 + easeOut(pop) * 0.6);
-        p.g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${sc.toFixed(3)})`);
-        p.g.setAttribute('opacity', (Math.min(1, k * 8) * Math.min(1, p.life / (p.max * 0.4))).toFixed(3));
+        sa(p.g, 'transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${sc.toFixed(3)})`);
+        sa(p.g, 'opacity', (Math.min(1, k * 8) * Math.min(1, p.life / (p.max * 0.4))).toFixed(3));
       }
     }
 
     /* ── per-frame rig solve ── */
     _update(dt, now) {
       if (!this._built) return;
+      if (!this._full) {
+        if (!this._wAt || now - this._wAt > 1) { this._w = this.offsetWidth; this._wAt = now; }
+        if (this._w && this._w < 210) { this._acc = (this._acc || 0) + dt; this._odd = !this._odd; if (this._odd) return; dt = this._acc; this._acc = 0; }
+      }
       this._time += dt;
       const t = this._time, s = this._s, g = this._g;
       const idle = this.getAttribute('idle') || 'full';
@@ -617,24 +647,24 @@
       const [ux, uy] = PIVOT.upper;
 
       /* root: hop lift + sway */
-      g.root.setAttribute('transform', `translate(0 ${ch.lift.toFixed(2)})`);
-      if (g.feet && ch.lift < -1) g.feet.setAttribute('transform', `translate(250 520) scale(1 ${(1 + ch.lift * 0.002).toFixed(3)}) translate(-250 -520)`); else if (g.feet) g.feet.removeAttribute('transform');
+      sa(g.root, 'transform', `translate(0 ${ch.lift.toFixed(2)})`);
+      if (g.feet) sa(g.feet, 'transform', ch.lift < -1 ? `translate(250 520) scale(1 ${(1 + ch.lift * 0.002).toFixed(3)}) translate(-250 -520)` : 'translate(0 0)');
       const sway = ch.sway + Math.sin(t * 0.7) * 0.8 * amp;
-      g.upper.setAttribute('transform', `rotate(${sway.toFixed(2)} ${ux} ${uy}) translate(${ux} ${uy}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-ux} ${-uy})`);
-      g.tail.setAttribute('transform', `rotate(${(Math.sin(t * 1.3) * 1.6 * amp - sway * 0.6 + ch.lift * -0.05).toFixed(2)} ${PIVOT.tail[0]} ${PIVOT.tail[1]})`);
+      sa(g.upper, 'transform', `rotate(${sway.toFixed(2)} ${ux} ${uy}) translate(${ux} ${uy}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-ux} ${-uy})`);
+      sa(g.tail, 'transform', `rotate(${(Math.sin(t * 1.3) * 1.6 * amp - sway * 0.6 + ch.lift * -0.05).toFixed(2)} ${PIVOT.tail[0]} ${PIVOT.tail[1]})`);
 
       /* wings */
       const wl = s.wingL.v + ch.wingL + puff * 3, wr = s.wingR.v + ch.wingR + puff * 3;
-      g.wingL.setAttribute('transform', `rotate(${wl.toFixed(2)} ${PIVOT.wingL[0]} ${PIVOT.wingL[1]})`);
-      g.wingR.setAttribute('transform', `rotate(${(-wr).toFixed(2)} ${PIVOT.wingR[0]} ${PIVOT.wingR[1]})`);
+      sa(g.wingL, 'transform', `rotate(${wl.toFixed(2)} ${PIVOT.wingL[0]} ${PIVOT.wingL[1]})`);
+      sa(g.wingR, 'transform', `rotate(${(-wr).toFixed(2)} ${PIVOT.wingR[0]} ${PIVOT.wingR[1]})`);
 
       /* head */
       const turn = s.turn.v, look = [s.lookX.v, s.lookY.v];
       const headY = ch.headY + br * 1.6 + look[1] * 5 + puff * 4;
       const tilt = s.tilt.v + ch.headRot;
-      g.head.setAttribute('transform', `translate(${(turn * 6).toFixed(2)} ${headY.toFixed(2)}) rotate(${tilt.toFixed(2)} ${PIVOT.head[0]} ${PIVOT.head[1]})`);
-      g.face.setAttribute('transform', `translate(${(turn * 13).toFixed(2)} ${(look[1] * 5).toFixed(2)})`);
-      g.tuft.setAttribute('transform', `translate(${(turn * 8).toFixed(2)} 0)`);
+      sa(g.head, 'transform', `translate(${(turn * 6).toFixed(2)} ${headY.toFixed(2)}) rotate(${tilt.toFixed(2)} ${PIVOT.head[0]} ${PIVOT.head[1]})`);
+      sa(g.face, 'transform', `translate(${(turn * 13).toFixed(2)} ${(look[1] * 5).toFixed(2)})`);
+      sa(g.tuft, 'transform', `translate(${(turn * 8).toFixed(2)} 0)`);
 
       /* crest feathers */
       const crestA = s.crest.v + ch.crest + turn * 7, csy = s.crestSY.v, spread = s.spread.v;
@@ -642,7 +672,7 @@
         const [bx, by, r, sc] = CREST[i];
         const wob = Math.sin(t * 2.6 + i * 0.9) * 1.4 * amp;
         const rot = r * spread + crestA * (0.82 + i * 0.07) + wob;
-        el.setAttribute('transform', `translate(${(bx + turn * 6).toFixed(2)} ${by}) rotate(${rot.toFixed(2)}) scale(${sc} ${(sc * csy).toFixed(3)})`);
+        sa(el, 'transform', `translate(${(bx + turn * 6).toFixed(2)} ${by}) rotate(${rot.toFixed(2)}) scale(${sc} ${(sc * csy).toFixed(3)})`);
       });
 
       /* eyes */
@@ -652,28 +682,28 @@
         const sign = i === 0 ? -1 : 1;
         const compress = 1 - Math.max(0, turn * sign) * 0.24 + Math.max(0, -turn * sign) * 0.05;
         const x = ex + turn * 19 + look[0] * 5, y = ey + look[1] * 4.5;
-        g['eye' + side].setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(eyeSc * compress).toFixed(3)} ${eyeSc.toFixed(3)})`);
+        sa(g['eye' + side], 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(eyeSc * compress).toFixed(3)} ${eyeSc.toFixed(3)})`);
         const openMix = clamp(s.open.v * (1 - ch.happyMix) * (1 - ch.closedMix), 0, 1);
         const closedFromBlink = clamp((0.32 - blink) / 0.25, 0, 1) * openMix;
-        g['eyeOpen' + side].setAttribute('transform', `scale(1 ${Math.max(0.06, blink * openMix + (1 - openMix) * 0.06).toFixed(3)})`);
-        g['eyeOpen' + side].setAttribute('opacity', clamp(openMix * 1.4 - closedFromBlink, 0, 1).toFixed(3));
-        g['eyeHappy' + side].setAttribute('opacity', clamp(s.happy.v + ch.happyMix, 0, 1).toFixed(3));
-        g['eyeClosed' + side].setAttribute('opacity', clamp(s.closed.v + ch.closedMix + closedFromBlink, 0, 1).toFixed(3));
-        g['glint' + side].setAttribute('transform', `translate(${(-look[0] * 1.6).toFixed(2)} ${(-look[1] * 1.2).toFixed(2)})`);
+        sa(g['eyeOpen' + side], 'transform', `scale(1 ${Math.max(0.06, blink * openMix + (1 - openMix) * 0.06).toFixed(3)})`);
+        sa(g['eyeOpen' + side], 'opacity', clamp(openMix * 1.4 - closedFromBlink, 0, 1).toFixed(3));
+        sa(g['eyeHappy' + side], 'opacity', clamp(s.happy.v + ch.happyMix, 0, 1).toFixed(3));
+        sa(g['eyeClosed' + side], 'opacity', clamp(s.closed.v + ch.closedMix + closedFromBlink, 0, 1).toFixed(3));
+        sa(g['glint' + side], 'transform', `translate(${(-look[0] * 1.6).toFixed(2)} ${(-look[1] * 1.2).toFixed(2)})`);
         const lid = s.lid.v;
-        g['lid' + side].setAttribute('transform', `translate(0 ${(lid * 17).toFixed(2)}) rotate(${(sign * -lid * 17).toFixed(2)})`);
+        sa(g['lid' + side], 'transform', `translate(0 ${(lid * 17).toFixed(2)}) rotate(${(sign * -lid * 17).toFixed(2)})`);
         const [cx, cy] = PIVOT['cheek' + side];
         const cs = 1 + s.blush.v * 0.1 + Math.sin(t * 3) * 0.02 * s.blush.v;
-        g['cheek' + side].setAttribute('transform', `translate(${(cx + turn * 16).toFixed(2)} ${(cy + look[1] * 4).toFixed(2)}) scale(${(cs * compress).toFixed(3)} ${cs.toFixed(3)})`);
+        sa(g['cheek' + side], 'transform', `translate(${(cx + turn * 16).toFixed(2)} ${(cy + look[1] * 4).toFixed(2)}) scale(${(cs * compress).toFixed(3)} ${cs.toFixed(3)})`);
       });
 
       /* beak */
       const bo = clamp(s.beak.v + ch.beak, 0, 1.2);
-      g.beak.setAttribute('transform', `translate(${(PIVOT.beak[0] + turn * 25 + look[0] * 2 + ch.beakX).toFixed(2)} ${(PIVOT.beak[1] + look[1] * 6).toFixed(2)})`);
-      g.beakUpper.setAttribute('transform', `translate(0 ${(-bo * 3).toFixed(2)})`);
-      g.beakLower.setAttribute('transform', `translate(0 ${(bo * 13).toFixed(2)})`);
-      g.mouth.setAttribute('ry', (bo * 10).toFixed(2));
-      g.mouth.setAttribute('cy', (30 + bo * 6).toFixed(2));
+      sa(g.beak, 'transform', `translate(${(PIVOT.beak[0] + turn * 25 + look[0] * 2 + ch.beakX).toFixed(2)} ${(PIVOT.beak[1] + look[1] * 6).toFixed(2)})`);
+      sa(g.beakUpper, 'transform', `translate(0 ${(-bo * 3).toFixed(2)})`);
+      sa(g.beakLower, 'transform', `translate(0 ${(bo * 13).toFixed(2)})`);
+      sa(g.mouth, 'ry', (bo * 10).toFixed(2));
+      sa(g.mouth, 'cy', (30 + bo * 6).toFixed(2));
 
       this._updateParticles(dt);
     }

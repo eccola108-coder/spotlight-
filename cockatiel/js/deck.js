@@ -16,7 +16,6 @@
     Deck.scale = Math.min(innerWidth / 1920, innerHeight / 1080);
     stage.style.setProperty('--scale', Deck.scale);
     live.forEach(s => { const sc = Scenes[s.id]; if (sc && sc.resize) sc.resize(); });
-    sizeAmbient();
   }
 
   /* ── chrome ── */
@@ -44,6 +43,7 @@
     root.style.setProperty('--chrome-bg', g('--bg'));
     const meta = $('meta[name=theme-color]'); if (meta) meta.content = g('--bg');
     Deck.dark = ['dusk', 'night'].includes(slide.dataset.theme);
+    body.classList.toggle('theme-dark', Deck.dark);
   }
 
   /* ── slide lifecycle ── */
@@ -141,54 +141,46 @@
   }, { passive: true });
   const glow = $('#glow');
 
-  /* ── ambient feathers & dust (screen-space canvas) ── */
-  const amb = $('#ambient'), actx = amb.getContext('2d');
-  let AW = 0, AH = 0;
-  function sizeAmbient() {
-    const r = Math.min(2, window.devicePixelRatio || 1);
-    AW = innerWidth; AH = innerHeight; amb.width = AW * r; amb.height = AH * r; actx.setTransform(r, 0, 0, r, 0, 0);
-  }
-  const motes = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(1, 3.2), v: rnd(0.004, 0.016), ph: rnd(0, 6), d: rnd(0.3, 1.4) }));
-  const plumes = Array.from({ length: 7 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(14, 30), v: rnd(0.008, 0.02), ph: rnd(0, 6), rot: rnd(0, 6), d: rnd(0.6, 1.8), c: Math.random() < 0.5 ? 0 : 1 }));
-  function drawAmbient(t, dt) {
-    actx.clearRect(0, 0, AW, AH);
-    const dark = Deck.dark, px = ptr.x, py = ptr.y;
-    motes.forEach(m => {
-      m.y -= m.v * dt; if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
-      const x = (m.x + Math.sin(t * 0.3 + m.ph) * 0.01) * AW - px * 14 * m.d, y = m.y * AH - py * 10 * m.d;
-      actx.fillStyle = dark ? `rgba(255,236,180,${0.35 + 0.3 * Math.sin(t * 2 + m.ph)})` : `rgba(255,255,255,${0.55 + 0.3 * Math.sin(t * 2 + m.ph)})`;
-      actx.beginPath(); actx.arc(x, y, m.r, 0, 6.283); actx.fill();
-    });
-    plumes.forEach(f => {
-      f.y += f.v * dt; if (f.y > 1.08) { f.y = -0.08; f.x = Math.random(); }
-      const x = (f.x + Math.sin(t * 0.6 + f.ph) * 0.03) * AW - px * 26 * f.d, y = f.y * AH - py * 18 * f.d;
-      actx.save(); actx.translate(x, y); actx.rotate(f.rot + Math.sin(t * 0.8 + f.ph) * 0.6); const k = f.s / 30; actx.scale(k, k);
-      actx.globalAlpha = dark ? 0.32 : 0.5;
-      actx.fillStyle = f.c ? '#FFFFFF' : dark ? '#C9C2FF' : '#C3C5CE';
-      actx.beginPath(); actx.moveTo(0, 16); actx.bezierCurveTo(-8, 6, -7, -8, 0, -16); actx.bezierCurveTo(7, -8, 8, 6, 0, 16); actx.fill();
-      actx.restore();
-    });
-  }
+  /* ── ambient feathers & dust: small GPU-composited elements on CSS keyframes (zero per-frame JS) ── */
+  const amb = $('#ambient');
+  (function buildAmbient() {
+    const plume = '<svg viewBox="-12 -20 24 40"><path d="M0 18C-10 7-10-8 0-19C10-8 10 7 0 18Z" fill="#fff"/><path d="M0 19V-16" stroke="rgba(60,50,80,.25)" stroke-width="1.4"/></svg>';
+    let html = '';
+    for (let i = 0; i < 26; i++) html += `<i class="mote" style="--x:${rnd(0, 100).toFixed(1)}%;--s:${rnd(4, 10).toFixed(1)}px;--d:${rnd(26, 60).toFixed(1)}s;--dl:${rnd(-60, 0).toFixed(1)}s;--dl2:${rnd(-3, 0).toFixed(1)}s;--sw:${rnd(-60, 60).toFixed(0)}px"></i>`;
+    for (let i = 0; i < 7; i++) html += `<i class="plume" style="--x:${rnd(0, 96).toFixed(1)}%;--s:${rnd(16, 30).toFixed(0)}px;--d:${rnd(28, 46).toFixed(1)}s;--dl:${rnd(-46, 0).toFixed(1)}s;--sw:${rnd(30, 90).toFixed(0)}px">${plume}</i>`;
+    amb.innerHTML = html;
+  })();
 
   /* ── master frame loop ── */
-  let last = performance.now();
+  let last = performance.now(), lastLive = -1;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
-    ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 4); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 4);
-    ptr.gx += (ptr.cx - ptr.gx) * Math.min(1, dt * 8); ptr.gy += (ptr.cy - ptr.gy) * Math.min(1, dt * 8);
-    glow.style.transform = `translate(${ptr.gx.toFixed(1)}px, ${ptr.gy.toFixed(1)}px)`;
-    live.forEach(s => {
-      $$('[data-depth]', s).forEach(el => { const d = +el.dataset.depth; el.style.translate = `${(-ptr.x * d * 14).toFixed(2)}px ${(-ptr.y * d * 10).toFixed(2)}px`; });
-      const sc = Scenes[s.id]; if (sc && sc.frame) sc.frame(t, dt);
-    });
-    drawAmbient(t, dt);
+    /* pointer-driven layers only update while the pointer is actually easing somewhere */
+    const moving = Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > 0.0015 || Math.abs(ptr.cx - ptr.gx) + Math.abs(ptr.cy - ptr.gy) > 0.5;
+    if (moving || live.size !== lastLive) {
+      lastLive = live.size;
+      ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 4); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 4);
+      ptr.gx += (ptr.cx - ptr.gx) * Math.min(1, dt * 8); ptr.gy += (ptr.cy - ptr.gy) * Math.min(1, dt * 8);
+      glow.style.transform = `translate(${ptr.gx.toFixed(1)}px, ${ptr.gy.toFixed(1)}px)`;
+      amb.style.translate = `${(-ptr.x * 18).toFixed(2)}px ${(-ptr.y * 12).toFixed(2)}px`;
+      live.forEach(s => $$('[data-depth]', s).forEach(el => { const d = +el.dataset.depth; el.style.translate = `${(-ptr.x * d * 14).toFixed(2)}px ${(-ptr.y * d * 10).toFixed(2)}px`; }));
+    }
+    live.forEach(s => { const sc = Scenes[s.id]; if (sc && sc.frame) sc.frame(t, dt); });
     requestAnimationFrame(frame);
   }
 
   /* ── boot ── */
+  function brand() {
+    /* brand mark + favicon are cut from the real rig, so they are as crisp as the bird itself */
+    if (!window.Illustrations || !window.CockatielArt) return;
+    $('#brand-mark').innerHTML = Illustrations.mark('brand');
+    const fav = CockatielArt.build({ id: 'fav', palette: 'normal', perch: 'bare', viewBox: '55 -45 390 390' });
+    $('#favicon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fav);
+  }
   function boot() {
     resize();
+    brand();
     window.addEventListener('resize', resize);
     slides.forEach(s => { const sc = Scenes[s.id]; if (sc && sc.init) { try { sc.init(s); } catch (e) { console.error('scene init', s.id, e); } } });
     slides.forEach(s => birdsOf(s).forEach(b => { b.paused = true; }));
@@ -202,8 +194,10 @@
     requestAnimationFrame(frame);
     const loader = $('#loader');
     const go1 = () => {
-      const a = loader.animate([{ clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }], { duration: 1000, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
-      reveal(slides[start], 350);
+      Motion.prepare(stage);
+      const lb = $('#loader-bird'); if (lb && lb.hop) { lb.chirp(); lb.hop(); }
+      const a = loader.animate([{ clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }], { duration: 1000, delay: 380, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
+      reveal(slides[start], 650);
       a.finished.then(() => loader.remove());
       setTimeout(() => { $('#toast').classList.add('show'); setTimeout(() => $('#toast').classList.remove('show'), 4800); }, 2600);
     };

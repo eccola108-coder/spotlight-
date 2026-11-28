@@ -40,7 +40,7 @@
   }
   function feathers({ from, to, dir, onReveal }) {
     const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
-    const W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const T = theme(to), cols = ['#FFFFFF', '#FFD45A', '#C9CBD4', '#FF9A4A', T.b1, '#FFF3DC'];
     const D = 1650, band = 1.7 * W, start = 1.2 * W, travel = start + band + 0.3 * W;
@@ -67,9 +67,11 @@
       const p = clamp(t / D, 0, 1), e = ioCubic(p);
       const lead = start - travel * e, tail = lead + band;
       cx.clearRect(0, 0, W, H);
-      cx.save(); cx.shadowColor = 'rgba(30,20,40,.25)'; cx.shadowBlur = 40;
+      /* soft leading shadow faked with stacked translucent bands (canvas shadowBlur on a full-screen shape is very slow) */
+      cx.globalAlpha = 0.07; fillBand(lead - W * 0.05, tail + W * 0.08, p, '#1E1430', 1.3);
+      cx.globalAlpha = 0.08; fillBand(lead - W * 0.022, tail + W * 0.07, p, '#1E1430', 1.25);
+      cx.globalAlpha = 1;
       fillBand(lead, tail + W * 0.06, p, T.accent, 1.2);
-      cx.restore();
       fillBand(lead + W * 0.03, tail + W * 0.03, p, T.b1, 1);
       fillBand(lead + W * 0.09, tail, p, T.bg, 0.8);
       if (!swapped && lead + W * 0.09 < -W * 0.06 && tail > W * 1.08) { swapped = true; onReveal(); begin(from, to); from.classList.remove('is-active'); }
@@ -166,9 +168,9 @@
   function zoom({ from, to, dir, onReveal }) {
     begin(from, to);
     onReveal();
-    const a = from.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: `scale(${dir > 0 ? 1.18 : 0.82})`, opacity: 0, filter: 'blur(16px)' }],
+    const a = from.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: `scale(${dir > 0 ? 1.18 : 0.82})`, opacity: 0, filter: 'blur(10px)' }],
       { duration: 950, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'both' });
-    const b = to.animate([{ transform: `scale(${dir > 0 ? 0.82 : 1.18})`, opacity: 0, filter: 'blur(16px)' }, { transform: 'none', opacity: 1, filter: 'blur(0px)' }],
+    const b = to.animate([{ transform: `scale(${dir > 0 ? 0.82 : 1.18})`, opacity: 0, filter: 'blur(10px)' }, { transform: 'none', opacity: 1, filter: 'blur(0px)' }],
       { duration: 1250, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
     return Promise.all([a.finished, b.finished]).then(() => finish(from, to));
   }

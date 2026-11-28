@@ -18,7 +18,7 @@ Open **`playground.html`** to try every morph, mood and action, and to download 
 |---|---|---|
 | `morph`  | `normal` `lutino` `pearl` `pied` `cinnamon` `whiteface` `albino` | colour mutation; changes cross-fade smoothly |
 | `mood`   | `calm` `happy` `alert` `curious` `angry` `sleepy` `love` `singing` | crest angle, eyes, lids, puff, blush, particles |
-| `perch`  | `branch` (default) · `none` | eucalyptus branch, or a soft ground shadow |
+| `perch`  | `branch` (default) · `tree` · `none` · `bare` | short perch · long eucalyptus limb with leaves and gumnuts (overflows the box; the tail hangs behind it) · soft ground shadow · nothing |
 | `track`  | boolean | head, eyes and crest follow the pointer (2.5D head-turn) |
 | `idle`   | `full` (default) · `low` · `none` | amount of idle life: saccades, head tilts, breathing |
 | `paused` | boolean | freezes the update loop, which saves CPU for off-screen birds |
@@ -58,12 +58,15 @@ fx (particles in bird space)
 ```
 Every channel is a critically damped spring. Moods set spring targets and actions add short-lived
 offsets on top, so everything blends: a bird can dance while angry, blink while singing, and so on.
-One shared `requestAnimationFrame` ticker drives every bird on the page.
+One shared `requestAnimationFrame` ticker drives every bird on the page. Attributes are only written when their value
+changes, birds drawn smaller than 210 px update at half rate, and `paused` birds cost nothing.
+Perch colours are CSS variables too (`--ck-perch`, `--ck-perchLight`, `--ck-perchDark`, `--ck-leaf`, `--ck-leafDark`), so a
+scene can relight the branch, as the day/night slide does.
 
 ## Ready-made assets
 | folder | contents |
 |---|---|
-| `svg/` | `cockatiel-<morph>.svg` and `cockatiel-<morph>-noperch.svg`: static, resolution-independent, colours baked in |
+| `svg/` | `cockatiel-<morph>.svg`, `-noperch.svg` and `-branch.svg` (on the long eucalyptus limb): static, resolution-independent, colours baked in |
 | `png/morphs/` | 1024 px transparent PNG of every colour morph |
 | `png/moods/` | 1024 px transparent PNG of every mood (normal grey) |
 | `sprites/` | frame-exact sprite sheets for game engines: `dance` (24 f @ 12 fps), `bob` (18 f), `flap` (12 f), `chirp` (6 f @ 15 fps), each with a JSON file (`frames`, `fps`, `cols`, `rows`, `frameWidth`, `frameHeight`) |
