@@ -57,7 +57,9 @@ Write `index.html` sections, positions in `slides.css`, motion in `scenes.js`:
 - Every picture is drawn in the mascot's style (outline, gradients, highlight, blush): vocabulary art, timeline
   badges, diagrams. See `assets/example/cockatiel/js/illustrations.js` for the standard. Plain line icons are only for
   small UI chips.
-- Vary themes and transitions slide to slide; aim `iris` at the focal point with `data-origin`.
+- Vary themes and transitions slide to slide; aim `iris` at the focal point with `data-origin`. Give the `feathers`
+  transition and the ambient particles a topic motif via `DeckConfig.flurry` (leaf, petal, snow, star, heart); the
+  engine folder stays untouched so it can be updated later.
 
 ### 6 · QA loop (don't skip; the user notices every flaw)
 ```bash
@@ -101,6 +103,7 @@ These come straight from the user's feedback on the cockatiel deck; `references/
 | mascot | `<chubby-x data-mascot mood track perch>`; `setMood`, `setMorph`, `chirp`, `bob`, `dance`, `hop`, `wave`, `shake`, `heartWings`, `emit('heart', 3)`, `lookAt`, `highlight`, `setAudioLevel`, `toSVG`, `toPNG` |
 | lesson | `.vocab[data-say]`, `.quiz[data-quiz]`, `.builder[data-answer]`, `.pattern > .part`, `.example mark`; events `lesson:answer`, `lesson:done` |
 | sound | `Sfx.speak(text)`, `Sfx.correct()`, `Sfx.wrong()`, `Sfx.pop()` |
+| deck config | `window.DeckConfig = { mark, favicon, flurry, flurryColors }` in `scenes.js` |
 
 ## Files in this skill
 | path | what |

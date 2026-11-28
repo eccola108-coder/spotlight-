@@ -6,7 +6,8 @@
    The rig must follow the cockatiel pattern: a custom element with setMood(m, instant), setMorph(name, ms), step(dt),
    toPNG(width), a `paused` property, and a global Art object { build, PALETTES, MOODS, EXPORT_VIEWBOX }.
 
-   usage: node export_mascot.js --rig mascot/mascot-rig.js --tag chubby-panda --global PandaArt --out assets/panda */
+   usage: node export_mascot.js --rig mascot/mascot-rig.js --tag chubby-panda --global PandaArt --out assets/panda [--actions munch,roll]
+   --actions adds sprite sheets for the mascot's own extra actions (18 frames at 12 fps each). */
 const fs = require('fs');
 const path = require('path');
 const args = process.argv.slice(2);
@@ -30,7 +31,8 @@ try {
   const page = await browser.newPage();
   await page.setContent('<!doctype html><body style="margin:0"></body>');
   await page.addScriptTag({ path: RIG });
-  const res = await page.evaluate(async ({ TAG, G }) => {
+  const EXTRA = (opt('--actions', '') || '').split(',').filter(Boolean);
+  const res = await page.evaluate(async ({ TAG, G, EXTRA }) => {
     const Art = window[G];
     const make = attrs => {
       const b = document.createElement(TAG);
@@ -55,9 +57,9 @@ try {
       b.remove();
       return { png: c.toDataURL('image/png'), meta: { frames, fps, cols, rows, frameWidth: cell, frameHeight: ch } };
     };
-    for (const [n, f, fps] of [['dance', 24, 12], ['bob', 18, 12], ['flap', 12, 12], ['chirp', 6, 15], ['wave', 18, 12], ['hop', 9, 12]]) { const s = await sheet(n, f, fps); if (s) out.sprites[n] = s; }
+    for (const [n, f, fps] of [['dance', 24, 12], ['bob', 18, 12], ['flap', 12, 12], ['chirp', 6, 15], ['wave', 18, 12], ['hop', 9, 12]].concat(EXTRA.map(a => [a, 18, 12]))) { const s = await sheet(n, f, fps); if (s) out.sprites[n] = s; }
     return out;
-  }, { TAG, G });
+  }, { TAG, G, EXTRA });
   const save = (f, d) => fs.writeFileSync(path.join(OUT, f), Buffer.from(d.split(',')[1], 'base64'));
   Object.entries(res.palettes).forEach(([k, d]) => save(`png/${TAG}-${k}.png`, d));
   Object.entries(res.moods).forEach(([k, d]) => save(`png/${TAG}-mood-${k}.png`, d));

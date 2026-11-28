@@ -116,7 +116,7 @@
   }, { passive: true });
   let sx = 0, sy = 0, st = 0, swiping = false;
   window.addEventListener('pointerdown', e => {
-    swiping = !e.target.closest('button, .scrub, input, chubby-cockatiel, .callout');
+    swiping = !e.target.closest('button, .scrub, input, [data-mascot], .callout, .tile');
     sx = e.clientX; sy = e.clientY; st = performance.now();
   });
   window.addEventListener('pointerup', e => {
@@ -137,7 +137,7 @@
   }
   $('#btn-full').addEventListener('click', toggleFull);
   if ($('#rotate')) $('#rotate').addEventListener('click', e => { e.currentTarget.hidden = true; });
-  ['mascot-poke', 'cockatiel-poke'].forEach(ev => document.addEventListener(ev, () => { try { if (window.Sfx) Sfx.pop(); } catch (e) { /* no audio */ } }));
+  document.addEventListener('mascot-poke', () => { try { if (window.Sfx) Sfx.pop(); } catch (e) { /* no audio */ } });
 
   /* ── pointer: parallax, glow, idle chrome ── */
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: innerWidth / 2, cy: innerHeight / 2, gx: innerWidth / 2, gy: innerHeight / 2 };

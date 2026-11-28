@@ -38,7 +38,8 @@ progress bar until clicked. Description text swaps with a blur cross-fade. Works
 a range texture = dot `<pattern>` clipped to land and masked by a radial gradient; waterhole ripples; cities with halo
 labels (`paint-order: stroke`); compass + scale bar; mini mascots fly a closed spline (`getPointAtLength`), flapping
 by `scaleY`. Static map in one `<svg>`, moving parts in a second overlay `<svg class="map-fx">`. Verify geography:
-use real coordinates for coasts and places.
+use real coordinates for coasts and places. Stay politically neutral in a classroom: draw only the region the slide is
+about and leave out disputed territories rather than assigning them to a country.
 
 **Variant carousel** (#s-morphs, §6). A rail of mini mascots (one per palette) + a big mascot that cross-fades palette
 (`setMorph(name, 900)`), a colour disc blooming behind it (clip-path circle), and the variant name rolling letter by

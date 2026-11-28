@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "skill_name": "english-motion-decks",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-28T21:46:15Z",
+    "evals_run": [
+      "pandas-lesson-deck"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "pandas-lesson-deck",
+      "eval_name": "pandas-lesson-deck",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.9,
+        "passed": 9,
+        "failed": 1,
+        "total": 10,
+        "time_seconds": 2776.2,
+        "tokens": 567167,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The deck has a single-file offline HTML build of at least 300 KB that references no local .js or .css files.",
+          "passed": true,
+          "evidence": "Pandas_offline.html: 1020 KB, local refs: []"
+        },
+        {
+          "text": "The mascot is a new panda character: the deck defines its own custom element (not chubby-cockatiel) and no deck file mentions chubby-cockatiel or CockatielArt.",
+          "passed": false,
+          "evidence": "custom elements: ['chubby-panda']; files mentioning cockatiel: ['engine/deck.js']"
+        },
+        {
+          "text": "A vocabulary slide has at least 6 .vocab cards with data-say, each with an inline SVG picture.",
+          "passed": true,
+          "evidence": "8 vocab cards, 8 with an SVG picture (inline or data-art): ['mountain', 'forest', 'bamboo', 'cave', 'cub', 'paw', 'fur', 'climb']"
+        },
+        {
+          "text": "A quiz with at least 3 questions (valid data-quiz JSON, every answer index valid) appears in the last third of the deck.",
+          "passed": true,
+          "evidence": "quiz on slide 11/12 with 5 questions, answers valid: True"
+        },
+        {
+          "text": "The final check_deck.js report lists 0 errors.",
+          "passed": true,
+          "evidence": "0 errors: []"
+        },
+        {
+          "text": "The final check_deck.js report has at most 2 layout warnings across all slides.",
+          "passed": true,
+          "evidence": "0 layout warnings over 12 slides"
+        },
+        {
+          "text": "The deck has between 8 and 14 slides.",
+          "passed": true,
+          "evidence": "12 slides"
+        },
+        {
+          "text": "The deck uses at least 4 different slide transitions.",
+          "passed": true,
+          "evidence": "transitions used: ['feathers', 'iris', 'shutter', 'wave', 'zoom']"
+        },
+        {
+          "text": "Visible slide text suits 5th graders: the average sentence length is 12 words or fewer.",
+          "passed": true,
+          "evidence": "77 sentences, average 4.3 words; longest: \"For example: \u201cA baby panda is as heavy as an apple!\u201d\""
+        },
+        {
+          "text": "Reusable panda assets were exported: PNG or SVG files of the mascot exist in the deck folder outside qa/.",
+          "passed": true,
+          "evidence": "23 exported image files, e.g. ['assets/panda/sheet.png', 'assets/panda/png/chubby-panda-mood-singing.png', 'assets/panda/png/chubby-panda-qinling.png']"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9,
+        "stddev": 0.0,
+        "min": 0.9,
+        "max": 0.9
+      },
+      "time_seconds": {
+        "mean": 2776.2,
+        "stddev": 0.0,
+        "min": 2776.2,
+        "max": 2776.2
+      },
+      "tokens": {
+        "mean": 567167.0,
+        "stddev": 0.0,
+        "min": 567167,
+        "max": 567167
+      }
+    },
+    "delta": {
+      "pass_rate": null,
+      "time_seconds": null,
+      "tokens": null
+    }
+  },
+  "notes": [
+    "Single with-skill run by the user's choice (no baseline), so there is no delta; treat the pass rate as a sanity check, not a comparison.",
+    "The only failed check is a skill flaw, not the run's: the shipped engine/deck.js still mentioned chubby-cockatiel / cockatiel-poke. Fixed in the skill after this run.",
+    "The run edited engine/transitions.js to swap the feather flurry for bamboo leaves; the skill now exposes DeckConfig.flurry / flurryColors so decks never edit the engine.",
+    "The run invented a good pattern (art.js + data-art placeholders for illustrations); the skill docs now recommend it.",
+    "Cost: about 46 minutes and 567k tokens for a 12-slide lesson with a new rigged mascot, 8 illustrated words, map, timeline and quiz.",
+    "Manual review fix: the China map drew Taiwan as part of China; removed in the deck, and the map recipe now asks for politically neutral maps."
+  ]
+}

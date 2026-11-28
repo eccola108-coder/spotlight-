@@ -496,6 +496,7 @@
       if (r < 0.34) { this.emit('heart', 3); this._act(1.2, (p, t, ch) => { ch.happyMix += bell(p); }, 'pokeface'); }
       else if (r < 0.67) { this.emit('sparkle', 3); this.hop(); }
       else { this.emit('note', 2); this.bob(1.6); }
+      this.dispatchEvent(new CustomEvent('mascot-poke', { bubbles: true, composed: true }));
       this.dispatchEvent(new CustomEvent('cockatiel-poke', { bubbles: true, composed: true }));
     }
     lookAt(x, y) { this._forcedLook = x == null ? null : [clamp(x, -1, 1), clamp(y || 0, -1, 1)]; }

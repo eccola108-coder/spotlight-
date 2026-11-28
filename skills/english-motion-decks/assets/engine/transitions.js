@@ -1,5 +1,6 @@
 /* Transitions — five hand-built 2D slide transitions.
-   feathers : a painted swoosh band sweeps the screen, carrying a flurry of feathers (canvas)
+   feathers : a painted swoosh band sweeps the screen, carrying a flurry (canvas). Choose the motif per deck:
+              window.DeckConfig = { flurry: 'feather'|'leaf'|'petal'|'snow'|'star'|'heart', flurryColors: ['#9CCB6E', …] }
    iris     : circular reveal from a focal point + expanding shock ring (clip-path)
    wave     : two liquid waves rise, a colour wave first, then the slide (animated polygon clip)
    shutter  : staggered colour slats close and open (Venetian-blind wipe)
@@ -29,20 +30,49 @@
   }
 
   /* ───────── feathers ───────── */
+  const FLURRY = {
+    feather(cx, col, line) {
+      cx.beginPath(); cx.moveTo(0, 32); cx.bezierCurveTo(-15, 12, -13, -16, 0, -32); cx.bezierCurveTo(13, -16, 15, 12, 0, 32);
+      cx.fillStyle = col; cx.fill();
+      cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 38); cx.quadraticCurveTo(1, 0, 0, -28); cx.stroke();
+      cx.globalAlpha *= 0.35; cx.beginPath();
+      for (let i = -18; i < 22; i += 7) { cx.moveTo(0, i); cx.lineTo(-9, i - 7); cx.moveTo(0, i); cx.lineTo(9, i - 7); }
+      cx.stroke();
+    },
+    leaf(cx, col, line) {
+      cx.beginPath(); cx.moveTo(0, 36); cx.bezierCurveTo(-11, 14, -10, -14, 0, -38); cx.bezierCurveTo(10, -14, 11, 14, 0, 36);
+      cx.fillStyle = col; cx.fill();
+      cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 40); cx.lineTo(0, -32); cx.stroke();
+      cx.globalAlpha *= 0.35; cx.beginPath(); cx.moveTo(-4, 26); cx.lineTo(-4, -20); cx.moveTo(4, 26); cx.lineTo(4, -20); cx.stroke();
+    },
+    petal(cx, col, line) {
+      cx.beginPath(); cx.moveTo(0, 26); cx.bezierCurveTo(-22, 6, -16, -24, 0, -30); cx.bezierCurveTo(16, -24, 22, 6, 0, 26);
+      cx.fillStyle = col; cx.fill(); cx.strokeStyle = line; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(0, 22); cx.lineTo(0, -12); cx.stroke();
+    },
+    snow(cx, col) {
+      cx.strokeStyle = col; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath();
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a); cx.moveTo(0, 0); cx.lineTo(c * 26, s * 26); cx.moveTo(c * 15 - s * 7, s * 15 + c * 7); cx.lineTo(c * 18, s * 18); cx.lineTo(c * 15 + s * 7, s * 15 - c * 7); }
+      cx.stroke();
+    },
+    star(cx, col) {
+      cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12 : 28, a = i * Math.PI / 5 - Math.PI / 2; cx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+      cx.closePath(); cx.fillStyle = col; cx.fill();
+    },
+    heart(cx, col) {
+      cx.beginPath(); cx.moveTo(0, 22); cx.bezierCurveTo(-34, -2, -18, -34, 0, -14); cx.bezierCurveTo(18, -34, 34, -2, 0, 22); cx.fillStyle = col; cx.fill();
+    },
+  };
   function drawFeather(cx, x, y, s, rot, col, line) {
+    const cfg = window.DeckConfig || {}, shape = typeof cfg.flurry === 'function' ? cfg.flurry : FLURRY[cfg.flurry] || FLURRY.feather;
     cx.save(); cx.translate(x, y); cx.rotate(rot); const k = s / 60; cx.scale(k, k);
-    cx.beginPath(); cx.moveTo(0, 32); cx.bezierCurveTo(-15, 12, -13, -16, 0, -32); cx.bezierCurveTo(13, -16, 15, 12, 0, 32);
-    cx.fillStyle = col; cx.fill();
-    cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 38); cx.quadraticCurveTo(1, 0, 0, -28); cx.stroke();
-    cx.globalAlpha *= 0.35; cx.beginPath();
-    for (let i = -18; i < 22; i += 7) { cx.moveTo(0, i); cx.lineTo(-9, i - 7); cx.moveTo(0, i); cx.lineTo(9, i - 7); }
-    cx.stroke(); cx.restore();
+    shape(cx, col, line);
+    cx.restore();
   }
   function feathers({ from, to, dir, onReveal }) {
     const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
     const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const T = theme(to), cols = ['#FFFFFF', '#FFD45A', '#C9CBD4', '#FF9A4A', T.b1, '#FFF3DC'];
+    const T = theme(to), cols = ((window.DeckConfig || {}).flurryColors) || ['#FFFFFF', '#FFD45A', '#C9CBD4', '#FF9A4A', T.b1, '#FFF3DC'];
     const D = 1650, band = 1.7 * W, start = 1.2 * W, travel = start + band + 0.3 * W;
     const flock = Array.from({ length: Math.round(34 + W / 40) }, () => ({
       o: rnd(-0.12, 0.42) * W, y: rnd(-0.05, 1.05) * H, s: rnd(28, 78), r: rnd(0, 6.28), vr: rnd(-4, 4), c: cols[(Math.random() * cols.length) | 0],

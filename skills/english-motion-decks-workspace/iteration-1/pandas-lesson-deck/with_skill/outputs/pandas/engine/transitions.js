@@ -42,7 +42,7 @@
     const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
     const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const T = theme(to), cols = ['#9CCB6E', '#6FAE52', '#4F8C3E', '#C8E6A0', '#FFFFFF', T.b1];
+    const T = theme(to), cols = ['#9CCB6E', '#6FAE52', '#4F8C3E', '#C8E6A0', '#B7DC8E', '#86BF68'];
     const D = 1650, band = 1.7 * W, start = 1.2 * W, travel = start + band + 0.3 * W;
     const flock = Array.from({ length: Math.round(34 + W / 40) }, () => ({
       o: rnd(-0.12, 0.42) * W, y: rnd(-0.05, 1.05) * H, s: rnd(28, 78), r: rnd(0, 6.28), vr: rnd(-4, 4), c: cols[(Math.random() * cols.length) | 0],

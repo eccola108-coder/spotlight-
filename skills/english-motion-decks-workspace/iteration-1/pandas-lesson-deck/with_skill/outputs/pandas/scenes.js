@@ -94,7 +94,6 @@
     [99.5, 22.9], [98.7, 23.9], [97.7, 23.9], [97.6, 24.8], [98.4, 25.6], [98.7, 27.5], [97.4, 28.2], [95.6, 28.9], [93.8, 28.3], [92.0, 27.9], [90.0, 28.2], [88.9, 27.9], [88.1, 27.9], [86.9, 28.0], [85.0, 28.6], [83.5, 29.2],
     [81.9, 30.3], [81.0, 30.2], [79.3, 31.3], [78.7, 32.6], [79.4, 33.0], [78.4, 34.3], [78.0, 35.4], [77.8, 35.5], [76.2, 35.8], [75.5, 36.6], [74.9, 37.2], [75.1, 37.4], [74.4, 38.6]];
   const HAINAN = [[108.6, 19.2], [109.5, 18.25], [110.5, 18.4], [111.0, 19.6], [110.4, 20.1], [109.2, 20.0]];
-  const TAIWAN = [[121.0, 25.1], [121.9, 25.0], [121.5, 23.4], [120.85, 21.95], [120.1, 23.0], [120.3, 24.4]];
   /* where giant pandas live today: the Minshan, Qionglai, Xiangling and Liangshan ranges (Sichuan, Gansu) + the Qinling (Shaanxi) */
   const RANGE_A = [[102.2, 28.5], [103.3, 28.3], [103.6, 29.6], [103.5, 30.5], [104.1, 31.4], [104.9, 32.4], [105.2, 33.2], [104.4, 33.8], [103.4, 33.3], [103.0, 32.1], [102.6, 31.0], [102.3, 29.8]];
   const RANGE_B = [[106.2, 33.35], [107.6, 33.2], [108.8, 33.6], [108.4, 34.1], [107.0, 34.05], [106.1, 33.8]];
@@ -112,10 +111,10 @@
       svgEl('circle', { cx: 4.5, cy: 4.5, r: 2.2, fill: '#2F8A4E' }, pat);
       const glow = svgEl('radialGradient', { id: 'pglow' }, defs);
       svgEl('stop', { offset: 0, 'stop-color': '#7DBA5A', 'stop-opacity': 0.55 }, glow); svgEl('stop', { offset: 1, 'stop-color': '#7DBA5A', 'stop-opacity': 0 }, glow);
-      const land = smoothPath(CHINA.map(proj), true, 0.5), hn = smoothPath(HAINAN.map(proj), true, 0.6), tw = smoothPath(TAIWAN.map(proj), true, 0.6);
-      this.shadow = svgEl('path', { class: 'land-shadow', d: land + hn + tw, transform: 'translate(10 14)' }, svg);
+      const land = smoothPath(CHINA.map(proj), true, 0.5), hn = smoothPath(HAINAN.map(proj), true, 0.6);
+      this.shadow = svgEl('path', { class: 'land-shadow', d: land + hn, transform: 'translate(10 14)' }, svg);
       this.land = svgEl('path', { class: 'land', d: land }, svg);
-      this.isles = [svgEl('path', { class: 'land', d: hn }, svg), svgEl('path', { class: 'land', d: tw }, svg)];
+      this.isles = [svgEl('path', { class: 'land', d: hn }, svg)];
       this.country = svgEl('text', { class: 'country', x: proj([87.6, 38.6])[0], y: proj([87.6, 38.6])[1], 'text-anchor': 'middle' }, svg);
       this.country.textContent = 'CHINA';
       this.mtns = svgEl('g', {}, svg);

@@ -1,0 +1,9 @@
+{
+  "image": "chubby-panda-bob.png",
+  "frames": 18,
+  "fps": 12,
+  "cols": 6,
+  "rows": 3,
+  "frameWidth": 256,
+  "frameHeight": 309
+}

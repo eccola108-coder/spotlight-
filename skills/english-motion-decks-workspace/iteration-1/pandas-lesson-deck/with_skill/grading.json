@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "The deck has a single-file offline HTML build of at least 300 KB that references no local .js or .css files.",
+      "passed": true,
+      "evidence": "Pandas_offline.html: 1020 KB, local refs: []"
+    },
+    {
+      "text": "The mascot is a new panda character: the deck defines its own custom element (not chubby-cockatiel) and no deck file mentions chubby-cockatiel or CockatielArt.",
+      "passed": false,
+      "evidence": "custom elements: ['chubby-panda']; files mentioning cockatiel: ['engine/deck.js']"
+    },
+    {
+      "text": "A vocabulary slide has at least 6 .vocab cards with data-say, each with an inline SVG picture.",
+      "passed": true,
+      "evidence": "8 vocab cards, 8 with an SVG picture (inline or data-art): ['mountain', 'forest', 'bamboo', 'cave', 'cub', 'paw', 'fur', 'climb']"
+    },
+    {
+      "text": "A quiz with at least 3 questions (valid data-quiz JSON, every answer index valid) appears in the last third of the deck.",
+      "passed": true,
+      "evidence": "quiz on slide 11/12 with 5 questions, answers valid: True"
+    },
+    {
+      "text": "The final check_deck.js report lists 0 errors.",
+      "passed": true,
+      "evidence": "0 errors: []"
+    },
+    {
+      "text": "The final check_deck.js report has at most 2 layout warnings across all slides.",
+      "passed": true,
+      "evidence": "0 layout warnings over 12 slides"
+    },
+    {
+      "text": "The deck has between 8 and 14 slides.",
+      "passed": true,
+      "evidence": "12 slides"
+    },
+    {
+      "text": "The deck uses at least 4 different slide transitions.",
+      "passed": true,
+      "evidence": "transitions used: ['feathers', 'iris', 'shutter', 'wave', 'zoom']"
+    },
+    {
+      "text": "Visible slide text suits 5th graders: the average sentence length is 12 words or fewer.",
+      "passed": true,
+      "evidence": "77 sentences, average 4.3 words; longest: \"For example: \u201cA baby panda is as heavy as an apple!\u201d\""
+    },
+    {
+      "text": "Reusable panda assets were exported: PNG or SVG files of the mascot exist in the deck folder outside qa/.",
+      "passed": true,
+      "evidence": "23 exported image files, e.g. ['assets/panda/sheet.png', 'assets/panda/png/chubby-panda-mood-singing.png', 'assets/panda/png/chubby-panda-qinling.png']"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 1,
+    "total": 10,
+    "pass_rate": 0.9
+  }
+}

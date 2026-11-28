@@ -1,0 +1,9 @@
+{
+  "image": "chubby-panda-dance.png",
+  "frames": 24,
+  "fps": 12,
+  "cols": 6,
+  "rows": 4,
+  "frameWidth": 256,
+  "frameHeight": 309
+}

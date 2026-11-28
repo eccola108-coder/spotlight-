@@ -48,7 +48,7 @@ class P(HTMLParser):
             self.slides.append(a.get('id')); self.trans.append(a.get('data-transition'))
         if 'vocab' in cls.split() and 'data-say' in a:
             self.cur = {'say': a['data-say'], 'svg': False, 'slide': len(self.slides)}; self.vocab.append(self.cur)
-        if tag == 'svg' and self.cur is not None:
+        if (tag == 'svg' or 'data-art' in a) and self.cur is not None:
             self.cur['svg'] = True
         if 'data-quiz' in a:
             self.quiz.append((len(self.slides), a['data-quiz']))
@@ -72,7 +72,7 @@ p = P(); p.feed(html)
 n = len(p.slides)
 v = [x for x in p.vocab]
 pics = sum(1 for x in v if x['svg'])
-add(2, len(v) >= 6 and pics == len(v), f'{len(v)} vocab cards, {pics} with inline SVG: {[x["say"] for x in v][:10]}')
+add(2, len(v) >= 6 and pics == len(v), f'{len(v)} vocab cards, {pics} with an SVG picture (inline or data-art): {[x["say"] for x in v][:10]}')
 
 qok, qev = False, 'no data-quiz'
 for si, raw in p.quiz:

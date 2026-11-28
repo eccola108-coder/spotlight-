@@ -82,7 +82,8 @@ Built-in themes (each sets `--bg --b1 --b2 --b3 --ink --muted --accent`, cards a
 draw themselves; numbers with `data-count="80"` count up.
 
 ## 6. Transitions (`data-transition` on the *incoming* slide)
-`feathers` (painted swoosh band + flurry; swap motif to leaves/confetti for other topics by editing `drawFeather`),
+`feathers` (painted swoosh band + flurry; pick the motif per deck with `DeckConfig.flurry = 'feather'|'leaf'|'petal'|'snow'|'star'|'heart'`
+and `DeckConfig.flurryColors`, never by editing the engine),
 `iris` (circle reveal from `data-origin="x,y"`, aim it at the focal point), `wave` (liquid wave), `shutter` (colour
 slats), `zoom` (cinematic push). Vary them; never the same one twice in a row. Reduced-motion users get a fade.
 
@@ -94,6 +95,8 @@ style, so the deck reads as one world:
 - chubby, rounded proportions; big dark eyes with two white glints; pink/orange blush where it fits;
 - subtle idle motion (CSS `wob`/`twinkle` keyframes on SVG groups, see `example/cockatiel/js/illustrations.js`);
 - small line icons (36–64px) are fine inside UI chips and fact rows, but never as the main picture of a slide.
+- keep the deck's illustrations in one `art.js` (`window.Art = { bamboo: () => svg, … }`) and place them with
+  `<span class="pic" data-art="bamboo">` placeholders filled at load; it keeps `index.html` readable and lets slides reuse art.
 - The brand mark, favicon and loader use the mascot itself (static build, head-and-shoulders viewBox).
 
 ## 8. Performance rules (the deck must stay smooth on an iPad)
