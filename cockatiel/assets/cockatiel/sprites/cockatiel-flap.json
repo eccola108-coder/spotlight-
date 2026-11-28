@@ -1,0 +1,9 @@
+{
+  "image": "cockatiel-flap.png",
+  "frames": 12,
+  "fps": 12,
+  "cols": 6,
+  "rows": 2,
+  "frameWidth": 256,
+  "frameHeight": 327
+}

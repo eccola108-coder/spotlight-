@@ -1,0 +1,9 @@
+{
+  "image": "cockatiel-chirp.png",
+  "frames": 6,
+  "fps": 15,
+  "cols": 6,
+  "rows": 1,
+  "frameWidth": 256,
+  "frameHeight": 327
+}

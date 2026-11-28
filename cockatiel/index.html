@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3DC">
+<title>Cockatiel — A Field Guide</title>
+<meta name="description" content="An animated 2D presentation about the cockatiel, with a hand-drawn, rigged chubby cockatiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Manrope:wght@500..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <svg viewBox="0 0 120 120"><circle cx="60" cy="68" r="34" fill="#FFD45A"/><g fill="none" stroke="#2B2140" stroke-width="5" stroke-linecap="round"><path class="ld" d="M54 36C50 22 54 10 70 3"/><path class="ld" d="M61 35C62 22 70 13 86 9"/><path class="ld" d="M67 37C72 27 82 21 96 22"/></g><circle cx="44" cy="82" r="9" fill="#FF8E3C"/><circle cx="76" cy="82" r="9" fill="#FF8E3C"/><circle cx="48" cy="66" r="5" fill="#2B2140"/><circle cx="72" cy="66" r="5" fill="#2B2140"/><path d="M55 74Q60 70 65 74L60 84Z" fill="#968B93"/></svg>
+  <p>Fluffing feathers…</p>
+</div>
+
+<main class="viewport" id="viewport">
+  <div class="stage" id="stage">
+
+    <!-- ═════════ 1 · HERO ═════════ -->
+    <section class="slide" id="s-hero" data-theme="sun" data-transition="feathers" data-title="Hello, cockatiel" aria-label="Title slide">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b3);left:-420px;top:-520px;--s:1300px;--dx:120px;--dy:60px"></div>
+      <div class="blob" style="--c:var(--b2);left:240px;top:620px;--s:1000px;--o:.55;--t:30s"></div>
+      <div class="blob" style="--c:var(--b1);left:1100px;top:-200px;--s:1400px;--o:.6;--dx:-60px;--t:22s"></div>
+      <div class="abs rays parallax" data-depth="0.6"></div>
+      <div class="abs sun parallax" data-depth="0.9" data-in="pop" data-d=".15" data-dur="1500"></div>
+      <svg class="abs ring-text" viewBox="0 0 950 950" aria-hidden="true"><defs><path id="ringp" d="M475 475m-430 0a430 430 0 1 1 860 0a430 430 0 1 1-860 0"/></defs>
+        <text><textPath href="#ringp">NYMPHICUS HOLLANDICUS · QUARRION · WEERO · NYMPHICUS HOLLANDICUS · QUARRION · WEERO ·</textPath></text></svg>
+      <svg class="abs hero-branch parallax" data-depth="1.4" viewBox="0 0 1000 260" aria-hidden="true" data-in="right" data-d=".3" data-dur="1400">
+        <defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C49167"/><stop offset=".5" stop-color="#8D603E"/><stop offset="1" stop-color="#5E3D27"/></linearGradient></defs>
+        <path d="M120 128C90 96 70 60 30 40" fill="none" stroke="#8D603E" stroke-width="10" stroke-linecap="round"/>
+        <path d="M60 116C240 98 520 92 760 104C860 108 940 116 1040 126L1040 162C940 150 860 144 760 140C520 128 240 136 66 150C46 150 40 120 60 116Z" fill="url(#hb)"/>
+        <path d="M100 120C300 104 560 100 1040 128" fill="none" stroke="#D9A97E" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M160 140C220 136 280 135 330 134M560 131C620 130 690 132 740 134M860 140C900 142 950 146 990 150" stroke="#5E3D27" stroke-width="2.5" stroke-linecap="round" opacity=".5" fill="none"/>
+        <path d="M860 118C880 80 900 50 940 30" fill="none" stroke="#8D603E" stroke-width="8" stroke-linecap="round"/>
+        <g fill="#8DB89C"><path d="M30 40C10 20 8 -10 20 -30C40 -8 44 20 30 40Z"/><path d="M60 64C78 34 104 22 130 26C118 52 90 66 60 64Z"/><path d="M940 30C930 0 940 -26 962 -40C972 -14 964 12 940 30Z"/><path d="M900 66C920 44 950 36 976 42C962 64 932 72 900 66Z"/></g>
+        <g fill="#5F9478"><path d="M44 52C34 24 40 -2 60 -18C68 8 62 34 44 52Z"/><path d="M920 46C900 24 894 -2 904 -24C922 -2 928 22 920 46Z"/></g>
+        <g fill="#7A5236"><circle cx="980" cy="70" r="11"/><circle cx="1000" cy="80" r="10"/><circle cx="12" cy="58" r="9"/></g>
+        <g fill="#C49167"><circle cx="980" cy="66" r="4"/><circle cx="1000" cy="76" r="3.5"/></g>
+      </svg>
+      <chubby-cockatiel class="abs parallax" id="hero-bird" data-depth="1.2" perch="none" track mood="calm" data-in="drop" data-d=".55"></chubby-cockatiel>
+      <!-- floating seeds & feathers -->
+      <svg class="abs floaty parallax" data-depth="2.2" style="left:1010px;top:160px;width:56px;--t:6s" viewBox="0 0 40 60" aria-hidden="true"><path d="M20 58C6 44 4 22 20 2C36 22 34 44 20 58Z" fill="#B9BBC4"/><path d="M20 58V6" stroke="#8E909A" stroke-width="2"/></svg>
+      <svg class="abs floaty parallax" data-depth="1.8" style="left:1810px;top:250px;width:44px;--t:8s;--fr:-20deg" viewBox="0 0 40 60" aria-hidden="true"><path d="M20 58C6 44 4 22 20 2C36 22 34 44 20 58Z" fill="#FFE07A"/><path d="M20 58V6" stroke="#E2B64A" stroke-width="2"/></svg>
+      <svg class="abs floaty parallax" data-depth="2.6" style="left:1120px;top:880px;width:40px;--t:5s;--fy:-14px" viewBox="0 0 30 46" aria-hidden="true"><path d="M15 44C4 34 2 14 15 2C28 14 26 34 15 44Z" fill="#3A2C2A"/><path d="M15 40C9 32 8 18 15 8" stroke="#F3EDE0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <svg class="abs floaty parallax" data-depth="3" style="left:1700px;top:900px;width:34px;--t:7s;--fr:30deg" viewBox="0 0 30 46" aria-hidden="true"><path d="M15 44C4 34 2 14 15 2C28 14 26 34 15 44Z" fill="#3A2C2A"/><path d="M15 40C9 32 8 18 15 8" stroke="#F3EDE0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+
+      <div class="abs hero-copy">
+        <p class="eyebrow" data-in="left" data-d=".2">A field guide · <b>Nymphicus hollandicus</b></p>
+        <h1 class="display" data-in="chars" data-d=".3">Cockatiel</h1>
+        <p class="tagline" data-in="words" data-d=".9">the chubby little cockatoo</p>
+        <p class="lead" data-in="up" data-d="1.15">Meet Australia’s sweetest crested parrot: a whistling, head-bobbing ball of feathers that fits in two cupped hands.</p>
+        <div class="cta-row" data-in="up" data-d="1.35">
+          <button class="btn" data-go="next">Start the tour <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <span class="hint"><span class="kbd">←</span><span class="kbd">→</span> or swipe</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 2 · MEET ═════════ -->
+    <section class="slide" id="s-meet" data-theme="mint" data-transition="feathers" data-title="Meet the cockatiel" aria-label="Meet the cockatiel">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7;--t:32s"></div>
+      <div class="blob" style="--c:var(--b3);left:700px;top:-500px;--s:1000px;--o:.6;--dx:-100px"></div>
+      <div class="abs meet-copy">
+        <p class="eyebrow" data-in="left"><b>01</b> Meet the bird</p>
+        <h2 class="title" data-in="chars" data-d=".1">Small cockatoo,<br><em>big personality.</em></h2>
+        <p class="lead" data-in="up" data-d=".6">The cockatiel is the <strong>smallest member of the cockatoo family</strong> and the only species in its genus. Native to Australia, it’s now one of the world’s best-loved pet parrots.</p>
+      </div>
+      <div class="abs stats">
+        <div class="card stat" data-in="tilt" data-d=".7">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-draw d="M6 40L40 6l18 18-34 34z"/><path data-draw d="M18 28l5 5M25 21l7 7M32 14l5 5M11 35l5 5"/></svg>
+          <div><div class="stat__num"><span data-count="30">0</span>–<span data-count="33">0</span><small>cm</small></div><div class="stat__label">From crest to tail tip. Half of it is tail!</div></div>
+        </div>
+        <div class="card stat" data-in="tilt" data-d=".8">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-draw d="M14 22h36l6 34H8z"/><circle data-draw cx="32" cy="14" r="7"/><path data-draw d="M32 34v10M26 44h12"/></svg>
+          <div><div class="stat__num"><span data-count="80">0</span>–<span data-count="100">0</span><small>g</small></div><div class="stat__label">Light as a bar of soap. Fluff adds volume, not weight.</div></div>
+        </div>
+        <div class="card stat" data-in="tilt" data-d=".9">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-draw d="M16 6h32M16 58h32M20 6c0 16 24 18 24 26S20 42 20 58M44 6c0 16-24 18-24 26s24 10 24 26"/></svg>
+          <div><div class="stat__num"><span data-count="15">0</span>–<span data-count="25">0</span><small>yrs</small></div><div class="stat__label">Lifespan with good care. Some pass 30.</div></div>
+        </div>
+        <div class="card stat" data-in="tilt" data-d="1">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle data-draw cx="32" cy="12" r="6"/><circle data-draw cx="14" cy="50" r="6"/><circle data-draw cx="50" cy="50" r="6"/><path data-draw d="M32 18v12M32 30L14 44M32 30l18 14"/></svg>
+          <div><div class="stat__num"><span data-count="1">0</span><small>of a kind</small></div><div class="stat__label">The only living species in the genus <i>Nymphicus</i>.</div></div>
+        </div>
+      </div>
+      <div class="abs card taxo" data-in="right" data-d=".4">
+        <h3>Family tree</h3>
+        <ol>
+          <svg class="taxo__line" preserveAspectRatio="none" viewBox="0 0 3 100" aria-hidden="true"><path data-draw d="M1.5 0V100" stroke="currentColor" stroke-width="3" style="color:var(--accent)" vector-effect="non-scaling-stroke"/></svg>
+          <li data-in="up" data-d=".7"><span class="rank">Class</span><span class="name">Aves</span></li>
+          <li data-in="up" data-d=".85"><span class="rank">Order</span><span class="name">Psittaciformes</span></li>
+          <li data-in="up" data-d="1"><span class="rank">Family</span><span class="name">Cacatuidae</span></li>
+          <li data-in="up" data-d="1.15"><span class="rank">Genus</span><span class="name">Nymphicus</span></li>
+          <li data-in="up" data-d="1.3"><span class="rank">Species</span><span class="name">N. hollandicus</span></li>
+        </ol>
+      </div>
+      <chubby-cockatiel class="abs" id="meet-bird" track mood="curious" morph="normal"></chubby-cockatiel>
+    </section>
+
+    <!-- ═════════ 3 · ANATOMY ═════════ -->
+    <section class="slide" id="s-anatomy" data-theme="peach" data-transition="iris" data-origin="960,560" data-title="Anatomy" aria-label="Anatomy of a cockatiel">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:460px;top:120px;--s:1000px"></div>
+      <div class="blob" style="--c:var(--b3);left:-400px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:-400px;--s:1100px;--o:.7"></div>
+      <div class="abs ana-copy">
+        <p class="eyebrow" data-in="left"><b>02</b> Anatomy</p>
+        <h2 class="title" data-in="chars" data-d=".1">Anatomy of a <em>fluffball</em></h2>
+      </div>
+      <svg class="abs ana-lines" id="ana-lines" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <chubby-cockatiel class="abs" id="ana-bird" idle="low" mood="calm" data-in="pop" data-d=".2"></chubby-cockatiel>
+      <div class="callout" data-part="crest" data-anchor="282,30" style="left:150px;top:330px" data-in="left" data-d=".5"><span class="callout__n">1</span><div><h4>Crest</h4><p>Up to 10 cm of mood-flag. Up, relaxed or flat.</p></div></div>
+      <div class="callout" data-part="eye" data-anchor="193,212" style="left:130px;top:500px" data-in="left" data-d=".6"><span class="callout__n">2</span><div><h4>Eyes</h4><p>Wide field of view to spot hawks from afar.</p></div></div>
+      <div class="callout" data-part="wingbar" data-anchor="98,372" style="left:150px;top:670px" data-in="left" data-d=".7"><span class="callout__n">3</span><div><h4>Wing bar</h4><p>A white flash that signals the flock in flight.</p></div></div>
+      <div class="callout" data-part="feet" data-anchor="215,546" style="left:210px;top:846px" data-in="left" data-d=".8"><span class="callout__n">4</span><div><h4>Zygodactyl feet</h4><p>Two toes forward, two back: a perfect grip.</p></div></div>
+      <div class="callout right" data-part="beak" data-anchor="262,262" style="left:1380px;top:300px" data-in="right" data-d=".55"><span class="callout__n">5</span><div><h4>Beak</h4><p>A hooked seed-cracker and climbing tool.</p></div></div>
+      <div class="callout right" data-part="cheek" data-anchor="330,262" style="left:1400px;top:470px" data-in="right" data-d=".65"><span class="callout__n">6</span><div><h4>Cheek patch</h4><p>Bright orange “blush” over the ear opening.</p></div></div>
+      <div class="callout right" data-part="primaries" data-anchor="390,506" style="left:1380px;top:650px" data-in="right" data-d=".75"><span class="callout__n">7</span><div><h4>Flight feathers</h4><p>Long, pointed wings built for fast, far flying.</p></div></div>
+      <div class="callout right" data-part="tail" data-anchor="262,604" style="left:1320px;top:830px" data-in="right" data-d=".85"><span class="callout__n">8</span><div><h4>Tail</h4><p>Long and tapered: about half the bird’s length.</p></div></div>
+    </section>
+
+    <!-- ═════════ 4 · CREST MOOD ═════════ -->
+    <section class="slide" id="s-mood" data-theme="dusk" data-transition="wave" data-title="The crest is a mood ring" aria-label="Crest moods">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-200px;--s:1400px;--o:.8"></div>
+      <div class="blob" style="--c:var(--b2);left:60px;top:500px;--s:900px;--o:.35;--t:20s"></div>
+      <div class="blob" style="--c:var(--b3);left:1200px;top:300px;--s:1300px;--o:.45;--dx:-120px"></div>
+      <svg class="abs gauge" id="gauge" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <chubby-cockatiel class="abs" id="mood-bird" mood="calm" data-in="pop" data-d=".2" style="--ck-glow:#FFC94D"></chubby-cockatiel>
+      <div class="abs mood-copy">
+        <p class="eyebrow" data-in="left"><b>03</b> Body language · the crest</p>
+        <h2 class="title" data-in="chars" data-d=".1">The crest is a <em>mood ring</em></h2>
+        <div class="mood-chips" role="group" aria-label="Pick a mood" data-in="up" data-d=".6">
+          <button class="mood-chip" data-mood="alert" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="17" cy="26" r="6"/><path d="M15 20C14 12 15 7 17 2M18 20C19 13 21 9 24 5"/></svg>Alert</button>
+          <button class="mood-chip" data-mood="calm" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="15" cy="26" r="6"/><path d="M14 20C14 13 18 8 26 5M17 21C19 15 24 12 30 11"/></svg>Relaxed</button>
+          <button class="mood-chip" data-mood="happy" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="15" cy="25" r="6"/><path d="M13 19C13 12 17 7 25 4M16 20C19 14 24 11 30 10M12 25h0M18 25h0"/></svg>Happy</button>
+          <button class="mood-chip" data-mood="angry" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="24" r="6"/><path d="M15 19C20 17 26 17 32 18M15 21C21 21 26 22 31 24"/></svg>Upset</button>
+          <button class="mood-chip" data-mood="sleepy" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="13" cy="24" r="7"/><path d="M14 17C18 13 24 12 30 13M25 4h5l-5 5h5"/></svg>Sleepy</button>
+        </div>
+        <div class="card mood-card" id="mood-card" data-in="up" data-d=".75" aria-live="polite">
+          <h3 id="mood-title">Relaxed &amp; content</h3>
+          <p id="mood-text">Crest rests softly back at a gentle angle. All is well in the flock.</p>
+          <i class="bar" id="mood-bar"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 5 · OUTBACK ═════════ -->
+    <section class="slide" id="s-outback" data-theme="outback" data-transition="shutter" data-title="Home: the Outback" aria-label="Habitat">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-200px;top:-300px;--s:1400px;--o:.75"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b2);left:500px;top:600px;--s:900px;--o:.35;--t:34s"></div>
+      <svg class="abs map" id="map" viewBox="0 0 1060 920" aria-label="Map of Australia showing the cockatiel's range across the inland"></svg>
+      <div class="abs map-legend" data-in="up" data-d="1.4"><span><i style="background:radial-gradient(circle,#C9531F 30%,transparent 34%) 0 0/8px 8px,#FBEFD9;box-shadow:inset 0 0 0 2px #3A2418"></i>Wild range</span><span><i style="border-radius:50%;box-shadow:inset 0 0 0 3px #3E8FB0"></i>Waterholes they visit</span></div>
+      <div class="abs outback-copy">
+        <p class="eyebrow" data-in="left"><b>04</b> Habitat</p>
+        <h2 class="title" data-in="chars" data-d=".1">Born in the <em>Outback</em></h2>
+        <ul class="facts">
+          <li class="card" data-in="right" data-d=".55"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="13" r="6"/><path d="M18 2v2M18 22v2M7 13H5M31 13h-2M10 5l1.5 1.5M26 5l-1.5 1.5M4 32c5-4 9-4 14 0s9 4 14 0"/></svg></span><div><b>Dry inland country</b><span>Grassland, scrub and open woodland across most of the mainland.</span></div></li>
+          <li class="card" data-in="right" data-d=".65"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-6 8-6 12 0M16 20c4-6 8-6 12 0M10 12c3-4 6-4 9 0M22 28c3-4 6-4 9 0"/></svg></span><div><b>Nomads in flocks</b><span>They follow rain, seeding grasses and water, often in big groups.</span></div></li>
+          <li class="card" data-in="right" data-d=".75"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34V14M18 22l-8-6M18 18l7-6"/><ellipse cx="18" cy="9" rx="4" ry="5"/></svg></span><div><b>Tree-hollow nests</b><span>Eggs are laid in hollow eucalyptus limbs, usually near water.</span></div></li>
+          <li class="card" data-in="right" data-d=".85"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="13"/><path d="M9 9l18 18"/></svg></span><div><b>Not in Tasmania</b><span>Rare near the wettest coasts and dense forests.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═════════ 6 · MORPHS ═════════ -->
+    <section class="slide" id="s-morphs" data-theme="lilac" data-transition="iris" data-origin="1490,520" data-title="Colour morphs" aria-label="Colour morphs">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:-300px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:300px;top:600px;--s:1000px;--o:.7"></div>
+      <div class="abs splash" id="splash" data-in="pop" data-d=".1"></div>
+      <chubby-cockatiel class="abs" id="morph-bird" mood="happy" track data-in="pop" data-d=".25"></chubby-cockatiel>
+      <div class="abs morph-copy">
+        <p class="eyebrow" data-in="left"><b>05</b> Colour morphs</p>
+        <h2 class="title" data-in="chars" data-d=".1">One bird, <em>many outfits</em></h2>
+        <div class="morph-name" id="morph-name" aria-live="polite" data-in="up" data-d=".5">Normal Grey</div>
+        <p class="morph-note" id="morph-note" data-in="up" data-d=".6">The wild colour: slate-grey body, sunny face, orange cheeks.</p>
+        <div class="morph-meter" data-in="fade" data-d=".7"><i id="morph-meter"></i></div>
+      </div>
+      <div class="abs morph-rail" id="morph-rail" role="group" aria-label="Choose a colour morph"></div>
+    </section>
+
+    <!-- ═════════ 7 · VOICE ═════════ -->
+    <section class="slide" id="s-voice" data-theme="night" data-transition="zoom" data-title="Voice" aria-label="Voice and whistling">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-200px;top:-200px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1200px;top:400px;--s:1200px;--o:.45"></div>
+      <div class="blob" style="--c:var(--b3);left:400px;top:700px;--s:900px;--o:.35;--t:18s"></div>
+      <canvas class="abs" id="voice-wave" width="3120" height="220" aria-hidden="true"></canvas>
+      <canvas class="abs" id="voice-ring" width="900" height="900" aria-hidden="true"></canvas>
+      <chubby-cockatiel class="abs" id="voice-bird" mood="calm" track data-in="pop" data-d=".2"></chubby-cockatiel>
+      <div class="abs voice-copy">
+        <p class="eyebrow" data-in="left"><b>06</b> Voice</p>
+        <h2 class="title" data-in="chars" data-d=".1">A whistler <em>at heart</em></h2>
+        <p class="lead" data-in="up" data-d=".5">Males are the show-offs: they <strong>warble, whistle tunes</strong> and may learn a few words. Hens chirp more softly. Every cockatiel uses a loud <strong>contact call</strong> to find its flock.</p>
+        <div class="voice-btns" data-in="up" data-d=".7">
+          <button class="voice-btn" data-song="wolf"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span><b>Wolf whistle</b><small>The classic “hey, you!”</small></span><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+          <button class="voice-btn" data-song="contact"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span><b>Contact call</b><small>“Where is everybody?”</small></span><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+          <button class="voice-btn" data-song="tune"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span><b>A little tune</b><small>Learned, practised, repeated… often</small></span><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+        </div>
+        <p class="voice-note" data-in="fade" data-d="1">Sounds are synthesised live in your browser. Turn your volume up a little.</p>
+      </div>
+    </section>
+
+    <!-- ═════════ 8 · BODY LANGUAGE ═════════ -->
+    <section class="slide" id="s-body" data-theme="blush" data-transition="feathers" data-title="Read the whole bird" aria-label="Body language">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1100px;top:-300px;--s:1200px;--o:.75"></div>
+      <div class="blob" style="--c:var(--b3);left:500px;top:600px;--s:1100px;--o:.6"></div>
+      <div class="abs bl-copy">
+        <p class="eyebrow" data-in="left"><b>07</b> Body language · the whole bird</p>
+        <h2 class="title" data-in="chars" data-d=".1">Read the <em>whole bird</em></h2>
+      </div>
+      <div class="abs bl-grid">
+        <article class="card bl-card" style="--tint:#FFD45A" data-in="tilt" data-d=".35"><div class="stagebox"><chubby-cockatiel data-loop="bob" perch="none" mood="happy"></chubby-cockatiel></div><span class="tag">Happy</span><h3>Head bobbing</h3><p>Excited, dancing or flirting, often right in time with music.</p></article>
+        <article class="card bl-card" style="--tint:#FF9BB0" data-in="tilt" data-d=".45"><div class="stagebox"><chubby-cockatiel data-loop="wings" perch="none" mood="calm"></chubby-cockatiel></div><span class="tag">Showing off</span><h3>Heart wings</h3><p>Shoulders lifted into a heart: a stretch, or a male’s display.</p></article>
+        <article class="card bl-card" style="--tint:#A8DDC4" data-in="tilt" data-d=".55"><div class="stagebox"><chubby-cockatiel data-loop="grind" perch="none" mood="calm"></chubby-cockatiel></div><span class="tag">Content</span><h3>Beak grinding</h3><p>A soft, gritty sound: relaxed, safe and drifting off to sleep.</p></article>
+        <article class="card bl-card" style="--tint:#FF8B6B" data-in="tilt" data-d=".65"><div class="stagebox"><chubby-cockatiel data-loop="hiss" perch="none" mood="calm"></chubby-cockatiel></div><span class="tag">Warning</span><h3>Hissing</h3><p>Crest flat, beak open, leaning in. It means “back off, please”.</p></article>
+        <article class="card bl-card" style="--tint:#B4C8FF" data-in="tilt" data-d=".75"><div class="stagebox"><chubby-cockatiel data-loop="fluff" perch="none" mood="sleepy"></chubby-cockatiel></div><span class="tag">Cozy… or unwell</span><h3>Fluffed up</h3><p>Briefly, it’s comfort. Puffed for hours, it can mean illness: see a vet.</p></article>
+      </div>
+    </section>
+
+    <!-- ═════════ 9 · DIET ═════════ -->
+    <section class="slide" id="s-diet" data-theme="fresh" data-transition="wave" data-title="What's in the bowl?" aria-label="Diet">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:600px;--s:900px;--o:.6"></div>
+      <div class="abs diet-copy">
+        <p class="eyebrow" data-in="left"><b>08</b> Diet</p>
+        <h2 class="title" data-in="chars" data-d=".1">What’s in the <em>bowl?</em></h2>
+      </div>
+      <div class="abs card bowl-card" data-in="up" data-d=".35">
+        <h3>A balanced daily bowl · approximate</h3>
+        <button class="table-toggle" id="diet-toggle" aria-expanded="false">View as table</button>
+        <svg class="bowl" id="bowl" viewBox="0 0 520 330" aria-hidden="true"></svg>
+        <div class="bowl-side">
+          <div class="big"><span data-count="60">0</span><small>%</small></div>
+          <p>Pellets form the base. Seeds are a <b>treat</b>, not a meal: an all-seed diet is too fatty.</p>
+        </div>
+        <div class="segbar" id="segbar" role="img" aria-label="Balanced diet: pellets 60%, vegetables and greens 25%, seeds 10%, fruit 5%">
+          <div class="segbar__track" id="segtrack"></div>
+          <div class="legend" id="seglegend"></div>
+        </div>
+        <table class="diet-table" id="diet-table"><caption class="sr-only">Approximate share of a pet cockatiel's daily food</caption>
+          <thead><tr><th>Food group</th><th>Examples</th><th>Share</th></tr></thead>
+          <tbody><tr><td>Pellets</td><td>Formulated bird pellets</td><td>60%</td></tr><tr><td>Vegetables &amp; greens</td><td>Broccoli, carrot, kale, peas</td><td>25%</td></tr><tr><td>Seeds</td><td>Millet, canary seed</td><td>10%</td></tr><tr><td>Fruit</td><td>Apple (no seeds), berries</td><td>5%</td></tr></tbody></table>
+        <div class="tip" id="segtip"></div>
+      </div>
+      <div class="abs card never" data-in="right" data-d=".5">
+        <h3>Never on the menu</h3>
+        <ul id="never-list">
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Avocado<i class="strike"></i></span><small>toxic</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Chocolate<i class="strike"></i></span><small>toxic</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Coffee &amp; tea<i class="strike"></i></span><small>caffeine</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Alcohol<i class="strike"></i></span><small>toxic</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Onion &amp; garlic<i class="strike"></i></span><small>harmful</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Salty snacks<i class="strike"></i></span><small>too much salt</small></li>
+          <li><svg class="no" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="16"/><path d="M9 9l22 22"/></svg><span class="nm">Fruit pits &amp; apple seeds<i class="strike"></i></span><small>toxic</small></li>
+        </ul>
+        <p class="note">Plus fresh water every day. Ask an avian vet about your own bird.</p>
+      </div>
+    </section>
+
+    <!-- ═════════ 10 · DAY CYCLE ═════════ -->
+    <section class="slide" id="s-day" data-theme="sky" data-transition="shutter" data-title="A day in the flock" aria-label="Daily rhythm">
+      <div class="slide__bg"></div>
+      <svg class="abs sky-svg" id="sky" viewBox="-3000 0 7920 1080" aria-hidden="true"></svg>
+      <chubby-cockatiel class="abs" id="day-bird" mood="alert" data-in="pop" data-d=".2"></chubby-cockatiel>
+      <div class="abs day-copy">
+        <p class="eyebrow" data-in="left"><b>09</b> Daily rhythm</p>
+        <h2 class="title" data-in="chars" data-d=".1">A day in the <em>flock</em></h2>
+        <div class="clock" data-in="up" data-d=".5">
+          <div class="clock__time" id="clock-time">06:00</div>
+          <div class="clock__label" id="clock-label">Sunrise chorus<small>Loud contact calls, then breakfast.</small></div>
+        </div>
+      </div>
+      <div class="abs card night-tip" data-in="up" data-d=".7"><svg viewBox="0 0 52 52" fill="currentColor"><path d="M34 6a20 20 0 1 0 12 30A17 17 0 0 1 34 6z"/></svg><span>Cockatiels need <b>10–12 hours</b> of quiet darkness. A dim night-light helps prevent <b>“night frights”</b>.</span></div>
+      <div class="abs scrub" id="scrub" data-in="up" data-d=".8" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="6" tabindex="0">
+        <div class="scrub__track" id="scrub-track"></div>
+        <div class="scrub__ticks"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+        <div class="scrub__thumb" id="scrub-thumb"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 11 · LIFE CYCLE ═════════ -->
+    <section class="slide" id="s-life" data-theme="cream" data-transition="zoom" data-title="From egg to elder" aria-label="Life cycle">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:-200px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:600px;top:700px;--s:1000px;--o:.7"></div>
+      <div class="abs life-copy">
+        <p class="eyebrow" data-in="left"><b>10</b> Life cycle</p>
+        <h2 class="title" data-in="chars" data-d=".1">From egg to <em>elder</em></h2>
+      </div>
+      <svg class="abs life-path" id="life-path" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <div id="life-nodes"></div>
+    </section>
+
+    <!-- ═════════ 12 · FUN FACTS ═════════ -->
+    <section class="slide" id="s-facts" data-theme="candy" data-transition="iris" data-origin="960,640" data-title="Fun facts" aria-label="Fun facts">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1200px"></div>
+      <div class="blob" style="--c:var(--b2);left:1100px;top:-400px;--s:1300px;--o:.8"></div>
+      <div class="blob" style="--c:var(--b3);left:400px;top:600px;--s:1000px;--o:.7"></div>
+      <div class="abs facts-copy">
+        <p class="eyebrow" data-in="left"><b>11</b> Trivia</p>
+        <h2 class="title" data-in="chars" data-d=".1">Six <em>fun facts</em></h2>
+      </div>
+      <div class="abs fact-grid" id="fact-grid">
+        <button class="fact" data-in="tilt" data-d=".3"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Smallest what?</span><span class="n">1</span></div><div class="fact__face fact__back" data-n="1"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="27" cy="34" r="12"/><path d="M24 22C22 14 24 8 30 3M28 22c1-6 5-10 12-12"/></svg><h4>Smallest cockatoo</h4><p>Cockatiels are the tiniest members of the cockatoo family.</p></div></button>
+        <button class="fact" data-in="tilt" data-d=".4"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Where does the name come from?</span><span class="n">2</span></div><div class="fact__face fact__back" data-n="2"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M10 12h34v22H24l-10 8v-8h-4z"/></svg><h4>“Little cockatoo”</h4><p>From the Dutch <i>kaketielje</i>, via Portuguese <i>cacatilho</i>.</p></div></button>
+        <button class="fact" data-in="tilt" data-d=".5"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Why so dusty?</span><span class="n">3</span></div><div class="fact__face fact__back" data-n="3"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M27 48C14 36 12 18 27 4c15 14 13 32 0 44zM27 46V10"/></svg><h4>Built-in powder</h4><p>Special powder-down feathers make a fine dust that keeps plumage clean.</p></div></button>
+        <button class="fact" data-in="tilt" data-d=".6"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Who sits on the eggs?</span><span class="n">4</span></div><div class="fact__face fact__back" data-n="4"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M27 6c9 0 16 14 16 25a16 16 0 0 1-32 0C11 20 18 6 27 6z"/></svg><h4>Shift work</h4><p>Both parents: dad usually takes the day shift, mum the night.</p></div></button>
+        <button class="fact" data-in="tilt" data-d=".7"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Can they keep a beat?</span><span class="n">5</span></div><div class="fact__face fact__back" data-n="5"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="17" cy="40" r="6"/><circle cx="39" cy="34" r="6"/><path d="M23 40V12l22-6v28"/></svg><h4>Natural dancers</h4><p>Many bob their heads in time to music, a real sense of rhythm.</p></div></button>
+        <button class="fact" data-in="tilt" data-d=".8"><div class="fact__face fact__front"><span class="hint">Tap to reveal</span><span class="q">Any other names?</span><span class="n">6</span></div><div class="fact__face fact__back" data-n="6"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M8 40c6-10 14-10 19 0s13 10 19 0M14 22l4-10 4 10M32 12h8l-8 12h8"/></svg><h4>Quarrion &amp; weero</h4><p>Two Australian names for the same cheerful bird.</p></div></button>
+      </div>
+    </section>
+
+    <!-- ═════════ 13 · FINALE ═════════ -->
+    <section class="slide" id="s-finale" data-theme="finale" data-transition="feathers" data-title="Thank you" aria-label="Thank you">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:300px;top:200px;--s:1400px"></div>
+      <div class="blob" style="--c:var(--b2);left:-500px;top:-400px;--s:1200px;--o:.55"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.8"></div>
+      <div class="abs rays" style="left:210px;top:40px;opacity:.45"></div>
+      <canvas class="abs" id="confetti" width="1920" height="1080" aria-hidden="true"></canvas>
+      <div class="abs fin-copy">
+        <p class="eyebrow" data-in="fade"><b>12</b> Fin</p>
+        <h2 class="fin-title" data-in="chars" data-d=".15">Thank <em>you!</em></h2>
+        <p class="fin-sub" data-in="up" data-d=".8">Now go and whistle to a cockatiel. It will probably whistle back.</p>
+      </div>
+      <chubby-cockatiel class="abs" id="fin-bird" mood="happy" track data-in="drop" data-d=".4"></chubby-cockatiel>
+      <p class="abs credits" data-in="left" data-d="1.1"><b>Illustration &amp; rig</b><br>chubby-cockatiel: hand-built SVG, procedural animation, 7 colour morphs, 8 moods.</p>
+      <p class="abs credits r" data-in="right" data-d="1.1"><b>Type</b><br>Fraunces &amp; Manrope (SIL Open Font License). No 3D, no frameworks: 100% 2D web.</p>
+      <div class="abs fin-actions" data-in="up" data-d="1.2">
+        <button class="btn" id="fin-party">Make it party <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l5-14 9 9z"/><path d="M14 4c1 1 1 3 0 4M19 9c1-1 3-1 4 0M17 3v.01M21 6v.01"/></svg></button>
+        <button class="btn btn--ghost" data-go="0">Back to start <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- transition + ambient layers -->
+<canvas id="ambient" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="slats" id="slats" aria-hidden="true"></div>
+<div class="wave-layer" id="wave-layer" aria-hidden="true"></div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<header class="chrome topbar">
+  <div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="68" r="34" fill="#FFD45A"/><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M54 36C50 22 54 10 70 3"/><path d="M61 35C62 22 70 13 86 9"/><path d="M67 37C72 27 82 21 96 22"/></g><circle cx="44" cy="82" r="9" fill="#FF8E3C"/><circle cx="76" cy="82" r="9" fill="#FF8E3C"/><circle cx="48" cy="66" r="5" fill="#2B2140"/><circle cx="72" cy="66" r="5" fill="#2B2140"/></svg>Cockatiel <span>· a field guide</span></div>
+  <div class="tools">
+    <div class="counter" aria-live="polite"><span class="roll" id="roll-a"></span><span class="roll" id="roll-b"></span><span class="of">/ 13</span></div>
+    <button class="icon-btn" id="btn-full" aria-label="Toggle fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<nav class="chrome bottombar" aria-label="Slides">
+  <button class="icon-btn nav" id="btn-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <div class="progress" id="progress"></div>
+  <button class="icon-btn nav" id="btn-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</nav>
+<button class="rotate" id="rotate" aria-label="Dismiss hint"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="14" height="28" rx="3"/><path d="M15 27h4"/></svg><span>Turn your phone sideways for the full-size show. Tap to dismiss.</span></button>
+<div class="toast" id="toast"><span class="kbd">←</span><span class="kbd">→</span> navigate · <span class="kbd">F</span> fullscreen · click the bird!</div>
+
+<script src="assets/cockatiel/cockatiel-rig.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/transitions.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/deck.js"></script>
+</body>
+</html>
