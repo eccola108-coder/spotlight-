@@ -38,13 +38,9 @@ export const POLITE_SCENES = {
     setTimeout(() => dog.runPath([[-.3, -.8], [-.9, -2.6]], 2.2, () => dog.bark(1)), 3300);
     setTimeout(() => dog.runPath([[-.5, -.55], [1.45, -.5]], 2.2, () => { dog.face(2.6, 2.6); dog.wag(false); }), 5200); })),
 
-  /* cinema: the puppy watches too and goes wild at the funny bit */
-  cinema: wrap(MATCH_SCENES.cinema, S => withDog(S, [1.45, 0, -2.55], Math.PI - .35, dog => {
-    dog.wag(true); setTimeout(() => { dog.bark(2); dog.jump(.4); }, 600); setTimeout(() => dog.spin(2, 1.1), 1600); setTimeout(() => { dog.jump(.3); dog.bark(1); }, 3000); })),
+  cinema: MATCH_SCENES.cinema,
 
-  /* DVD: the puppy dances on the rug */
-  tv: wrap(SCENES.tv, S => withDog(S, [-.35, 0, -.75], .6, dog => {
-    dog.wag(true); dog.bark(2); setTimeout(() => dog.spin(1, .7), 500); setTimeout(() => dog.jump(.35), 1400); setTimeout(() => dog.spin(-1, .7), 2100); setTimeout(() => { dog.jump(.35); dog.bark(1); }, 3000); })),
+  tv: SCENES.tv,
 
   /* computer games: a handheld console lights up Max's face; the puppy jumps around */
   homework: wrap(MATCH_SCENES.homework, (S) => {
