@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3DC">
+<title>Pandas</title>
+<meta name="description" content="the black-and-white bears of China">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Manrope:wght@500..800&display=swap" rel="stylesheet">
+<link rel="icon" id="favicon" href="data:,">
+<link rel="stylesheet" href="engine/deck.css">
+<link rel="stylesheet" href="slides.css">
+</head>
+<body>
+<!-- TEMPLATE: every slide below is an EXAMPLE of a pattern. Replace the content, keep the structure.
+     The mascot <chubby-cockatiel> is a PLACEHOLDER: draw a new rigged mascot for the topic (mascot/mascot-rig.js),
+     then rename the tag everywhere. Mascot elements need data-mascot so the deck pauses them off-screen. -->
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__card">
+    <chubby-cockatiel data-mascot perch="none" mood="happy" idle="low"></chubby-cockatiel>
+    <p class="loader__title">Pandas</p>
+    <p class="loader__sub">An English lesson</p>
+    <i class="loader__bar"></i>
+  </div>
+</div>
+
+<main class="viewport" id="viewport">
+  <div class="stage" id="stage">
+
+    <!-- ═════════ HERO ═════════ -->
+    <section class="slide" id="s-hero" data-theme="sun" data-transition="feathers" data-title="Hello" aria-label="Title slide">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b3);left:-420px;top:-520px;--s:1300px;--dx:120px;--dy:60px"></div>
+      <div class="blob" style="--c:var(--b2);left:240px;top:620px;--s:1000px;--o:.55;--t:30s"></div>
+      <div class="blob" style="--c:var(--b1);left:1100px;top:-200px;--s:1400px;--o:.6;--dx:-60px;--t:22s"></div>
+      <div class="abs sun-disc parallax" data-depth="0.9" style="left:1000px;top:112px;width:820px;height:820px" data-in="pop" data-d=".15" data-dur="1500"></div>
+      <chubby-cockatiel data-mascot class="abs parallax" id="hero-mascot" data-depth="1.2" perch="tree" track mood="calm" data-in="drop" data-d=".55" style="left:1136px;top:296px;width:560px;z-index:2"></chubby-cockatiel>
+      <div class="abs" style="left:140px;top:196px;width:960px;z-index:3">
+        <p class="eyebrow" data-in="left" data-d=".2">An English lesson</p>
+        <h1 class="display" data-in="chars" data-d=".3">Pandas</h1>
+        <p class="tagline" data-in="words" data-d=".9">the black-and-white bears of China</p>
+        <p class="lead" data-in="up" data-d="1.15" style="max-width:690px">One or two friendly sentences that invite the audience in.</p>
+        <div class="cta-row" data-in="up" data-d="1.35">
+          <button class="btn" data-go="next">Let’s start <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <span class="hint"><span class="kbd">←</span><span class="kbd">→</span> or swipe</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ INFO: facts list + mascot ═════════ -->
+    <section class="slide" id="s-facts" data-theme="mint" data-transition="iris" data-origin="1440,560" data-title="Facts" aria-label="Facts">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7;--t:32s"></div>
+      <div class="abs" style="left:140px;top:118px;width:900px">
+        <p class="eyebrow" data-in="left"><b>01</b> Section name</p>
+        <h2 class="title" data-in="chars" data-d=".1">Plain words, <em>italic accent</em></h2>
+        <ul class="facts">
+          <li class="card" data-in="right" data-d=".55"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="18" cy="18" r="12"/><path d="M18 11v8l5 3"/></svg></span><div><b>Short bold fact</b><span>One supporting sentence.</span></div></li>
+          <li class="card" data-in="right" data-d=".65"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 26l8-10 6 6 10-12"/></svg></span><div><b>Another fact</b><span>Keep each card to two lines.</span></div></li>
+        </ul>
+      </div>
+      <chubby-cockatiel data-mascot class="abs" mood="curious" track data-in="pop" data-d=".3" style="left:1220px;top:300px;width:480px;z-index:2"></chubby-cockatiel>
+    </section>
+
+    <!-- ═════════ VOCABULARY (lesson kit: tap a card to hear the word) ═════════ -->
+    <section class="slide" id="s-vocab" data-theme="peach" data-transition="wave" data-title="Words" aria-label="Key words">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:-300px;--s:1100px;--o:.7"></div>
+      <div class="abs" style="left:140px;top:112px;width:1300px">
+        <p class="eyebrow" data-in="left"><b>02</b> Key words</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">Tap a word to <em>hear it</em></h2>
+      </div>
+      <div class="abs vocab-grid" style="left:140px;top:380px;width:1640px;--cols:4">
+        <!-- Each picture is a hand-drawn SVG in the mascot's style (outline #57546A, gradients, highlight, blush). -->
+        <button class="vocab" data-say="apple" style="--tint:#FFC6AE" data-in="tilt" data-d=".3">
+          <span class="pic"><svg viewBox="0 0 200 200"><defs><radialGradient id="v-apple" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8A80"/><stop offset=".6" stop-color="#E5484D"/><stop offset="1" stop-color="#B42A35"/></radialGradient></defs>
+            <ellipse cx="100" cy="182" rx="56" ry="8" fill="#2B2140" opacity=".12"/>
+            <path d="M100 58C76 40 34 52 36 98C38 140 66 176 100 168C134 176 162 140 164 98C166 52 124 40 100 58Z" fill="url(#v-apple)" stroke="#57546A" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M100 60C102 44 108 32 118 24" fill="none" stroke="#6E4A32" stroke-width="6" stroke-linecap="round"/>
+            <path d="M108 44C120 28 142 26 154 34C144 48 124 54 108 44Z" fill="#8DB89C" stroke="#57546A" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="66" cy="84" rx="12" ry="20" transform="rotate(24 66 84)" fill="#fff" opacity=".55"/></svg></span>
+          <span class="word">apple</span><span class="ipa">/ˈæp.əl/</span>
+        </button>
+        <!-- TODO: 3–7 more words, each with its own illustration -->
+      </div>
+    </section>
+
+    <!-- ═════════ GRAMMAR: colour-coded pattern + examples ═════════ -->
+    <section class="slide" id="s-grammar" data-theme="lilac" data-transition="shutter" data-title="Grammar" aria-label="Grammar">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="abs" style="left:140px;top:112px;width:1100px">
+        <p class="eyebrow" data-in="left"><b>03</b> Grammar</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">How we <em>say it</em></h2>
+        <div class="pattern" style="margin-top:70px" data-in="up" data-d=".5">
+          <span class="part" style="--pc:#6C4BD1">He / She / It<small>subject</small></span><span class="plus">+</span>
+          <span class="part" style="--pc:#E8601E">verb + s<small>present simple</small></span>
+        </div>
+        <p class="example" style="margin-top:90px" data-in="up" data-d=".7">She <mark style="--pc:#E8601E">likes</mark> apples. &nbsp;·&nbsp; It <mark style="--pc:#E8601E">eats</mark> seeds.</p>
+      </div>
+      <chubby-cockatiel data-mascot class="abs" mood="happy" data-in="pop" data-d=".3" style="left:1320px;top:330px;width:420px;z-index:2"></chubby-cockatiel>
+    </section>
+
+    <!-- ═════════ PRACTICE: quiz (lesson kit) ═════════ -->
+    <section class="slide" id="s-quiz" data-theme="fresh" data-transition="zoom" data-title="Quiz" aria-label="Quiz">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
+      <div class="abs" style="left:140px;top:112px;width:1100px">
+        <p class="eyebrow" data-in="left"><b>04</b> Practice</p>
+        <div class="quiz" style="margin-top:24px" data-in="up" data-d=".2" data-cols="3"
+          data-quiz='[{"q":"She ___ apples.","opts":["like","likes","liking"],"a":1,"why":"He / she / it + verb + s."},{"q":"It ___ seeds.","opts":["eats","eat","eating"],"a":0}]'></div>
+      </div>
+      <chubby-cockatiel data-mascot class="abs" mood="curious" track data-in="pop" data-d=".3" style="left:1340px;top:330px;width:420px;z-index:2"></chubby-cockatiel>
+    </section>
+
+    <!-- ═════════ PRACTICE: word order (lesson kit) ═════════ -->
+    <section class="slide" id="s-builder" data-theme="candy" data-transition="iris" data-origin="960,620" data-title="Make a sentence" aria-label="Make a sentence">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1200px"></div>
+      <div class="blob" style="--c:var(--b3);left:400px;top:600px;--s:1000px;--o:.7"></div>
+      <div class="abs" style="left:140px;top:112px;width:1300px">
+        <p class="eyebrow" data-in="left"><b>05</b> Make a sentence</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">Put the words <em>in order</em></h2>
+      </div>
+      <div class="abs builder" style="left:140px;top:420px;width:1200px" data-in="up" data-d=".4" data-answer="She likes red apples."></div>
+      <chubby-cockatiel data-mascot class="abs" mood="calm" track data-in="pop" data-d=".3" style="left:1400px;top:400px;width:380px;z-index:2"></chubby-cockatiel>
+    </section>
+
+    <!-- ═════════ FINALE ═════════ -->
+    <section class="slide" id="s-finale" data-theme="finale" data-transition="feathers" data-title="Thank you" aria-label="Thank you">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:300px;top:200px;--s:1400px"></div>
+      <div class="blob" style="--c:var(--b2);left:-500px;top:-400px;--s:1200px;--o:.55"></div>
+      <canvas class="abs" id="confetti" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:5" aria-hidden="true"></canvas>
+      <div class="abs" style="left:0;top:112px;width:1920px;text-align:center;z-index:3">
+        <h2 class="display fin-title" data-in="chars" data-d=".15" style="font-size:220px">Thank <em>you!</em></h2>
+        <p class="lead" data-in="up" data-d=".8" style="max-width:none;margin-top:22px">A warm closing line.</p>
+        <div class="cta-row" style="justify-content:center;margin-top:34px" data-in="up" data-d="1"><button class="btn" id="party">Celebrate</button><button class="btn btn--ghost" data-go="0">Back to start</button></div>
+      </div>
+      <chubby-cockatiel data-mascot class="abs" id="fin-mascot" mood="happy" track data-in="drop" data-d=".4" style="left:770px;top:560px;width:380px;z-index:2"></chubby-cockatiel>
+    </section>
+
+  </div>
+</main>
+
+<div id="ambient" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="slats" id="slats" aria-hidden="true"></div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<header class="chrome topbar">
+  <div class="brand"><span class="brand__mark" id="brand-mark" aria-hidden="true"></span><span class="brand__word">Pandas</span><span class="brand__sub">An English lesson</span></div>
+  <div class="tools">
+    <div class="counter" aria-live="polite"><span class="roll" id="roll-a"></span><span class="roll" id="roll-b"></span><span class="of"></span></div>
+    <button class="icon-btn" id="btn-full" aria-label="Toggle fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<nav class="chrome bottombar" aria-label="Slides">
+  <button class="icon-btn nav" id="btn-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <div class="progress" id="progress"></div>
+  <button class="icon-btn nav" id="btn-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</nav>
+<button class="rotate" id="rotate" aria-label="Dismiss hint"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="14" height="28" rx="3"/><path d="M15 27h4"/></svg><span>Turn your phone sideways for the full-size show. Tap to dismiss.</span></button>
+<div class="toast" id="toast"><span class="kbd">←</span><span class="kbd">→</span> navigate · <span class="kbd">F</span> fullscreen · tap the mascot!</div>
+
+<script src="mascot/mascot-rig.js"></script>
+<script src="engine/motion.js"></script>
+<script src="engine/sfx.js"></script>
+<script src="engine/transitions.js"></script>
+<script src="engine/scene-kit.js"></script>
+<script src="engine/lesson-kit.js"></script>
+<script src="scenes.js"></script>
+<script src="engine/deck.js"></script>
+</body>
+</html>

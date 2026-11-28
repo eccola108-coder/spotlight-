@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panda Rig Playground</title>
+<style>
+  :root { --bg: #FFF6E8; --ink: #2B2140; --muted: #6A5C74; --accent: #E8601E; --card: #fff; --line: rgba(43,33,64,.12); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #17132A; --ink: #F5F0FF; --muted: #B7AED6; --accent: #FFC94D; --card: #221C3D; --line: rgba(255,255,255,.12); } }
+  :root[data-theme="dark"] { --bg: #17132A; --ink: #F5F0FF; --muted: #B7AED6; --accent: #FFC94D; --card: #221C3D; --line: rgba(255,255,255,.12); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 500 15px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 32px 16px 48px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  h1 { margin: 0 0 4px; font: 700 30px/1.1 ui-serif, Georgia, serif; letter-spacing: -.02em; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  .stage { position: relative; display: grid; place-items: center; min-height: 560px; border-radius: 28px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%), var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .stage chubby-panda { width: min(420px, 78%); }
+  aside { display: grid; gap: 16px; align-content: start; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+  h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+  button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1b1420; }
+  label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  pre { margin: 0; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <header><h1>Chubby Panda · rig playground</h1><p>Every control below calls the public API of <code>&lt;chubby-panda&gt;</code>. Click the panda to poke it.</p></header>
+    <div class="stage"><chubby-panda id="panda" track mood="calm" morph="normal" perch="none"></chubby-panda></div>
+  </div>
+  <aside>
+    <section><h2>Palette</h2><div class="row" id="morphs"></div></section>
+    <section><h2>Mood</h2><div class="row" id="moods"></div></section>
+    <section><h2>Actions</h2><div class="row" id="acts"></div></section>
+    <section><h2>Options</h2>
+      <div class="row">
+        <label><input type="checkbox" id="opt-track" checked> Follow pointer</label>
+        <label><input type="checkbox" id="opt-perch"> Grass</label>
+        <label><input type="checkbox" id="opt-bamboo"> Bamboo</label>
+        <label><input type="checkbox" id="opt-idle" checked> Idle motion</label>
+      </div>
+    </section>
+    <section><h2>Export this pose</h2><div class="row"><button id="dl-svg">Download SVG</button><button id="dl-png">Download PNG (1024px)</button></div>
+      <p class="hint">Exports the exact current frame, with colours baked in.</p></section>
+    <section><h2>Code</h2><pre id="code"></pre></section>
+  </aside>
+</main>
+<script src="mascot-rig.js"></script>
+<script>
+  const panda = document.getElementById('panda');
+  const $ = id => document.getElementById(id);
+  const code = $('code');
+  const show = line => { code.textContent = `<script src="mascot-rig.js"><\/script>\n<chubby-panda morph="${panda.getAttribute('morph')}" mood="${panda.mood}"${panda.hasAttribute('track') ? ' track' : ''}${panda.getAttribute('perch') === 'ground' ? ' perch="ground"' : ''}${panda.hasAttribute('bamboo') ? ' bamboo' : ''}></chubby-panda>\n\n// last call\n${line}`; };
+  const group = (host, items, fn, current) => {
+    items.forEach(([k, label]) => {
+      const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
+      if (current !== undefined) b.setAttribute('aria-pressed', k === current);
+      b.onclick = () => { if (current !== undefined) host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(k); };
+      host.appendChild(b);
+    });
+  };
+  group($('morphs'), Object.entries(PandaArt.MORPH_INFO).map(([k, v]) => [k, v.name]), k => { panda.setAttribute('morph', k); show(`panda.setMorph('${k}', 900)`); }, 'normal');
+  group($('moods'), Object.keys(PandaArt.MOODS).map(k => [k, k]), k => { panda.setMood(k); show(`panda.setMood('${k}')`); }, 'calm');
+  group($('acts'), [['chirp', 'chirp()'], ['munch', 'munch()'], ['roll', 'roll()'], ['bob', 'bob()'], ['dance', 'dance()'], ['heartWings', 'heartWings() · cheer'], ['flap', 'flap()'], ['hop', 'hop()'], ['shake', 'shake()'], ['grind', 'grind() · chew'], ['hiss', 'hiss()'], ['wave', 'wave()'],
+    ['hearts', "emit('heart', 5)"], ['leaves', "emit('leaf', 4)"], ['sparkles', "emit('sparkle', 5)"]],
+    k => { if (k === 'hearts') panda.emit('heart', 5); else if (k === 'leaves') panda.emit('leaf', 4); else if (k === 'sparkles') panda.emit('sparkle', 5); else panda[k](); show(k === 'hearts' ? "panda.emit('heart', 5)" : k === 'leaves' ? "panda.emit('leaf', 4)" : k === 'sparkles' ? "panda.emit('sparkle', 5)" : `panda.${k}()`); });
+  $('opt-track').onchange = e => { panda.toggleAttribute('track', e.target.checked); show(`panda.toggleAttribute('track', ${e.target.checked})`); };
+  $('opt-perch').onchange = e => { panda.setAttribute('perch', e.target.checked ? 'ground' : 'none'); show(`panda.setAttribute('perch', '${e.target.checked ? 'ground' : 'none'}')`); };
+  $('opt-bamboo').onchange = e => { panda.toggleAttribute('bamboo', e.target.checked); show(`panda.toggleAttribute('bamboo', ${e.target.checked})`); };
+  $('opt-idle').onchange = e => { panda.setAttribute('idle', e.target.checked ? 'full' : 'none'); show(`panda.setAttribute('idle', '${e.target.checked ? 'full' : 'none'}')`); };
+  const save = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  $('dl-svg').onclick = () => { const url = URL.createObjectURL(new Blob([panda.toSVG()], { type: 'image/svg+xml' })); save(url, `panda-${panda.getAttribute('morph')}-${panda.mood}.svg`); setTimeout(() => URL.revokeObjectURL(url), 2000); show('panda.toSVG()'); };
+  $('dl-png').onclick = async () => { save(await panda.toPNG(1024), `panda-${panda.getAttribute('morph')}-${panda.mood}.png`); show('await panda.toPNG(1024)'); };
+  show('// ready');
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Deck-specific styles: positions and one-off looks for this deck's slides.
+   The design system (themes, type, cards, patterns, lesson kit, chrome) lives in engine/deck.css; don't edit that.
+   Add new colour themes here if a topic needs them, e.g.
+   [data-theme=bamboo] { --bg:#EEF6E4; --b1:#BFE3A8; --b2:#FFE29E; --b3:#CDE7F5; --ink:#1F2E1E; --muted:#56664F; --accent:#2E8B57; } */
+
+.fin-title .c, .fin-title .w--whole { animation: wave 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.12s); }
+.fin-title em { color: var(--accent); }
+@keyframes wave { 0%, 100% { translate: 0 0; } 50% { translate: 0 -18px; } }
