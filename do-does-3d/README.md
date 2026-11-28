@@ -77,3 +77,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Supermarket (Spotlight 4 workbook ex. 13, v2)
 `market.html` + `market-app.js` + `market-scenes.js`: one big supermarket (grocery, checkout, fruit & veg, bakery, café with samovar), camera flies between departments; answers raised under the chat. Offline: `Supermarket_3D_offline.html`.
+
+## At the Greengrocer's (Spotlight 4 workbook ex. 14)
+`grocer.html` + `grocer-app.js` + `grocer-scenes.js`: street stall under a striped awning, greengrocer in a flat cap, hanging dial scale, tiered crates of fruit & veg, cash tin, a cheeky pigeon. The whole dialogue stays on screen; gaps are filled one by one with options right under it. Offline: `Greengrocer_3D_offline.html`.
