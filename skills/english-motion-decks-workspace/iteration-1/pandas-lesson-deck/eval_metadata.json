@@ -1,0 +1,16 @@
+{
+  "eval_name": "pandas-lesson-deck",
+  "prompt": "Make an English presentation about pandas for my 5th grade class (Spotlight 5). Add key words with pictures and a short quiz at the end. It has to be advanced and beautiful like the cockatiel presentation, with a cute panda character.",
+  "assertions": [
+    "The deck has a single-file offline HTML build of at least 300 KB that references no local .js or .css files.",
+    "The mascot is a new panda character: the deck defines its own custom element (not chubby-cockatiel) and no deck file mentions chubby-cockatiel or CockatielArt.",
+    "A vocabulary slide has at least 6 .vocab cards with data-say, each with an inline SVG picture.",
+    "A quiz with at least 3 questions (valid data-quiz JSON, every answer index valid) appears in the last third of the deck.",
+    "The final check_deck.js report lists 0 errors.",
+    "The final check_deck.js report has at most 2 layout warnings across all slides.",
+    "The deck has between 8 and 14 slides.",
+    "The deck uses at least 4 different slide transitions.",
+    "Visible slide text suits 5th graders: the average sentence length is 12 words or fewer.",
+    "Reusable panda assets were exported: PNG or SVG files of the mascot exist in the deck folder outside qa/."
+  ]
+}

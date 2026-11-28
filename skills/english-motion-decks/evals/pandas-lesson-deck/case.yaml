@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: pandas-lesson-deck
+expected_outcome: |
+  A 2D motion-graphics HTML deck about pandas written in A2-level English for 10-11 year olds:
+  a new rigged cute panda mascot (not the cockatiel), a vocabulary slide with hand-drawn pictures and
+  tap-to-hear words, topic slides with moving explanatory graphics, a quiz near the end, varied transitions,
+  no console errors or layout collisions, and a single offline HTML file.
