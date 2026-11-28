@@ -30,7 +30,7 @@ const UNIT = {
   salt: () => { const g = new THREE.Group(); add(g, new THREE.CylinderGeometry(.04, .04, .14, 24), std('#ffffff', { map: lbl('SALT', '#1d4ed8', '#ffffff', 256, 128, 'bold 70px sans-serif'), roughness: .5 }), [0, .07, 0]);
     add(g, new THREE.CylinderGeometry(.041, .041, .015, 24), std('#e5e7eb'), [0, .147, 0]); return g; },
   flour: () => { const g = new THREE.Group(); const geo = new THREE.BoxGeometry(.14, .2, .08, 6, 6, 4), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 + .1 * Math.cos(y * 12))); p.setZ(i, p.getZ(i) * (1.15 - y * 1.2)); } geo.computeVertexNormals();
-    add(g, geo, std('#ffffff', { map: lbl('FLOUR', '#fefce8', '#b45309', 256, 256, 'bold 64px sans-serif'), roughness: .9 }), [0, .1, 0]); box(g, .14, .02, .03, std('#fde68a', { roughness: .9 }), [0, .205, 0], [0, 0, 0], .008); return g; },
+    add(g, geo, std('#ffffff', { map: lbl('FLOUR', '#e2b877', '#1d4ed8', 256, 256, 'bold 70px sans-serif'), roughness: .9 }), [0, .1, 0]); box(g, .14, .02, .03, std('#c99a55', { roughness: .9 }), [0, .205, 0], [0, 0, 0], .008); return g; },
   beans: () => { const g = MAKE.beans(); g.scale.setScalar(.9); return g; }
 };
 

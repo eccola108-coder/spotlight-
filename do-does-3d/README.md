@@ -71,3 +71,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## May I …, please? (Spotlight 4, ex. 11)
 `polite.html` + `polite-app.js` + `polite-scenes.js`. Offline: `May_I_Please_3D_offline.html`. Offline builds now map Cyrillic in Baloo 2 headings to Nunito.
+
+## Exercise 13 (Spotlight 4 workbook)
+`quiz13.html` + `quiz13-app.js` + `quiz13-scenes.js` (flour rain, jam £1.10, beach with coconuts + puppy + crab, pepper sneeze, cherry pie from the oven + puppy, hot tea). Offline: `Exercise13_3D_offline.html`.
