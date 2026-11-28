@@ -21,7 +21,7 @@ const S = [
   { sc: 'homework', cam: 'task', ic: '🎮', ru: 'You want to play computer games.',              t: 'May|I|play computer games,|please?',    x: 'Do',         h: 'Разрешение просим словом May: May I …?' },
   { sc: 'tv',       cam: 'task', ic: '📀', ru: 'You want to watch a DVD.',                      t: 'May|I|watch a DVD,|please?',            x: 'you',        h: 'Просим для себя: May I …, а не May you' },
   { sc: 'dining',   cam: 'ice',  ic: '🍨', ru: 'You want to eat some ice cream.',               t: 'May|I|eat some ice cream,|please?',     x: 'Give me',    h: 'Не приказываем! Вежливо: May I …, please?' },
-  { sc: 'bus',      cam: 'task', ic: '🍎', ru: 'You want to take two apples to school.',        t: 'May|I|take two apples to school,|please?', x: 'wants to', h: 'После May I — просто действие: May I take …' }
+  { sc: 'bus',      cam: 'apples', ic: '🍎', ru: 'You want to take two apples to school.',        t: 'May|I|take two apples to school,|please?', x: 'wants to', h: 'После May I — просто действие: May I take …' }
 ];
 S.forEach(s => { s.tiles = s.t.split('|'); });
 
@@ -35,6 +35,7 @@ const SFX = { tap: () => tone(740, .09, { vol: .1 }), put: () => tone(620, .1, {
   right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { at: i * .08, vol: .13 })), wrong: () => { tone(220, .22, { type: 'square', vol: .05 }); tone(175, .28, { type: 'square', vol: .05, at: .12 }); },
   win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
 document.addEventListener('pointerdown', () => ac(), { once: true, capture: true });
+window.__tone = tone;   // the puppy barks through the same audio context
 const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.particleCount = Math.round(o.particleCount * .5); window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
 
 /* ---------------- 3D world ---------------- */
