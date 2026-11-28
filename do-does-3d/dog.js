@@ -51,6 +51,9 @@ export function createDog(o = {}) {
     face(x, z, d = .25) { const a = Math.atan2(x - root.position.x, z - root.position.z); let cur = root.rotation.y; let dA = ((a - cur + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; const g = G(); g ? g.to(root.rotation, { y: cur + dA, duration: d }) : root.rotation.y = a; },
     runTo(x, z, d = .8, cb) { api.face(x, z, .15); st.moving = 1; const g = G(); if (!g) { root.position.x = x; root.position.z = z; st.moving = 0; cb && cb(); return; }
       g.to(root.position, { x, z, duration: d, ease: 'power1.inOut', onComplete: () => { st.moving = 0; cb && cb(); } }); },
+    /* run through waypoints (to go around furniture), speed in m/s */
+    runPath(pts, speed = 2.2, cb) { const step = k => { if (k >= pts.length) { cb && cb(); return; } const [x, z] = pts[k];
+        const d = Math.hypot(x - root.position.x, z - root.position.z); api.runTo(x, z, Math.max(.15, d / speed), () => step(k + 1)); }; step(0); },
     beg(on = true) { const g = G(); g ? g.to(st, { beg: on ? 1 : 0, duration: .35 }) : st.beg = on ? 1 : 0; },
     reset(p, ry) { const g = G(); g && g.killTweensOf(root.position); g && g.killTweensOf(root.rotation); g && g.killTweensOf(rig.position); g && g.killTweensOf(st);
       root.position.set(...p); root.rotation.set(0, ry, 0); rig.position.set(0, 0, 0); st.moving = 0; st.beg = 0; st.barkT = 0; tongue.visible = false; api.wag(false); }

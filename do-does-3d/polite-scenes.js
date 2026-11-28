@@ -33,10 +33,10 @@ export const POLITE_SCENES = {
   /* park: the ball rolls towards the kids — the puppy chases it */
   ball: wrap(SCENES.ball, S => withDog(S, [1.45, 0, -.5], -.3, dog => {
     dog.bark(2); dog.wag(true); dog.jump(.3);
-    setTimeout(() => dog.runTo(.75, -1.15, .7, () => { dog.jump(.4, .55); dog.bark(1); }), 900);
+    setTimeout(() => dog.runTo(.5, -.55, .6, () => { dog.face(.6, -1.0); dog.jump(.4, .55); dog.bark(1); }), 900);
     setTimeout(() => dog.spin(1, .7), 2300);
-    setTimeout(() => dog.runTo(-.9, -2.6, 1.3, () => dog.bark(1)), 3300);
-    setTimeout(() => dog.runTo(1.45, -.5, 1.4, () => { dog.face(2.6, 2.6); dog.wag(false); }), 5200); })),
+    setTimeout(() => dog.runPath([[-.3, -.8], [-.9, -2.6]], 2.2, () => dog.bark(1)), 3300);
+    setTimeout(() => dog.runPath([[-.5, -.55], [1.45, -.5]], 2.2, () => { dog.face(2.6, 2.6); dog.wag(false); }), 5200); })),
 
   /* cinema: the puppy watches too and goes wild at the funny bit */
   cinema: wrap(MATCH_SCENES.cinema, S => withDog(S, [1.45, 0, -2.55], Math.PI - .35, dog => {
@@ -65,7 +65,7 @@ export const POLITE_SCENES = {
     S.react = () => { max.state.neckX = .45; max.setPose(sitHold, .4);
       setTimeout(() => { con.visible = true; on = 1; G() && G().from(con.scale, { x: .01, y: .01, z: .01, duration: .4, ease: 'back.out(3)' }); max.expr('big'); }, 450);
       setTimeout(() => { max.state.neckX = .1; max.act('cheer', { jumps: 0 }); }, 2600); setTimeout(() => { max.state.neckX = .45; max.setPose(sitHold, .3); }, 3800); };
-    withDog(S, [2.15, 0, -1.25], -.5, dog => { dog.wag(true); setTimeout(() => { dog.bark(2); dog.jump(.35); }, 800); setTimeout(() => dog.spin(1, .7), 1800); setTimeout(() => { dog.beg(true); dog.bark(1); }, 2700); setTimeout(() => dog.beg(false), 4200); });
+    withDog(S, [1.5, 0, -.72], -.37, dog => { dog.wag(true); setTimeout(() => { dog.bark(2); dog.jump(.35); }, 800); setTimeout(() => dog.spin(1, .7), 1800); setTimeout(() => { dog.beg(true); dog.bark(1); }, 2700); setTimeout(() => dog.beg(false), 4200); });
   }),
 
   /* ice cream: a giant sundae — the top scoop tumbles off and the puppy catches it */
@@ -89,7 +89,7 @@ export const POLITE_SCENES = {
       setTimeout(() => { S.scene.attach(top); g.to(top.rotation, { z: -2, duration: .3 }); g.to(top.position, { x: top.position.x + .12, y: top.position.y + .06, duration: .25, ease: 'power1.out' }); dog.beg(true); dog.bark(1); }, 2000);
       setTimeout(() => { dog.jump(.25, .45); arc(top, dog.mouth(), .15, .45, () => { dog.head.attach(top); top.position.set(0, -.04, .16); top.scale.setScalar(.6); dog.wag(true); S.tom.expr('surprised'); S.mum.act('laugh'); }); }, 2300);
       setTimeout(() => { S.tom.expr('big'); S.tom.act('laugh'); dog.beg(false); }, 3300); setTimeout(() => S.tom.act('eat', { times: 2 }), 4300); };
-    dog = withDog(S, [.6, 0, -.2], .15, null);
+    dog = withDog(S, [.7, 0, .08], .15, null);
     S.cams.ice = { pos: V(1.55, 1.35, 2.1), tgt: V(.15, .85, -.75), fov: 40, shift: .17 };
   }),
 
