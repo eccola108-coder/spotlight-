@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFF3DC">
+<meta name="theme-color" content="#EAF2F3">
 <title>Pandas</title>
-<meta name="description" content="the black-and-white bears of China">
+<meta name="description" content="An animated English lesson about giant pandas for Spotlight 5 (A1–A2): key words with pictures, Present Simple and a quiz, with a hand-drawn, rigged chubby panda.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Manrope:wght@500..800&display=swap" rel="stylesheet">
@@ -14,13 +14,10 @@
 <link rel="stylesheet" href="slides.css">
 </head>
 <body>
-<!-- TEMPLATE: every slide below is an EXAMPLE of a pattern. Replace the content, keep the structure.
-     The mascot <chubby-cockatiel> is a PLACEHOLDER: draw a new rigged mascot for the topic (mascot/mascot-rig.js),
-     then rename the tag everywhere. Mascot elements need data-mascot so the deck pauses them off-screen. -->
 
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader__card">
-    <chubby-cockatiel data-mascot perch="none" mood="happy" idle="low"></chubby-cockatiel>
+    <chubby-panda data-mascot perch="none" mood="happy" idle="low"></chubby-panda>
     <p class="loader__title">Pandas</p>
     <p class="loader__sub">An English lesson</p>
     <i class="loader__bar"></i>
@@ -30,19 +27,48 @@
 <main class="viewport" id="viewport">
   <div class="stage" id="stage">
 
-    <!-- ═════════ HERO ═════════ -->
-    <section class="slide" id="s-hero" data-theme="sun" data-transition="feathers" data-title="Hello" aria-label="Title slide">
+    <!-- ═════════ 1 · HERO ═════════ -->
+    <section class="slide" id="s-hero" data-theme="mist" data-transition="feathers" data-title="Hello, pandas" aria-label="Title slide">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b3);left:-420px;top:-520px;--s:1300px;--dx:120px;--dy:60px"></div>
       <div class="blob" style="--c:var(--b2);left:240px;top:620px;--s:1000px;--o:.55;--t:30s"></div>
       <div class="blob" style="--c:var(--b1);left:1100px;top:-200px;--s:1400px;--o:.6;--dx:-60px;--t:22s"></div>
-      <div class="abs sun-disc parallax" data-depth="0.9" style="left:1000px;top:112px;width:820px;height:820px" data-in="pop" data-d=".15" data-dur="1500"></div>
-      <chubby-cockatiel data-mascot class="abs parallax" id="hero-mascot" data-depth="1.2" perch="tree" track mood="calm" data-in="drop" data-d=".55" style="left:1136px;top:296px;width:560px;z-index:2"></chubby-cockatiel>
-      <div class="abs" style="left:140px;top:196px;width:960px;z-index:3">
-        <p class="eyebrow" data-in="left" data-d=".2">An English lesson</p>
+      <div class="abs hero-sun parallax" data-depth="0.5" data-in="pop" data-d=".15" data-dur="1500"></div>
+      <svg class="abs ring-text hero-ring" viewBox="0 0 950 950" aria-hidden="true"><defs><path id="ringp" d="M475 475m-430 0a430 430 0 1 1 860 0a430 430 0 1 1-860 0"/></defs>
+        <text><textPath href="#ringp">GIANT PANDA · AILUROPODA MELANOLEUCA · BAMBOO BEAR · GIANT PANDA · AILUROPODA MELANOLEUCA ·</textPath></text></svg>
+      <svg class="abs hero-hills parallax" data-depth="0.8" viewBox="0 0 1500 640" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE4E6"/><stop offset="1" stop-color="#E9F2F2"/></linearGradient>
+          <linearGradient id="hh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FC8C6"/><stop offset="1" stop-color="#D3E7E4"/></linearGradient>
+          <linearGradient id="hh3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78AE9F"/><stop offset="1" stop-color="#B9D9C9"/></linearGradient>
+        </defs>
+        <path d="M0 340C60 300 90 150 150 140C210 130 230 280 280 270C330 260 360 60 440 50C520 40 540 250 600 240C660 230 690 120 760 110C830 100 860 260 930 250C1000 240 1030 40 1110 30C1190 20 1210 230 1280 220C1350 210 1400 120 1500 140V640H0Z" fill="url(#hh1)"/>
+        <path d="M0 430C80 400 120 260 200 250C280 240 300 380 370 370C440 360 470 200 560 190C650 180 670 360 740 350C810 340 860 230 940 220C1020 210 1060 380 1130 370C1200 360 1250 250 1330 240C1410 230 1450 330 1500 320V640H0Z" fill="url(#hh2)"/>
+        <path d="M0 520C90 500 140 400 230 395C320 390 360 480 450 470C540 460 600 360 700 355C800 350 840 470 930 460C1020 450 1090 380 1180 375C1270 370 1330 450 1500 430V640H0Z" fill="url(#hh3)"/>
+        <g fill="#5F9478" opacity=".55">
+          <path d="M260 470l10-34 10 34zM300 466l8-26 8 26zM980 452l10-34 10 34zM1020 450l8-26 8 26zM620 372l9-30 9 30z"/>
+        </g>
+      </svg>
+      <div class="abs mist mist--a" aria-hidden="true"></div>
+      <div class="abs mist mist--b" aria-hidden="true"></div>
+      <svg class="abs meadow" viewBox="0 0 2320 260" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="mdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7DC8E"/><stop offset=".4" stop-color="#86BF68"/><stop offset="1" stop-color="#5C9A4E"/></linearGradient></defs>
+        <path d="M0 120C300 70 560 60 900 80C1240 100 1460 40 1800 48C2040 54 2200 80 2320 96V260H0Z" fill="url(#mdw)" stroke="#57546A" stroke-width="3"/>
+        <path d="M120 112C380 76 620 72 860 88M1500 58C1760 50 2000 58 2240 84" fill="none" stroke="#D9F0B8" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <g fill="#4E8A44"><path d="M1050 92q6-20 14-26q-3 14 2 26M1080 94q4-16 12-20q-2 12 2 20M1960 62q6-20 14-26q-3 14 2 26M700 82q5-18 13-22q-3 12 1 22M2100 74q5-16 12-20q-3 12 1 20"/></g>
+      </svg>
+      <svg class="abs bam bam--1" viewBox="0 0 120 1100" aria-hidden="true"><use href="#bam-stalk"/></svg>
+      <svg class="abs bam bam--2" viewBox="0 0 120 1100" aria-hidden="true"><use href="#bam-stalk"/></svg>
+      <svg class="abs bam bam--3" viewBox="0 0 120 1100" aria-hidden="true"><use href="#bam-stalk"/></svg>
+      <chubby-panda data-mascot class="abs parallax" id="hero-panda" data-depth="1.1" perch="none" bamboo track mood="happy" data-in="drop" data-d=".55"></chubby-panda>
+      <svg class="abs floaty parallax leaf-f" data-depth="2.2" style="left:1060px;top:180px;width:30px;--t:6s" viewBox="0 0 30 80" aria-hidden="true"><path d="M15 78C4 56 4 24 15 2C26 24 26 56 15 78Z" fill="#7DBA5A" stroke="#57546A" stroke-width="2"/><path d="M15 74V8" stroke="#3E7A34" stroke-width="1.6" opacity=".6"/></svg>
+      <svg class="abs floaty parallax leaf-f" data-depth="1.8" style="left:1820px;top:420px;width:24px;--t:8s;--fr:-26deg" viewBox="0 0 30 80" aria-hidden="true"><path d="M15 78C4 56 4 24 15 2C26 24 26 56 15 78Z" fill="#4F8C3E" stroke="#57546A" stroke-width="2"/><path d="M15 74V8" stroke="#2E6A2A" stroke-width="1.6" opacity=".6"/></svg>
+      <svg class="abs floaty parallax leaf-f" data-depth="2.6" style="left:1000px;top:620px;width:22px;--t:5s;--fy:-14px" viewBox="0 0 30 80" aria-hidden="true"><path d="M15 78C4 56 4 24 15 2C26 24 26 56 15 78Z" fill="#9CCB6E" stroke="#57546A" stroke-width="2"/></svg>
+      <div class="abs hero-copy">
+        <p class="eyebrow" data-in="left" data-d=".2">An English lesson · <b>Spotlight 5</b></p>
         <h1 class="display" data-in="chars" data-d=".3">Pandas</h1>
         <p class="tagline" data-in="words" data-d=".9">the black-and-white bears of China</p>
-        <p class="lead" data-in="up" data-d="1.15" style="max-width:690px">One or two friendly sentences that invite the audience in.</p>
+        <p class="lead" data-in="up" data-d="1.15">Meet the giant panda! Where does it live? What does it eat? Let’s find out.</p>
         <div class="cta-row" data-in="up" data-d="1.35">
           <button class="btn" data-go="next">Let’s start <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <span class="hint"><span class="kbd">←</span><span class="kbd">→</span> or swipe</span>
@@ -50,105 +76,278 @@
       </div>
     </section>
 
-    <!-- ═════════ INFO: facts list + mascot ═════════ -->
-    <section class="slide" id="s-facts" data-theme="mint" data-transition="iris" data-origin="1440,560" data-title="Facts" aria-label="Facts">
+    <!-- ═════════ 2 · WARM-UP: TRUE OR FALSE ═════════ -->
+    <section class="slide" id="s-guess" data-theme="sun" data-transition="iris" data-origin="1590,560" data-title="True or false?" aria-label="Warm-up: true or false">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
-      <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7;--t:32s"></div>
-      <div class="abs" style="left:140px;top:118px;width:900px">
-        <p class="eyebrow" data-in="left"><b>01</b> Section name</p>
-        <h2 class="title" data-in="chars" data-d=".1">Plain words, <em>italic accent</em></h2>
-        <ul class="facts">
-          <li class="card" data-in="right" data-d=".55"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="18" cy="18" r="12"/><path d="M18 11v8l5 3"/></svg></span><div><b>Short bold fact</b><span>One supporting sentence.</span></div></li>
-          <li class="card" data-in="right" data-d=".65"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 26l8-10 6 6 10-12"/></svg></span><div><b>Another fact</b><span>Keep each card to two lines.</span></div></li>
-        </ul>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.7;--t:32s"></div>
+      <div class="blob" style="--c:var(--b2);left:600px;top:700px;--s:900px;--o:.4"></div>
+      <div class="abs guess-copy">
+        <p class="eyebrow" data-in="left"><b>01</b> Warm-up · guess first!</p>
+        <h2 class="title" data-in="chars" data-d=".1">True or <em>false?</em></h2>
+        <p class="lead" data-in="up" data-d=".5">Read. Guess. Then tap a card to check.</p>
       </div>
-      <chubby-cockatiel data-mascot class="abs" mood="curious" track data-in="pop" data-d=".3" style="left:1220px;top:300px;width:480px;z-index:2"></chubby-cockatiel>
+      <div class="abs guess-grid">
+        <button class="flip tf" data-truth="true" data-in="tilt" data-d=".45" aria-label="Pandas are bears. Tap to check.">
+          <span class="flip__face flip__front"><span class="hint">Tap to check</span><span class="q">Pandas are bears.</span><span class="n">1</span></span>
+          <span class="flip__face flip__back"><span class="verdict"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg>True!</span><span class="why">The giant panda is a kind of <b>bear</b>.</span></span>
+        </button>
+        <button class="flip tf" data-truth="false" data-in="tilt" data-d=".55" aria-label="Pandas eat meat every day. Tap to check.">
+          <span class="flip__face flip__front"><span class="hint">Tap to check</span><span class="q">Pandas eat meat every day.</span><span class="n">2</span></span>
+          <span class="flip__face flip__back"><span class="verdict"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M11 11l18 18M29 11L11 29"/></svg>False!</span><span class="why">They eat <b>bamboo</b> all day.</span></span>
+        </button>
+        <button class="flip tf" data-truth="false" data-in="tilt" data-d=".65" aria-label="A baby panda is very big. Tap to check.">
+          <span class="flip__face flip__front"><span class="hint">Tap to check</span><span class="q">A baby panda is very big.</span><span class="n">3</span></span>
+          <span class="flip__face flip__back"><span class="verdict"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M11 11l18 18M29 11L11 29"/></svg>False!</span><span class="why">It is tiny: as heavy as an <b>apple</b>!</span></span>
+        </button>
+      </div>
+      <p class="abs say-frame" data-in="up" data-d=".9"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>Say: <b>I think it’s true.</b> / <b>I think it’s false.</b></p>
+      <chubby-panda data-mascot class="abs" id="guess-panda" mood="curious" track data-in="pop" data-d=".3"></chubby-panda>
     </section>
 
-    <!-- ═════════ VOCABULARY (lesson kit: tap a card to hear the word) ═════════ -->
-    <section class="slide" id="s-vocab" data-theme="peach" data-transition="wave" data-title="Words" aria-label="Key words">
+    <!-- ═════════ 3 · KEY WORDS 1 ═════════ -->
+    <section class="slide" id="s-words1" data-theme="bamboo" data-transition="wave" data-title="Key words: panda home" aria-label="Key words: panda home">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
       <div class="blob" style="--c:var(--b3);left:1300px;top:-300px;--s:1100px;--o:.7"></div>
-      <div class="abs" style="left:140px;top:112px;width:1300px">
-        <p class="eyebrow" data-in="left"><b>02</b> Key words</p>
-        <h2 class="title title--md" data-in="chars" data-d=".1">Tap a word to <em>hear it</em></h2>
+      <div class="blob" style="--c:var(--b2);left:500px;top:700px;--s:1000px;--o:.45"></div>
+      <div class="abs words-copy">
+        <p class="eyebrow" data-in="left"><b>02</b> Key words · where pandas live</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">The panda’s <em>home</em></h2>
+        <p class="tap-hint" data-in="up" data-d=".4"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tap a card to hear the word.</p>
       </div>
-      <div class="abs vocab-grid" style="left:140px;top:380px;width:1640px;--cols:4">
-        <!-- Each picture is a hand-drawn SVG in the mascot's style (outline #57546A, gradients, highlight, blush). -->
-        <button class="vocab" data-say="apple" style="--tint:#FFC6AE" data-in="tilt" data-d=".3">
-          <span class="pic"><svg viewBox="0 0 200 200"><defs><radialGradient id="v-apple" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8A80"/><stop offset=".6" stop-color="#E5484D"/><stop offset="1" stop-color="#B42A35"/></radialGradient></defs>
-            <ellipse cx="100" cy="182" rx="56" ry="8" fill="#2B2140" opacity=".12"/>
-            <path d="M100 58C76 40 34 52 36 98C38 140 66 176 100 168C134 176 162 140 164 98C166 52 124 40 100 58Z" fill="url(#v-apple)" stroke="#57546A" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M100 60C102 44 108 32 118 24" fill="none" stroke="#6E4A32" stroke-width="6" stroke-linecap="round"/>
-            <path d="M108 44C120 28 142 26 154 34C144 48 124 54 108 44Z" fill="#8DB89C" stroke="#57546A" stroke-width="3" stroke-linejoin="round"/>
-            <ellipse cx="66" cy="84" rx="12" ry="20" transform="rotate(24 66 84)" fill="#fff" opacity=".55"/></svg></span>
-          <span class="word">apple</span><span class="ipa">/ˈæp.əl/</span>
-        </button>
-        <!-- TODO: 3–7 more words, each with its own illustration -->
+      <chubby-panda data-mascot class="abs words-panda" mood="happy" track data-in="pop" data-d=".3"></chubby-panda>
+      <div class="abs vocab-grid words-grid" style="--cols:4">
+        <button class="vocab" data-say="mountain" style="--tint:#BFE3F2" data-in="tilt" data-d=".3"><span class="pic" data-art="mountain" data-label="Mountains with snow"></span><span class="word">mountain</span><span class="ipa">/ˈmaʊn.tɪn/</span></button>
+        <button class="vocab" data-say="forest" style="--tint:#C6E6AE" data-in="tilt" data-d=".4"><span class="pic" data-art="forest" data-label="A green forest"></span><span class="word">forest</span><span class="ipa">/ˈfɒr.ɪst/</span></button>
+        <button class="vocab" data-say="bamboo" style="--tint:#E2F0B8" data-in="tilt" data-d=".5"><span class="pic" data-art="bamboo" data-label="Bamboo plants"></span><span class="word">bamboo</span><span class="ipa">/bæmˈbuː/</span></button>
+        <button class="vocab" data-say="cave" style="--tint:#F2DFC6" data-in="tilt" data-d=".6"><span class="pic" data-art="cave" data-label="A panda in a cave"></span><span class="word">cave</span><span class="ipa">/keɪv/</span></button>
       </div>
+      <p class="abs sentence-strip" data-in="up" data-d=".9">Pandas live in <mark>forests</mark> high in the <mark>mountains</mark>. They eat <mark>bamboo</mark>.</p>
     </section>
 
-    <!-- ═════════ GRAMMAR: colour-coded pattern + examples ═════════ -->
-    <section class="slide" id="s-grammar" data-theme="lilac" data-transition="shutter" data-title="Grammar" aria-label="Grammar">
+    <!-- ═════════ 4 · KEY WORDS 2 ═════════ -->
+    <section class="slide" id="s-words2" data-theme="lilac" data-transition="shutter" data-title="Key words: the panda" aria-label="Key words: the panda">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
       <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
-      <div class="abs" style="left:140px;top:112px;width:1100px">
-        <p class="eyebrow" data-in="left"><b>03</b> Grammar</p>
-        <h2 class="title title--md" data-in="chars" data-d=".1">How we <em>say it</em></h2>
-        <div class="pattern" style="margin-top:70px" data-in="up" data-d=".5">
-          <span class="part" style="--pc:#6C4BD1">He / She / It<small>subject</small></span><span class="plus">+</span>
-          <span class="part" style="--pc:#E8601E">verb + s<small>present simple</small></span>
-        </div>
-        <p class="example" style="margin-top:90px" data-in="up" data-d=".7">She <mark style="--pc:#E8601E">likes</mark> apples. &nbsp;·&nbsp; It <mark style="--pc:#E8601E">eats</mark> seeds.</p>
+      <div class="blob" style="--c:var(--b3);left:400px;top:-400px;--s:1000px;--o:.6"></div>
+      <div class="abs words-copy">
+        <p class="eyebrow" data-in="left"><b>03</b> Key words · the panda</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">Little cub, big <em>paws</em></h2>
+        <p class="tap-hint" data-in="up" data-d=".4"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tap a card to hear the word.</p>
       </div>
-      <chubby-cockatiel data-mascot class="abs" mood="happy" data-in="pop" data-d=".3" style="left:1320px;top:330px;width:420px;z-index:2"></chubby-cockatiel>
+      <chubby-panda data-mascot class="abs words-panda" mood="curious" track data-in="pop" data-d=".3"></chubby-panda>
+      <div class="abs vocab-grid words-grid" style="--cols:4">
+        <button class="vocab" data-say="cub" style="--tint:#FFD3E5" data-in="tilt" data-d=".3"><span class="pic" data-art="cub" data-label="A baby panda"></span><span class="word">cub</span><span class="ipa">/kʌb/</span></button>
+        <button class="vocab" data-say="paw" style="--tint:#E6D8FF" data-in="tilt" data-d=".4"><span class="pic" data-art="paw" data-label="A panda paw holding bamboo"></span><span class="word">paw</span><span class="ipa">/pɔː/</span></button>
+        <button class="vocab" data-say="fur" style="--tint:#CDEFFF" data-in="tilt" data-d=".5"><span class="pic" data-art="fur" data-label="A panda with thick fur in the snow"></span><span class="word">fur</span><span class="ipa">/fɜː/</span></button>
+        <button class="vocab" data-say="climb" style="--tint:#D7EFC2" data-in="tilt" data-d=".6"><span class="pic" data-art="climb" data-label="A panda climbing a tree"></span><span class="word">climb</span><span class="ipa">/klaɪm/</span></button>
+      </div>
+      <p class="abs sentence-strip" data-in="up" data-d=".9">A panda <mark>cub</mark> has got soft <mark>fur</mark> and big <mark>paws</mark>. It can <mark>climb</mark>!</p>
     </section>
 
-    <!-- ═════════ PRACTICE: quiz (lesson kit) ═════════ -->
-    <section class="slide" id="s-quiz" data-theme="fresh" data-transition="zoom" data-title="Quiz" aria-label="Quiz">
+    <!-- ═════════ 5 · HOME: MAP OF CHINA ═════════ -->
+    <section class="slide" id="s-home" data-theme="cream" data-transition="feathers" data-title="Home: China" aria-label="Where pandas live">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b3);left:-200px;top:-300px;--s:1400px;--o:.75"></div>
+      <div class="blob" style="--c:var(--b1);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b2);left:500px;top:600px;--s:900px;--o:.35;--t:34s"></div>
+      <svg class="abs map" id="map" viewBox="0 0 1000 720" aria-label="Map of China. Pandas live in the mountains in the middle of China, west of the city of Chengdu."></svg>
+      <svg class="abs map map-fx" id="map-fx" viewBox="0 0 1000 720" aria-hidden="true"></svg>
+      <chubby-panda data-mascot class="abs map-panda" id="map-panda" mood="happy" idle="low"></chubby-panda>
+      <div class="abs map-legend" data-in="up" data-d="1.4"><span><i class="lg-range"></i>Where pandas live</span><span><i class="lg-river"></i>Big rivers</span></div>
+      <div class="abs home-copy">
+        <p class="eyebrow" data-in="left"><b>04</b> Panda home</p>
+        <h2 class="title" data-in="chars" data-d=".1">High in the <em>mountains</em></h2>
+        <ul class="facts">
+          <li class="card" data-in="right" data-d=".55"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 33s10-9 10-17a10 10 0 0 0-20 0c0 8 10 17 10 17z"/><circle cx="18" cy="16" r="3.5"/></svg></span><div><b>Only in China</b><span>Wild pandas live only in China.</span></div></li>
+          <li class="card" data-in="right" data-d=".65"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 31L13 11l6 10 4-6 10 16z"/><path d="M10 17l3-2 3 3"/></svg></span><div><b>High mountains</b><span>It is cool and wet there.</span></div></li>
+          <li class="card" data-in="right" data-d=".75"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 33V5M24 33V9M12 14l-6-4M12 22l6-4M24 18l6-4M24 26l-6-3"/></svg></span><div><b>Bamboo forests</b><span>Lots of bamboo to eat!</span></div></li>
+          <li class="card" data-in="right" data-d=".85"><span class="ico"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="11" r="5"/><path d="M8 31c1-6 5-10 10-10s9 4 10 10"/></svg></span><div><b>Alone</b><span>A grown-up panda lives alone.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═════════ 6 · BODY: LABELLED PANDA ═════════ -->
+    <section class="slide" id="s-body" data-theme="jade" data-transition="iris" data-origin="960,600" data-title="The panda’s body" aria-label="The panda's body">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:460px;top:120px;--s:1100px;--o:.8"></div>
+      <div class="blob" style="--c:var(--b3);left:-400px;top:500px;--s:1100px;--o:.55"></div>
+      <div class="blob" style="--c:var(--b2);left:1400px;top:-400px;--s:1000px;--o:.28"></div>
+      <div class="abs body-copy">
+        <p class="eyebrow" data-in="left"><b>05</b> The panda’s body</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">Black, white and <em>fluffy</em></h2>
+      </div>
+      <svg class="abs leader-lines" id="body-lines" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <div class="abs body-halo" aria-hidden="true" data-in="fade" data-d=".2"></div>
+      <chubby-panda data-mascot class="abs" id="body-panda" idle="low" mood="calm" data-in="pop" data-d=".2" style="--ck-glow:#FFC94D"></chubby-panda>
+      <div class="callout" data-part="ear" data-anchor="118,104" style="left:150px;top:330px" data-in="left" data-d=".5"><span class="callout__n">1</span><div><h4>Ears</h4><p>Round and black.</p></div></div>
+      <div class="callout" data-part="patch" data-anchor="182,250" style="left:130px;top:510px" data-in="left" data-d=".6"><span class="callout__n">2</span><div><h4>Eye patches</h4><p>Black patches round its eyes.</p></div></div>
+      <div class="callout" data-part="paw" data-anchor="118,440" style="left:150px;top:700px" data-in="left" data-d=".7"><span class="callout__n">3</span><div><h4>Paws</h4><p>Sharp claws and an extra “thumb” for bamboo.</p></div></div>
+      <div class="callout" data-part="mouth" data-anchor="262,296" style="left:1380px;top:330px" data-in="right" data-d=".55"><span class="callout__n">4</span><div><h4>Teeth</h4><p>Big, strong teeth crunch bamboo.</p></div></div>
+      <div class="callout" data-part="fur" data-anchor="330,452" style="left:1400px;top:510px" data-in="right" data-d=".65"><span class="callout__n">5</span><div><h4>Fur</h4><p>Thick and warm for the cold mountains.</p></div></div>
+      <div class="callout" data-part="tail" data-anchor="418,528" style="left:1380px;top:700px" data-in="right" data-d=".75"><span class="callout__n">6</span><div><h4>Tail</h4><p>Short and white.</p></div></div>
+    </section>
+
+    <!-- ═════════ 7 · FOOD ═════════ -->
+    <section class="slide" id="s-food" data-theme="peach" data-transition="zoom" data-title="What do pandas eat?" aria-label="Food">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
       <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
-      <div class="abs" style="left:140px;top:112px;width:1100px">
-        <p class="eyebrow" data-in="left"><b>04</b> Practice</p>
-        <div class="quiz" style="margin-top:24px" data-in="up" data-d=".2" data-cols="3"
-          data-quiz='[{"q":"She ___ apples.","opts":["like","likes","liking"],"a":1,"why":"He / she / it + verb + s."},{"q":"It ___ seeds.","opts":["eats","eat","eating"],"a":0}]'></div>
+      <div class="blob" style="--c:#C6E6AE;left:1000px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="abs food-copy">
+        <p class="eyebrow" data-in="left"><b>06</b> Food</p>
+        <h2 class="title" data-in="chars" data-d=".1">What do pandas <em>eat?</em></h2>
       </div>
-      <chubby-cockatiel data-mascot class="abs" mood="curious" track data-in="pop" data-d=".3" style="left:1340px;top:330px;width:420px;z-index:2"></chubby-cockatiel>
+      <div class="abs food-stats">
+        <div class="card stat" data-in="tilt" data-d=".5">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-draw d="M24 60V6M40 60V12M24 24l-12-8M24 40l12-6M40 28l12-8M40 46l-12-5"/></svg>
+          <div><div class="stat__num"><span data-count="99">0</span><small>%</small></div><div class="stat__label">of their food is <b>bamboo</b>.</div>
+            <div class="mini-bar" role="img" aria-label="Bamboo 99%, other food 1%"><i class="mb-b"></i><i class="mb-o"></i></div>
+            <div class="mini-legend"><span><i style="background:#3F9A55"></i>bamboo</span><span><i style="background:#E5484D"></i>other food</span></div></div>
+        </div>
+        <div class="card stat" data-in="tilt" data-d=".62">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-draw d="M14 22h36l6 34H8z"/><circle data-draw cx="32" cy="14" r="7"/><path data-draw d="M32 34v10M26 44h12"/></svg>
+          <div><div class="stat__num"><span data-count="12">0</span>–<span data-count="38">0</span><small>kg</small></div><div class="stat__label">of bamboo <b>every day</b>!</div></div>
+        </div>
+        <div class="card stat" data-in="tilt" data-d=".74">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle data-draw cx="32" cy="32" r="25"/><path data-draw d="M32 16v16l10 7"/></svg>
+          <div><div class="stat__num">about <span id="food-hours">0</span><small>hours</small></div><div class="stat__label">of eating a day: <b>half the day!</b></div></div>
+        </div>
+      </div>
+      <svg class="abs food-ring" id="food-ring" viewBox="0 0 700 700" aria-label="A 24-hour clock: pandas eat in about six meals, around 12 hours in total, and rest in between."></svg>
+      <chubby-panda data-mascot class="abs" id="food-panda" perch="none" bamboo mood="happy" data-in="pop" data-d=".3"></chubby-panda>
+      <div class="abs ring-legend" data-in="up" data-d="1.2"><span><i style="background:#3F9A55"></i>eating</span><span><i style="background:#B4A6E6"></i>sleeping &amp; resting</span></div>
     </section>
 
-    <!-- ═════════ PRACTICE: word order (lesson kit) ═════════ -->
-    <section class="slide" id="s-builder" data-theme="candy" data-transition="iris" data-origin="960,620" data-title="Make a sentence" aria-label="Make a sentence">
+    <!-- ═════════ 8 · WHAT DO PANDAS DO ═════════ -->
+    <section class="slide" id="s-do" data-theme="sky" data-transition="wave" data-title="What do pandas do?" aria-label="What pandas do">
       <div class="slide__bg"></div>
-      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1200px"></div>
-      <div class="blob" style="--c:var(--b3);left:400px;top:600px;--s:1000px;--o:.7"></div>
-      <div class="abs" style="left:140px;top:112px;width:1300px">
-        <p class="eyebrow" data-in="left"><b>05</b> Make a sentence</p>
-        <h2 class="title title--md" data-in="chars" data-d=".1">Put the words <em>in order</em></h2>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b2);left:1100px;top:-300px;--s:1200px;--o:.55"></div>
+      <div class="abs do-copy">
+        <p class="eyebrow" data-in="left"><b>07</b> Everyday life</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">What do pandas <em>do?</em></h2>
       </div>
-      <div class="abs builder" style="left:140px;top:420px;width:1200px" data-in="up" data-d=".4" data-answer="She likes red apples."></div>
-      <chubby-cockatiel data-mascot class="abs" mood="calm" track data-in="pop" data-d=".3" style="left:1400px;top:400px;width:380px;z-index:2"></chubby-cockatiel>
+      <div class="abs do-grid">
+        <article class="card do-card" style="--tint:#C6E6AE" data-in="tilt" data-d=".35"><div class="stagebox"><span class="pic" data-art="climb" data-label="A panda climbing a tree"></span></div><span class="tag">climb</span><h3>They climb trees.</h3><p>Pandas are good climbers.</p></article>
+        <article class="card do-card" style="--tint:#BFE3F2" data-in="tilt" data-d=".45"><div class="stagebox"><span class="pic" data-art="swim" data-label="A panda swimming"></span></div><span class="tag">swim</span><h3>They can swim.</h3><p>They swim across rivers.</p></article>
+        <article class="card do-card" style="--tint:#FFD3E5" data-in="tilt" data-d=".55"><div class="stagebox"><chubby-panda data-mascot data-loop="roll" perch="none" mood="happy" idle="low"></chubby-panda></div><span class="tag">play</span><h3>Cubs love to play.</h3><p>They roll and tumble.</p></article>
+        <article class="card do-card" style="--tint:#D6CCFF" data-in="tilt" data-d=".65"><div class="stagebox"><chubby-panda data-mascot data-loop="sleep" perch="none" mood="sleepy" idle="low"></chubby-panda></div><span class="tag">sleep</span><h3>They sleep a lot.</h3><p>They eat, sleep, then eat again.</p></article>
+      </div>
+      <p class="abs say-frame do-say" data-in="up" data-d=".9"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>Ask a friend: <b>Can you climb trees?</b> — Yes, I can. / No, I can’t.</p>
     </section>
 
-    <!-- ═════════ FINALE ═════════ -->
-    <section class="slide" id="s-finale" data-theme="finale" data-transition="feathers" data-title="Thank you" aria-label="Thank you">
+    <!-- ═════════ 9 · LIFE CYCLE ═════════ -->
+    <section class="slide" id="s-life" data-theme="blush" data-transition="feathers" data-title="From cub to giant" aria-label="Life cycle">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:-200px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:600px;top:700px;--s:1000px;--o:.7"></div>
+      <div class="abs life-copy">
+        <p class="eyebrow" data-in="left"><b>08</b> Growing up</p>
+        <h2 class="title" data-in="chars" data-d=".1">From cub to <em>giant</em></h2>
+      </div>
+      <svg class="abs path-svg" id="life-path" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <div id="life-nodes"></div>
+    </section>
+
+    <!-- ═════════ 10 · GRAMMAR ═════════ -->
+    <section class="slide" id="s-grammar" data-theme="mint" data-transition="shutter" data-title="Grammar: a panda eats" aria-label="Grammar: Present Simple">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:500px;top:-500px;--s:1000px;--o:.5"></div>
+      <div class="abs grammar-copy">
+        <p class="eyebrow" data-in="left"><b>09</b> Grammar · Present Simple</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">A panda <em>eats</em> bamboo</h2>
+        <div class="pattern" data-in="up" data-d=".45">
+          <span class="part" style="--pc:#6C4BD1">A panda / It<small>he · she · it</small></span><span class="plus">+</span>
+          <span class="part" style="--pc:#E8601E">verb + s<small>eats · lives · climbs</small></span>
+        </div>
+      </div>
+      <div class="abs card s-card" id="s-card" data-in="up" data-d=".6">
+        <svg class="s-path" id="s-path" viewBox="0 0 1100 300" aria-hidden="true"></svg>
+        <p class="s-line" id="s-line1"><span class="who">they</span><span class="sent">Panda<b class="s-noun">s</b> <span class="v">eat</span> bamboo.</span></p>
+        <p class="s-line" id="s-line2"><span class="who">it</span><span class="sent">A panda <span class="v">eat<b class="s-verb">s</b></span> bamboo.</span></p>
+        <b class="s-token" id="s-token" aria-hidden="true">s</b>
+      </div>
+      <div class="abs examples" data-in="up" data-d=".8">
+        <p class="example">It <mark style="--pc:#E8601E">lives</mark> in China.</p>
+        <p class="example">It <mark style="--pc:#E8601E">climbs</mark> trees.</p>
+        <p class="example">It <mark style="--pc:#E8601E">sleeps</mark> a lot.</p>
+      </div>
+      <chubby-panda data-mascot class="abs" id="grammar-panda" mood="happy" bamboo track data-in="pop" data-d=".3"></chubby-panda>
+    </section>
+
+    <!-- ═════════ 11 · QUIZ ═════════ -->
+    <section class="slide" id="s-quiz" data-theme="fresh" data-transition="zoom" data-title="Quick quiz" aria-label="Quiz">
+      <div class="slide__bg"></div>
+      <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+      <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:600px;--s:900px;--o:.6"></div>
+      <div class="abs quiz-copy">
+        <p class="eyebrow" data-in="left"><b>10</b> Practice</p>
+        <h2 class="title title--md" data-in="chars" data-d=".1">Quick <em>quiz</em></h2>
+      </div>
+      <div class="abs card quiz quiz-box" data-in="up" data-d=".35" data-cols="3"
+        data-quiz='[{"q":"Pandas live in ___.","opts":["China","Africa","Australia"],"a":0,"why":"Pandas live in the mountains of China."},{"q":"A panda ___ bamboo every day.","opts":["eat","eats","eating"],"a":1,"why":"A panda / It + verb + s: eats."},{"q":"A baby panda is called a ___.","opts":["cub","kitten","puppy"],"a":0,"why":"A newborn cub is as heavy as an apple!"},{"q":"Pandas eat for about ___ hours a day.","opts":["2","12","24"],"a":1,"why":"About 12 hours: half the day!"},{"q":"Pandas ___ trees.","opts":["climb","climbs","climbing"],"a":0,"why":"Pandas / They + verb (no s): climb."}]'></div>
+      <chubby-panda data-mascot class="abs" id="quiz-panda" mood="curious" track data-in="pop" data-d=".3"></chubby-panda>
+    </section>
+
+    <!-- ═════════ 12 · FINALE + RECAP ═════════ -->
+    <section class="slide" id="s-finale" data-theme="finale" data-transition="feathers" data-title="Well done!" aria-label="Well done">
       <div class="slide__bg"></div>
       <div class="blob" style="--c:var(--b1);left:300px;top:200px;--s:1400px"></div>
       <div class="blob" style="--c:var(--b2);left:-500px;top:-400px;--s:1200px;--o:.55"></div>
+      <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.8"></div>
       <canvas class="abs" id="confetti" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:5" aria-hidden="true"></canvas>
-      <div class="abs" style="left:0;top:112px;width:1920px;text-align:center;z-index:3">
-        <h2 class="display fin-title" data-in="chars" data-d=".15" style="font-size:220px">Thank <em>you!</em></h2>
-        <p class="lead" data-in="up" data-d=".8" style="max-width:none;margin-top:22px">A warm closing line.</p>
-        <div class="cta-row" style="justify-content:center;margin-top:34px" data-in="up" data-d="1"><button class="btn" id="party">Celebrate</button><button class="btn btn--ghost" data-go="0">Back to start</button></div>
+      <div class="abs fin-copy">
+        <h2 class="display fin-title" data-in="chars" data-d=".15">Well <em>done!</em></h2>
       </div>
-      <chubby-cockatiel data-mascot class="abs" id="fin-mascot" mood="happy" track data-in="drop" data-d=".4" style="left:770px;top:560px;width:380px;z-index:2"></chubby-cockatiel>
+      <div class="abs card recap" data-in="left" data-d=".6">
+        <h3>Now I can…</h3>
+        <ul>
+          <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>name 8 panda words</li>
+          <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>say where pandas live</li>
+          <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>say: <b>A panda eats bamboo.</b></li>
+        </ul>
+        <div class="chips" id="word-chips">
+          <button class="chip" data-say="mountain">mountain</button><button class="chip" data-say="forest">forest</button><button class="chip" data-say="bamboo">bamboo</button><button class="chip" data-say="cave">cave</button>
+          <button class="chip" data-say="cub">cub</button><button class="chip" data-say="paw">paw</button><button class="chip" data-say="fur">fur</button><button class="chip" data-say="climb">climb</button>
+        </div>
+      </div>
+      <div class="abs card talk" data-in="right" data-d=".7">
+        <h3>Talk to a partner</h3>
+        <p class="bubble">My favourite panda fact is …</p>
+        <p class="small">For example: “A baby panda is as heavy as an apple!”</p>
+      </div>
+      <chubby-panda data-mascot class="abs" id="fin-panda" morph="party" mood="happy" track data-in="drop" data-d=".4"></chubby-panda>
+      <div class="abs fin-actions" data-in="up" data-d="1"><button class="btn" id="party">Celebrate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l5-14 9 9z"/><path d="M14 4c1 1 1 3 0 4M19 9c1-1 3-1 4 0M17 3v.01M21 6v.01"/></svg></button><button class="btn btn--ghost" data-go="0">Back to start</button></div>
     </section>
 
   </div>
 </main>
+
+<!-- shared art: one bamboo stalk reused by the hero grove -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="bam-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D7EBA0"/><stop offset=".45" stop-color="#9CC965"/><stop offset="1" stop-color="#5F9442"/></linearGradient>
+    <g id="bam-leaf"><path d="M0 0C6-12 6-34 0-52C-6-34-6-12 0 0Z" fill="#7DBA5A" stroke="#57546A" stroke-width="2.4" stroke-linejoin="round"/><path d="M0-4V-46" stroke="#3E7A34" stroke-width="1.6" opacity=".55"/></g>
+    <g id="bam-leaf2"><path d="M0 0C6-12 6-34 0-52C-6-34-6-12 0 0Z" fill="#4F8C3E" stroke="#57546A" stroke-width="2.4" stroke-linejoin="round"/></g>
+    <g id="bam-stalk">
+      <path d="M48 1100V20Q60 6 72 20V1100Z" fill="url(#bam-g)" stroke="#57546A" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M53 1090V40" stroke="#F1F8D6" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <g stroke="#57546A" stroke-width="4" stroke-linecap="round"><path d="M44 160H76M44 330H76M44 500H76M44 670H76M44 840H76"/></g>
+      <g stroke="#5F9442" stroke-width="3" opacity=".6"><path d="M48 166H72M48 336H72M48 506H72M48 676H72M48 846H72"/></g>
+      <use href="#bam-leaf" transform="translate(74 162) rotate(58)"/><use href="#bam-leaf2" transform="translate(74 166) rotate(98)"/>
+      <use href="#bam-leaf" transform="translate(46 332) rotate(-62)"/><use href="#bam-leaf2" transform="translate(46 336) rotate(-104)"/><use href="#bam-leaf" transform="translate(46 330) rotate(-30)"/>
+      <use href="#bam-leaf2" transform="translate(74 502) rotate(64)"/><use href="#bam-leaf" transform="translate(74 506) rotate(30)"/>
+      <use href="#bam-leaf" transform="translate(60 20) rotate(-20)"/><use href="#bam-leaf2" transform="translate(60 22) rotate(24)"/>
+    </g>
+  </defs>
+</svg>
 
 <div id="ambient" aria-hidden="true"></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
@@ -168,9 +367,10 @@
   <button class="icon-btn nav" id="btn-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </nav>
 <button class="rotate" id="rotate" aria-label="Dismiss hint"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="14" height="28" rx="3"/><path d="M15 27h4"/></svg><span>Turn your phone sideways for the full-size show. Tap to dismiss.</span></button>
-<div class="toast" id="toast"><span class="kbd">←</span><span class="kbd">→</span> navigate · <span class="kbd">F</span> fullscreen · tap the mascot!</div>
+<div class="toast" id="toast"><span class="kbd">←</span><span class="kbd">→</span> navigate · <span class="kbd">F</span> fullscreen · tap the panda!</div>
 
 <script src="mascot/mascot-rig.js"></script>
+<script src="art.js"></script>
 <script src="engine/motion.js"></script>
 <script src="engine/sfx.js"></script>
 <script src="engine/transitions.js"></script>

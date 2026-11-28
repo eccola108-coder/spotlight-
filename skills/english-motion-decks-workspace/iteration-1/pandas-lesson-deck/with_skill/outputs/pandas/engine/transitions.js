@@ -1,5 +1,5 @@
 /* Transitions — five hand-built 2D slide transitions.
-   feathers : a painted swoosh band sweeps the screen, carrying a flurry of feathers (canvas)
+   feathers : a painted swoosh band sweeps the screen, carrying a flurry of bamboo leaves (canvas; motif swapped for the panda deck)
    iris     : circular reveal from a focal point + expanding shock ring (clip-path)
    wave     : two liquid waves rise, a colour wave first, then the slide (animated polygon clip)
    shutter  : staggered colour slats close and open (Venetian-blind wipe)
@@ -29,20 +29,20 @@
   }
 
   /* ───────── feathers ───────── */
+  /* motif swapped for this deck: a bamboo leaf (long, pointed, with a midrib and parallel veins) */
   function drawFeather(cx, x, y, s, rot, col, line) {
     cx.save(); cx.translate(x, y); cx.rotate(rot); const k = s / 60; cx.scale(k, k);
-    cx.beginPath(); cx.moveTo(0, 32); cx.bezierCurveTo(-15, 12, -13, -16, 0, -32); cx.bezierCurveTo(13, -16, 15, 12, 0, 32);
+    cx.beginPath(); cx.moveTo(0, 36); cx.bezierCurveTo(-11, 14, -10, -14, 0, -38); cx.bezierCurveTo(10, -14, 11, 14, 0, 36);
     cx.fillStyle = col; cx.fill();
-    cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 38); cx.quadraticCurveTo(1, 0, 0, -28); cx.stroke();
-    cx.globalAlpha *= 0.35; cx.beginPath();
-    for (let i = -18; i < 22; i += 7) { cx.moveTo(0, i); cx.lineTo(-9, i - 7); cx.moveTo(0, i); cx.lineTo(9, i - 7); }
+    cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 40); cx.lineTo(0, -32); cx.stroke();
+    cx.globalAlpha *= 0.35; cx.beginPath(); cx.moveTo(-4, 26); cx.lineTo(-4, -20); cx.moveTo(4, 26); cx.lineTo(4, -20);
     cx.stroke(); cx.restore();
   }
   function feathers({ from, to, dir, onReveal }) {
     const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
     const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const T = theme(to), cols = ['#FFFFFF', '#FFD45A', '#C9CBD4', '#FF9A4A', T.b1, '#FFF3DC'];
+    const T = theme(to), cols = ['#9CCB6E', '#6FAE52', '#4F8C3E', '#C8E6A0', '#FFFFFF', T.b1];
     const D = 1650, band = 1.7 * W, start = 1.2 * W, travel = start + band + 0.3 * W;
     const flock = Array.from({ length: Math.round(34 + W / 40) }, () => ({
       o: rnd(-0.12, 0.42) * W, y: rnd(-0.05, 1.05) * H, s: rnd(28, 78), r: rnd(0, 6.28), vr: rnd(-4, 4), c: cols[(Math.random() * cols.length) | 0],

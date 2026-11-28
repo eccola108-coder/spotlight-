@@ -140,24 +140,22 @@
     ${star(40, 50, 7)}${star(166, 140, 5, '#FFE07A')}`;
 
   const furWord = () => {
-    let edge = '';
-    const cx = 100, cy = 120, rx = 74, ry = 54, n = 30;
-    for (let i = 0; i <= n; i++) {
-      const a = Math.PI + (i / n) * Math.PI, r = i % 2 ? 1 : 1.08;
-      edge += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rx * r).toFixed(1)} ${(cy + Math.sin(a) * ry * r).toFixed(1)}`;
-    }
-    edge += `C${cx + rx} ${cy + 30} ${cx + 40} ${cy + 52} ${cx} ${cy + 52}C${cx - 40} ${cy + 52} ${cx - rx} ${cy + 30} ${cx - rx} ${cy}Z`;
-    const flake = (x, y, s, cls) => `<g class="${cls}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})" stroke="#9CC4E4" stroke-width="2.6" stroke-linecap="round"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5"/><path d="M-3-8L0-5L3-8M-3 8L0 5L3 8" fill="none"/></g></g>`;
-    return `<defs>${fur('vr')}</defs>${shadow(100, 182, 76)}
+    /* a curled-up panda asleep in the snow: soft scalloped fur outline, black shoulder band, ears, legs */
+    let edge = 'M30 140';
+    const bumps = [[34, 112], [46, 92], [64, 78], [86, 70], [110, 68], [132, 72], [152, 82], [168, 98], [176, 118], [176, 140]];
+    let prev = [30, 140];
+    bumps.forEach(([x, y]) => { const mx = (prev[0] + x) / 2, my = (prev[1] + y) / 2, nx = -(y - prev[1]), ny = x - prev[0], k = 0.22; edge += `Q${(mx + nx * k).toFixed(1)} ${(my + ny * k).toFixed(1)} ${x} ${y}`; prev = [x, y]; });
+    edge += 'C178 162 156 176 104 176C56 176 30 166 30 140Z';
+    const flake = (x, y, s, cls) => `<g class="${cls}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})" stroke="#8DB9DE" stroke-width="2.6" stroke-linecap="round"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5"/><path d="M-3-8L0-5L3-8M-3 8L0 5L3 8" fill="none"/></g></g>`;
+    return `<defs>${fur('vr')}</defs>${shadow(102, 182, 76)}
       <g class="breathe" style="transform-origin:100px 176px">
         <path d="${edge}" fill="url(#vrw)" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>
-        <path d="M60 96q8 6 16 0M86 82q8 6 16 0M112 86q8 6 16 0M134 102q8 6 16 0M74 118q8 6 16 0M104 112q8 6 16 0" fill="none" stroke="#D6D0DD" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M74 90C88 74 112 72 124 80C120 104 112 132 100 160C88 160 78 156 70 148C80 128 84 108 74 90Z" fill="url(#vrk)" opacity=".95"/>
-        <path d="M118 168C130 146 154 140 172 150C178 162 172 174 160 176C146 178 130 176 118 168Z" fill="url(#vrk)" stroke="${LD}" stroke-width="3"/>
-        <path d="M150 124C162 110 182 112 186 128C188 142 176 150 164 148C152 146 146 134 150 124Z" fill="url(#vrk)" stroke="${LD}" stroke-width="3"/>
-        <path d="M30 150C34 134 52 130 66 138C72 150 66 166 52 170C40 172 30 164 30 150Z" fill="url(#vrk)" stroke="${LD}" stroke-width="3"/>
-        ${head('vr', 62, 132, 0.62, 'closed')}
-        <ellipse cx="128" cy="84" rx="18" ry="8" transform="rotate(-12 128 84)" fill="#fff" opacity=".9"/>
+        <path d="M92 96q8 6 16 0M120 92q8 6 16 0M142 108q8 6 16 0M110 124q8 6 16 0M138 134q8 6 16 0" fill="none" stroke="#D6D0DD" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M70 84C92 72 104 96 98 122C94 140 84 154 70 162C62 146 62 126 66 108Z" fill="url(#vrk)" stroke="${LD}" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M128 172C134 152 152 144 170 150C180 160 176 174 164 178C152 180 138 178 128 172Z" fill="url(#vrk)" stroke="${LD}" stroke-width="3"/>
+        <path d="M150 116C160 102 180 104 184 120C186 134 176 142 164 140C152 138 146 126 150 116Z" fill="url(#vrk)" stroke="${LD}" stroke-width="3"/>
+        ${head('vr', 60, 136, 0.62, 'closed')}
+        <ellipse cx="124" cy="80" rx="18" ry="7" transform="rotate(-10 124 80)" fill="#fff" opacity=".95"/>
       </g>
       ${flake(40, 40, 1, 'snow1')}${flake(100, 24, 0.8, 'snow2')}${flake(160, 42, 1.1, 'snow3')}${flake(132, 18, 0.6, 'snow2')}`;
   };
@@ -239,12 +237,12 @@
   /* ── BEHAVIOUR: swimming ───────────────────────────────────────── */
   const swim = () => `<defs>${fur('vs')}${lg('vs-wa', [[0, '#9FDCF5'], [1, '#3E9BC9']])}</defs>
     <g class="bob">
-      <ellipse cx="64" cy="128" rx="14" ry="20" transform="rotate(40 64 128)" fill="url(#vsk)" stroke="${LD}" stroke-width="2.6" class="paddle" style="transform-origin:76px 120px"/>
-      <ellipse cx="136" cy="128" rx="14" ry="20" transform="rotate(-40 136 128)" fill="url(#vsk)" stroke="${LD}" stroke-width="2.6" class="paddle2" style="transform-origin:124px 120px"/>
+      <g class="paddle" style="transform-origin:76px 120px"><ellipse cx="64" cy="128" rx="14" ry="20" transform="rotate(40 64 128)" fill="url(#vsk)" stroke="${LD}" stroke-width="2.6"/></g>
+      <g class="paddle2" style="transform-origin:124px 120px"><ellipse cx="136" cy="128" rx="14" ry="20" transform="rotate(-40 136 128)" fill="url(#vsk)" stroke="${LD}" stroke-width="2.6"/></g>
       <ellipse cx="100" cy="132" rx="38" ry="24" fill="url(#vsw)" stroke="${L}" stroke-width="3"/>
       ${head('vs', 100, 92, 0.78, 'happy')}
     </g>
-    <path d="M6 132C26 124 46 140 66 132S106 124 126 132S166 140 194 130V196H6Z" fill="url(#vs-wa)" stroke="${L}" stroke-width="3" stroke-linejoin="round" opacity=".92"/>
+    <path d="M14 132C30 124 48 140 66 132S106 124 126 132S166 140 186 130C194 146 192 166 176 176C140 194 60 194 24 176C8 166 6 146 14 132Z" fill="url(#vs-wa)" stroke="${L}" stroke-width="3" stroke-linejoin="round" opacity=".94"/>
     <path d="M22 150c10-4 20-4 30 0M120 160c12-4 24-4 36 0M60 176c10-3 20-3 30 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
     <g class="ripple" style="transform-origin:100px 134px"><ellipse cx="100" cy="134" rx="64" ry="9" fill="none" stroke="#fff" stroke-width="2.6" opacity=".8"/></g>
     <g fill="#9FDCF5" stroke="${L}" stroke-width="1.8"><path class="drop" d="M40 104c3 5 3 8 0 9c-3-1-3-4 0-9Z"/><path class="drop drop2" d="M164 98c3 5 3 8 0 9c-3-1-3-4 0-9Z"/></g>`;
