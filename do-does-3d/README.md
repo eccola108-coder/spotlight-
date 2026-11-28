@@ -74,3 +74,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Exercise 13 (Spotlight 4 workbook)
 `quiz13.html` + `quiz13-app.js` + `quiz13-scenes.js` (flour rain, jam £1.10, beach with coconuts + puppy + crab, pepper sneeze, cherry pie from the oven + puppy, hot tea). Offline: `Exercise13_3D_offline.html`.
+
+## Supermarket (Spotlight 4 workbook ex. 13, v2)
+`market.html` + `market-app.js` + `market-scenes.js`: one big supermarket (grocery, checkout, fruit & veg, bakery, café with samovar), camera flies between departments; answers raised under the chat. Offline: `Supermarket_3D_offline.html`.
