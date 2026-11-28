@@ -167,7 +167,7 @@ export const MARKET_SCENES = {
     // café counter by the left wall with a samovar
     const cc = group(sc, [-7.35, 0, -.6]); box(cc, .7, .95, 2.0, std(RED, { roughness: .4 }), [0, .475, 0], [0, 0, 0], .03); box(cc, .78, .05, 2.08, std('#f5f5f4', { roughness: .3 }), [0, .97, 0], [0, 0, 0], .01);
     const brass = phy('#d4a017', { metalness: 1, roughness: .22 });
-    const sam = group(sc, [-7.25, .995, -.55]); add(sam, new THREE.LatheGeometry(L2([[0, 0], [.13, 0], [.14, .03], [.1, .06], [.1, .1], [.2, .16], [.22, .3], [.2, .44], [.12, .5], [.08, .54], [0, .55]]), 32), brass, [0, 0, 0]);
+    const sam = group(sc, [-7.25, .995, -1.2]); add(sam, new THREE.LatheGeometry(L2([[0, 0], [.13, 0], [.14, .03], [.1, .06], [.1, .1], [.2, .16], [.22, .3], [.2, .44], [.12, .5], [.08, .54], [0, .55]]), 32), brass, [0, 0, 0]);
     for (const s of [-1, 1]) add(sam, new THREE.TorusGeometry(.06, .012, 8, 16), brass, [s * .23, .38, 0], [0, Math.PI / 2, 0]);
     const tap = group(sam, [.2, .18, 0]); add(tap, new THREE.CylinderGeometry(.015, .02, .12, 10), brass, [.05, 0, 0], [0, 0, Math.PI / 2 + .3]); add(tap, new THREE.SphereGeometry(.02, 10, 8), brass, [.03, .05, 0]);
     add(sam, new THREE.SphereGeometry(.09, 18, 12), phy('#ffffff', { clearcoat: 1, map: tex(64, 64, x => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1d4ed8'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(10 + i * 10, 32 + Math.sin(i) * 10, 4, 0, 7); x.fill(); } }) }), [0, .64, 0], [0, 0, 0], [1, .8, 1]);
@@ -179,7 +179,7 @@ export const MARKET_SCENES = {
     mergeStatic(sc);
 
     /* ---------- dynamic things (not merged) ---------- */
-    const tea = group(sc, [-6.85, .995, -.45]); add(tea, new THREE.LatheGeometry(L2([[0, 0], [.035, 0], [.04, .11], [.039, .11]]), 24), phy('#e0f2fe', { transparent: true, opacity: .35, roughness: .02, side: THREE.DoubleSide }), [0, 0, 0], [0, 0, 0], null, false);
+    const tea = group(sc, [-6.97, .995, -1.2]); add(tea, new THREE.LatheGeometry(L2([[0, 0], [.035, 0], [.04, .11], [.039, .11]]), 24), phy('#e0f2fe', { transparent: true, opacity: .35, roughness: .02, side: THREE.DoubleSide }), [0, 0, 0], [0, 0, 0], null, false);
     const holder = add(tea, new THREE.CylinderGeometry(.043, .038, .06, 20, 1, true), phy('#c0c4cc', { metalness: 1, roughness: .25, side: THREE.DoubleSide }), [0, .03, 0]);
     add(tea, new THREE.TorusGeometry(.03, .007, 8, 14, Math.PI), phy('#c0c4cc', { metalness: 1 }), [.05, .05, 0], [0, 0, -Math.PI / 2]);
     const teaLiq = add(tea, new THREE.CylinderGeometry(.034, .032, .09, 20), phy('#9a3412', { roughness: .05, transparent: true, opacity: .9 }), [0, .045, 0], [0, 0, 0], null, false);
@@ -224,14 +224,14 @@ export const MARKET_SCENES = {
       kill(pie.position); kill(door.rotation); door.rotation.x = 0; door.userData.out = false; pie.position.set(-5.4, 1.04, -5.95); pie.rotation.set(0, 0, 0); pie.scale.setScalar(.9); peel.visible = false;
       teaLiq.scale.y = .05; teaLiq.position.y = .006; stream.visible = false; pourT = -1; ouch = 0; wobble = 0; }
     function setup(m) { resetProps(); [max, sw, baker, mum].forEach(k => k.root.visible = false); dog.root.visible = false; ladder.visible = false; cartA.visible = false;
-      place(sw, 4.75, .2, .35); place(baker, -5.4, -5.35, 0); place(mum, -2.3, -5.55, Math.PI);
+      place(sw, 4.75, .2, .35); place(baker, -4.45, -5.25, -.45); place(mum, -2.3, -5.55, Math.PI);
       if (m === 'flour') { ladder.visible = true; ladder.position.set(1.95, 0, -2.6); ladder.rotation.y = -.3; place(sw, 1.95, -2.6, -.35, .54); place(max, -.05, -2.1, 2.3);
         cartA.visible = true; cartA.position.set(-.5, 0, -1.65); cartA.rotation.y = 2.3 - Math.PI; max.lookAt(sw.head); sw.lookAt(max.head); }
       if (m === 'till') { place(max, 3.05, 1.8, 2.4); cartA.visible = true; cartA.position.set(2.55, 0, 2.45); cartA.rotation.y = 2.4 - Math.PI; max.lookAt(sw.head); sw.lookAt(max.head); }
       if (m === 'fruit') { place(sw, 5.35, -4.75, -.15); place(max, 3.75, -2.5, 2.55); cartA.visible = true; cartA.position.set(3.2, 0, -2.0); cartA.rotation.y = 2.55 - Math.PI; max.lookAt(sw.head); sw.lookAt(max.head); }
       if (m === 'cafe') { place(max, -3.15, 1.52, -2.1, .05, sit); place(mum, -4.25, .9, 1.05, -.06, sit); max.lookAt(mum.head); mum.lookAt(max.head); }
-      if (m === 'tea') { place(baker, -7.75, -.55, Math.PI / 2); place(max, -6.45, -.3, -1.75); max.lookAt(baker.head); baker.lookAt(max.head); }
-      if (m === 'bakery') { place(max, -3.95, -4.15, -1.65); max.lookAt(baker.head); baker.lookAt(max.head); dog.root.visible = true; dog.reset([-2.2, 0, -2.2], -2.3); }
+      if (m === 'tea') { place(baker, -7.75, -.2, Math.PI / 2); place(max, -6.4, -.8, -1.75); max.lookAt(baker.head); baker.lookAt(max.head); }
+      if (m === 'bakery') { place(baker, -4.45, -5.25, -.45); place(max, -3.7, -3.85, -1.9); max.lookAt(baker.head); baker.lookAt(max.head); dog.root.visible = true; dog.reset([-2.2, 0, -2.2], -2.3); }
       if (m === 'cover') { place(max, 2.6, 2.4, -.5); cartA.visible = true; cartA.position.set(2.3, 0, 2.0); cartA.rotation.y = -.5 + Math.PI; }
       if (m === 'final') { place(max, 2.6, 2.4, -.5); } }
     const speakers = { flour: [max, sw], till: [max, sw], fruit: [max, sw], cafe: [max, mum], tea: [max, baker], bakery: [baker, max], cover: [max, sw] };
@@ -290,7 +290,7 @@ export const MARKET_SCENES = {
             .call(() => { max.expr('surprised'); }, null, '+=.25').to(max.bones.head.rotation, { x: -.35, duration: .35, ease: 'power2.out' }).to(max.bones.head.rotation, { x: .35, duration: .1, ease: 'power4.in' })
             .call(() => { max.expr('big'); napkins.forEach((n, i) => arc(n, V(-4.3 + rnd(-.5, .5), .01, .7 + rnd(-.4, .5)), .6 + rnd(0, .4), .9 + rnd(0, .4), () => n.rotation.set(-Math.PI / 2, 0, rnd(0, 3)), .3)); mum.act('laugh'); })
             .to(max.bones.head.rotation, { x: 0, duration: .4 }).call(() => { max.expr('happy'); max.act('laugh'); }, null, '+=.5'); }
-        if (mode === 'tea') { baker.setPose({ armR: [-1.1, 0, -.1], elbowR: [-.6, 0, 0] }, .3); stream.visible = true; stream.scale.y = .12; stream.position.set(-7.0, 1.12, -.5); pourT = 0;
+        if (mode === 'tea') { baker.setPose({ armR: [-1.1, 0, -.1], elbowR: [-.6, 0, 0] }, .3); stream.visible = true; stream.scale.y = .12; stream.position.set(-6.98, 1.15, -1.2); pourT = 0;
           setTimeout(() => { baker.setPose('rest', .3); baker.act('point'); }, 1700);
           setTimeout(() => { max.setPose({ armR: [-1.15, .3, -.1], elbowR: [-.3, 0, 0] }, .4); }, 2000);
           setTimeout(() => { ouch = 1; max.expr('surprised'); max.act('jump'); max.setPose({ armR: [-2.4, 0, -.4], elbowR: [-.6, 0, 0] }, .15); }, 2600);
@@ -298,9 +298,9 @@ export const MARKET_SCENES = {
           setTimeout(() => { max.setPose('rest', .4); max.say(1); ouch = 2; }, 4000); setTimeout(() => { ouch = 0; max.expr('happy'); max.act('laugh'); }, 5200); }
         if (mode === 'bakery') { baker.lookAt(V(-5.4, 1, -6)); g.to(door.rotation, { x: 1.4, duration: .5, ease: 'back.out(1.5)', delay: .2 });
           setTimeout(() => { peel.visible = true; peel.position.set(-5.4, 1.0, -5.7); peel.rotation.set(0, 0, 0); door.userData.out = true;
-            g.timeline().to(pie.position, { z: -5.3, duration: .5 }).to(peel.position, { z: -5.05, duration: .5 }, '<').to(pie.position, { x: -5.15, y: .95, z: -4.55, duration: .7, ease: 'power2.inOut' }).to(peel.position, { x: -5.15, y: .9, z: -4.3, duration: .7, ease: 'power2.inOut' }, '<')
+            g.timeline().to(pie.position, { z: -5.3, duration: .5 }).to(peel.position, { z: -5.05, duration: .5 }, '<').to(pie.position, { x: -5.4, y: .92, z: -4.55, duration: .7, ease: 'power2.inOut' }).to(peel.position, { x: -5.4, y: .87, z: -4.3, duration: .7, ease: 'power2.inOut' }, '<')
               .to(pie.scale, { x: 1.05, y: 1.05, z: 1.05, duration: .3, yoyo: true, repeat: 1 }).call(() => { peel.visible = false; baker.lookAt(max.head); baker.act('nod'); max.expr('big'); max.act('cheer', { jumps: 1 }); }); }, 700);
-          setTimeout(() => { dog.wag(true); dog.runPath([[-3.0, -3.0], [-4.35, -3.75]], 2.4, () => { dog.face(-5.15, -4.55); dog.beg(true); dog.bark(2); }); }, 2200);
+          setTimeout(() => { dog.wag(true); dog.runPath([[-3.0, -3.0], [-4.75, -3.6]], 2.4, () => { dog.face(-5.3, -4.55); dog.beg(true); dog.bark(2); }); }, 2200);
           setTimeout(() => { g.to(door.rotation, { x: 0, duration: .4 }); baker.act('laugh'); }, 3500); setTimeout(() => { dog.beg(false); dog.bark(1); }, 4800); } },
       wrong() { max.act('think'); }
     };
