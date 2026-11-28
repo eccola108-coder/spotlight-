@@ -116,7 +116,7 @@
       this.shadow = svgEl('path', { class: 'land-shadow', d: land + hn + tw, transform: 'translate(10 14)' }, svg);
       this.land = svgEl('path', { class: 'land', d: land }, svg);
       this.isles = [svgEl('path', { class: 'land', d: hn }, svg), svgEl('path', { class: 'land', d: tw }, svg)];
-      this.country = svgEl('text', { class: 'country', x: proj([86.0, 38.6])[0], y: proj([86.0, 38.6])[1], 'text-anchor': 'middle' }, svg);
+      this.country = svgEl('text', { class: 'country', x: proj([87.6, 38.6])[0], y: proj([87.6, 38.6])[1], 'text-anchor': 'middle' }, svg);
       this.country.textContent = 'CHINA';
       this.mtns = svgEl('g', {}, svg);
       MOUNTAINS.forEach(([lo, la], i) => {

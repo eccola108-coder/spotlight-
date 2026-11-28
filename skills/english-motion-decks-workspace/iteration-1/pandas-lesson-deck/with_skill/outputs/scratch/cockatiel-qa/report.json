@@ -1,0 +1,13 @@
+{
+  "file": "/home/user/spotlight-/skills/english-motion-decks/assets/example/cockatiel/index.html",
+  "slides": [
+    {
+      "n": 1,
+      "id": "s-hero",
+      "warnings": [],
+      "avgFrameMs": 36.9,
+      "p95FrameMs": 50
+    }
+  ],
+  "errors": []
+}

@@ -35,9 +35,9 @@
 @keyframes mist-drift { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
 .meadow { left: -200px; top: 860px; width: 2320px; height: 260px; }
 .bam { pointer-events: none; will-change: transform; transform-origin: 50% 100%; animation: bam-sway var(--t, 6s) ease-in-out infinite alternate; }
-.bam--1 { left: 1000px; top: -70px; width: 110px; height: 1008px; --t: 6.5s; }
-.bam--2 { left: 1846px; top: 120px; width: 86px; height: 788px; --t: 5.2s; animation-delay: -2s; }
-.bam--3 { left: 1590px; top: 230px; width: 70px; height: 642px; --t: 7s; animation-delay: -4s; opacity: .9; }
+.bam--1 { left: 925px; top: -30px; width: 110px; height: 1008px; --t: 6.5s; }
+.bam--2 { left: 1846px; top: 142px; width: 86px; height: 788px; --t: 5.2s; animation-delay: -2s; }
+.bam--3 { left: 1590px; top: 280px; width: 70px; height: 642px; --t: 7s; animation-delay: -4s; opacity: .9; }
 @keyframes bam-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.4deg); } }
 #hero-panda { left: 1180px; top: 326px; width: 520px; z-index: 2; }
 .leaf-f { pointer-events: none; }
@@ -165,7 +165,7 @@
 
 /* ══════════════════════ 11 · QUIZ ══════════════════════ */
 .quiz-copy { left: 140px; top: 112px; width: 1100px; }
-.quiz-box { left: 140px; top: 300px; width: 1180px; min-height: 560px; padding: 40px 48px 44px; gap: 28px; align-content: start; }
+.quiz-box { left: 140px; top: 300px; width: 1180px; min-height: 470px; padding: 40px 48px 44px; gap: 28px; align-content: start; }
 .quiz-box .quiz__q { font-size: 76px; line-height: 1.05; }
 .quiz-box .quiz__opt { font-size: 38px; padding: 34px 30px; border-radius: 30px; background: #fff; border-color: rgba(31,46,30,.1); }
 .quiz-box .quiz__opt.right { background: #1C8C6E; } .quiz-box .quiz__opt.wrong { background: #D63F48; }
