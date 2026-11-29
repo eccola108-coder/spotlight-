@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFEDFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Reflexive Pronouns</title>
+<meta name="description" content="An animated English grammar lesson (Spotlight, Module 4): reflexive pronouns myself … themselves, the Russian -ся trap, practice and a quiz, with Bao the panda and the cockatiels Chris and Kiki.">
+<link rel="icon" id="favicon" href="data:,">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/engine.css">
+<link rel="stylesheet" href="css/slides.css">
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__card">
+    <chubby-panda data-mascot perch="none" mood="happy" mirror idle="low"></chubby-panda>
+    <p class="loader__title">Reflexive pronouns</p>
+    <p class="loader__sub">An English lesson</p>
+    <i class="loader__bar"></i>
+  </div>
+</div>
+
+<main class="viewport" id="viewport">
+<div class="stage" id="stage">
+
+<!-- ═════════ 1 · HERO ═════════ -->
+<section class="slide" id="s-hero" data-theme="glass" data-transition="feathers" data-title="Reflexive pronouns" aria-label="Title slide">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-420px;top:-520px;--s:1300px;--dx:120px;--dy:60px"></div>
+  <div class="blob" style="--c:var(--b2);left:240px;top:620px;--s:1000px;--o:.55;--t:30s"></div>
+  <div class="blob" style="--c:var(--b3);left:1100px;top:-200px;--s:1400px;--o:.7;--dx:-60px;--t:22s"></div>
+  <svg class="abs ring-text hero-ring" viewBox="0 0 950 950" aria-hidden="true"><defs><path id="ringp" d="M475 475m-430 0a430 430 0 1 1 860 0a430 430 0 1 1-860 0"/></defs>
+    <text><textPath href="#ringp">MYSELF · YOURSELF · HIMSELF · HERSELF · ITSELF · OURSELVES · YOURSELVES · THEMSELVES ·</textPath></text></svg>
+  <svg class="abs hero-floor" viewBox="0 0 2120 470" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D2F7"/><stop offset="1" stop-color="#C3B8EE"/></linearGradient></defs>
+    <path d="M-10 120C500 100 1000 50 1400 44C1700 40 1950 52 2130 70V480H-10Z" fill="url(#flr)" stroke="#57546A" stroke-width="3"/>
+    <path d="M1050 62C1250 50 1450 46 1650 50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  </svg>
+  <!-- the standing mirror: frame (svg) + glass (clipped div with the reflection) + glare -->
+  <div class="abs mirror" id="hero-mirror" data-in="pop" data-d=".25" data-dur="1400">
+    <svg class="mirror__frame" viewBox="0 0 560 800" aria-hidden="true">
+      <defs>
+        <linearGradient id="mfr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3EC"/><stop offset=".45" stop-color="#F7B6CB"/><stop offset="1" stop-color="#C9668F"/></linearGradient>
+        <linearGradient id="mwood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C49167"/><stop offset=".5" stop-color="#A8784F"/><stop offset="1" stop-color="#7A5034"/></linearGradient>
+        <radialGradient id="mgl" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#DDF2FF"/><stop offset="1" stop-color="#9FD0F0"/></radialGradient>
+      </defs>
+      <path d="M150 620L96 770M410 620L464 770M280 640V780" stroke="#57546A" stroke-width="22" stroke-linecap="round"/>
+      <path d="M150 620L96 770M410 620L464 770M280 640V780" stroke="url(#mwood)" stroke-width="13" stroke-linecap="round"/>
+      <ellipse cx="280" cy="330" rx="236" ry="306" fill="url(#mfr)" stroke="#57546A" stroke-width="5"/>
+      <ellipse cx="280" cy="330" rx="214" ry="284" fill="none" stroke="#fff" stroke-width="4" opacity=".55" stroke-dasharray="3 16" stroke-linecap="round"/>
+      <ellipse cx="280" cy="330" rx="200" ry="270" fill="url(#mgl)" stroke="#C9668F" stroke-width="4"/>
+      <path d="M118 120C150 74 200 48 250 40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+      <path d="M280 30c-12-18-38-10-34 8c4 14 34 30 34 30s30-16 34-30c4-18-22-26-34-8Z" fill="#FF6F96" stroke="#57546A" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <div class="mirror__glass">
+      <chubby-panda data-mascot class="mirror__twin" id="hero-twin" perch="none" mood="happy" idle="low"></chubby-panda>
+      <i class="mirror__glare"></i>
+    </div>
+  </div>
+  <chubby-cockatiel data-mascot class="abs" id="hero-kiki" morph="lutino" bow perch="none" mood="happy" idle="low" data-in="drop" data-d="1.1"></chubby-cockatiel>
+  <chubby-panda data-mascot class="abs" id="hero-panda" perch="none" mood="happy" data-in="drop" data-d=".6"></chubby-panda>
+  <svg class="abs floaty spark" style="left:1180px;top:250px;width:44px;--t:3s" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-18C2-6 6-2 18 0C6 2 2 6 0 18C-2 6-6 2-18 0C-6-2-2-6 0-18Z" fill="#FFC93C"/></svg>
+  <svg class="abs floaty spark" style="left:1760px;top:600px;width:30px;--t:4s;--fy:-18px" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-18C2-6 6-2 18 0C6 2 2 6 0 18C-2 6-6 2-18 0C-6-2-2-6 0-18Z" fill="#FF8FB1"/></svg>
+  <div class="abs hero-copy">
+    <p class="eyebrow" data-in="left" data-d=".2">English grammar · <b>Module 4</b></p>
+    <h1 class="display hero-title" data-in="chars" data-d=".3">Reflexive <em>pronouns</em></h1>
+    <p class="tagline" data-in="words" data-d=".95">myself · yourself · themselves</p>
+    <p class="lead" data-in="up" data-d="1.2">Who did it? The <strong>same</strong> person who is the subject. Look in the mirror and learn the <strong>-self</strong> words!</p>
+    <div class="cta-row" data-in="up" data-d="1.4">
+      <button class="btn" data-go="next">Let’s start <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <span class="hint"><span class="kbd">←</span><span class="kbd">→</span> or swipe · <span class="kbd">F</span> full screen · tap the panda!</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 2 · THE BIG IDEA ═════════ -->
+<section class="slide" id="s-idea" data-theme="cream" data-transition="iris" data-origin="420,790" data-title="Same person? -self!" aria-label="The big idea">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.7;--t:32s"></div>
+  <div class="blob" style="--c:var(--b2);left:600px;top:700px;--s:900px;--o:.4"></div>
+  <div class="abs idea-copy">
+    <p class="eyebrow" data-in="left"><b>01</b> The big idea</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Same person? Use <em>-self!</em></h2>
+  </div>
+  <div class="abs card idea-row" id="row-a" data-in="up" data-d=".35">
+    <chubby-cockatiel data-mascot class="abs idea-bird" id="a-chris" perch="none" mood="happy" idle="low"></chubby-cockatiel>
+    <chubby-cockatiel data-mascot class="abs idea-bird idea-bird--r" id="a-kiki" morph="lutino" bow perch="none" mood="calm" idle="low"></chubby-cockatiel>
+    <p class="abs bubble-sm" style="left:170px;top:26px" data-in="pop" data-d="1.2">This is Kiki!</p>
+    <svg class="abs idea-arrow" viewBox="0 0 1100 280" aria-hidden="true">
+      <path id="arr-a" class="arr" d="M300 186C470 118 690 118 846 180"/>
+      <path class="arr-head" d="M814 154L848 182L808 194"/>
+      </svg>
+    <i class="arr-dot" id="dot-a"></i>
+    <div class="abs idea-text">
+      <p class="sent">Chris introduced <mark class="other">Kiki</mark>.</p>
+      <span class="tag tag--other">two different birds</span>
+    </div>
+  </div>
+  <div class="abs card idea-row idea-row--b" id="row-b" data-in="up" data-d=".55">
+    <chubby-cockatiel data-mascot class="abs idea-bird" id="b-chris" perch="none" mood="happy" idle="low"></chubby-cockatiel>
+    <p class="abs bubble-sm" style="left:170px;top:26px" data-in="pop" data-d="1.6">Hi, I’m Chris!</p>
+    <svg class="abs idea-arrow" viewBox="0 0 1100 280" aria-hidden="true">
+      <path id="arr-b" class="arr arr--self" d="M296 214C430 268 640 250 676 160C708 80 600 40 490 74C400 102 336 118 300 132"/>
+      <path class="arr-head arr--self" d="M322 111L298 133L328 142"/>
+      </svg>
+    <i class="arr-dot arr-dot--self" id="dot-b"></i>
+    <div class="abs idea-text idea-text--b">
+      <p class="sent">Chris introduced <mark>himself</mark>.</p>
+      <p class="ru">Крис <b>представился</b>.</p>
+      <span class="tag">the same bird → <b>-self</b></span>
+    </div>
+  </div>
+  <div class="abs card rule-card" data-in="right" data-d=".7">
+    <p class="rule-k">Rule</p>
+    <p class="rule-t">Subject and object are the <b>same</b> person → use a <b>reflexive pronoun</b>.</p>
+    <p class="rule-ru">Подлежащее и дополнение — <b>одно лицо</b>.</p>
+  </div>
+  <chubby-panda data-mascot class="abs" id="idea-panda" morph="teacher" mood="happy" track data-in="pop" data-d=".5"></chubby-panda>
+</section>
+
+<!-- ═════════ 3 · THE TABLE ═════════ -->
+<section class="slide" id="s-table" data-theme="lilac" data-transition="wave" data-title="The -self family" aria-label="Table of reflexive pronouns">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b3);left:400px;top:-400px;--s:1000px;--o:.6"></div>
+  <div class="abs table-copy">
+    <p class="eyebrow" data-in="left"><b>02</b> Grammar table · tap a row to hear it</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">The <em>-self</em> family</h2>
+  </div>
+  <div class="abs card ptable ptable--one" data-in="up" data-d=".3">
+    <div class="ptable__head"><span>one</span><b>-self</b></div>
+    <button class="prow" data-say="I. Myself." style="--i:0"><span class="av" data-art="avI" data-label="Bao the panda"></span><span class="subj">I</span><i class="pto"></i><span class="refl">my<b>self</b></span></button>
+    <button class="prow" data-say="You. Yourself." style="--i:1"><span class="av" data-art="avYou" data-label="A mirror: you"></span><span class="subj">you <small>ты, Вы</small></span><i class="pto"></i><span class="refl">your<b>self</b></span></button>
+    <button class="prow" data-say="He. Himself." style="--i:2"><span class="av" data-art="avHe" data-label="Chris the cockatiel"></span><span class="subj">he</span><i class="pto"></i><span class="refl">him<b>self</b></span></button>
+    <button class="prow" data-say="She. Herself." style="--i:3"><span class="av" data-art="avShe" data-label="Kiki the cockatiel"></span><span class="subj">she</span><i class="pto"></i><span class="refl">her<b>self</b></span></button>
+    <button class="prow" data-say="It. Itself." style="--i:4"><span class="av" data-art="avIt" data-label="A kitten"></span><span class="subj">it</span><i class="pto"></i><span class="refl">it<b>self</b></span></button>
+  </div>
+  <div class="abs card ptable ptable--many" data-in="up" data-d=".45">
+    <div class="ptable__head"><span>many</span><b>-selves</b></div>
+    <button class="prow" data-say="We. Ourselves." style="--i:5"><span class="av" data-art="avWe" data-label="Bao and Kiki"></span><span class="subj">we</span><i class="pto"></i><span class="refl">our<b>selves</b></span></button>
+    <button class="prow" data-say="You. Yourselves." style="--i:6"><span class="av" data-art="avYous" data-label="Two mirrors: you all"></span><span class="subj">you <small>вы</small></span><i class="pto"></i><span class="refl">your<b>selves</b></span></button>
+    <button class="prow" data-say="They. Themselves." style="--i:7"><span class="av" data-art="avThey" data-label="The kitten and Chris"></span><span class="subj">they</span><i class="pto"></i><span class="refl">them<b>selves</b></span></button>
+  </div>
+  <div class="abs card morph-box" data-in="up" data-d=".7" aria-label="self becomes selves">
+    <p class="morph-k">one → many</p>
+    <p class="morph-w" id="morph-w" aria-hidden="true"><span>s</span><span>e</span><span>l</span><span class="mf">f</span><span class="mv">v</span><span class="me">e</span><span class="ms">s</span></p>
+    <p class="morph-n"><b>f</b> → <b>ves</b>, like <i>leaf → leaves</i></p>
+  </div>
+</section>
+
+<!-- ═════════ 4 · HOW IT IS BUILT ═════════ -->
+<section class="slide" id="s-build-rule" data-theme="mint" data-transition="shutter" data-title="How is it built?" aria-label="How reflexive pronouns are built">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b3);left:500px;top:-500px;--s:1000px;--o:.5"></div>
+  <div class="abs rule-copy">
+    <p class="eyebrow" data-in="left"><b>03</b> Spot the pattern</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">How is it <em>built?</em></h2>
+  </div>
+  <div class="abs eq-grid">
+    <article class="card eq-card" style="--pc:#6C4BD1" data-in="tilt" data-d=".35">
+      <p class="eq-k">my · your · our <small>мой · твой · наш</small></p>
+      <p class="eq"><i class="a">my</i><i class="pl">+</i><i class="b">self</i></p>
+      <p class="eq-r">my<b>self</b> · your<b>self</b><br>our<b>selves</b> · your<b>selves</b></p>
+    </article>
+    <article class="card eq-card" style="--pc:#E8601E" data-in="tilt" data-d=".5">
+      <p class="eq-k">him · them <small>его · их</small></p>
+      <p class="eq"><i class="a">him</i><i class="pl">+</i><i class="b">self</i></p>
+      <p class="eq-r">him<b>self</b> · them<b>selves</b></p>
+    </article>
+    <article class="card eq-card" style="--pc:#13826A" data-in="tilt" data-d=".65">
+      <p class="eq-k">her · it <small>её · его (о вещи)</small></p>
+      <p class="eq"><i class="a">her</i><i class="pl">+</i><i class="b">self</i></p>
+      <p class="eq-r">her<b>self</b> · it<b>self</b></p>
+    </article>
+  </div>
+  <div class="abs card trap-strip" data-in="up" data-d=".9">
+    <span class="trap-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4L33 31H3Z"/><path d="M18 14v8M18 26.5v.5"/></svg></span>
+    <p class="trap-p">Not <span class="nope">hisself<svg viewBox="0 0 200 40" preserveAspectRatio="none"><path data-draw d="M4 26C60 18 140 14 196 12"/></svg></span> → <b>himself</b></p>
+    <p class="trap-p">Not <span class="nope">theirselves<svg viewBox="0 0 200 40" preserveAspectRatio="none"><path data-draw d="M4 26C60 18 140 14 196 12"/></svg></span> → <b>themselves</b></p>
+    <p class="trap-p">Not <span class="nope">ourselfs<svg viewBox="0 0 200 40" preserveAspectRatio="none"><path data-draw d="M4 26C60 18 140 14 196 12"/></svg></span> → <b>ourselves</b></p>
+  </div>
+  <chubby-panda data-mascot class="abs" id="rule-panda" morph="teacher" mood="curious" track data-in="pop" data-d=".4"></chubby-panda>
+</section>
+
+<!-- ═════════ 5 · MIRROR GALLERY ═════════ -->
+<section class="slide" id="s-gallery" data-theme="blush" data-transition="feathers" data-title="Look in the mirror" aria-label="Examples">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b2);left:1300px;top:-200px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b3);left:600px;top:700px;--s:1000px;--o:.7"></div>
+  <div class="abs gal-copy">
+    <p class="eyebrow" data-in="left"><b>04</b> Examples · tap a picture to hear it</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Look in the <em>mirror</em></h2>
+  </div>
+  <div class="abs vocab-grid gal-grid" style="--cols:4">
+    <button class="vocab ex" data-say="I can see myself." style="--tint:#E6D8FF" data-in="tilt" data-d=".3"><span class="pic"><chubby-panda data-mascot perch="none" mirror mood="happy" idle="low"></chubby-panda></span><span class="ex-who">I</span><span class="ex-s">I can see <mark>myself</mark>.</span></button>
+    <button class="vocab ex" data-say="She is looking at herself." style="--tint:#FFE9A8" data-in="tilt" data-d=".4"><span class="pic" data-art="kikiMirror" data-label="Kiki looks in a mirror"></span><span class="ex-who">she</span><span class="ex-s">She is looking at <mark>herself</mark>.</span></button>
+    <button class="vocab ex" data-say="The cat is washing itself." style="--tint:#FFD8B8" data-in="tilt" data-d=".5"><span class="pic" data-art="catWash" data-label="A kitten washing its paw"></span><span class="ex-who">it</span><span class="ex-s">The cat is washing <mark>itself</mark>.</span></button>
+    <button class="vocab ex" data-say="They are enjoying themselves." style="--tint:#C9F0DE" data-in="tilt" data-d=".6"><span class="pic" data-art="theyParty" data-label="Two panda cubs at a party"></span><span class="ex-who">they</span><span class="ex-s">They are enjoying <mark>themselves</mark>.</span></button>
+  </div>
+  <p class="abs say-frame gal-say" data-in="up" data-d=".9"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>Your turn: <b>In the mirror, I can see …</b> <span class="dim">myself!</span></p>
+</section>
+
+<!-- ═════════ 6 · BAO'S MORNING ═════════ -->
+<section class="slide" id="s-morning" data-theme="sun" data-transition="zoom" data-title="Bao’s morning" aria-label="Bao's morning: no -self with most -ся verbs">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b3);left:1300px;top:-300px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b2);left:500px;top:700px;--s:1000px;--o:.45"></div>
+  <div class="abs morn-copy">
+    <p class="eyebrow" data-in="left"><b>05</b> Russian -ся ≠ always -self</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Bao’s <em>morning</em></h2>
+  </div>
+  <svg class="abs path-svg" id="morn-path" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+  <div id="morn-nodes"></div>
+  <chubby-panda data-mascot class="abs" id="morn-panda" perch="none" mood="sleepy" idle="low"></chubby-panda>
+  <p class="abs bubble-sm morn-say" id="morn-say" aria-live="polite"></p>
+  <div class="abs card morn-note" data-in="right" data-d="1">
+    <p><b>BUT!</b> He dried <mark>himself</mark>.</p>
+    <p class="ru">Он вытер<b>ся</b>.</p>
+  </div>
+</section>
+
+<!-- ═════════ 7 · -СЯ TRAPS ═════════ -->
+<section class="slide" id="s-traps" data-theme="peach" data-transition="iris" data-origin="700,620" data-title="-ся traps" aria-label="Russian reflexive verbs that are not reflexive in English">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b3);left:1000px;top:500px;--s:1100px;--o:.7"></div>
+  <div class="abs traps-copy">
+    <p class="eyebrow" data-in="left"><b>06</b> Careful! · tap a card</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Do we need <em>-self?</em></h2>
+  </div>
+  <div class="abs traps-grid">
+    <button class="flip tcard" data-self="yes" data-say="He dried himself." data-in="tilt" data-d=".35" aria-label="Он вытерся. Tap to check.">
+      <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Он вытер<b>ся</b>.</span><span class="n">1</span></span>
+      <span class="flip__face flip__back"><span class="en">He dried <mark>himself</mark>.</span><span class="stamp stamp--yes">+ himself</span></span>
+    </button>
+    <button class="flip tcard" data-self="no" data-say="I need to concentrate." data-in="tilt" data-d=".45" aria-label="Мне нужно сосредоточиться. Tap to check.">
+      <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Мне нужно сосредоточить<b>ся</b>.</span><span class="n">2</span></span>
+      <span class="flip__face flip__back"><span class="en">I need to concentrate.</span><span class="stamp">no -self</span></span>
+    </button>
+    <button class="flip tcard" data-self="no" data-say="We often meet." data-in="tilt" data-d=".55" aria-label="Мы часто встречаемся. Tap to check.">
+      <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Мы часто встречаем<b>ся</b>.</span><span class="n">3</span></span>
+      <span class="flip__face flip__back"><span class="en">We often meet.</span><span class="stamp">no -self</span></span>
+    </button>
+    <button class="flip tcard" data-self="no" data-say="She feels well." data-in="tilt" data-d=".65" aria-label="Она чувствует себя хорошо. Tap to check.">
+      <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Она чувствует <b>себя</b> хорошо.</span><span class="n">4</span></span>
+      <span class="flip__face flip__back"><span class="en">She feels well.</span><span class="stamp">no -self</span></span>
+    </button>
+  </div>
+  <p class="abs bubble-sm traps-say" data-in="pop" data-d="1.2">Tap a card!</p>
+  <chubby-panda data-mascot class="abs" id="traps-panda" morph="teacher" mood="curious" track data-in="pop" data-d=".3"></chubby-panda>
+  <p class="abs traps-tip" data-in="up" data-d=".9">Even with <b>себя</b>! <i>feel well</i> · <i>meet</i> · <i>concentrate</i> · <i>wash</i> · <i>dress</i> — no -self.</p>
+</section>
+
+<!-- ═════════ 8 · QUIZ ═════════ -->
+<section class="slide" id="s-quiz" data-theme="fresh" data-transition="wave" data-title="Quick quiz" aria-label="Quiz">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px"></div>
+  <div class="blob" style="--c:var(--b2);left:1200px;top:-300px;--s:1100px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b3);left:1300px;top:600px;--s:900px;--o:.6"></div>
+  <div class="abs quiz-copy">
+    <p class="eyebrow" data-in="left"><b>07</b> Practice</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Quick <em>quiz</em></h2>
+  </div>
+  <chubby-cockatiel data-mascot class="abs" id="quiz-chris" mood="curious" track data-in="drop" data-d=".3"></chubby-cockatiel>
+  <div class="abs card quiz quiz-box" data-in="up" data-d=".35" data-cols="3"
+    data-quiz='[{"q":"Chris introduced ___.","opts":["himself","herself","itself"],"a":0,"why":"Chris = he → himself."},{"q":"Kiki looked at ___ in the mirror.","opts":["himself","herself","themselves"],"a":1,"why":"Kiki = she → herself."},{"q":"We enjoyed ___ at the party.","opts":["themselves","yourselves","ourselves"],"a":2,"why":"we → ourselves (many: -selves)."},{"q":"The cat is washing ___.","opts":["itself","himself","itselves"],"a":0,"why":"the cat = it → itself."},{"q":"I made this card ___!","opts":["me","myself","mine"],"a":1,"why":"I did it myself = I did it without help."},{"q":"He woke up, washed and ___.","opts":["dressed himself","dressed","dressed itself"],"a":1,"why":"Оделся = dressed. No -self with wash, dress, wake up."},{"q":"Help ___ to some cake, children!","opts":["yourself","themselves","yourselves"],"a":2,"why":"children = you (many) → yourselves."}]'></div>
+</section>
+
+<!-- ═════════ 9 · BUILD THE SENTENCE ═════════ -->
+<section class="slide" id="s-order" data-theme="sky" data-transition="shutter" data-title="Build the sentence" aria-label="Word order">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-400px;--s:1300px;--o:.7"></div>
+  <div class="blob" style="--c:var(--b2);left:1100px;top:-300px;--s:1200px;--o:.55"></div>
+  <div class="abs order-copy">
+    <p class="eyebrow" data-in="left"><b>08</b> Word order · tap the words</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Build the <em>sentence</em></h2>
+  </div>
+  <div class="abs card order-pic" data-in="tilt" data-d=".3"><span class="pic" id="order-art"></span></div>
+  <chubby-panda data-mascot class="abs" id="order-panda" perch="none" mirror mood="happy" track data-in="drop" data-d=".5"></chubby-panda>
+  <div class="abs card order-box" data-in="up" data-d=".4"><p class="order-k" id="order-k">Sentence 1 of 3</p><div id="order-host"></div></div>
+  <div class="abs order-steps" id="order-steps" data-in="up" data-d=".7"></div>
+</section>
+
+<!-- ═════════ 10 · USEFUL PHRASES ═════════ -->
+<section class="slide" id="s-phrases" data-theme="night" data-transition="feathers" data-title="Useful phrases" aria-label="Useful phrases">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:-300px;top:-300px;--s:1300px;--o:.8"></div>
+  <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.5"></div>
+  <div class="blob" style="--c:var(--b3);left:500px;top:-500px;--s:1000px;--o:.35"></div>
+  <svg class="abs night-stars" viewBox="0 0 1920 1080" aria-hidden="true" id="night-stars"></svg>
+  <div class="abs" id="night-twinkle" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none" aria-hidden="true"></div>
+  <div class="abs phr-copy">
+    <p class="eyebrow" data-in="left"><b>09</b> Say it every day · tap to hear</p>
+    <h2 class="title title--md" data-in="chars" data-d=".1">Useful <em>phrases</em></h2>
+  </div>
+  <div class="abs vocab-grid phr-grid" style="--cols:4">
+    <button class="vocab phr" data-say="Help yourself!" style="--tint:#FFD3E5" data-in="tilt" data-d=".3"><span class="pic" data-art="cake" data-label="A slice of cake"></span><span class="word">Help yourself!</span><span class="tr">Угощайся!</span></button>
+    <button class="vocab phr" data-say="Enjoy yourselves!" style="--tint:#CDEFFF" data-in="tilt" data-d=".4"><span class="pic" data-art="balloons" data-label="Party balloons"></span><span class="word">Enjoy yourselves!</span><span class="tr">Веселитесь!</span></button>
+    <button class="vocab phr" data-say="Take care of yourself!" style="--tint:#E6D8FF" data-in="tilt" data-d=".5"><span class="pic" data-art="tea" data-label="A cup of tea with a heart"></span><span class="word">Take care of yourself!</span><span class="tr">Береги себя!</span></button>
+    <button class="vocab phr" data-say="I did it by myself!" style="--tint:#FFE9A8" data-in="tilt" data-d=".6"><span class="pic" data-art="blocks" data-label="A tower of toy blocks"></span><span class="word">I did it by myself!</span><span class="tr">Я сделал это сам!</span></button>
+  </div>
+  <p class="abs say-frame phr-say" data-in="up" data-d="1"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>— Can I have some cake? — Of course! <b>Help yourself!</b></p>
+  <chubby-cockatiel data-mascot class="abs" id="phr-kiki" morph="lutino" bow mood="happy" idle="low" data-in="drop" data-d=".8"></chubby-cockatiel>
+</section>
+
+<!-- ═════════ 11 · FINALE ═════════ -->
+<section class="slide" id="s-finale" data-theme="finale" data-transition="zoom" data-title="Well done!" aria-label="Well done">
+  <div class="slide__bg"></div>
+  <div class="blob" style="--c:var(--b1);left:300px;top:200px;--s:1400px"></div>
+  <div class="blob" style="--c:var(--b2);left:-500px;top:-400px;--s:1200px;--o:.55"></div>
+  <div class="blob" style="--c:var(--b3);left:1300px;top:500px;--s:1100px;--o:.8"></div>
+  <canvas class="abs" id="confetti" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:5" aria-hidden="true"></canvas>
+  <div class="abs fin-copy">
+    <h2 class="display fin-title" data-in="chars" data-d=".15">Well <em>done!</em></h2>
+  </div>
+  <div class="abs card recap" data-in="left" data-d=".6">
+    <h3>Now I can…</h3>
+    <ul>
+      <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>use all 8 reflexive pronouns</span></li>
+      <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>say: <b>Chris introduced himself.</b></span></li>
+      <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>spot the <b>-ся</b> traps: <i>He washed and dressed.</i></span></li>
+    </ul>
+    <div class="chips" id="word-chips">
+      <button class="chip" data-say="myself">myself</button><button class="chip" data-say="yourself">yourself</button><button class="chip" data-say="himself">himself</button><button class="chip" data-say="herself">herself</button>
+      <button class="chip" data-say="itself">itself</button><button class="chip" data-say="ourselves">ourselves</button><button class="chip" data-say="yourselves">yourselves</button><button class="chip" data-say="themselves">themselves</button>
+    </div>
+  </div>
+  <div class="abs card talk" data-in="right" data-d=".7">
+    <h3>Talk to a partner</h3>
+    <p class="bubble">I can … by myself.</p>
+    <p class="small">For example: “I can make breakfast by myself!”</p>
+  </div>
+  <chubby-cockatiel data-mascot class="abs" id="fin-chris" perch="none" mood="happy" idle="low" data-in="drop" data-d=".9"></chubby-cockatiel>
+  <chubby-panda data-mascot class="abs" id="fin-panda" morph="party" mood="happy" track data-in="drop" data-d=".4"></chubby-panda>
+  <chubby-cockatiel data-mascot class="abs" id="fin-kiki" morph="lutino" bow perch="none" mood="happy" idle="low" data-in="drop" data-d="1.1"></chubby-cockatiel>
+  <div class="abs fin-actions" data-in="up" data-d="1"><button class="btn" id="party">Celebrate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l5-14 9 9z"/><path d="M14 4c1 1 1 3 0 4M19 9c1-1 3-1 4 0M17 3v.01M21 6v.01"/></svg></button><button class="btn btn--ghost" data-go="0">Back to start</button></div>
+</section>
+
+</div>
+</main>
+
+<div id="ambient" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="slats" id="slats" aria-hidden="true"></div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<header class="chrome topbar">
+  <div class="brand"><span class="brand__mark" id="brand-mark" aria-hidden="true"></span><span class="brand__word">Reflexive pronouns</span><span class="brand__sub">An English lesson</span></div>
+  <div class="tools">
+    <div class="counter" aria-live="polite"><span class="roll" id="roll-a"></span><span class="roll" id="roll-b"></span><span class="of"></span></div>
+    <button class="icon-btn" id="btn-full" aria-label="Toggle fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<nav class="chrome bottombar" aria-label="Slides">
+  <button class="icon-btn nav" id="btn-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <div class="progress" id="progress"></div>
+  <button class="icon-btn nav" id="btn-next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</nav>
+<button class="rotate" id="rotate" aria-label="Dismiss hint"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="14" height="28" rx="3"/><path d="M15 27h4"/></svg><span>Turn your phone sideways for the full-size show. Tap to dismiss.</span></button>
+
+<script src="js/characters/rig-core.js"></script>
+<script src="js/characters/panda.js"></script>
+<script src="js/characters/cockatiel.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine/motion.js"></script>
+<script src="js/engine/sfx.js"></script>
+<script src="js/engine/transitions.js"></script>
+<script src="js/engine/scene-kit.js"></script>
+<script src="js/engine/lesson-kit.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/engine/deck.js"></script>
+</body>
+</html>
