@@ -80,3 +80,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## At the Greengrocer's (Spotlight 4 workbook ex. 14)
 `grocer.html` + `grocer-app.js` + `grocer-scenes.js`: street stall under a striped awning, greengrocer in a flat cap, hanging dial scale, tiered crates of fruit & veg, cash tin, a cheeky pigeon. The whole dialogue stays on screen; gaps are filled one by one with options right under it. Offline: `Greengrocer_3D_offline.html`.
+
+## Reflexive Pronouns (grammar rule, 3D)
+`reflex.html` + `reflex-app.js` + `reflex-scenes.js`: a dance studio whose back wall is a real mirror (every kid has a z-flipped twin copying its bones) and a cut-away dollhouse (garden, bedroom, bathroom with its own mirror, kitchen, living room). Slides: what it is, build-the-word table (self / selves, shelf → shelves), case 1 «себя», him vs himself, case 2 «сам» (✂️ remove -self), sort «себя/сам», the «-ся ≠ -self» trap + verb sort, 7 practice gaps, cheat sheet. Offline: `Reflexive_Pronouns_3D_offline.html`.
