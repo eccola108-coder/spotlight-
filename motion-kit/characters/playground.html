@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Playground</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ink: #2B2140; --muted: #6A5C74; --accent: #6C4BD1; --bg: #FFF7EA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 30%, #fff, var(--bg) 60%, #F6E7CF); color: var(--ink); font-family: Manrope, system-ui, sans-serif; }
+  header { padding: 24px 28px 0; }
+  h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 40px; letter-spacing: -.02em; }
+  h1 em { color: var(--accent); font-weight: 400; }
+  p.sub { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; padding: 24px 28px 40px; }
+  section { background: rgba(255,255,255,.75); border-radius: 28px; padding: 20px; box-shadow: 0 30px 60px -40px rgba(43,33,64,.5); }
+  .stage { display: grid; place-items: center; height: 380px; }
+  .stage > * { width: 260px; }
+  h2 { margin: 0 0 8px; font-family: Fraunces, Georgia, serif; font-size: 26px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .row b { width: 64px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  button { font: inherit; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 0; background: rgba(43,33,64,.07); color: var(--ink); cursor: pointer; }
+  button:hover { background: var(--accent); color: #fff; }
+  @media (max-width: 400px) { header, main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header><h1>Character <em>playground</em></h1><p class="sub">Two rigged 2D SVG mascots. Tap a button to try a look, a mood or an action.</p></header>
+<main>
+  <section data-tag="chubby-panda">
+    <h2>chubby-panda</h2>
+    <div class="stage"><chubby-panda mood="happy" track mirror></chubby-panda></div>
+    <div class="row" data-kind="morph"><b>look</b></div>
+    <div class="row" data-kind="prop"><b>prop</b><button data-prop="">none</button><button data-prop="bamboo">bamboo</button><button data-prop="mirror">mirror</button></div>
+    <div class="row" data-kind="mood"><b>mood</b></div>
+    <div class="row" data-kind="act"><b>act</b></div>
+  </section>
+  <section data-tag="chubby-cockatiel">
+    <h2>chubby-cockatiel</h2>
+    <div class="stage"><chubby-cockatiel mood="happy" track bow></chubby-cockatiel></div>
+    <div class="row" data-kind="morph"><b>look</b></div>
+    <div class="row" data-kind="prop"><b>extra</b><button data-toggle="bow">bow on/off</button><button data-toggle="perch">branch on/off</button></div>
+    <div class="row" data-kind="mood"><b>mood</b></div>
+    <div class="row" data-kind="act"><b>act</b></div>
+  </section>
+</main>
+<script src="panda/panda-rig.js"></script>
+<script src="cockatiel/cockatiel-rig.js"></script>
+<script>
+  const MOODS = ['calm', 'happy', 'alert', 'curious', 'angry', 'sleepy', 'love', 'singing'];
+  const ACTS = { 'chubby-panda': ['chirp', 'bob', 'dance', 'wave', 'hop', 'shake', 'heartWings', 'roll', 'munch', 'admire'], 'chubby-cockatiel': ['chirp', 'bob', 'dance', 'wave', 'hop', 'shake', 'heartWings', 'flap', 'grind', 'hiss'] };
+  document.querySelectorAll('section').forEach(sec => {
+    const tag = sec.dataset.tag, el = sec.querySelector(tag), art = tag === 'chubby-panda' ? PandaArt : CockatielArt;
+    const add = (kind, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; sec.querySelector(`[data-kind=${kind}]`).appendChild(b); };
+    Object.keys(art.PALETTES).forEach(m => add('morph', m, () => el.setMorph(m, 700)));
+    MOODS.forEach(m => add('mood', m, () => el.setMood(m)));
+    ACTS[tag].forEach(a => add('act', a, () => el[a] && el[a]()));
+    sec.querySelectorAll('[data-prop]').forEach(b => b.onclick = () => { el.removeAttribute('bamboo'); el.removeAttribute('mirror'); if (b.dataset.prop) el.setAttribute(b.dataset.prop, ''); });
+    sec.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+      if (b.dataset.toggle === 'bow') el.toggleAttribute('bow');
+      else el.setAttribute('perch', el.getAttribute('perch') === 'none' ? 'branch' : 'none');
+    });
+  });
+</script>
+</body>
+</html>
