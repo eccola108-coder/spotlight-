@@ -1,8 +1,6 @@
-/* ../motion-kit/engine/sfx.js */
-/* Sfx — tiny synthesised UI sounds + English pronunciation (no audio files, works offline).
+/* Sfx — tiny synthesised UI sounds (no audio files, works offline). There is no voice-over: the deck never talks.
    Sfx.pop() · Sfx.correct() · Sfx.wrong() · Sfx.whoosh() · Sfx.tone(path, opts)
-   Sfx.speak(text, { rate, lang })  → Promise; prefers a British voice (en-GB), falls back to any English voice.
-   Sfx.level() → current output loudness 0..1 (drive a mascot's mouth with mascot.setAudioLevel(level * k)).
+   Sfx.level() → current output loudness 0..1.
    Sounds only start after a user gesture (browser autoplay rules), which is fine: they are all click feedback. */
 (function () {
   'use strict';
@@ -37,29 +35,11 @@
   const wrong = () => tone([[0, 220], [0.28, 150]], { type: 'sawtooth', gain: 0.12 });
   const whoosh = () => tone([[0, 300], [0.25, 1200]], { type: 'sine', gain: 0.12 });
 
-  let voice = null;
-  function pickVoice() {
-    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    voice = vs.find(v => /en-GB/i.test(v.lang) && /female|Serena|Kate|Martha|Google UK English Female/i.test(v.name))
-      || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-  }
-  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function speak(text, { rate = 0.85, lang } = {}) {
-    return new Promise(res => {
-      if (!window.speechSynthesis) return res(false);
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.lang = lang || (voice ? voice.lang : 'en-GB'); u.rate = rate; u.pitch = 1.05;
-      u.onend = () => res(true); u.onerror = () => res(false);
-      speechSynthesis.speak(u);
-    });
-  }
   function level() {
     if (!analyser) return 0;
     analyser.getByteTimeDomainData(buf);
     let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
     return Math.sqrt(s / buf.length);
   }
-  window.Sfx = { tone, pop, correct, wrong, whoosh, speak, level, get ready() { return !!ctx; } };
+  window.Sfx = { tone, pop, correct, wrong, whoosh, level, get ready() { return !!ctx; } };
 })();

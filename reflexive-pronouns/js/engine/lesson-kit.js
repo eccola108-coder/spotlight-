@@ -1,13 +1,13 @@
 /* ../motion-kit/engine/lesson-kit.js */
 /* Lesson kit — declarative English-lesson components. Write the HTML, the kit wires it up.
-   1) Vocabulary cards (tap = hear the word, the mascot reacts)
-        <button class="vocab" data-say="bamboo"><span class="pic">…svg…</span><span class="word">bamboo</span><span class="ipa">/bæmˈbuː/</span></button>
+   1) Vocabulary cards (tap = the card lights up and the mascot reacts)
+        <button class="vocab" data-text="bamboo"><span class="pic">…svg…</span><span class="word">bamboo</span><span class="ipa">/bæmˈbuː/</span></button>
    2) Multiple-choice quiz (questions as JSON; "___" renders as a gap)
         <div class="quiz" data-cols="3" data-quiz='[{"q":"Pandas eat ___.","opts":["bamboo","fish","rice"],"a":0,"why":"They eat bamboo all day!"}]'></div>
    3) Word-order builder (tap the words into the right order)
         <div class="builder" data-answer="Pandas live in China."></div>
    Mascot reactions: the first [data-mascot] on the same slide is called if it has chirp/emit/bob/shake/setMood.
-   Events (bubble from the component): lesson:speak {word}, lesson:answer {correct, score, total}, lesson:done {score, total}. */
+   Events (bubble from the component): lesson:tap {word}, lesson:answer {correct, score, total}, lesson:done {score, total}. */
 (function () {
   'use strict';
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,19 +19,15 @@
   const sfx = name => { try { if (window.Sfx) Sfx[name](); } catch (e) { /* audio blocked */ } };
   const cheer = el => { const m = mascotOf(el); call(m, 'chirp'); call(m, 'emit', 'heart', 3); call(m, 'bob', 1.4); };
   const oops = el => { const m = mascotOf(el); call(m, 'shake'); };
-  const SPEAKER = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ── 1 · vocabulary ── */
   function initVocab(card) {
     if (card.dataset.ready) return; card.dataset.ready = '1';
-    if (!card.querySelector('.say')) card.insertAdjacentHTML('beforeend', `<span class="say" aria-hidden="true">${SPEAKER}</span>`);
-    card.setAttribute('aria-label', 'Hear: ' + card.dataset.say);
-    card.addEventListener('click', async () => {
-      card.classList.add('speaking');
+    card.addEventListener('click', () => {
+      card.classList.add('tapped');
       const m = mascotOf(card); call(m, 'chirp');
-      fire(card, 'lesson:speak', { word: card.dataset.say });
-      await (window.Sfx ? Sfx.speak(card.dataset.say) : Promise.resolve());
-      card.classList.remove('speaking');
+      fire(card, 'lesson:tap', { word: card.dataset.text });
+      clearTimeout(card._tapT); card._tapT = setTimeout(() => card.classList.remove('tapped'), 1600);
     });
   }
 
@@ -92,7 +88,7 @@
       const said = $$('.tile', line).map(t => t.textContent).join(' ');
       const ok = said === answer;
       line.classList.remove('right', 'wrong'); void line.offsetWidth; line.classList.add(ok ? 'right' : 'wrong');
-      ok ? (sfx('correct'), cheer(box), window.Sfx && Sfx.speak(answer)) : (sfx('wrong'), oops(box));
+      ok ? (sfx('correct'), cheer(box)) : (sfx('wrong'), oops(box));
       fire(box, 'lesson:answer', { correct: ok, score: ok ? 1 : 0, total: 1 });
     };
     box._reset = reset;
@@ -100,7 +96,7 @@
   }
 
   function init(root = document) {
-    $$('.vocab[data-say]', root).forEach(initVocab);
+    $$('.vocab[data-text]', root).forEach(initVocab);
     $$('.quiz[data-quiz]', root).forEach(initQuiz);
     $$('.builder[data-answer]', root).forEach(initBuilder);
   }

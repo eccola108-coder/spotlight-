@@ -84,8 +84,8 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
 .prow { position: relative; display: grid; grid-template-columns: 84px 1fr 70px 1.35fr; align-items: center; gap: 18px; height: 100px; padding: 0 14px; border: 0; border-radius: 24px; background: transparent; color: var(--ink); text-align: left;
   transition: background .35s, transform .45s var(--e-back); }
 .prow:hover, .prow.on { background: color-mix(in srgb, var(--accent) 10%, #fff); transform: translateX(6px); }
-.prow.speaking { background: var(--accent); color: #fff; }
-.prow.speaking .refl b, .prow.speaking .subj small { color: #fff; }
+.prow.tapped { background: var(--accent); color: #fff; }
+.prow.tapped .refl b, .prow.tapped .subj small { color: #fff; }
 .av { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; overflow: visible;
   background: radial-gradient(circle at 50% 38%, #fff, color-mix(in srgb, var(--accent) 16%, #fff)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 12px 22px -14px rgba(var(--shadow), .6); }
 .av > svg { width: 96%; height: 96%; }

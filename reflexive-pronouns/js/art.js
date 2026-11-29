@@ -186,15 +186,15 @@
       ${star(100, 26, 16, '#FFC93C', 'tw')}${star(150, 60, 7, '#FF8FB1')}${star(48, 80, 6, '#4CC3A5')}`;
   const pandaMirror = () => `${cub('pm', 92, 78, 0.92, { mirror: true })}${star(176, 30, 7)}`;
 
-  /* small loops inside the pictures run only while a card is being spoken (.speaking) or is marked .live:
+  /* small loops inside the pictures run only for a moment after a card is tapped (.tapped) or is marked .live:
      each one repaints its SVG, which is cheap for one picture but adds up on an iPad if every card does it */
-  const css = `:is(.speaking,.live) .art .wob{animation:a-wob 2.6s ease-in-out infinite}:is(.speaking,.live) .art .sway{animation:a-sway 3.4s ease-in-out infinite}:is(.speaking,.live) .art .sway2{animation:a-sway 3s -1s ease-in-out infinite}:is(.speaking,.live) .art .sway3{animation:a-sway 3.8s -2s ease-in-out infinite}
-    :is(.speaking,.live) .art .tw{animation:a-tw 1.8s ease-in-out infinite alternate}:is(.speaking,.live) .art .drift{animation:a-drift 5s ease-in-out infinite alternate}:is(.speaking,.live) .art .peek{animation:a-peek 3.2s ease-in-out infinite}
-    :is(.speaking,.live) .art .wave{animation:a-wave 2.4s ease-in-out infinite}:is(.speaking,.live) .art .breathe{animation:a-breathe 2.8s ease-in-out infinite}:is(.speaking,.live) .art .climb{animation:a-climb 2.4s ease-in-out infinite}
-    :is(.speaking,.live) .art .snow1{animation:a-snow 3.2s linear infinite}:is(.speaking,.live) .art .snow2{animation:a-snow 3.8s -1.4s linear infinite}:is(.speaking,.live) .art .snow3{animation:a-snow 3.5s -2.3s linear infinite}
-    :is(.speaking,.live) .art .tilt{animation:a-tilt 3s ease-in-out infinite}:is(.speaking,.live) .art .hang{animation:a-hang 3s ease-in-out infinite}:is(.speaking,.live) .art .wavearm{animation:a-arm .9s ease-in-out infinite alternate}:is(.speaking,.live) .art .zz{animation:a-zz 2.6s ease-in-out infinite}:is(.speaking,.live) .art .zz2{animation-delay:-1.3s}
-    :is(.speaking,.live) .art .bob{animation:a-bob 2.2s ease-in-out infinite}:is(.speaking,.live) .art .paddle{animation:a-pad .7s ease-in-out infinite alternate}:is(.speaking,.live) .art .paddle2{animation:a-pad2 .7s ease-in-out infinite alternate}
-    :is(.speaking,.live) .art .ripple{animation:a-ripple 2.2s ease-out infinite}:is(.speaking,.live) .art .drop{animation:a-drop 1.6s ease-in infinite}:is(.speaking,.live) .art .drop2{animation-delay:-.8s}
+  const css = `:is(.tapped,.live) .art .wob{animation:a-wob 2.6s ease-in-out infinite}:is(.tapped,.live) .art .sway{animation:a-sway 3.4s ease-in-out infinite}:is(.tapped,.live) .art .sway2{animation:a-sway 3s -1s ease-in-out infinite}:is(.tapped,.live) .art .sway3{animation:a-sway 3.8s -2s ease-in-out infinite}
+    :is(.tapped,.live) .art .tw{animation:a-tw 1.8s ease-in-out infinite alternate}:is(.tapped,.live) .art .drift{animation:a-drift 5s ease-in-out infinite alternate}:is(.tapped,.live) .art .peek{animation:a-peek 3.2s ease-in-out infinite}
+    :is(.tapped,.live) .art .wave{animation:a-wave 2.4s ease-in-out infinite}:is(.tapped,.live) .art .breathe{animation:a-breathe 2.8s ease-in-out infinite}:is(.tapped,.live) .art .climb{animation:a-climb 2.4s ease-in-out infinite}
+    :is(.tapped,.live) .art .snow1{animation:a-snow 3.2s linear infinite}:is(.tapped,.live) .art .snow2{animation:a-snow 3.8s -1.4s linear infinite}:is(.tapped,.live) .art .snow3{animation:a-snow 3.5s -2.3s linear infinite}
+    :is(.tapped,.live) .art .tilt{animation:a-tilt 3s ease-in-out infinite}:is(.tapped,.live) .art .hang{animation:a-hang 3s ease-in-out infinite}:is(.tapped,.live) .art .wavearm{animation:a-arm .9s ease-in-out infinite alternate}:is(.tapped,.live) .art .zz{animation:a-zz 2.6s ease-in-out infinite}:is(.tapped,.live) .art .zz2{animation-delay:-1.3s}
+    :is(.tapped,.live) .art .bob{animation:a-bob 2.2s ease-in-out infinite}:is(.tapped,.live) .art .paddle{animation:a-pad .7s ease-in-out infinite alternate}:is(.tapped,.live) .art .paddle2{animation:a-pad2 .7s ease-in-out infinite alternate}
+    :is(.tapped,.live) .art .ripple{animation:a-ripple 2.2s ease-out infinite}:is(.tapped,.live) .art .drop{animation:a-drop 1.6s ease-in infinite}:is(.tapped,.live) .art .drop2{animation-delay:-.8s}
     @keyframes a-wob{0%,100%{rotate:-4deg}50%{rotate:4deg}}@keyframes a-sway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
     @keyframes a-tw{from{scale:.6;opacity:.5}to{scale:1.1;opacity:1}}@keyframes a-drift{from{translate:-10px 0}to{translate:12px 0}}
     @keyframes a-peek{0%,100%{translate:0 4px}40%,70%{translate:0 -3px}}@keyframes a-wave{0%,100%{rotate:-6deg}50%{rotate:6deg}}
@@ -205,11 +205,11 @@
     @keyframes a-ripple{from{scale:.7;opacity:1}to{scale:1.25;opacity:0}}@keyframes a-drop{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:0 26px;opacity:0}}
     
 
-    :is(.speaking,.live) .art .tailw{animation:a-wob 2.2s ease-in-out infinite}:is(.speaking,.live) .art .lick{animation:a-lick .8s ease-in-out infinite alternate}:is(.speaking,.live) .art .tongue{animation:a-tongue .8s ease-in-out infinite alternate}
-    :is(.speaking,.live) .art .bub{animation:a-bub 2.6s ease-in-out infinite}:is(.speaking,.live) .art .bub2{animation-delay:-.9s}:is(.speaking,.live) .art .bub3{animation-delay:-1.7s}
-    :is(.speaking,.live) .art .glint{animation:a-glint 3.2s ease-in-out infinite}:is(.speaking,.live) .art .hop{animation:a-hop .9s ease-in-out infinite}:is(.speaking,.live) .art .hop2{animation-delay:-.45s}
-    :is(.speaking,.live) .art .conf{animation:a-conf 2.4s linear infinite}:is(.speaking,.live) .art .conf2{animation-delay:-.8s}:is(.speaking,.live) .art .conf3{animation-delay:-1.6s}
-    :is(.speaking,.live) .art .ring{animation:a-ring .5s ease-in-out infinite}:is(.speaking,.live) .art .steam{animation:a-steam 2.4s ease-in-out infinite}:is(.speaking,.live) .art .steam2{animation-delay:-1.2s}
+    :is(.tapped,.live) .art .tailw{animation:a-wob 2.2s ease-in-out infinite}:is(.tapped,.live) .art .lick{animation:a-lick .8s ease-in-out infinite alternate}:is(.tapped,.live) .art .tongue{animation:a-tongue .8s ease-in-out infinite alternate}
+    :is(.tapped,.live) .art .bub{animation:a-bub 2.6s ease-in-out infinite}:is(.tapped,.live) .art .bub2{animation-delay:-.9s}:is(.tapped,.live) .art .bub3{animation-delay:-1.7s}
+    :is(.tapped,.live) .art .glint{animation:a-glint 3.2s ease-in-out infinite}:is(.tapped,.live) .art .hop{animation:a-hop .9s ease-in-out infinite}:is(.tapped,.live) .art .hop2{animation-delay:-.45s}
+    :is(.tapped,.live) .art .conf{animation:a-conf 2.4s linear infinite}:is(.tapped,.live) .art .conf2{animation-delay:-.8s}:is(.tapped,.live) .art .conf3{animation-delay:-1.6s}
+    :is(.tapped,.live) .art .ring{animation:a-ring .5s ease-in-out infinite}:is(.tapped,.live) .art .steam{animation:a-steam 2.4s ease-in-out infinite}:is(.tapped,.live) .art .steam2{animation-delay:-1.2s}
     @keyframes a-lick{from{rotate:-6deg}to{rotate:8deg}}@keyframes a-tongue{from{opacity:.4}to{opacity:1}}
     @keyframes a-bub{0%,100%{translate:0 0;scale:1}50%{translate:0 -8px;scale:1.08}}@keyframes a-glint{0%,60%,100%{opacity:.25}75%{opacity:.85}}
     @keyframes a-hop{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes a-conf{0%{translate:0 -20px;rotate:0deg;opacity:0}15%{opacity:1}100%{translate:8px 60px;rotate:280deg;opacity:0}}

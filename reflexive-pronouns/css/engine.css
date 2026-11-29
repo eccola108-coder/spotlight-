@@ -186,13 +186,13 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .path-svg .draw { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
 
 /* ══════════════════════ LESSON KIT (lesson-kit.js) ══════════════════════ */
-/* vocabulary cards: picture + word + tap to hear it */
+/* vocabulary cards: picture + word; a tap lights the card up */
 .vocab-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 26px; }
 .vocab { position: relative; display: grid; justify-items: center; gap: 6px; padding: 22px 18px 26px; border: 0; border-radius: 34px; text-align: center; color: var(--ink);
   background: var(--card-bg); box-shadow: 0 1px 0 rgba(255,255,255,.55) inset, 0 40px 70px -44px rgba(var(--shadow), .5), 0 12px 24px -16px rgba(var(--shadow), .16);
   transition: transform .5s var(--e-back); will-change: transform; }
 .vocab::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 5px var(--accent); opacity: 0; transition: opacity .35s; pointer-events: none; }
-.vocab.speaking::before { opacity: 1; }
+.vocab.tapped::before { opacity: 1; }
 .vocab:hover { transform: translateY(-8px) rotate(-.8deg); }
 .vocab .pic { width: 100%; aspect-ratio: 1 / .82; display: grid; place-items: center; border-radius: 26px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint, var(--b1)) 55%, #fff), color-mix(in srgb, var(--tint, var(--b1)) 25%, transparent)); }
 .vocab .pic > svg, .vocab .pic > [data-mascot] { width: 78%; height: auto; overflow: visible; }
@@ -201,7 +201,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .vocab .tr { font-size: 20px; font-weight: 700; color: var(--accent); }
 .vocab .say { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); }
 .vocab .say svg { width: 22px; height: 22px; }
-.vocab.speaking .say { background: var(--accent); }
 
 /* grammar pattern: colour-coded sentence parts */
 .pattern { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-family: var(--font-display); font-size: 64px; font-weight: 600; letter-spacing: -.02em; font-variation-settings: 'SOFT' 100, 'opsz' 144; }

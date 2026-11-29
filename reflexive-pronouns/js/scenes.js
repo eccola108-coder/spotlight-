@@ -4,7 +4,6 @@
 (function () {
   'use strict';
   const { $, $$, later, every, confetti, smoothPath, svgEl, clamp, rnd } = Kit;
-  const say = t => { try { if (window.Sfx) return Sfx.speak(t); } catch (e) { /* no speech */ } return Promise.resolve(); };
   const sfx = n => { try { if (window.Sfx) Sfx[n](); } catch (e) { /* audio blocked */ } };
   const call = (m, fn, ...a) => { if (m && typeof m[fn] === 'function') return m[fn](...a); };
 
@@ -22,15 +21,15 @@
     $$('#ambient .plume').forEach((p, i) => { p.innerHTML = f(i % 2 ? '#FFE27A' : '#C4C6CF'); });
   });
 
-  /* tap-to-hear for anything with data-say that the lesson kit does not own (table rows, chips, nodes) */
-  document.addEventListener('click', async e => {
-    const el = e.target.closest('[data-say]');
+  /* tap feedback for anything with data-text that the lesson kit does not own (table rows, chips, nodes):
+     it lights up for a moment and the slide's mascot chirps (no voice-over) */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-text]');
     if (!el || el.classList.contains('vocab') || el.classList.contains('tcard')) return;
-    el.classList.add('speaking', 'on');
+    el.classList.add('tapped', 'on');
     const m = el.closest('.slide') && el.closest('.slide').querySelector('[data-mascot]');
     call(m, 'chirp');
-    await say(el.dataset.say);
-    el.classList.remove('speaking', 'on');
+    clearTimeout(el._tapT); el._tapT = setTimeout(() => { el.classList.remove('tapped'); el.classList.remove('on'); }, 1400);
   });
 
   /* a mascot that keeps doing small things while its slide is up */
@@ -199,7 +198,7 @@
       svgEl('path', { d: 'M150 934C600 926 1200 926 1770 934', class: 'track', style: 'stroke-dasharray:1 18;stroke-width:8' }, svg);
       this.nodes = STEPS.map((s, i) => {
         const n = document.createElement('button');
-        n.className = 'mnode'; n.style.left = s.x + 'px'; n.style.top = '300px'; n.dataset.say = s.say;
+        n.className = 'mnode'; n.style.left = s.x + 'px'; n.style.top = '300px'; n.dataset.text = s.say;
         n.style.border = '0'; n.style.background = 'transparent'; n.style.color = 'inherit'; n.style.padding = '0';
         n.innerHTML = `<div class="badge">${ReflexArt.svg(ReflexArt.all[s.art], s.say)}</div><span class="ru-v">${s.ru}</span><h4>${s.en}</h4><span class="verdict-chip${s.yes ? ' yes' : ''}">${s.v}</span>`;
         host.appendChild(n);
@@ -254,7 +253,6 @@
         const opening = !card.classList.contains('open');
         Kit.flip(card);
         if (!opening) return;
-        say(card.dataset.say);
         if (card.dataset.self === 'yes') { sfx('correct'); call(this.m, 'setMood', 'happy'); call(this.m, 'bob', 1.6); call(this.m, 'emit', 'heart', 3); }
         else { sfx('pop'); call(this.m, 'shake'); call(this.m, 'setMood', 'alert'); }
         clearTimeout(this.tid); this.tid = setTimeout(() => call(this.m, 'setMood', 'curious'), 2200);

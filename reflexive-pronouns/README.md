@@ -5,6 +5,7 @@ An 11-slide motion-graphics lesson with **Bao the panda** and the cockatiels **C
 
 **To present:** open `Reflexive_Pronouns_offline.html` (one file, works offline: iPad Files app, USB stick, e-mail).
 ←/→, swipe or the round buttons to move; `F` full screen; 1–9 jump to a slide; tap a character and it reacts.
+No voice-over: the deck never talks (only short click sounds for taps and right/wrong answers).
 
 | # | slide | what moves |
 |---|-------|-----------|
@@ -12,12 +13,12 @@ An 11-slide motion-graphics lesson with **Bao the panda** and the cockatiels **C
 | 2 | Same person? Use -self! | an arrow goes to *someone else* vs. comes back to *the same bird* |
 | 3 | The -self family | rows slide in, *self* drops onto each word, self → selves morphs |
 | 4 | How is it built? | my + self glue together; *hisself / theirselves / ourselfs* get crossed out |
-| 5 | Look in the mirror | four example pictures, tap to hear |
+| 5 | Look in the mirror | four example pictures |
 | 6 | Bao's morning | Bao walks the timeline: woke up / washed / dressed — but *dried himself* |
 | 7 | -ся traps | flip cards: does English need -self? |
 | 8 | Quick quiz | 7 questions with feedback |
 | 9 | Build the sentence | 3 word-order sentences |
-| 10 | Useful phrases | Help yourself! Enjoy yourselves! … tap to hear |
+| 10 | Useful phrases | Help yourself! Enjoy yourselves! Take care of yourself! I did it by myself! |
 | 11 | Well done! | recap, word chips, confetti |
 
 ## What changed in v2 (quality + speed)
@@ -31,7 +32,7 @@ An 11-slide motion-graphics lesson with **Bao the panda** and the cockatiels **C
   30–200 ms/s to ~20 ms/s.
 * Transitions no longer animate `filter: blur/brightness` or giant per-frame polygons (the *wave* is now a
   transform-only liquid curtain); slide backgrounds are 13× smaller layers; fewer ambient particles; twinkling
-  stars and moving arrow dots are compositor-only; picture micro-animations run only while a card is spoken.
+  stars and moving arrow dots are compositor-only; picture micro-animations run only for a moment after a card is tapped.
 * Layout fixes: arrows no longer cross the birds, the start-up hint no longer covers the hero, bigger avatars,
   the hero floor reaches the screen edge on 4:3 iPads, Cyrillic Manrope embedded for the Russian hints.
 

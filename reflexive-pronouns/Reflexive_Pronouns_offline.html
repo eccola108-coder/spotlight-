@@ -207,13 +207,13 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .path-svg .draw { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
 
 /* ══════════════════════ LESSON KIT (lesson-kit.js) ══════════════════════ */
-/* vocabulary cards: picture + word + tap to hear it */
+/* vocabulary cards: picture + word; a tap lights the card up */
 .vocab-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 26px; }
 .vocab { position: relative; display: grid; justify-items: center; gap: 6px; padding: 22px 18px 26px; border: 0; border-radius: 34px; text-align: center; color: var(--ink);
   background: var(--card-bg); box-shadow: 0 1px 0 rgba(255,255,255,.55) inset, 0 40px 70px -44px rgba(var(--shadow), .5), 0 12px 24px -16px rgba(var(--shadow), .16);
   transition: transform .5s var(--e-back); will-change: transform; }
 .vocab::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 5px var(--accent); opacity: 0; transition: opacity .35s; pointer-events: none; }
-.vocab.speaking::before { opacity: 1; }
+.vocab.tapped::before { opacity: 1; }
 .vocab:hover { transform: translateY(-8px) rotate(-.8deg); }
 .vocab .pic { width: 100%; aspect-ratio: 1 / .82; display: grid; place-items: center; border-radius: 26px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint, var(--b1)) 55%, #fff), color-mix(in srgb, var(--tint, var(--b1)) 25%, transparent)); }
 .vocab .pic > svg, .vocab .pic > [data-mascot] { width: 78%; height: auto; overflow: visible; }
@@ -222,7 +222,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .vocab .tr { font-size: 20px; font-weight: 700; color: var(--accent); }
 .vocab .say { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); }
 .vocab .say svg { width: 22px; height: 22px; }
-.vocab.speaking .say { background: var(--accent); }
 
 /* grammar pattern: colour-coded sentence parts */
 .pattern { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-family: var(--font-display); font-size: 64px; font-weight: 600; letter-spacing: -.02em; font-variation-settings: 'SOFT' 100, 'opsz' 144; }
@@ -445,8 +444,8 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
 .prow { position: relative; display: grid; grid-template-columns: 84px 1fr 70px 1.35fr; align-items: center; gap: 18px; height: 100px; padding: 0 14px; border: 0; border-radius: 24px; background: transparent; color: var(--ink); text-align: left;
   transition: background .35s, transform .45s var(--e-back); }
 .prow:hover, .prow.on { background: color-mix(in srgb, var(--accent) 10%, #fff); transform: translateX(6px); }
-.prow.speaking { background: var(--accent); color: #fff; }
-.prow.speaking .refl b, .prow.speaking .subj small { color: #fff; }
+.prow.tapped { background: var(--accent); color: #fff; }
+.prow.tapped .refl b, .prow.tapped .subj small { color: #fff; }
 .av { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; overflow: visible;
   background: radial-gradient(circle at 50% 38%, #fff, color-mix(in srgb, var(--accent) 16%, #fff)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 12px 22px -14px rgba(var(--shadow), .6); }
 .av > svg { width: 96%; height: 96%; }
@@ -748,22 +747,22 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   <div class="blob" style="--c:var(--b2);left:1300px;top:500px;--s:1100px;--o:.7"></div>
   <div class="blob" style="--c:var(--b3);left:400px;top:-400px;--s:1000px;--o:.6"></div>
   <div class="abs table-copy">
-    <p class="eyebrow" data-in="left"><b>02</b> Grammar table · tap a row to hear it</p>
+    <p class="eyebrow" data-in="left"><b>02</b> Grammar table</p>
     <h2 class="title title--md" data-in="chars" data-d=".1">The <em>-self</em> family</h2>
   </div>
   <div class="abs card ptable ptable--one" data-in="up" data-d=".3">
     <div class="ptable__head"><span>one</span><b>-self</b></div>
-    <button class="prow" data-say="I. Myself." style="--i:0"><span class="av" data-art="avI" data-label="Bao the panda"></span><span class="subj">I</span><i class="pto"></i><span class="refl">my<b>self</b></span></button>
-    <button class="prow" data-say="You. Yourself." style="--i:1"><span class="av" data-art="avYou" data-label="A mirror: you"></span><span class="subj">you <small>ты, Вы</small></span><i class="pto"></i><span class="refl">your<b>self</b></span></button>
-    <button class="prow" data-say="He. Himself." style="--i:2"><span class="av" data-art="avHe" data-label="Chris the cockatiel"></span><span class="subj">he</span><i class="pto"></i><span class="refl">him<b>self</b></span></button>
-    <button class="prow" data-say="She. Herself." style="--i:3"><span class="av" data-art="avShe" data-label="Kiki the cockatiel"></span><span class="subj">she</span><i class="pto"></i><span class="refl">her<b>self</b></span></button>
-    <button class="prow" data-say="It. Itself." style="--i:4"><span class="av" data-art="avIt" data-label="A kitten"></span><span class="subj">it</span><i class="pto"></i><span class="refl">it<b>self</b></span></button>
+    <button class="prow" data-text="I. Myself." style="--i:0"><span class="av" data-art="avI" data-label="Bao the panda"></span><span class="subj">I</span><i class="pto"></i><span class="refl">my<b>self</b></span></button>
+    <button class="prow" data-text="You. Yourself." style="--i:1"><span class="av" data-art="avYou" data-label="A mirror: you"></span><span class="subj">you <small>ты, Вы</small></span><i class="pto"></i><span class="refl">your<b>self</b></span></button>
+    <button class="prow" data-text="He. Himself." style="--i:2"><span class="av" data-art="avHe" data-label="Chris the cockatiel"></span><span class="subj">he</span><i class="pto"></i><span class="refl">him<b>self</b></span></button>
+    <button class="prow" data-text="She. Herself." style="--i:3"><span class="av" data-art="avShe" data-label="Kiki the cockatiel"></span><span class="subj">she</span><i class="pto"></i><span class="refl">her<b>self</b></span></button>
+    <button class="prow" data-text="It. Itself." style="--i:4"><span class="av" data-art="avIt" data-label="A kitten"></span><span class="subj">it</span><i class="pto"></i><span class="refl">it<b>self</b></span></button>
   </div>
   <div class="abs card ptable ptable--many" data-in="up" data-d=".45">
     <div class="ptable__head"><span>many</span><b>-selves</b></div>
-    <button class="prow" data-say="We. Ourselves." style="--i:5"><span class="av" data-art="avWe" data-label="Bao and Kiki"></span><span class="subj">we</span><i class="pto"></i><span class="refl">our<b>selves</b></span></button>
-    <button class="prow" data-say="You. Yourselves." style="--i:6"><span class="av" data-art="avYous" data-label="Two mirrors: you all"></span><span class="subj">you <small>вы</small></span><i class="pto"></i><span class="refl">your<b>selves</b></span></button>
-    <button class="prow" data-say="They. Themselves." style="--i:7"><span class="av" data-art="avThey" data-label="The kitten and Chris"></span><span class="subj">they</span><i class="pto"></i><span class="refl">them<b>selves</b></span></button>
+    <button class="prow" data-text="We. Ourselves." style="--i:5"><span class="av" data-art="avWe" data-label="Bao and Kiki"></span><span class="subj">we</span><i class="pto"></i><span class="refl">our<b>selves</b></span></button>
+    <button class="prow" data-text="You. Yourselves." style="--i:6"><span class="av" data-art="avYous" data-label="Two mirrors: you all"></span><span class="subj">you <small>вы</small></span><i class="pto"></i><span class="refl">your<b>selves</b></span></button>
+    <button class="prow" data-text="They. Themselves." style="--i:7"><span class="av" data-art="avThey" data-label="The kitten and Chris"></span><span class="subj">they</span><i class="pto"></i><span class="refl">them<b>selves</b></span></button>
   </div>
   <div class="abs card morph-box" data-in="up" data-d=".7" aria-label="self becomes selves">
     <p class="morph-k">one → many</p>
@@ -815,14 +814,14 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   <div class="blob" style="--c:var(--b2);left:1300px;top:-200px;--s:1100px;--o:.7"></div>
   <div class="blob" style="--c:var(--b3);left:600px;top:700px;--s:1000px;--o:.7"></div>
   <div class="abs gal-copy">
-    <p class="eyebrow" data-in="left"><b>04</b> Examples · tap a picture to hear it</p>
+    <p class="eyebrow" data-in="left"><b>04</b> Examples</p>
     <h2 class="title title--md" data-in="chars" data-d=".1">Look in the <em>mirror</em></h2>
   </div>
   <div class="abs vocab-grid gal-grid" style="--cols:4">
-    <button class="vocab ex" data-say="I can see myself." style="--tint:#E6D8FF" data-in="tilt" data-d=".3"><span class="pic"><chubby-panda data-mascot perch="none" mirror mood="happy" idle="low"></chubby-panda></span><span class="ex-who">I</span><span class="ex-s">I can see <mark>myself</mark>.</span></button>
-    <button class="vocab ex" data-say="She is looking at herself." style="--tint:#FFE9A8" data-in="tilt" data-d=".4"><span class="pic" data-art="kikiMirror" data-label="Kiki looks in a mirror"></span><span class="ex-who">she</span><span class="ex-s">She is looking at <mark>herself</mark>.</span></button>
-    <button class="vocab ex" data-say="The cat is washing itself." style="--tint:#FFD8B8" data-in="tilt" data-d=".5"><span class="pic" data-art="catWash" data-label="A kitten washing its paw"></span><span class="ex-who">it</span><span class="ex-s">The cat is washing <mark>itself</mark>.</span></button>
-    <button class="vocab ex" data-say="They are enjoying themselves." style="--tint:#C9F0DE" data-in="tilt" data-d=".6"><span class="pic" data-art="theyParty" data-label="Two panda cubs at a party"></span><span class="ex-who">they</span><span class="ex-s">They are enjoying <mark>themselves</mark>.</span></button>
+    <button class="vocab ex" data-text="I can see myself." style="--tint:#E6D8FF" data-in="tilt" data-d=".3"><span class="pic"><chubby-panda data-mascot perch="none" mirror mood="happy" idle="low"></chubby-panda></span><span class="ex-who">I</span><span class="ex-s">I can see <mark>myself</mark>.</span></button>
+    <button class="vocab ex" data-text="She is looking at herself." style="--tint:#FFE9A8" data-in="tilt" data-d=".4"><span class="pic" data-art="kikiMirror" data-label="Kiki looks in a mirror"></span><span class="ex-who">she</span><span class="ex-s">She is looking at <mark>herself</mark>.</span></button>
+    <button class="vocab ex" data-text="The cat is washing itself." style="--tint:#FFD8B8" data-in="tilt" data-d=".5"><span class="pic" data-art="catWash" data-label="A kitten washing its paw"></span><span class="ex-who">it</span><span class="ex-s">The cat is washing <mark>itself</mark>.</span></button>
+    <button class="vocab ex" data-text="They are enjoying themselves." style="--tint:#C9F0DE" data-in="tilt" data-d=".6"><span class="pic" data-art="theyParty" data-label="Two panda cubs at a party"></span><span class="ex-who">they</span><span class="ex-s">They are enjoying <mark>themselves</mark>.</span></button>
   </div>
   <p class="abs say-frame gal-say" data-in="up" data-d=".9"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>Your turn: <b>In the mirror, I can see …</b> <span class="dim">myself!</span></p>
 </section>
@@ -858,19 +857,19 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
     <h2 class="title title--md" data-in="chars" data-d=".1">Do we need <em>-self?</em></h2>
   </div>
   <div class="abs traps-grid">
-    <button class="flip tcard" data-self="yes" data-say="He dried himself." data-in="tilt" data-d=".35" aria-label="Он вытерся. Tap to check.">
+    <button class="flip tcard" data-self="yes" data-text="He dried himself." data-in="tilt" data-d=".35" aria-label="Он вытерся. Tap to check.">
       <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Он вытер<b>ся</b>.</span><span class="n">1</span></span>
       <span class="flip__face flip__back"><span class="en">He dried <mark>himself</mark>.</span><span class="stamp stamp--yes">+ himself</span></span>
     </button>
-    <button class="flip tcard" data-self="no" data-say="I need to concentrate." data-in="tilt" data-d=".45" aria-label="Мне нужно сосредоточиться. Tap to check.">
+    <button class="flip tcard" data-self="no" data-text="I need to concentrate." data-in="tilt" data-d=".45" aria-label="Мне нужно сосредоточиться. Tap to check.">
       <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Мне нужно сосредоточить<b>ся</b>.</span><span class="n">2</span></span>
       <span class="flip__face flip__back"><span class="en">I need to concentrate.</span><span class="stamp">no -self</span></span>
     </button>
-    <button class="flip tcard" data-self="no" data-say="We often meet." data-in="tilt" data-d=".55" aria-label="Мы часто встречаемся. Tap to check.">
+    <button class="flip tcard" data-self="no" data-text="We often meet." data-in="tilt" data-d=".55" aria-label="Мы часто встречаемся. Tap to check.">
       <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Мы часто встречаем<b>ся</b>.</span><span class="n">3</span></span>
       <span class="flip__face flip__back"><span class="en">We often meet.</span><span class="stamp">no -self</span></span>
     </button>
-    <button class="flip tcard" data-self="no" data-say="She feels well." data-in="tilt" data-d=".65" aria-label="Она чувствует себя хорошо. Tap to check.">
+    <button class="flip tcard" data-self="no" data-text="She feels well." data-in="tilt" data-d=".65" aria-label="Она чувствует себя хорошо. Tap to check.">
       <span class="flip__face flip__front"><span class="hint">Say it in English</span><span class="q ru-q">Она чувствует <b>себя</b> хорошо.</span><span class="n">4</span></span>
       <span class="flip__face flip__back"><span class="en">She feels well.</span><span class="stamp">no -self</span></span>
     </button>
@@ -919,14 +918,14 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   <svg class="abs night-stars" viewBox="0 0 1920 1080" aria-hidden="true" id="night-stars"></svg>
   <div class="abs" id="night-twinkle" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none" aria-hidden="true"></div>
   <div class="abs phr-copy">
-    <p class="eyebrow" data-in="left"><b>09</b> Say it every day · tap to hear</p>
+    <p class="eyebrow" data-in="left"><b>09</b> Say it every day</p>
     <h2 class="title title--md" data-in="chars" data-d=".1">Useful <em>phrases</em></h2>
   </div>
   <div class="abs vocab-grid phr-grid" style="--cols:4">
-    <button class="vocab phr" data-say="Help yourself!" style="--tint:#FFD3E5" data-in="tilt" data-d=".3"><span class="pic" data-art="cake" data-label="A slice of cake"></span><span class="word">Help yourself!</span><span class="tr">Угощайся!</span></button>
-    <button class="vocab phr" data-say="Enjoy yourselves!" style="--tint:#CDEFFF" data-in="tilt" data-d=".4"><span class="pic" data-art="balloons" data-label="Party balloons"></span><span class="word">Enjoy yourselves!</span><span class="tr">Веселитесь!</span></button>
-    <button class="vocab phr" data-say="Take care of yourself!" style="--tint:#E6D8FF" data-in="tilt" data-d=".5"><span class="pic" data-art="tea" data-label="A cup of tea with a heart"></span><span class="word">Take care of yourself!</span><span class="tr">Береги себя!</span></button>
-    <button class="vocab phr" data-say="I did it by myself!" style="--tint:#FFE9A8" data-in="tilt" data-d=".6"><span class="pic" data-art="blocks" data-label="A tower of toy blocks"></span><span class="word">I did it by myself!</span><span class="tr">Я сделал это сам!</span></button>
+    <button class="vocab phr" data-text="Help yourself!" style="--tint:#FFD3E5" data-in="tilt" data-d=".3"><span class="pic" data-art="cake" data-label="A slice of cake"></span><span class="word">Help yourself!</span><span class="tr">Угощайся!</span></button>
+    <button class="vocab phr" data-text="Enjoy yourselves!" style="--tint:#CDEFFF" data-in="tilt" data-d=".4"><span class="pic" data-art="balloons" data-label="Party balloons"></span><span class="word">Enjoy yourselves!</span><span class="tr">Веселитесь!</span></button>
+    <button class="vocab phr" data-text="Take care of yourself!" style="--tint:#E6D8FF" data-in="tilt" data-d=".5"><span class="pic" data-art="tea" data-label="A cup of tea with a heart"></span><span class="word">Take care of yourself!</span><span class="tr">Береги себя!</span></button>
+    <button class="vocab phr" data-text="I did it by myself!" style="--tint:#FFE9A8" data-in="tilt" data-d=".6"><span class="pic" data-art="blocks" data-label="A tower of toy blocks"></span><span class="word">I did it by myself!</span><span class="tr">Я сделал это сам!</span></button>
   </div>
   <p class="abs say-frame phr-say" data-in="up" data-d="1"><span class="say-ico" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h24v15H16l-7 6v-6H6z"/></svg></span>— Can I have some cake? — Of course! <b>Help yourself!</b></p>
   <chubby-cockatiel data-mascot class="abs" id="phr-kiki" morph="lutino" bow mood="happy" idle="low" data-in="drop" data-d=".8"></chubby-cockatiel>
@@ -950,8 +949,8 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
       <li><i class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>spot the <b>-ся</b> traps: <i>He washed and dressed.</i></span></li>
     </ul>
     <div class="chips" id="word-chips">
-      <button class="chip" data-say="myself">myself</button><button class="chip" data-say="yourself">yourself</button><button class="chip" data-say="himself">himself</button><button class="chip" data-say="herself">herself</button>
-      <button class="chip" data-say="itself">itself</button><button class="chip" data-say="ourselves">ourselves</button><button class="chip" data-say="yourselves">yourselves</button><button class="chip" data-say="themselves">themselves</button>
+      <button class="chip" data-text="myself">myself</button><button class="chip" data-text="yourself">yourself</button><button class="chip" data-text="himself">himself</button><button class="chip" data-text="herself">herself</button>
+      <button class="chip" data-text="itself">itself</button><button class="chip" data-text="ourselves">ourselves</button><button class="chip" data-text="yourselves">yourselves</button><button class="chip" data-text="themselves">themselves</button>
     </div>
   </div>
   <div class="abs card talk" data-in="right" data-d=".7">
@@ -2199,15 +2198,15 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
       ${star(100, 26, 16, '#FFC93C', 'tw')}${star(150, 60, 7, '#FF8FB1')}${star(48, 80, 6, '#4CC3A5')}`;
   const pandaMirror = () => `${cub('pm', 92, 78, 0.92, { mirror: true })}${star(176, 30, 7)}`;
 
-  /* small loops inside the pictures run only while a card is being spoken (.speaking) or is marked .live:
+  /* small loops inside the pictures run only for a moment after a card is tapped (.tapped) or is marked .live:
      each one repaints its SVG, which is cheap for one picture but adds up on an iPad if every card does it */
-  const css = `:is(.speaking,.live) .art .wob{animation:a-wob 2.6s ease-in-out infinite}:is(.speaking,.live) .art .sway{animation:a-sway 3.4s ease-in-out infinite}:is(.speaking,.live) .art .sway2{animation:a-sway 3s -1s ease-in-out infinite}:is(.speaking,.live) .art .sway3{animation:a-sway 3.8s -2s ease-in-out infinite}
-    :is(.speaking,.live) .art .tw{animation:a-tw 1.8s ease-in-out infinite alternate}:is(.speaking,.live) .art .drift{animation:a-drift 5s ease-in-out infinite alternate}:is(.speaking,.live) .art .peek{animation:a-peek 3.2s ease-in-out infinite}
-    :is(.speaking,.live) .art .wave{animation:a-wave 2.4s ease-in-out infinite}:is(.speaking,.live) .art .breathe{animation:a-breathe 2.8s ease-in-out infinite}:is(.speaking,.live) .art .climb{animation:a-climb 2.4s ease-in-out infinite}
-    :is(.speaking,.live) .art .snow1{animation:a-snow 3.2s linear infinite}:is(.speaking,.live) .art .snow2{animation:a-snow 3.8s -1.4s linear infinite}:is(.speaking,.live) .art .snow3{animation:a-snow 3.5s -2.3s linear infinite}
-    :is(.speaking,.live) .art .tilt{animation:a-tilt 3s ease-in-out infinite}:is(.speaking,.live) .art .hang{animation:a-hang 3s ease-in-out infinite}:is(.speaking,.live) .art .wavearm{animation:a-arm .9s ease-in-out infinite alternate}:is(.speaking,.live) .art .zz{animation:a-zz 2.6s ease-in-out infinite}:is(.speaking,.live) .art .zz2{animation-delay:-1.3s}
-    :is(.speaking,.live) .art .bob{animation:a-bob 2.2s ease-in-out infinite}:is(.speaking,.live) .art .paddle{animation:a-pad .7s ease-in-out infinite alternate}:is(.speaking,.live) .art .paddle2{animation:a-pad2 .7s ease-in-out infinite alternate}
-    :is(.speaking,.live) .art .ripple{animation:a-ripple 2.2s ease-out infinite}:is(.speaking,.live) .art .drop{animation:a-drop 1.6s ease-in infinite}:is(.speaking,.live) .art .drop2{animation-delay:-.8s}
+  const css = `:is(.tapped,.live) .art .wob{animation:a-wob 2.6s ease-in-out infinite}:is(.tapped,.live) .art .sway{animation:a-sway 3.4s ease-in-out infinite}:is(.tapped,.live) .art .sway2{animation:a-sway 3s -1s ease-in-out infinite}:is(.tapped,.live) .art .sway3{animation:a-sway 3.8s -2s ease-in-out infinite}
+    :is(.tapped,.live) .art .tw{animation:a-tw 1.8s ease-in-out infinite alternate}:is(.tapped,.live) .art .drift{animation:a-drift 5s ease-in-out infinite alternate}:is(.tapped,.live) .art .peek{animation:a-peek 3.2s ease-in-out infinite}
+    :is(.tapped,.live) .art .wave{animation:a-wave 2.4s ease-in-out infinite}:is(.tapped,.live) .art .breathe{animation:a-breathe 2.8s ease-in-out infinite}:is(.tapped,.live) .art .climb{animation:a-climb 2.4s ease-in-out infinite}
+    :is(.tapped,.live) .art .snow1{animation:a-snow 3.2s linear infinite}:is(.tapped,.live) .art .snow2{animation:a-snow 3.8s -1.4s linear infinite}:is(.tapped,.live) .art .snow3{animation:a-snow 3.5s -2.3s linear infinite}
+    :is(.tapped,.live) .art .tilt{animation:a-tilt 3s ease-in-out infinite}:is(.tapped,.live) .art .hang{animation:a-hang 3s ease-in-out infinite}:is(.tapped,.live) .art .wavearm{animation:a-arm .9s ease-in-out infinite alternate}:is(.tapped,.live) .art .zz{animation:a-zz 2.6s ease-in-out infinite}:is(.tapped,.live) .art .zz2{animation-delay:-1.3s}
+    :is(.tapped,.live) .art .bob{animation:a-bob 2.2s ease-in-out infinite}:is(.tapped,.live) .art .paddle{animation:a-pad .7s ease-in-out infinite alternate}:is(.tapped,.live) .art .paddle2{animation:a-pad2 .7s ease-in-out infinite alternate}
+    :is(.tapped,.live) .art .ripple{animation:a-ripple 2.2s ease-out infinite}:is(.tapped,.live) .art .drop{animation:a-drop 1.6s ease-in infinite}:is(.tapped,.live) .art .drop2{animation-delay:-.8s}
     @keyframes a-wob{0%,100%{rotate:-4deg}50%{rotate:4deg}}@keyframes a-sway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
     @keyframes a-tw{from{scale:.6;opacity:.5}to{scale:1.1;opacity:1}}@keyframes a-drift{from{translate:-10px 0}to{translate:12px 0}}
     @keyframes a-peek{0%,100%{translate:0 4px}40%,70%{translate:0 -3px}}@keyframes a-wave{0%,100%{rotate:-6deg}50%{rotate:6deg}}
@@ -2218,11 +2217,11 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
     @keyframes a-ripple{from{scale:.7;opacity:1}to{scale:1.25;opacity:0}}@keyframes a-drop{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:0 26px;opacity:0}}
     
 
-    :is(.speaking,.live) .art .tailw{animation:a-wob 2.2s ease-in-out infinite}:is(.speaking,.live) .art .lick{animation:a-lick .8s ease-in-out infinite alternate}:is(.speaking,.live) .art .tongue{animation:a-tongue .8s ease-in-out infinite alternate}
-    :is(.speaking,.live) .art .bub{animation:a-bub 2.6s ease-in-out infinite}:is(.speaking,.live) .art .bub2{animation-delay:-.9s}:is(.speaking,.live) .art .bub3{animation-delay:-1.7s}
-    :is(.speaking,.live) .art .glint{animation:a-glint 3.2s ease-in-out infinite}:is(.speaking,.live) .art .hop{animation:a-hop .9s ease-in-out infinite}:is(.speaking,.live) .art .hop2{animation-delay:-.45s}
-    :is(.speaking,.live) .art .conf{animation:a-conf 2.4s linear infinite}:is(.speaking,.live) .art .conf2{animation-delay:-.8s}:is(.speaking,.live) .art .conf3{animation-delay:-1.6s}
-    :is(.speaking,.live) .art .ring{animation:a-ring .5s ease-in-out infinite}:is(.speaking,.live) .art .steam{animation:a-steam 2.4s ease-in-out infinite}:is(.speaking,.live) .art .steam2{animation-delay:-1.2s}
+    :is(.tapped,.live) .art .tailw{animation:a-wob 2.2s ease-in-out infinite}:is(.tapped,.live) .art .lick{animation:a-lick .8s ease-in-out infinite alternate}:is(.tapped,.live) .art .tongue{animation:a-tongue .8s ease-in-out infinite alternate}
+    :is(.tapped,.live) .art .bub{animation:a-bub 2.6s ease-in-out infinite}:is(.tapped,.live) .art .bub2{animation-delay:-.9s}:is(.tapped,.live) .art .bub3{animation-delay:-1.7s}
+    :is(.tapped,.live) .art .glint{animation:a-glint 3.2s ease-in-out infinite}:is(.tapped,.live) .art .hop{animation:a-hop .9s ease-in-out infinite}:is(.tapped,.live) .art .hop2{animation-delay:-.45s}
+    :is(.tapped,.live) .art .conf{animation:a-conf 2.4s linear infinite}:is(.tapped,.live) .art .conf2{animation-delay:-.8s}:is(.tapped,.live) .art .conf3{animation-delay:-1.6s}
+    :is(.tapped,.live) .art .ring{animation:a-ring .5s ease-in-out infinite}:is(.tapped,.live) .art .steam{animation:a-steam 2.4s ease-in-out infinite}:is(.tapped,.live) .art .steam2{animation-delay:-1.2s}
     @keyframes a-lick{from{rotate:-6deg}to{rotate:8deg}}@keyframes a-tongue{from{opacity:.4}to{opacity:1}}
     @keyframes a-bub{0%,100%{translate:0 0;scale:1}50%{translate:0 -8px;scale:1.08}}@keyframes a-glint{0%,60%,100%{opacity:.25}75%{opacity:.85}}
     @keyframes a-hop{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes a-conf{0%{translate:0 -20px;rotate:0deg;opacity:0}15%{opacity:1}100%{translate:8px 60px;rotate:280deg;opacity:0}}
@@ -2413,11 +2412,9 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
 
 </script>
 <script>/* js/engine/sfx.js */
-/* ../motion-kit/engine/sfx.js */
-/* Sfx — tiny synthesised UI sounds + English pronunciation (no audio files, works offline).
+/* Sfx — tiny synthesised UI sounds (no audio files, works offline). There is no voice-over: the deck never talks.
    Sfx.pop() · Sfx.correct() · Sfx.wrong() · Sfx.whoosh() · Sfx.tone(path, opts)
-   Sfx.speak(text, { rate, lang })  → Promise; prefers a British voice (en-GB), falls back to any English voice.
-   Sfx.level() → current output loudness 0..1 (drive a mascot's mouth with mascot.setAudioLevel(level * k)).
+   Sfx.level() → current output loudness 0..1.
    Sounds only start after a user gesture (browser autoplay rules), which is fine: they are all click feedback. */
 (function () {
   'use strict';
@@ -2452,31 +2449,13 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   const wrong = () => tone([[0, 220], [0.28, 150]], { type: 'sawtooth', gain: 0.12 });
   const whoosh = () => tone([[0, 300], [0.25, 1200]], { type: 'sine', gain: 0.12 });
 
-  let voice = null;
-  function pickVoice() {
-    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    voice = vs.find(v => /en-GB/i.test(v.lang) && /female|Serena|Kate|Martha|Google UK English Female/i.test(v.name))
-      || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-  }
-  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function speak(text, { rate = 0.85, lang } = {}) {
-    return new Promise(res => {
-      if (!window.speechSynthesis) return res(false);
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.lang = lang || (voice ? voice.lang : 'en-GB'); u.rate = rate; u.pitch = 1.05;
-      u.onend = () => res(true); u.onerror = () => res(false);
-      speechSynthesis.speak(u);
-    });
-  }
   function level() {
     if (!analyser) return 0;
     analyser.getByteTimeDomainData(buf);
     let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
     return Math.sqrt(s / buf.length);
   }
-  window.Sfx = { tone, pop, correct, wrong, whoosh, speak, level, get ready() { return !!ctx; } };
+  window.Sfx = { tone, pop, correct, wrong, whoosh, level, get ready() { return !!ctx; } };
 })();
 
 </script>
@@ -2831,14 +2810,14 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
 <script>/* js/engine/lesson-kit.js */
 /* ../motion-kit/engine/lesson-kit.js */
 /* Lesson kit — declarative English-lesson components. Write the HTML, the kit wires it up.
-   1) Vocabulary cards (tap = hear the word, the mascot reacts)
-        <button class="vocab" data-say="bamboo"><span class="pic">…svg…</span><span class="word">bamboo</span><span class="ipa">/bæmˈbuː/</span></button>
+   1) Vocabulary cards (tap = the card lights up and the mascot reacts)
+        <button class="vocab" data-text="bamboo"><span class="pic">…svg…</span><span class="word">bamboo</span><span class="ipa">/bæmˈbuː/</span></button>
    2) Multiple-choice quiz (questions as JSON; "___" renders as a gap)
         <div class="quiz" data-cols="3" data-quiz='[{"q":"Pandas eat ___.","opts":["bamboo","fish","rice"],"a":0,"why":"They eat bamboo all day!"}]'></div>
    3) Word-order builder (tap the words into the right order)
         <div class="builder" data-answer="Pandas live in China."></div>
    Mascot reactions: the first [data-mascot] on the same slide is called if it has chirp/emit/bob/shake/setMood.
-   Events (bubble from the component): lesson:speak {word}, lesson:answer {correct, score, total}, lesson:done {score, total}. */
+   Events (bubble from the component): lesson:tap {word}, lesson:answer {correct, score, total}, lesson:done {score, total}. */
 (function () {
   'use strict';
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2850,19 +2829,15 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   const sfx = name => { try { if (window.Sfx) Sfx[name](); } catch (e) { /* audio blocked */ } };
   const cheer = el => { const m = mascotOf(el); call(m, 'chirp'); call(m, 'emit', 'heart', 3); call(m, 'bob', 1.4); };
   const oops = el => { const m = mascotOf(el); call(m, 'shake'); };
-  const SPEAKER = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ── 1 · vocabulary ── */
   function initVocab(card) {
     if (card.dataset.ready) return; card.dataset.ready = '1';
-    if (!card.querySelector('.say')) card.insertAdjacentHTML('beforeend', `<span class="say" aria-hidden="true">${SPEAKER}</span>`);
-    card.setAttribute('aria-label', 'Hear: ' + card.dataset.say);
-    card.addEventListener('click', async () => {
-      card.classList.add('speaking');
+    card.addEventListener('click', () => {
+      card.classList.add('tapped');
       const m = mascotOf(card); call(m, 'chirp');
-      fire(card, 'lesson:speak', { word: card.dataset.say });
-      await (window.Sfx ? Sfx.speak(card.dataset.say) : Promise.resolve());
-      card.classList.remove('speaking');
+      fire(card, 'lesson:tap', { word: card.dataset.text });
+      clearTimeout(card._tapT); card._tapT = setTimeout(() => card.classList.remove('tapped'), 1600);
     });
   }
 
@@ -2923,7 +2898,7 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
       const said = $$('.tile', line).map(t => t.textContent).join(' ');
       const ok = said === answer;
       line.classList.remove('right', 'wrong'); void line.offsetWidth; line.classList.add(ok ? 'right' : 'wrong');
-      ok ? (sfx('correct'), cheer(box), window.Sfx && Sfx.speak(answer)) : (sfx('wrong'), oops(box));
+      ok ? (sfx('correct'), cheer(box)) : (sfx('wrong'), oops(box));
       fire(box, 'lesson:answer', { correct: ok, score: ok ? 1 : 0, total: 1 });
     };
     box._reset = reset;
@@ -2931,7 +2906,7 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
   }
 
   function init(root = document) {
-    $$('.vocab[data-say]', root).forEach(initVocab);
+    $$('.vocab[data-text]', root).forEach(initVocab);
     $$('.quiz[data-quiz]', root).forEach(initQuiz);
     $$('.builder[data-answer]', root).forEach(initBuilder);
   }
@@ -2949,7 +2924,6 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
 (function () {
   'use strict';
   const { $, $$, later, every, confetti, smoothPath, svgEl, clamp, rnd } = Kit;
-  const say = t => { try { if (window.Sfx) return Sfx.speak(t); } catch (e) { /* no speech */ } return Promise.resolve(); };
   const sfx = n => { try { if (window.Sfx) Sfx[n](); } catch (e) { /* audio blocked */ } };
   const call = (m, fn, ...a) => { if (m && typeof m[fn] === 'function') return m[fn](...a); };
 
@@ -2967,15 +2941,15 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
     $$('#ambient .plume').forEach((p, i) => { p.innerHTML = f(i % 2 ? '#FFE27A' : '#C4C6CF'); });
   });
 
-  /* tap-to-hear for anything with data-say that the lesson kit does not own (table rows, chips, nodes) */
-  document.addEventListener('click', async e => {
-    const el = e.target.closest('[data-say]');
+  /* tap feedback for anything with data-text that the lesson kit does not own (table rows, chips, nodes):
+     it lights up for a moment and the slide's mascot chirps (no voice-over) */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-text]');
     if (!el || el.classList.contains('vocab') || el.classList.contains('tcard')) return;
-    el.classList.add('speaking', 'on');
+    el.classList.add('tapped', 'on');
     const m = el.closest('.slide') && el.closest('.slide').querySelector('[data-mascot]');
     call(m, 'chirp');
-    await say(el.dataset.say);
-    el.classList.remove('speaking', 'on');
+    clearTimeout(el._tapT); el._tapT = setTimeout(() => { el.classList.remove('tapped'); el.classList.remove('on'); }, 1400);
   });
 
   /* a mascot that keeps doing small things while its slide is up */
@@ -3144,7 +3118,7 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
       svgEl('path', { d: 'M150 934C600 926 1200 926 1770 934', class: 'track', style: 'stroke-dasharray:1 18;stroke-width:8' }, svg);
       this.nodes = STEPS.map((s, i) => {
         const n = document.createElement('button');
-        n.className = 'mnode'; n.style.left = s.x + 'px'; n.style.top = '300px'; n.dataset.say = s.say;
+        n.className = 'mnode'; n.style.left = s.x + 'px'; n.style.top = '300px'; n.dataset.text = s.say;
         n.style.border = '0'; n.style.background = 'transparent'; n.style.color = 'inherit'; n.style.padding = '0';
         n.innerHTML = `<div class="badge">${ReflexArt.svg(ReflexArt.all[s.art], s.say)}</div><span class="ru-v">${s.ru}</span><h4>${s.en}</h4><span class="verdict-chip${s.yes ? ' yes' : ''}">${s.v}</span>`;
         host.appendChild(n);
@@ -3199,7 +3173,6 @@ mark { background: none; color: var(--accent); font-weight: 800; box-shadow: ins
         const opening = !card.classList.contains('open');
         Kit.flip(card);
         if (!opening) return;
-        say(card.dataset.say);
         if (card.dataset.self === 'yes') { sfx('correct'); call(this.m, 'setMood', 'happy'); call(this.m, 'bob', 1.6); call(this.m, 'emit', 'heart', 3); }
         else { sfx('pop'); call(this.m, 'shake'); call(this.m, 'setMood', 'alert'); }
         clearTimeout(this.tid); this.tid = setTimeout(() => call(this.m, 'setMood', 'curious'), 2200);
