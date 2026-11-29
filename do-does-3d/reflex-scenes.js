@@ -418,7 +418,7 @@ export const REFLEX_SCENES = {
       cakeWow() { later(() => say(P.tom, 'Wow! A cake!', 2.0, { dx: -.2 }), 300); P.tom.expr('big'); },
       cakeMum() { flames.forEach((f, i) => later(() => { f.material.opacity = 1; sfx('pop'); }, 200 + i * 220)); later(() => { P.mum.act('nod'); say(P.mum, 'Yes, I made it myself!', 2.8); }, 900); later(() => P.tom.act('clap'), 1500); },
       drums() { const s = P.sam; const go = () => { if (cam !== 'noisy') return; loop(s.bones.armL, -1.15, .12, 11); later(() => loop(s.bones.armR, -1.15, .12, 11), 60); sfx('drums'); };
-        go(); step = setInterval(() => { if (cam !== 'noisy' || !P.sam.sticksOn) { clearInterval(step); return; } go(); }, 2900); P.sam.sticksOn = true;
+        go();   // one drum roll only
         P.mia.setPose(ears, .3); P.mia.expr('sad'); P.granny.expr('surprised'); later(() => say(P.mia, 'It’s too noisy!', 2.2, { bg: '#fee2e2', ink: '#b91c1c' }), 900); },
       quiet() { const s = P.sam; s.sticksOn = false; clearInterval(step); kill(s.bones.armL.rotation); kill(s.bones.armR.rotation); s.setPose('rest', .4); s.expr('surprised');
         later(() => { P.mia.setPose('rest', .4); P.mia.expr('happy'); say(P.mia, 'Thank you, Sam!', 2.2); }, 500);
