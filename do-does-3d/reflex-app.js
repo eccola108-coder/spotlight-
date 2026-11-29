@@ -34,7 +34,7 @@ const SL = [
     bl: ['📌 <b>-self</b> = сам, без чужой помощи', '📍 Обычно стоит в конце предложения', '✂️ Убери -self — предложение не сломается, пропадёт только «сам»'],
     ex: [{ en: 'I built this house <b class="cw">myself</b>.', ru: 'Я сам построил этот домик.', cam: 'garden', act: 'build', cut: 'I built this house. ✅ Верно, но пропало «сам»' },
       { en: 'We made this cake <b>ourselves</b>.', ru: 'Мы сами испекли этот торт.', cam: 'cakeWe', act: 'cakeWe' },
-      { en: 'The director <b>himself</b> called me.', ru: 'Мне позвонил сам директор.' }] },
+      { en: 'The director <b>himself</b> called me.', ru: 'Мне позвонил сам директор.', cam: 'phone', act: 'director' }] },
   { t: 'sort', sc: 'studio', cam: 'sort', badge: '5', instr: 'Себя или сам?', title: '🔄 или 💪? Себя или сам?', sub: 'Перетащи предложение в нужную корзинку',
     bins: ['🔄 себя', '💪 сам'], hint: 'Действие на себя → 🔄. Можно убрать -self и смысл почти тот же → 💪',
     cards: [{ t: 'Chris introduced himself.', b: 0, act: 'sortSelf' }, { t: 'I built this house myself.', b: 1, act: 'sortSam' }, { t: 'She looked at herself.', b: 0, act: 'sortSelf' },
@@ -98,6 +98,7 @@ const SFX = { thud: () => { for (let i = 0; i < 12; i++) tone(140 + Math.random(
   sparkle: () => [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, .25, { at: i * .06, vol: .05 })),
   pop: () => tone(500, .12, { to: 1200, vol: .1 }),
   strum: () => { for (let r = 0; r < 4; r++) [196, 247, 294, 392].forEach((f, i) => tone(f * (r % 2 ? 1.12 : 1), .7, { at: r * .4 + i * .02, vol: .045, type: 'triangle' })); },
+  ring: () => { for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) tone(i % 2 ? 1320 : 1568, .06, { at: r * .8 + i * .07, vol: .05, type: 'square' }); },
   ouch: () => { tone(700, .25, { to: 300, vol: .08, type: 'triangle' }); },
   swish: () => { for (let i = 0; i < 6; i++) tone(rndf(180, 260), .25, { at: i * .22, vol: .02, type: 'sawtooth', to: rndf(300, 420) }); },
   drums: () => { for (let i = 0; i < 16; i++) { tone(i % 4 === 0 ? 70 : 180, .12, { at: i * .14, vol: i % 4 === 0 ? .2 : .07, to: i % 4 === 0 ? 40 : 90, type: i % 2 ? 'square' : 'triangle' }); if (i % 2) tone(rndf(4000, 6000), .04, { at: i * .14 + .07, vol: .02, type: 'square' }); } }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };

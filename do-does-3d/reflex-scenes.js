@@ -319,7 +319,7 @@ export const REFLEX_SCENES = {
       [new THREE.ExtrudeGeometry(doorS, { depth: .06, bevelEnabled: false }), dhW, [0, .03, .52], [0, 0, 0]],
       [new THREE.BoxGeometry(.72, .05, 1.3), dhR, [-.27, .8, 0], [0, 0, .58]], [new THREE.BoxGeometry(.72, .05, 1.3), dhR, [.27, .8, 0], [0, 0, -.58]],
       [new THREE.PlaneGeometry(.34, .13), std('#ffffff', { map: textTex(['REX'], { w: 256, h: 100, bg: '#fef3c7', ink: '#b91c1c', font: 'bold 70px sans-serif', frame: '#7c4a22' }) }), [0, .78, .6], [0, 0, 0]]
-    ].map(([geo, m, p, r], i) => { const o = add(dh, geo, m, p, r); o.userData = { keep: true, p: V(...p), r: new THREE.Euler(...r), pile: V(1.35 + (i % 2) * .15, .04 + i * .065, 1.15 + (i % 3) * .05), pr: new THREE.Euler(0, rnd(-.4, .4), Math.PI / 2 * (i % 2)) }; return o; });
+    ].map(([geo, m, p, r], i) => { const o = add(dh, geo, m, p, r); o.userData = { keep: true, p: V(...p), r: new THREE.Euler(...r), pile: V(-1.15 - (i % 2) * .16, .04 + i * .065, 1.4 + (i % 3) * .06), pr: new THREE.Euler(0, rnd(-.4, .4), Math.PI / 2 * (i % 2)) }; return o; });
     mergeStatic(sc);
 
     /* ---- people ---- */
@@ -340,6 +340,9 @@ export const REFLEX_SCENES = {
     P.mia.attach(rollers[0], 'R', [0, -.05, .02], [.3, 0, 0]); P.leo.attach(rollers[1], 'R', [0, -.05, .02], [.3, 0, 0]);
     P.sam.attach(sticks[0], 'L', [0, -.06, .02]); P.sam.attach(sticks[1], 'R', [0, -.06, .02]);
     const bulb = glowSprite('#fde047', .45); sc.add(bulb);
+    const phone = new THREE.Group(); box(phone, .075, .015, .15, std('#111827', { roughness: .3 }), [0, 0, 0], [0, 0, 0], .01); add(phone, new THREE.PlaneGeometry(.062, .13), emis('#7dd3fc', .8), [0, .009, 0], [-Math.PI / 2, 0, 0], null, false);
+    keepAll(phone); sc.add(phone); const PHONE_HOME = V(11.55, .7, -.25);
+    const caller = { head: phone, say() {} };
     // Tom's pyjamas → clothes for "dress"
     const pj = []; P.tom.root.traverse(o => { if (o.isMesh && o.material && o.material.map && o.material.map.isCanvasTexture && o.material.color.getHexString() === 'ffffff') pj.push(o.material); });
     const pjMap = pj.map(m => m.map);
@@ -353,7 +356,8 @@ export const REFLEX_SCENES = {
       paint: { mia: [7.95, -1.95, Math.PI], leo: [8.75, -2.0, Math.PI] },
       cake: { mum: [8.25, -1.55, 0], tom: [7.2, -.85, 1.45] }, cakeWe: { mia: [7.75, -1.45, .45], leo: [8.8, -1.45, -.45] },
       noisy: { sam: [10.15, -2.15, 0], mia: [11.25, -.92, -.15], granny: [13.35, -1.2, -.6, 'sit'] },
-      granny: { granny: [13.35, -1.2, -.6, 'sit'], mia: [12.15, -.55, 1.1] }
+      granny: { granny: [13.35, -1.2, -.6, 'sit'], mia: [12.15, -.55, 1.1] },
+      phone: { mia: [11.85, -.9, -.25], granny: [13.35, -1.2, -.6, 'sit'] }
     };
     let cam = 'garden', step = null;
     const kill = o => G() && G().killTweensOf(o);
@@ -362,6 +366,7 @@ export const REFLEX_SCENES = {
         c.root.visible = false; c.setPose('rest'); c.expr('happy'); c.lookAt(null); });
       knife.visible = hammer.visible = false; rollers.forEach(r => r.visible = false); sticks.forEach(s => s.visible = false); plaster.visible = false; dressUp(false);
       sc.attach(towel); towel.position.copy(TOWEL_HOME[0]); towel.rotation.copy(TOWEL_HOME[1]);
+      kill(phone.rotation); sc.attach(phone); phone.position.copy(PHONE_HOME); phone.rotation.set(0, .4, 0);
       slices.forEach(s => { s.visible = false; kill(s.position); }); flames.forEach(f => f.material.opacity = 0); kill(paint.scale); paint.scale.x = .45;
       PARTS.forEach(o => { kill(o.position); kill(o.rotation); o.position.copy(o.userData.pile); o.rotation.copy(o.userData.pr); });
       dog.reset([-4.7, 0, -.35], -.9); dog.root.visible = m === 'garden';
@@ -423,6 +428,11 @@ export const REFLEX_SCENES = {
       quiet() { const s = P.sam; s.sticksOn = false; clearInterval(step); kill(s.bones.armL.rotation); kill(s.bones.armR.rotation); s.setPose('rest', .4); s.expr('surprised');
         later(() => { P.mia.setPose('rest', .4); P.mia.expr('happy'); say(P.mia, 'Thank you, Sam!', 2.2); }, 500);
         later(() => { P.mia.setPose('chin', .4); P.mia.act('think'); bulb.position.copy(H3('mia').add(V(0, .55, 0))); G() && G().to(bulb.material, { opacity: 1, duration: .3, yoyo: true, repeat: 3 }); sfx('ding'); }, 2800); P.granny.expr('happy'); },
+      director() { const m = P.mia, g = G(); sfx('ring'); g && g.to(phone.rotation, { z: .12, duration: .05, yoyo: true, repeat: 15 }); burst(PHONE_HOME.clone().add(V(0, .1, 0)), '#7dd3fc', 12, { add: true, spread: .2, up: .3 });
+        later(() => { m.bones.handR.attach(phone); phone.position.set(0, -.07, .03); phone.rotation.set(Math.PI / 2, 0, 0); m.setPose({ armR: [-.35, 0, -1.0], elbowR: [-2.35, 0, 0] }, .4); }, 1300);
+        later(() => say(caller, 'Hello! It’s the director.', 2.4, { bg: '#dbeafe', dy: .3, dx: .35 }), 1900);
+        later(() => { m.expr('surprised'); P.granny.expr('surprised'); }, 3000);
+        later(() => { m.setPose('rest', .4); m.expr('big'); say(m, 'The director himself called me!', 3.0); P.granny.act('clap'); burst(H3('mia').add(V(0, .3, 0)), '#fde68a', 16, { add: true, spread: .5 }); }, 4500); },
       grannySit() { later(() => say(P.mia, 'How are you, Granny?', 2.4), 300); },
       grannyDance() { const gr = P.granny, g = G(); gr.setPose('rest', .5); g && g.to(gr.root.position, { y: 0, z: -.85, x: 13.05, duration: .6, ease: 'power2.out' });
         later(() => { say(gr, 'I feel much better!', 2.6); gr.act('dance', { beats: 6 }); P.mia.act('clap'); }, 700);
@@ -434,7 +444,7 @@ export const REFLEX_SCENES = {
         bath: { pos: V(3.55, 1.45, 2.3), tgt: V(2.9, 1.3, -1.9), fov: 40, shift: .2 }, dry: { pos: V(3.0, 1.5, 2.9), tgt: V(2.75, 1.1, -1.2), fov: 40, shift: .2 },
         kcut: { pos: V(6.45, 1.65, 3.6), tgt: V(6.35, 1.1, -1.2), fov: 42, shift: .2 }, paint: { pos: V(8.4, 1.65, 3.3), tgt: V(8.45, 1.3, -1.6), fov: 42, shift: .2 },
         cake: { pos: V(8.05, 1.6, 4.0), tgt: V(8.0, 1.1, -.9), fov: 42, shift: .2 }, cakeWe: { pos: V(8.1, 1.55, 3.2), tgt: V(8.2, 1.05, -.9), fov: 42, shift: .2 },
-        noisy: { pos: V(11.3, 1.65, 3.9), tgt: V(11.1, 1.0, -1.1), fov: 42, shift: .2 }, granny: { pos: V(12.6, 1.6, 3.7), tgt: V(12.6, 1.0, -1.0), fov: 42, shift: .2 } },
+        noisy: { pos: V(11.3, 1.65, 3.9), tgt: V(11.1, 1.0, -1.1), fov: 42, shift: .2 }, granny: { pos: V(12.6, 1.6, 3.7), tgt: V(12.6, 1.0, -1.0), fov: 42, shift: .2 }, phone: { pos: V(12.1, 1.6, 3.9), tgt: V(12.05, 1.05, -1.0), fov: 42, shift: .2 } },
       mode(m) { cam = m; if (P.sam.sticksOn) { P.sam.sticksOn = false; clearInterval(step); } reset(m); },
       update(dt, t) { KEYS.forEach(k => { if (P[k].root.visible) P[k].update(dt, t); }); TT.sync(); const inBath = cam === 'bath' || cam === 'dry'; TT.c.root.visible = inBath && P.tom.root.visible; stub.visible = inBath; if (dog.root.visible) dog.update(dt); },
       react(id) { REACT[id] && REACT[id](); },
