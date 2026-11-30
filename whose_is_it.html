@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
- --bg:#F4F7FF;--bg2:#FFF2EC;--panel:#FFFFFF;--ink:#24304A;--muted:#6E7895;--line:#DCE3F0;--dash:#A9B7D2;
+ --bg:#F5EEE3;--bg2:#F5EEE3;--panel:#FFFFFF;--ink:#24304A;--muted:#6E7895;--line:#DCE3F0;--dash:#A9B7D2;
  --who:#2F6FD6;--who-soft:#E3EDFF;--s:#D6336C;--s-soft:#FFE3EC;--th:#1E9455;--th-soft:#DDF4E7;
  --ok:#1E9E55;--bad:#D93C31;--bad-soft:#FFE3DE;--btn:#E3EDFF;--btn-ink:#2F6FD6;--shadow:0 16px 36px rgba(30,50,100,.13);height:100%}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-s
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:4px solid var(--who);outline-offset:4px}
 img,svg{-webkit-user-drag:none;user-select:none}
-#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%)}
+#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:var(--bg)}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 @keyframes pop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:none;opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
@@ -36,7 +36,7 @@ img,svg{-webkit-user-drag:none;user-select:none}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-14px) rotate(calc(var(--r,0deg) * -1))}}
 @keyframes hug{0%,100%{transform:none}30%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(1.02) rotate(2deg)}}
-#bg{position:absolute;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0;overflow:hidden;display:none}
 #bg i{position:absolute;border-radius:50%;opacity:.3;filter:blur(2px);animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(60px,-40px) scale(1.12)}}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(48px);z-index:2;
