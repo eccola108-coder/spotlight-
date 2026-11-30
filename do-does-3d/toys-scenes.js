@@ -260,3 +260,5 @@ export const TOY_SCENES = {
     };
   }
 };
+
+export { makeHorse, makeBall };

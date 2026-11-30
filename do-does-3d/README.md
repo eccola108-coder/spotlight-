@@ -86,3 +86,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Whose toys are these? (Spotlight 4 workbook, Module 4 ex. 3)
 `toys.html` + `toys-app.js` + `toys-scenes.js`: Billy's and Tanya's rooms side by side with look-alike toys (two balls, two trains, two rocking horses, two planes). Dialogue bar on top (A: Whose … is this? B: It's ___.), options Billy's / Tanya's / the trap without 's, buttons to look into each room; on the right answer the owner steps up, the toy comes alive and the owner says "Yes, it's mine!". A wrong owner says "No, it isn't mine!". "Your turn" slide for free dialogue practice. Offline: `Whose_Toys_3D_offline.html`.
+
+## This is a(n) / That is a(n) (Spotlight 4 workbook, Module 4 ex. 2)
+`tt.html` + `tt-app.js` + `tt-scenes.js`: a night Toy Museum — a long marble hall with spotlights, a near pedestal next to the guide (THIS: he lays his hand on the exhibit) and a far one at the end of the hall (THAT: he points, a glowing dotted beam runs to it). One short rule slide (This/That with two live demos, a/an by the first sound). Each sentence has two gaps — This/That and a/an; then the exhibit comes alive (doll dances, plane loops the hall, musical box plays with a spinning ballerina, elephant trumpets and sprays water, horse rocks, ball bounces down the hall). Offline: `This_That_3D_offline.html`.
