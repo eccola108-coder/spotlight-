@@ -164,15 +164,30 @@ export const TT_SCENES = {
     }
     const ALIVE = {
       doll() { doll.act('wave', { side: 'L' }); later(() => doll.act('dance', { beats: 6 }), 1200); burst(NEAR.clone().add(V(0, .8, 0)), '#f0abfc', 18, { spread: .45 }); sfx('giggle'); },
-      aeroplane() { const g = G(); if (!g) return; sfx('buzz'); g.to(plane.userData.prop.rotation, { x: Math.PI * 60, duration: 4.2, ease: 'none' }); const p = { a: 0 }, F = FAR.clone();
-        g.to(p, { a: 1, duration: 4.2, ease: 'sine.inOut', onUpdate: () => { const a = p.a * Math.PI * 2; plane.position.set(F.x + Math.sin(a) * 1.4, F.y + .2 + Math.sin(a * .5) * 1.6, F.z + (1 - Math.cos(a)) * 3.2); plane.rotation.set(Math.sin(a) * .5, -Math.PI / 2 - a, Math.cos(a) * .2); },
-          onComplete: () => { plane.position.copy(F); plane.rotation.set(0, Math.PI * .5, 0); } }); },
+      aeroplane() { const g = G(); if (!g) return; sfx('buzz'); const F = FAR.clone(), D = 7.5;
+        // a real flight: take-off from the pedestal, climb, fly down the hall towards us, turn and land back — nose always along the path, banking into the turns
+        const path = new THREE.CatmullRomCurve3([F.clone(), F.clone().add(V(.9, .15, .35)), V(1.3, 1.9, -5.2), V(1.6, 2.7, -2.6), V(.6, 2.9, -.9), V(-1.3, 2.6, -1.6),
+          V(-1.6, 2.1, -4.6), V(-1.0, 1.9, -8.9), V(-2.1, 1.6, -8.3), F.clone().add(V(-.95, .45, -.35)), F.clone()], false, 'catmullrom', .5);
+        const up = V(0, 1, 0), dir = V(0, 0, 0), za = V(0, 0, 0), ya = V(0, 0, 0), m4 = new THREE.Matrix4(), qr = new THREE.Quaternion(), X = V(1, 0, 0);
+        const sz = plane.scale.x; let roll = 0;
+        g.to(plane.userData.prop.rotation, { x: Math.PI * 120, duration: D, ease: 'none' });
+        const p = { u: 0 };
+        g.to(p, { u: 1, duration: D, ease: 'power1.inOut', onUpdate: () => { const u = Math.min(.999, p.u);
+            plane.position.copy(path.getPointAt(u));
+            dir.copy(path.getTangentAt(u)).normalize();
+            const t2 = path.getTangentAt(Math.min(.999, u + .03)); const turn = dir.z * t2.x - dir.x * t2.z;
+            roll += (THREE.MathUtils.clamp(turn * 9, -.8, .8) - roll) * .12;
+            za.crossVectors(dir, up).normalize(); ya.crossVectors(za, dir).normalize(); m4.makeBasis(dir, ya, za);
+            plane.quaternion.setFromRotationMatrix(m4); qr.setFromAxisAngle(X, roll); plane.quaternion.multiply(qr);
+            if (Math.random() < .35 && u > .05 && u < .95) burst(plane.localToWorld(V(-.45, 0, 0)), '#e0f2fe', 1, { size: .1 * sz, up: .05, spread: .02, dur: .9 }); },
+          onComplete: () => { plane.position.copy(F); const q0 = plane.quaternion.clone(), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -.35, 0)), k = { t: 0 };
+            g.to(k, { t: 1, duration: .45, ease: 'power2.out', onUpdate: () => plane.quaternion.slerpQuaternions(q0, q1, k.t) }); } }); },
       musicbox() { const g = G(), u = mbox.userData; if (!g) return; sfx('musicbox'); g.to(u.lid.rotation, { x: -1.9, duration: .6, ease: 'back.out(1.6)' }); g.to(u.stand.position, { y: .36, duration: .6, delay: .3 });
         g.to(u.bal.root.rotation, { y: Math.PI * 8, duration: 5, ease: 'none', delay: .4 }); g.to(u.crank.rotation, { x: Math.PI * 6, duration: 5, ease: 'none' });
         notes.forEach((n, i) => later(() => { n.visible = true; n.material.opacity = 1; n.position.set(NEAR.x + rnd(-.2, .2), NEAR.y + .7, NEAR.z + rnd(-.1, .1)); g.to(n.position, { y: '+=1.1', x: `+=${rnd(-.4, .4)}`, duration: 1.8 }); g.to(n.material, { opacity: 0, duration: 1.8, ease: 'power2.in' }); }, 300 + i * 500)); },
       elephant() { const g = G(), u = ele.userData; if (!g) return; u.trunk.forEach((s, i) => g.to(s.rotation, { z: .35 + i * .05, duration: .6, delay: i * .05, ease: 'power2.out', yoyo: true, repeat: 1, repeatDelay: 1.4 }));
         u.ears.forEach((e, i) => g.to(e.rotation, { y: (i ? -1 : 1) * .5, duration: .25, yoyo: true, repeat: 7 })); later(() => sfx('trumpet'), 400);
-        later(() => { const tip = u.trunk[5].getWorldPosition(V(0, 0, 0)); for (let k = 0; k < 4; k++) later(() => burst(tip, '#7dd3fc', 10, { drop: true, size: .08, dir: V(.3, 1.2, .6), spread: .15, dur: 1.2 }), k * 160); }, 700); },
+        later(() => { const tip = u.trunk[5].getWorldPosition(V(0, 0, 0)); for (let k = 0; k < 4; k++) later(() => burst(tip, '#7dd3fc', 10, { drop: true, size: .08, dir: V(.15, 1.2, .9), spread: .15, dur: 1.2 }), k * 160); }, 700); },
       horse() { const r = horse.userData.rock, g = G(); if (!g) return; sfx('creak'); g.fromTo(r.rotation, { z: -.22 }, { z: .22, duration: .45, yoyo: true, repeat: 7, ease: 'sine.inOut', onComplete: () => r.rotation.z = 0 }); burst(NEAR.clone().add(V(0, 1.0, 0)), '#fde68a', 16, { spread: .4 }); },
       ball() { const g = G(); if (!g) return; const F = FAR.clone(), tl = g.timeline(); guide.root.rotation.y = Math.PI + .2;
         // the ball jumps off the far pedestal and bounces all the way down the hall to the guide, then flies home
@@ -186,13 +201,13 @@ export const TT_SCENES = {
     };
     const LINE = { doll: 'This is a doll!', aeroplane: 'That is an aeroplane!', musicbox: 'This is a musical box!', elephant: 'That is an elephant!', horse: 'This is a rocking horse!', ball: 'That is a ball!', teddy: 'This is a teddy!', orange: 'That is an orange!' };
     function show(item, where) { cur = item; which = where; objAt(EX[item], where);
-      if (item === 'aeroplane') plane.rotation.set(0, Math.PI * .5, 0); if (item === 'elephant') ele.rotation.y = Math.PI * .5; if (item === 'horse') horse.rotation.y = -.9; if (item === 'musicbox') mbox.rotation.y = -.4; if (item === 'doll') doll.root.rotation.y = -.5;
+      if (item === 'aeroplane') plane.rotation.set(0, -.35, 0); if (item === 'elephant') ele.rotation.y = -Math.PI / 2 + .3; if (item === 'horse') horse.rotation.y = -.9; if (item === 'musicbox') mbox.rotation.y = -.4; if (item === 'doll') doll.root.rotation.y = -.5;
       later(() => gesture(where, EX[item]), 700); }
     const cams = { cover: { pos: V(-.9, 1.7, 7.3), tgt: V(.3, 1.45, -2.5), fov: 48, shift: .12 }, show: { pos: V(-.6, 1.55, 6.8), tgt: V(.2, 1.5, -2.5), fov: 50, shift: 0 },
       near: { pos: V(2.2, 1.6, 2.9), tgt: V(.95, 1.15, .4), fov: 44, shift: .12 }, far: { pos: V(.6, 1.7, 1.6), tgt: V(-.8, 1.3, -8.5), fov: 36, shift: .08 },
       final: { pos: V(-.6, 1.7, 7.4), tgt: V(.2, 1.55, -2.5), fov: 50, shift: 0 } };
     return { scene: sc, exposure: .92, bloom: { strength: .3, radius: .5, threshold: 1.3 }, grade: { vig: .38, tint: '#fff6ea', sat: 1.15 }, cams,
-      mode(m) { reset(); if (m === 'cover' || m === 'final') { objAt(doll.root, 'near'); doll.root.rotation.y = -.5; objAt(ele, 'far'); ele.rotation.y = Math.PI * .5; later(() => { guide.act('wave'); doll.act('wave', { side: 'L' }); }, 900); } },
+      mode(m) { reset(); if (m === 'cover' || m === 'final') { objAt(doll.root, 'near'); doll.root.rotation.y = -.5; objAt(ele, 'far'); ele.rotation.y = -Math.PI / 2 + .3; later(() => { guide.act('wave'); doll.act('wave', { side: 'L' }); }, 900); } },
       update(dt, t) { guide.update(dt, t); if (doll.root.visible) doll.update(dt, t); if (mbox.visible) mbox.userData.bal.update(dt, t); dustA(t); dustB(t);
         if (beamOn) { t0 += dt; const n = beam.length; for (let i = 0; i < n; i++) { const s = beam[i], k = i / n, grow = Math.min(1, t0 * 1.6); s.visible = k <= grow; s.position.lerpVectors(beamFrom, beamTo, k); s.position.y += Math.sin(k * Math.PI) * .25; s.material.opacity = .35 + .65 * Math.max(0, Math.sin((k * 10 - t * 6))); s.scale.setScalar(.12 + .08 * (1 - k)); } } },
       react(id, arg) { if (id === 'show') return show(arg.item, arg.where); if (id === 'alive') { const it = cur; ALIVE[it] && ALIVE[it](); later(() => { guide.expr('big'); say(guide, LINE[it], 2.8, { dx: -.3 }); }, 400); return; } },

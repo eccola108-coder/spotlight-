@@ -51,7 +51,7 @@ const SFX = { thud: () => { for (let i = 0; i < 12; i++) tone(140 + Math.random(
   msg: () => tone(660, .18, { to: 1320, vol: .1 }),
   bounce: () => tone(160, .14, { to: 90, vol: .16, type: 'triangle' }),
   giggle: () => [1320, 1480, 1320, 1660].forEach((f, i) => tone(f, .09, { at: i * .09, vol: .05 })),
-  buzz: () => tone(170, 4.0, { to: 230, vol: .05, type: 'sawtooth' }),
+  buzz: () => { tone(150, 3.6, { to: 230, vol: .05, type: 'sawtooth' }); tone(230, 3.9, { at: 3.6, to: 140, vol: .05, type: 'sawtooth' }); tone(300, 7.5, { to: 340, vol: .012, type: 'square' }); },
   musicbox: () => [784, 784, 1175, 1175, 1319, 1319, 1175, 1047, 1047, 988, 988, 880, 880, 784].forEach((f, i) => tone(f * 1.5, .5, { at: i * .32, vol: .06, type: 'sine' })),
   trumpet: () => { tone(220, .7, { to: 440, vol: .09, type: 'sawtooth' }); tone(330, .5, { at: .25, to: 660, vol: .06, type: 'square' }); },
   creak: () => { for (let i = 0; i < 8; i++) tone(i % 2 ? 300 : 260, .25, { at: i * .45, vol: .04, type: 'triangle', to: i % 2 ? 240 : 320 }); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
