@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
- --bg:#FFF6EA;--bg2:#FDE7F0;--panel:#FFFFFF;--ink:#2A2346;--muted:#7A7194;--line:#E9DCEB;--dash:#C9B8D8;
+ --bg:#F5EEE3;--bg2:#F5EEE3;--panel:#FFFFFF;--ink:#2A2346;--muted:#7A7194;--line:#E9DCEB;--dash:#C9B8D8;
  --accent:#7B4BE0;--accent-dk:#5530A8;--ok:#1E9E55;--ok-soft:#DFF5E8;--bad:#D93C31;--bad-soft:#FFE3DE;
  --shadow:0 16px 36px rgba(70,40,110,.14);
  height:100%}
@@ -29,7 +29,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 img{-webkit-user-drag:none;user-select:none}
 .fr{font-family:'Fredoka','Nunito',sans-serif}
 .hand{font-family:'Playpen Sans','Nunito',sans-serif;font-weight:500}
-#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%)}
+#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:var(--bg)}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 
 @keyframes pop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:none;opacity:1}}
@@ -39,7 +39,7 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes qbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
 
 /* background */
-#bg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%)}
+#bg{position:absolute;inset:0;overflow:hidden;display:none}
 #bg i{position:absolute;border-radius:50%;opacity:.35;filter:blur(2px);animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(60px,-40px) scale(1.12)}}
 

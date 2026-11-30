@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
- --bg:#EFF8FF;--bg2:#FFF1E0;--panel:#FFFFFF;--ink:#24304A;--muted:#6E7895;--line:#DCE3F0;--dash:#9FB0CF;
+ --bg:#F5EEE3;--bg2:#F5EEE3;--panel:#FFFFFF;--ink:#24304A;--muted:#6E7895;--line:#DCE3F0;--dash:#9FB0CF;
  --accent:#2F7BEA;--accent-dk:#1F56A8;--ok:#1E9E55;--ok-dk:#137A3F;--ok-soft:#DFF5E8;--bad:#D93C31;--bad-soft:#FFE3DE;
  --tile:#FFD45C;--tile-dk:#E0A92A;--tile-ink:#4A3300;
  --shadow:0 16px 36px rgba(30,50,100,.14);height:100%}
@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-s
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 img{-webkit-user-drag:none;user-select:none}
-#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%)}
+#stage{flex:1;position:relative;overflow:hidden;min-height:0;background:var(--bg)}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 
 @keyframes pop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:none;opacity:1}}
@@ -36,7 +36,7 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(calc(var(--r,0deg) * -1))}}
 @keyframes wave{0%,100%{transform:none}40%{transform:translateY(-26px) rotate(-4deg)}}
 
-#bg{position:absolute;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0;overflow:hidden;display:none}
 #bg i{position:absolute;border-radius:50%;opacity:.35;filter:blur(2px);animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(60px,-40px) scale(1.12)}}
 
