@@ -175,17 +175,18 @@ function dragTo(e, src, targets, onDrop) {
   const scale = Reveal.getScale ? Reveal.getScale() : 1;
   Object.assign(gh.style, { position: 'fixed', zIndex: 50, pointerEvents: 'none', margin: 0, left: r.left + 'px', top: r.top + 'px', width: r.width / scale + 'px', height: r.height / scale + 'px', transform: `scale(${scale})`, transformOrigin: '0 0' });
   document.body.appendChild(gh); src.classList.add('lifted'); SFX.pick();
-  const sx = e.clientX, sy = e.clientY, id = e.pointerId; let moved = false, over = null; const rects = targets.map(t => t.getBoundingClientRect());
-  const mv = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.hypot(dx, dy) > 8) moved = true;
+  const sx = e.clientX, sy = e.clientY, id = e.pointerId, t0 = performance.now(); let maxD = 0, over = null; const rects = targets.map(t => t.getBoundingClientRect());
+  // the nearest target within 90 px of the finger (generous for small fingers and a scaled-down slide)
+  const near = (x, y) => { let best = -1, bd = 1e9; rects.forEach((b, k) => { const dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - y, 0, y - b.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = k; } }); return best >= 0 && bd < 90 ? targets[best] : null; };
+  const mv = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - sx, dy = ev.clientY - sy; maxD = Math.max(maxD, Math.hypot(dx, dy));
     gh.style.translate = `${dx}px ${dy}px`; gh.style.rotate = `${Math.max(-5, Math.min(5, dx / 40))}deg`;
-    let k = rects.findIndex(b => ev.clientX > b.left && ev.clientX < b.right && ev.clientY > b.top && ev.clientY < b.bottom);
-    if (k < 0) k = rects.findIndex(b => ev.clientX > b.left - 50 && ev.clientX < b.right + 50 && ev.clientY > b.top - 50 && ev.clientY < b.bottom + 50);
-    const n = k < 0 ? null : targets[k]; if (n !== over) { over && over.classList.remove('hot'); over = n; over && over.classList.add('hot'); } };
+    const n = maxD > 24 ? near(ev.clientX, ev.clientY) : null; if (n !== over) { if (over) over.classList.remove('hot'); over = n; if (over) over.classList.add('hot'); } };
   const up = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    over && over.classList.remove('hot');
-    if (!moved) { gh.remove(); src.classList.remove('lifted'); onDrop(null, null, false); return; }
-    if (!over) { flyHome(gh, src); onDrop(null, null, true); return; }
-    onDrop(over, gh, true); };
+    if (over) over.classList.remove('hot');
+    // a tap counts as a tap even if the finger wobbled a little
+    const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy), tap = maxD < 24 || (performance.now() - t0 < 300 && dist < 45);
+    if (tap) { gh.style.display = 'none'; gh.parentNode && gh.parentNode.removeChild(gh); src.classList.remove('lifted'); onDrop(null, null, false, ev); return; }
+    onDrop(over || near(ev.clientX, ev.clientY), gh, true, ev); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function ghostFor(src) { const r = src.getBoundingClientRect(), gh = src.cloneNode(true), scale = Reveal.getScale ? Reveal.getScale() : 1; gh.id = 'ghost'; gh.classList.remove('lifted', 'shake', 'sel');
@@ -208,7 +209,7 @@ $$('.s-table').forEach(sec => { const i = +sec.dataset.i;
     else { SFX.wrong(); again(row, 'no'); setTimeout(() => row.classList.remove('no'), 600); toast(sec, tail === 'self' ? 'Это «много» → нужен хвостик <b>selves</b>' : 'Это «один» → нужен хвостик <b>self</b>'); S() && S().wrong(); finish(false); } };
   $$('.tail', sec).forEach(tail => tail.addEventListener('pointerdown', e => {
     const rows = $$('.trow:not(.ok)', sec); if (!rows.length) return;
-    dragTo(e, tail, rows, (over, gh, moved) => { if (!moved) { select(selected === tail ? null : tail); SFX.tap(); return; } if (!over) return;
+    dragTo(e, tail, rows, (over, gh, moved) => { if (!moved) { select(selected === tail ? null : tail); SFX.tap(); return; } if (!over) { flyHome(gh, tail); return; }
       flyTo(gh, $('.tg', over), () => tryFill(over, tail.dataset.t, gh)); }); }));
   $$('.trow', sec).forEach(row => row.addEventListener('click', () => { if (row.classList.contains('ok')) return;
     if (!selected || !selected.classList.contains('tail')) { toast(sec, 'Сначала выбери хвостик: <b>self</b> или <b>selves</b>', true); return; }
@@ -227,7 +228,7 @@ $$('.s-sort').forEach(sec => { const i = +sec.dataset.i, d = SL[i];
     else { SFX.wrong(); again(bin, 'no'); setTimeout(() => bin.classList.remove('no'), 600); again(card, 'shake'); gh ? flyHome(gh, card) : 0; card.classList.remove('lifted');
       toast(sec, c.done ? `«${c.ru}» → <b>${c.done}</b>: нужен -self` : (d.verbs ? `«${c.ru}» → просто <b>${c.t}</b>, без -self!` : d.hint)); S() && S().wrong(); } };
   $$('.card', sec).forEach(card => card.addEventListener('pointerdown', e => { if (card.classList.contains('used')) return;
-    dragTo(e, card, $$('.bin', sec), (over, gh, moved) => { if (!moved) { select(selected === card ? null : card); SFX.tap(); return; } if (!over) return; flyTo(gh, over, () => drop(card, over, gh)); }); }));
+    dragTo(e, card, $$('.bin', sec), (over, gh, moved) => { if (!moved) { select(selected === card ? null : card); SFX.tap(); return; } if (!over) { flyHome(gh, card); return; } flyTo(gh, over, () => drop(card, over, gh)); }); }));
   $$('.bin', sec).forEach(bin => bin.addEventListener('click', () => { if (!selected || !selected.classList.contains('card') || selected.closest('section') !== sec) { toast(sec, 'Сначала выбери карточку, потом корзинку', true); return; }
     const card = selected, gh = ghostFor(card); select(null); flyTo(gh, bin, () => drop(card, bin, gh)); }));
 });
@@ -245,7 +246,8 @@ $$('.s-gap').forEach(sec => { const i = +sec.dataset.i, d = SL[i];
         setTimeout(() => boom({ particleCount: 90, spread: 90, origin: { x: .72, y: .45 } }), 1000); glowNext();
       } else { st[i].miss = true; SFX.wrong(); again(gap, 'no'); setTimeout(() => gap.classList.remove('no'), 600); again(chip, 'shake'); flyHome(gh, chip); toast(sec, d.h); S() && S().wrong(); } }); };
   $$('.opts .chip', sec).forEach(chip => chip.addEventListener('pointerdown', e => { if (st[i].ok || chip.classList.contains('lifted')) return;
-    dragTo(e, chip, [$('.gp', sec)], (over, gh, moved) => { if (!moved) { place(chip, ghostFor(chip)); return; } if (over) place(chip, gh); }); }));
+    dragTo(e, chip, [$('.gp', sec)], (over, gh, moved, ev) => { if (!moved) { place(chip, ghostFor(chip)); return; }
+      if (over || ev.clientY < $('.opts', sec).getBoundingClientRect().top) place(chip, gh); else flyHome(gh, chip); }); }));
 });
 function enterGap(sec) { const i = +sec.dataset.i, d = SL[i];
   const gap = $('.gp', sec); if (st[i].ok) { gap.className = 'gp ok' + (d.ok === NONE ? ' none gone' : ''); gap.textContent = d.ok === NONE ? '∅' : d.ok; } else { gap.className = 'gp cur'; gap.textContent = '?'; }
