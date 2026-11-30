@@ -83,3 +83,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Reflexive Pronouns (grammar rule, 3D)
 `reflex.html` + `reflex-app.js` + `reflex-scenes.js`: a dance studio whose back wall is a real mirror (every kid has a z-flipped twin copying its bones) and a cut-away dollhouse (garden, bedroom, bathroom with its own mirror, kitchen, living room). Slides: what it is, build-the-word table (self / selves, shelf → shelves), case 1 «себя», him vs himself, case 2 «сам» (✂️ remove -self), sort «себя/сам», the «-ся ≠ -self» trap + verb sort, 7 practice gaps, cheat sheet. Offline: `Reflexive_Pronouns_3D_offline.html`.
+
+## Whose toys are these? (Spotlight 4 workbook, Module 4 ex. 3)
+`toys.html` + `toys-app.js` + `toys-scenes.js`: Billy's and Tanya's rooms side by side with look-alike toys (two balls, two trains, two rocking horses, two planes). Dialogue bar on top (A: Whose … is this? B: It's ___.), options Billy's / Tanya's / the trap without 's, buttons to look into each room; on the right answer the owner steps up, the toy comes alive and the owner says "Yes, it's mine!". A wrong owner says "No, it isn't mine!". "Your turn" slide for free dialogue practice. Offline: `Whose_Toys_3D_offline.html`.
