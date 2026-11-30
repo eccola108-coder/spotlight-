@@ -6,6 +6,7 @@ import { POLITE_SCENES } from './polite-scenes.js';
 import { renderPortraits } from './rig.js';
 import { CAST } from './cast.js';
 import { LOW } from './quality.js';
+import { initInk } from './ink.js';
 if (LOW) document.documentElement.classList.add('low');
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -134,18 +135,5 @@ $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
 $('.again').addEventListener('click', () => { st.forEach((s, i) => { s.ok = !!S[i].ex; s.miss = false; }); Reveal.slide(2); });
 window.__deck = { Reveal, world, st, S };
 
-/* ---------------- Apple Pencil ink ---------------- */
-const ink = $('#ink'), ig = ink.getContext('2d'), dot = $('#dot'), clr = $('#clr'); let strokes = [], cur = null, pid = null, len = 0, eat = false, dotT;
-function sizeInk() { const d = Math.min(devicePixelRatio || 1, 2); ink.width = innerWidth * d; ink.height = innerHeight * d; ig.setTransform(d, 0, 0, d, 0, 0); redraw(); }
-function redraw() { ig.clearRect(0, 0, innerWidth, innerHeight); ig.lineCap = ig.lineJoin = 'round'; ig.strokeStyle = '#e5232b';
-  strokes.forEach(s => { for (let i = 1; i < s.length; i++) { ig.lineWidth = s[i].w; ig.beginPath(); ig.moveTo(s[i - 1].x, s[i - 1].y); ig.lineTo(s[i].x, s[i].y); ig.stroke(); } }); clr.classList.toggle('show', strokes.length > 0); }
-function clearInk() { strokes = []; redraw(); }
-addEventListener('resize', sizeInk); sizeInk();
-document.addEventListener('pointerdown', e => { if (e.pointerType !== 'pen' || e.target.closest('.tile,button,.controls,.cover-oral')) return; pid = e.pointerId; len = 0; cur = [{ x: e.clientX, y: e.clientY, w: 2 + 5 * (e.pressure || .5) }]; strokes.push(cur); }, true);
-document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { dot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; dot.classList.add('show'); clearTimeout(dotT); dotT = setTimeout(() => dot.classList.remove('show'), 3000); }
-  if (e.pointerId !== pid || !cur) return; const p = { x: e.clientX, y: e.clientY, w: 2 + 5 * (e.pressure || .5) }, l = cur[cur.length - 1]; len += Math.hypot(p.x - l.x, p.y - l.y); cur.push(p); redraw(); }, true);
-const penUp = e => { if (e.pointerId !== pid) return; pid = null; if (len < 10) { strokes.pop(); redraw(); } else { eat = true; setTimeout(() => eat = false, 60); } cur = null; };
-document.addEventListener('pointerup', penUp, true); document.addEventListener('pointercancel', penUp, true);
-document.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
-clr.addEventListener('click', clearInk);
-['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, e => { const tt = e.touches && e.touches[0]; if (tt && tt.touchType === 'stylus' && !e.target.closest('.tile,button,.controls')) e.stopPropagation(); }, { capture: true, passive: true }));
+/* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
+const { clear: clearInk } = initInk({ skip: '.tile,button,.controls,.cover-oral', world });

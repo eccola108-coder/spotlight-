@@ -81,8 +81,9 @@ export class World {
     if (!this.running || !this.cur) return;
     /* tablets: 30 fps cap + adaptive resolution (drops pixel ratio when frames get slow) */
     const now = performance.now(); if (LOW && now - (this.last || 0) < 31) return;
+    if (this.slow && now - (this.last || 0) < this.slow) return;   // the pencil is writing: give it the main thread
     const real = now - (this.last || now); this.last = now;
-    this.acc = (this.acc || 0) + real; this.frames = (this.frames || 0) + 1;
+    if (this.slow) { this.acc = 0; this.frames = 0; } else { this.acc = (this.acc || 0) + real; this.frames = (this.frames || 0) + 1; }
     if (this.acc > 2000) { const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
       const lo = LOW ? .75 : .7, target = LOW ? 34 : 24;
       if (avg > target * 1.25 && this.pr > lo) { this.pr = Math.max(lo, this.pr - .15); this.resize(); }
