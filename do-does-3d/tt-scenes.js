@@ -153,13 +153,13 @@ export const TT_SCENES = {
       Object.values(EX).forEach(o => { kill(o.position); kill(o.rotation); o.visible = false; o.rotation.set(0, 0, 0); });
       kill(plane.userData.prop.rotation); kill(mbox.userData.lid.rotation); mbox.userData.lid.rotation.x = 0; kill(mbox.userData.stand.position); mbox.userData.stand.position.y = .29; kill(mbox.userData.bal.root.rotation);
       ele.userData.trunk.forEach(s => { kill(s.rotation); s.rotation.set(0, 0, -.3); }); ele.userData.ears.forEach(e => { kill(e.rotation); e.rotation.set(0, 0, 0); }); kill(horse.userData.rock.rotation); horse.userData.rock.rotation.z = 0;
-      kill(guide.root.position); kill(guide.root.rotation); guide.setPose('rest'); guide.expr('happy'); guide.lookAt(null); doll.setPose('rest'); doll.expr('happy'); }
+      kill(guide.root.position); kill(guide.root.rotation); guide.root.position.set(.66, 0, 1.2); guide.root.rotation.y = .6; guide.setPose('rest'); guide.expr('happy'); guide.lookAt(null); doll.setPose('rest'); doll.expr('happy'); }
     // THIS: the guide stands at the near pedestal and lays his hand on the exhibit; THAT: he stays back and points down the hall
     function gesture(where, target) {
       const g = G(); hand.visible = true; hand.material.opacity = 1;
-      if (where === 'near') { guide.root.position.set(.5, 0, .75); guide.root.rotation.y = 1.45; guide.lookAt(target); guide.setPose({ armR: [-1.05, .2, -.45], elbowR: [-.35, 0, 0] }, .45);
+      if (where === 'near') { guide.root.position.set(.64, 0, .78); guide.root.rotation.y = 1.45; guide.lookAt(target); guide.setPose({ armR: [-1.05, .2, -.45], elbowR: [-.35, 0, 0] }, .45);
         hand.position.set(NEAR.x - .42, NEAR.y + .55, NEAR.z + .45); g && g.fromTo(hand.position, { x: NEAR.x - .8 }, { x: NEAR.x - .42, duration: .5, ease: 'back.out(2)', yoyo: true, repeat: 3 }); beamOn = 0; }
-      else { guide.root.position.set(.15, 0, 1.05); guide.root.rotation.y = Math.PI + .13; guide.lookAt(target); guide.setPose({ armR: [-1.6, -.2, -.1], elbowR: [-.05, 0, 0] }, .45);
+      else { guide.root.position.set(.66, 0, 1.2); guide.root.rotation.y = Math.PI + .18; guide.lookAt(target); guide.setPose({ armR: [-1.6, -.2, -.1], elbowR: [-.05, 0, 0] }, .45);
         later(() => { const h = guide.bones.handR.getWorldPosition(V(0, 0, 0)); beamFrom.copy(h); beamTo.set(FAR.x, FAR.y + .45, FAR.z); beamOn = 1; t0 = 0; hand.position.copy(h).add(V(-.15, .3, 0)); }, 500); }
     }
     const ALIVE = {
@@ -192,7 +192,7 @@ export const TT_SCENES = {
       ball() { const g = G(); if (!g) return; const F = FAR.clone(), tl = g.timeline(); guide.root.rotation.y = Math.PI + .2;
         // the ball jumps off the far pedestal and bounces all the way down the hall to the guide, then flies home
         tl.to(ball.position, { y: F.y + .6, duration: .3, ease: 'power2.out' }).to(ball.position, { y: 0, z: F.z + 1.0, duration: .45, ease: 'power2.in', onComplete: () => sfx('bounce') });
-        [[-.7, -4.9, 1.0], [-.4, -2.3, .75], [-.05, .35, .45]].forEach(([x, z, h]) => { tl.to(ball.position, { x, z, duration: .6, ease: 'none' }); tl.to(ball.position, { y: h, duration: .3, ease: 'power2.out' }, '<'); tl.to(ball.position, { y: 0, duration: .3, ease: 'power2.in', onComplete: () => sfx('bounce') }, '>'); });
+        [[-.75, -4.9, 1.0], [-.6, -2.3, .75], [-.5, .45, .45]].forEach(([x, z, h]) => { tl.to(ball.position, { x, z, duration: .6, ease: 'none' }); tl.to(ball.position, { y: h, duration: .3, ease: 'power2.out' }, '<'); tl.to(ball.position, { y: 0, duration: .3, ease: 'power2.in', onComplete: () => sfx('bounce') }, '>'); });
         tl.to(ball.rotation, { x: -22, duration: tl.duration(), ease: 'none' }, 0);
         tl.call(() => { guide.act('jump'); guide.expr('big'); });
         tl.to(ball.position, { x: F.x, z: F.z, duration: 1.3, ease: 'power2.inOut', delay: .9 }); tl.to(ball.position, { y: F.y + 1.2, duration: .65, ease: 'power2.out' }, '<'); tl.to(ball.position, { y: F.y, duration: .65, ease: 'bounce.out' }, '>'); },
