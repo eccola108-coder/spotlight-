@@ -291,7 +291,9 @@ export const REFLEX_SCENES = {
     box(sc, 2.0, .42, .8, sofaM, [12.0, .25, -2.05], [0, 0, 0], .08); box(sc, 2.0, .55, .2, sofaM, [12.0, .65, -2.38], [0, 0, 0], .08); for (const s of [-1, 1]) box(sc, .2, .58, .8, sofaM, [12.0 + s * 1.0, .32, -2.05], [0, 0, 0], .08);
     for (const s of [-1, 1]) box(sc, .45, .35, .14, std(s < 0 ? '#facc15' : '#f472b6', { roughness: .9 }), [12.0 + s * .5, .62, -2.2], [-.25, 0, s * .1], .06);
     const arm = group(sc, [13.35, 0, -1.2], [0, -.6, 0]), armM = phy('#c2410c', { roughness: .8, sheen: .8, sheenColor: new THREE.Color('#fdba74') });
-    box(arm, .8, .42, .78, armM, [0, .21, 0], [0, 0, 0], .08); box(arm, .8, .7, .18, armM, [0, .72, -.32], [0, 0, 0], .08); for (const s of [-1, 1]) box(arm, .16, .62, .78, armM, [s * .4, .36, 0], [0, 0, 0], .07);
+    // a shallow seat: Granny's knees reach past its front edge, so her legs hang in front of it instead of sinking into it
+    box(arm, .7, .36, .32, armM, [0, .18, -.01], [0, 0, 0], .06); box(arm, .82, .8, .18, armM, [0, .6, -.25], [0, 0, 0], .08);
+    for (const s of [-1, 1]) box(arm, .15, .6, .56, armM, [s * .42, .3, -.06], [0, 0, 0], .07);
     add(sc, new THREE.CircleGeometry(1.1, 36), std('#fde68a', { roughness: 1 }), [11.8, .012, -.5], [-Math.PI / 2, 0, 0], [1.4, 1, 1], false);
     bookshelf(sc, [12.0, 1.85, -2.38], 1.4); plant(sc, [9.75, 0, -2.15], 1.2); lamp(sc, [13.85, 0, -2.2], '#fff1d0', 1.4).scale.setScalar(2.4);
     const htab = group(sc, [11.25, 0, -.3]); box(htab, .95, .05, .55, wood, [0, .66, 0], [0, 0, 0], .015); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(htab, .04, .66, .04, wood, [sx * .42, .33, sz * .22]);
@@ -370,7 +372,7 @@ export const REFLEX_SCENES = {
       slices.forEach(s => { s.visible = false; kill(s.position); }); flames.forEach(f => f.material.opacity = 0); kill(paint.scale); paint.scale.x = .45;
       PARTS.forEach(o => { kill(o.position); kill(o.rotation); o.position.copy(o.userData.pile); o.rotation.copy(o.userData.pr); });
       dog.reset([-4.7, 0, -.35], -.9); dog.root.visible = m === 'garden';
-      const lay = LAY[m] || {}; Object.entries(lay).forEach(([k, [x, z, ry, pose]]) => { const c = P[k]; c.root.visible = true; c.root.position.set(x, pose === 'sit' ? SITY(c.cfg.scale || 1, .43) : 0, z); c.root.rotation.y = ry; if (pose) c.setPose('sitHands'); });
+      const lay = LAY[m] || {}; Object.entries(lay).forEach(([k, [x, z, ry, pose]]) => { const c = P[k]; c.root.visible = true; c.root.position.set(x, pose === 'sit' ? SITY(c.cfg.scale || 1, .3) : 0, z); c.root.rotation.y = ry; if (pose) c.setPose('sitHands'); });
       if (m === 'garden') { hammer.visible = true; P.leo.setPose({ armR: [-.5, 0, -.2], elbowR: [-.8, 0, 0] }); P.leo.lookAt(V(-5.75, .4, -1.55)); }
       if (m === 'kcut') { knife.visible = true; P.tom.setPose({ armR: [-.95, 0, -.1], elbowR: [-.75, 0, 0], armL: [-.8, 0, .15], elbowL: [-.6, 0, 0] }); P.tom.lookAt(V(6.0, .83, -.95)); P.mum.lookAt(P.tom.head); }
       if (m === 'paint') { rollers.forEach(r => r.visible = true); ['mia', 'leo'].forEach(k => P[k].setPose({ armR: [-2.2, 0, -.2], elbowR: [-.4, 0, 0] })); }
