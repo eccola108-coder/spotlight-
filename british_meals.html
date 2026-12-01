@@ -90,6 +90,15 @@ svg{display:block}
 .tray .slot svg{width:60px;height:60px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
 .tray .slot.in svg{animation:pop .45s both}
 
+.ruBtn{margin-left:auto;height:46px;min-width:64px;padding:0 14px;border-radius:23px;background:rgba(255,255,255,.28);color:#fff;font:800 22px/1 'Nunito';display:flex;align-items:center;gap:6px}
+.ruBtn svg{width:24px;height:24px}
+.card .ru{position:absolute;left:0;right:0;top:92px;bottom:0;padding:24px 28px;font:700 31px/1.42 'Nunito';color:var(--ink);opacity:0;visibility:hidden;transform:perspective(900px) rotateY(80deg);transform-origin:left center;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s,visibility 0s .45s;z-index:3;display:flex;flex-direction:column;gap:18px;cursor:pointer}
+.card .ru small{font:500 24px/1 'Playpen Sans';color:var(--muted);margin-top:auto}
+.card.flip .ru{opacity:1;visibility:visible;transform:none;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.q .qh .ruQ{height:58px;padding:0 18px;border-radius:29px;background:var(--panel);box-shadow:0 5px 0 var(--line);font:800 24px/1 'Nunito';color:var(--muted);display:flex;align-items:center;gap:6px}
+.q .qh .ruQ svg{width:26px;height:26px}
+.q .tr{font:700 32px/1.2 'Nunito';padding:12px 24px;border-radius:30px;opacity:0;transform:translateX(-16px) scale(.9);transition:opacity .3s,transform .3s;pointer-events:none;max-width:1060px}
+.q.showTr .tr{opacity:1;transform:none}
 /* ===== question slides ===== */
 .q .qh{position:absolute;left:80px;top:34px;display:flex;gap:18px;align-items:center}
 .q .qh .chip{color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.16)}
@@ -271,6 +280,11 @@ const TEXT={
  l:'British people often have their lunch in [[lunch boxes|lunchbox]]. For lunch they have a [[sandwich|sandwich]], a piece of [[fruit|fruit]] and a [[drink|drink]].',
  s:'For supper British people eat [[meat|meat]] or [[fish|fish]] with [[vegetables|veg]], [[rice|rice]] or [[pasta|pasta]]. They eat a lot of [[potatoes|potatoes]] too.'
 };
+const RU={
+ b:'Традиционный британский завтрак — это яйца, бекон, сосиски, тост с джемом или мёдом, вода и кофе. Многие британцы едят на завтрак миску хлопьев.',
+ l:'Британцы часто берут обед с собой в ланчбоксах. На обед у них сэндвич, фрукт и напиток.',
+ s:'На ужин британцы едят мясо или рыбу с овощами, рисом или макаронами. Ещё они едят много картофеля.'};
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FOODS={}; Object.keys(TEXT).forEach(m=>FOODS[m]=[...TEXT[m].matchAll(/\[\[(.+?)\|(.+?)\]\]/g)].map(x=>x[2]));
 const TOTAL_FOODS=Object.values(FOODS).reduce((a,f)=>a+f.length,0);
 
@@ -278,13 +292,13 @@ const TOTAL_FOODS=Object.values(FOODS).reduce((a,f)=>a+f.length,0);
 const Q=[
  {meal:'b',a:'For breakfast British people eat a bowl of',b:'.',opts:[['rice','rice'],['salad','salad'],['cereal','cereal']],ok:2,
   hint:['Рис едят на ужин (supper), а не на завтрак','Про салат в тексте нет ни слова'],
-  ev:'A lot of British people eat a bowl of <mark>cereal</mark> for breakfast.'},
+  ev:'A lot of British people eat a bowl of <mark>cereal</mark> for breakfast.',ru:'На завтрак британцы едят миску …'},
  {meal:'l',a:'British people often have their lunch',b:'.',opts:[['at home','house'],['in lunch boxes','lunchbox'],['at 2 p.m.','clock']],ok:1,
   hint:['Найди в тексте: their lunch in …','Про время в тексте ничего нет'],
-  ev:'British people often have their lunch <mark>in lunch boxes</mark>.'},
+  ev:'British people often have their lunch <mark>in lunch boxes</mark>.',ru:'Британцы часто обедают …'},
  {meal:'s',a:'They have meat and fish for',b:'.',opts:[['breakfast','sunrise'],['lunch','sun'],['supper','moon']],ok:2,
   hint:['На завтрак — яйца, бекон, тосты','На обед — сэндвич, фрукт и напиток'],
-  ev:'For <mark>supper</mark> British people eat meat or fish with vegetables, rice or pasta.'}
+  ev:'For <mark>supper</mark> British people eat meat or fish with vegetables, rice or pasta.',ru:'Мясо и рыбу они едят на …'}
 ];
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#FFC531" stroke="#E0A010" stroke-width="1" stroke-linejoin="round"/></svg>';
 
@@ -336,7 +350,8 @@ el(`<section class="slide cover"><div class="sky"><svg viewBox="0 0 1600 900" pr
 /* ================= slide 1: read the text, tap the food ================= */
 const read=el(`<section class="slide read"><div class="rh"><span class="chip">${ico('book').replace('<svg','<svg style="width:46px;height:46px"')}Read the text</span><span class="tip hand">Нажми на еду в тексте</span>
  <span class="found"><span class="fn">0</span> / ${TOTAL_FOODS}</span></div>
- <div class="cards">${['b','l','s'].map(m=>`<div class="card" data-m="${m}"><div class="ch" style="background:${MEAL[m].c}">${ico(MEAL[m].icon)}${MEAL[m].name}</div>
+ <div class="cards">${['b','l','s'].map(m=>`<div class="card" data-m="${m}"><div class="ch" style="background:${MEAL[m].c}">${ico(MEAL[m].icon)}${MEAL[m].name}<button class="ruBtn" aria-label="Перевод">${EYE}RU</button></div>
+  <div class="ru" style="background:${MEAL[m].soft}">${RU[m]}<small>Нажми, чтобы вернуться</small></div>
   <div class="tx">${textHTML(m,true)}</div><div class="tray" style="background:${MEAL[m].soft}">${FOODS[m].map(k=>`<div class="slot" data-k="${k}"></div>`).join('')}</div></div>`).join('')}</div></section>`);
 let foundN=0;
 function d2s(r){ const dr=deck.getBoundingClientRect(); return {x:(r.left-dr.left)/K, y:(r.top-dr.top)/K, w:r.width/K, h:r.height/K}; }
@@ -361,6 +376,7 @@ $$('.food',read).forEach(f=>f.addEventListener('click',()=>{
   foundN++; $('.fn',read).textContent=foundN;
   if(foundN===TOTAL_FOODS){ setTimeout(()=>{ SFX.win(); confetti(); if(read.classList.contains('on')) $('#next').classList.add('pulse'); },700); }
 }));
+$$('.card',read).forEach(c=>{ const t=()=>{ SFX.page(); c.classList.toggle('flip'); }; $('.ruBtn',c).addEventListener('click',t); $('.ru',c).addEventListener('click',t); });
 function resetRead(){ foundN=0; $('.fn',read).textContent=0; $$('.food',read).forEach(f=>{ f.classList.remove('got'); f.style.backgroundColor=''; }); $$('.slot',read).forEach(s=>{ s.innerHTML=''; s.classList.remove('in'); }); }
 
 /* ================= scenes for the three questions ================= */
@@ -413,7 +429,7 @@ const SCENE=[
 
 /* ================= slides 2–4: questions ================= */
 const qs=Q.map((q,i)=>{const M=MEAL[q.meal]; return el(`<section class="slide q" data-i="${i}">
- <div class="qh"><span class="chip" style="background:${M.c}">${i+1} / ${Q.length}</span></div>
+ <div class="qh"><span class="chip" style="background:${M.c}">${i+1} / ${Q.length}</span><button class="ruQ" aria-label="Перевод">${EYE}RU</button><span class="tr" style="background:${M.soft}">${q.ru}</span></div>
  <button class="bookBtn">${ico('book')}Text</button>
  <div class="sent"><div>${q.a} <span style="white-space:nowrap"><span class="gap"></span>${q.b}</span></div></div>
  <div class="opts">${q.opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="lt">${'abc'[j]}</span>${ico(o[1])}<span>${o[0]}</span></button>`).join('')}</div>
@@ -425,6 +441,7 @@ const bookOv=el(`<div class="book"><div class="pg"><h3>${ico('book').replace('<s
 $$('.bookBtn').forEach(b=>b.addEventListener('click',()=>{ SFX.page(); bookOv.classList.add('show'); }));
 bookOv.addEventListener('click',()=>{ SFX.page(); bookOv.classList.remove('show'); });
 
+qs.forEach(t=>$('.ruQ',t).addEventListener('click',()=>{ SFX.page(); t.classList.toggle('showTr'); }));
 const first=Q.map(()=>true), solved=Q.map(()=>false);
 const score=()=>solved.filter((s,i)=>s&&first[i]).length;
 qs.forEach((t,i)=>{
@@ -475,7 +492,7 @@ function confetti(x=800,y=420,n=90){
 
 /* ================= navigation + progress (the day goes by: sunrise → moon) ================= */
 const progS=$('#progS');
-function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); if(i!==cur){ SFX.tap(); INK[cur]=[]; } cur=i; bookOv.classList.remove('show');
+function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); if(i!==cur){ SFX.tap(); INK[cur]=[]; } cur=i; bookOv.classList.remove('show'); $$('.card.flip').forEach(c=>c.classList.remove('flip')); qs.forEach(t=>t.classList.remove('showTr'));
   slides.forEach((s,k)=>{ s.classList.toggle('on',k===i); s.classList.toggle('past',k<i); });
   const qi=slides[i].classList.contains('q')?qs.indexOf(slides[i]):-1;
   $('#count').textContent=i===0?'Start':slides[i]===read?'Text':slides[i]===fin?'Finish':`${qi+1} / ${Q.length}`;
