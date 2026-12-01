@@ -5,7 +5,36 @@
      using all coalesced pencil samples (Apple Pencil reports up to 240 Hz);
    - while the pencil is writing, the 3D scene draws fewer frames, so the line keeps up with the pencil;
    - on interactive elements (`skip`) the pencil works as a finger (drag cards, press buttons). */
+/* No zooming, panning or stray gestures on the lesson screen (iPad Safari, PrismaView and other web views):
+   pinch and double-tap zoom, two-finger drags, rubber-band scrolling, long-press menus and image dragging are all switched off.
+   One-finger swipes still turn the slides, the pencil still writes, taps and drags on the cards work as before. */
+export function lockGestures() {
+  if (window.__gesturesLocked) return; window.__gesturesLocked = true;
+  let vp = document.querySelector('meta[name="viewport"]'); if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  const st = document.createElement('style');
+  st.textContent = 'html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none}img{-webkit-user-drag:none;user-select:none}.toast{pointer-events:none}';
+  document.head.appendChild(st);
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false, capture: true }));   // Safari pinch
+  const multi = e => { if (e.touches && e.touches.length > 1) { stop(e); e.stopPropagation(); } };                                        // two fingers: no zoom, no pan, no slide change
+  ['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, multi, { passive: false, capture: true }));
+  // reveal.js reads every finger as its own pointer, so two fingers would still turn the slide: while more than one finger
+  // is on the screen, their pointer events never reach the slides (or the card dragging)
+  const fingers = new Set(); let many = false;
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (e.isPrimary) { fingers.clear(); many = false; } fingers.add(e.pointerId); if (fingers.size > 1) many = true; if (many) e.stopPropagation(); }, true);
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && many) e.stopPropagation(); }, true);
+  const lift = e => { if (e.pointerType !== 'touch') return; const was = many; fingers.delete(e.pointerId); if (!fingers.size) many = false; if (was) e.stopPropagation(); };
+  document.addEventListener('pointerup', lift, true); document.addEventListener('pointercancel', lift, true);
+  document.addEventListener('wheel', e => { if (e.ctrlKey) stop(e); }, { passive: false, capture: true });                               // trackpad pinch / ctrl + wheel
+  document.addEventListener('dblclick', stop, { passive: false, capture: true });                                                          // double-tap zoom
+  document.addEventListener('contextmenu', stop, { capture: true });                                                                       // long-press menu
+  document.addEventListener('dragstart', stop, { capture: true });                                                                         // dragging images away
+  addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });                                         // the page never drifts
+}
+
 export function initInk({ skip = 'button,.controls', world = null, color = '#e5232b' } = {}) {
+  lockGestures();
   const ink = document.getElementById('ink'), dot = document.getElementById('dot'), clr = document.getElementById('clr');
   let ig = null; try { ig = ink.getContext('2d', { desynchronized: true }); } catch (e) { /* older engines */ } if (!ig) ig = ink.getContext('2d');
   let strokes = [], cur = null, pid = null, len = 0, eat = false, dotT = 0, box = ink.getBoundingClientRect(), slowT = 0;
