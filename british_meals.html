@@ -196,7 +196,13 @@ html,body,#stage{touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscrol
 /* final */
 .fin .fl .fn{font-size:40px}
 .fin .flist{justify-content:space-evenly}
-.fin .fl{font-size:56px}
+.fin .fl{font-size:48px;padding:4px 18px;grid-template-columns:78px 1fr}
+.fin .flist{padding:16px 44px}
+.t18 .grid.three .tile .tw{font-size:40px;line-height:1.12;text-align:center;padding:12px 6px 6px}
+.tp .mp{position:absolute;inset:8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px}
+.tp .mp>svg{width:100%;height:100%}
+.tp .mp>svg:first-child{grid-column:1/3}
+.ex18{position:absolute;left:60px;top:22px;font:800 30px/1 'Nunito',sans-serif;color:var(--green);background:var(--panel);padding:12px 20px;border-radius:24px;box-shadow:0 5px 0 var(--line);z-index:4}
 </style>
 </head>
 <body>
@@ -322,7 +328,7 @@ html,body,#stage{touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscrol
 <path d="M84 74 C90 66 102 66 104 70 C98 78 90 78 84 74Z" fill="url(#g_leaf)" stroke="#3B2B22" stroke-width="1.6"/>
 <path d="M84 76 l-2 6" stroke="#3B2B22" stroke-width="2"/><circle cx="80" cy="98" r="15" fill="url(#g_orange)" stroke="#3B2B22" stroke-width="2"/><circle cx="74.8" cy="92.8" r="3.3" fill="#FFFFFF" opacity=".55"/><circle cx="96" cy="118" r="13" fill="url(#g_orange)" stroke="#3B2B22" stroke-width="2"/><circle cx="91.5" cy="113.5" r="2.9" fill="#FFFFFF" opacity=".55"/><circle cx="76" cy="128" r="11" fill="url(#g_orange)" stroke="#3B2B22" stroke-width="2"/><circle cx="72.2" cy="124.2" r="2.4" fill="#FFFFFF" opacity=".55"/><path d="M62 42 V120" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".35"/></svg></div></div>
 <div id="stage"><div id="deck">
-<section class="slide cover"><div class="cv-t"><span class="cv-chip">Задание 17</span><h1>British<br>meals</h1>
+<section class="slide cover"><div class="cv-t"><span class="cv-chip">Задания 17–18</span><h1>British<br>meals</h1>
 <div class="cv-s"><span>A bowl of</span><span class="cvc"></span><span>.</span></div>
 <button class="start">Start</button></div>
 <div class="cv-p p1" data-pic="sandwich"></div><div class="cv-p p2" data-pic="juice"></div><div class="cv-p p3" data-pic="eggs"></div><div class="cv-p p4" data-pic="fruit"></div></section>
@@ -337,9 +343,11 @@ html,body,#stage{touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscrol
 <div class="side"><button class="sb bk" aria-label="Текст"></button><button class="sb ruQ" aria-label="Перевод">RU</button></div><div class="hint"></div><div class="grid three"></div></section>
 <section class="slide task q" data-n="2"><div class="num"><span>3 / 3</span></div><div class="sent"></div><div class="tr"></div>
 <div class="side"><button class="sb bk" aria-label="Текст"></button><button class="sb ruQ" aria-label="Перевод">RU</button></div><div class="hint"></div><div class="grid three"></div></section>
+<section class="slide task q t18" data-n="3"><span class="ex18">18</span><div class="sent"></div><div class="tr"></div>
+<div class="side"><button class="sb bk" aria-label="Текст"></button><button class="sb ruQ" aria-label="Перевод">RU</button></div><div class="hint"></div><div class="grid three"></div></section>
 
 <section class="slide fin"><div class="fin-h"><h2>Well done!</h2>
-<div class="score"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#FFC531" stroke="#E0A010" stroke-width="1" stroke-linejoin="round"/></svg><span class="sc">0</span><span class="of">/ 3</span></div>
+<div class="score"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#FFC531" stroke="#E0A010" stroke-width="1" stroke-linejoin="round"/></svg><span class="sc">0</span><span class="of">/ 4</span></div>
 <button class="again">Again</button></div>
 <div class="flist"></div></section>
 <div class="book"><div class="pg"><h3>Read the text</h3><p class="bt"></p><div class="close hand">Нажми, чтобы закрыть</div></div></div>
@@ -382,7 +390,10 @@ const Q=[
   ev:'British people often have their lunch <b>in lunch boxes</b>.'},
  {pre:'They have meat and fish for',opts:[['breakfast','sunrise'],['lunch','sun'],['supper','moon']],ok:2,ru:'Мясо и рыбу они едят на …',
   hint:['На <b>завтрак</b> — яйца, бекон, тосты','На <b>обед</b> — сэндвич, фрукт и напиток'],
-  ev:'For <b>supper</b> British people eat meat or fish…'}];
+  ev:'For <b>supper</b> British people eat meat or fish…'},
+ {ex:18,pre:'The title:',end:'',letters:'123',opts:[['British People Like Vegetables','vegetables'],['Traditional British Food',['eggs','sandwich','fish'],'eggs'],['Lunch Boxes','lunchbox']],ok:1,ru:'Выбери заголовок к тексту',
+  hint:['Про <b>овощи</b> в тексте — всего одно слово','<b>Lunch boxes</b> — это только про обед'],
+  ev:'Текст про завтрак, обед и ужин — это <b>Traditional British Food</b>!'}];
 
 const deck=$('#deck'), stage=$('#stage'), slides=$$('.slide'), tasks=$$('.q'), read=$('.read'), fin=$('.fin');
 let K=1, cur=0, penOn=false;
@@ -454,8 +465,8 @@ const solved=Q.map(()=>false), first=Q.map(()=>true);
 function fillLine(box,qi){
   box.innerHTML=''; Q[qi].pre.split(' ').forEach(p=>box.appendChild(txt(p)));
   const g=txt('','grp');
-  if(solved[qi]){ const o=Q[qi].opts[Q[qi].ok]; const ch=chipEl(o[0],o[1]); g.append(ch,txt('.','dotp')); }
-  else g.append(txt('','gap'),txt('.','dotp'));
+  if(solved[qi]){ const o=Q[qi].opts[Q[qi].ok]; const ch=chipEl(o[0],o[2]||o[1]); g.append(ch,txt(Q[qi].end??'.','dotp')); }
+  else g.append(txt('','gap'),txt(Q[qi].end??'.','dotp'));
   box.appendChild(g);
 }
 let hintT=0;
@@ -480,7 +491,8 @@ function bindTile(tile,t,qi,j){
 tasks.forEach((t,qi)=>{
   const q=Q[qi], grid=$('.grid',t);
   q.opts.forEach((o,j)=>{ const b=document.createElement('div'); b.className='tile'; b.style.animationDelay=(j*.08)+'s';
-    const l=txt('abc'[j],'lt'); const p=document.createElement('div'); p.className='tp'; p.appendChild(pic(o[1]));
+    const l=txt((q.letters||'abc')[j],'lt'); const p=document.createElement('div'); p.className='tp';
+    if(Array.isArray(o[1])){ const mp=document.createElement('div'); mp.className='mp'; o[1].forEach(k=>mp.appendChild(pic(k))); p.appendChild(mp); } else p.appendChild(pic(o[1]));
     b.append(l,p,txt(o[0],'tw')); grid.appendChild(b); bindTile(b,t,qi,j); });
   fillLine($('.sent',t),qi);
   $('.tr',t).textContent=q.ru;
@@ -493,14 +505,14 @@ function score(){ $('.sc').textContent=solved.filter((s,i)=>s&&first[i]).length;
 const flist=$('.flist');
 function buildFinal(){ flist.innerHTML='';
   Q.forEach((q,qi)=>{ const l=document.createElement('div'); l.className='fl'+(solved[qi]?'':' empty'); const box=document.createElement('div'); box.className='fx';
-    l.appendChild(txt(qi+1+'.','fn')); fillLine(box,qi); l.appendChild(box); l.addEventListener('click',()=>{ if(!penOn) go(qi+2); }); flist.appendChild(l); }); }
+    l.appendChild(txt((q.ex||qi+1)+'.','fn')); fillLine(box,qi); l.appendChild(box); l.addEventListener('click',()=>{ if(!penOn) go(qi+2); }); flist.appendChild(l); }); }
 
 /* ---------- navigation ---------- */
 function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); if(i!==cur) SFX.tap(); cur=i; book.classList.remove('show');
   slides.forEach((s,k)=>{ s.classList.toggle('on',k===i); s.classList.toggle('past',k<i); });
   read.classList.remove('rus'); $('.ruR').classList.remove('on'); tasks.forEach(t=>{ t.classList.remove('trs'); $('.ruQ',t).classList.remove('on'); });
   const qi=tasks.indexOf(slides[i]);
-  $('#count').textContent=i===0?'Start':slides[i]===read?'Text':slides[i]===fin?'Finish':`${qi+1} / ${tasks.length}`;
+  $('#count').textContent=i===0?'Start':slides[i]===read?'Text':slides[i]===fin?'Finish':(Q[qi].ex?'Ex. 18':`${qi+1} / 3`);
   $('#prog i').style.width=(i/(slides.length-1)*100)+'%';
   $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
   $('#next').classList.toggle('pulse',(qi>=0&&solved[qi])||(slides[i]===read&&found===total));
