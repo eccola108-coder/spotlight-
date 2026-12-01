@@ -150,7 +150,7 @@ export const TT_SCENES = {
     const kill = o => G() && G().killTweensOf(o);
     const objAt = (o, where) => { const p = where === 'near' ? NEAR : FAR; o.position.set(p.x, p.y, p.z); o.visible = true; if (o.userData.base === undefined) o.userData.base = o.scale.x; o.scale.setScalar(o.userData.base * (where === 'far' ? 1.9 : 1)); };
     function reset() { clearLater(); say.clear(); burst.clear(); beamOn = 0; beam.forEach(s => { s.visible = false; }); hand.visible = false; notes.forEach(n => { kill(n.position); kill(n.material); n.visible = false; });
-      Object.values(EX).forEach(o => { kill(o.position); kill(o.rotation); o.visible = false; o.rotation.set(0, 0, 0); });
+      Object.values(EX).forEach(o => { kill(o.position); kill(o.rotation); o.visible = false; o.rotation.set(0, 0, 0); }); kill(ball.userData.spin.rotation); ball.userData.spin.rotation.set(0, 0, 0);
       kill(plane.userData.prop.rotation); kill(mbox.userData.lid.rotation); mbox.userData.lid.rotation.x = 0; kill(mbox.userData.stand.position); mbox.userData.stand.position.y = .29; kill(mbox.userData.bal.root.rotation);
       ele.userData.trunk.forEach(s => { kill(s.rotation); s.rotation.set(0, 0, -.3); }); ele.userData.ears.forEach(e => { kill(e.rotation); e.rotation.set(0, 0, 0); }); kill(horse.userData.rock.rotation); horse.userData.rock.rotation.z = 0;
       kill(guide.root.position); kill(guide.root.rotation); guide.root.position.set(.66, 0, 1.2); guide.root.rotation.y = .6; guide.setPose('rest'); guide.expr('happy'); guide.lookAt(null); doll.setPose('rest'); doll.expr('happy'); }
@@ -193,7 +193,7 @@ export const TT_SCENES = {
         // the ball jumps off the far pedestal and bounces all the way down the hall to the guide, then flies home
         tl.to(ball.position, { y: F.y + .6, duration: .3, ease: 'power2.out' }).to(ball.position, { y: 0, z: F.z + 1.0, duration: .45, ease: 'power2.in', onComplete: () => sfx('bounce') });
         [[-.75, -4.9, 1.0], [-.6, -2.3, .75], [-.5, .45, .45]].forEach(([x, z, h]) => { tl.to(ball.position, { x, z, duration: .6, ease: 'none' }); tl.to(ball.position, { y: h, duration: .3, ease: 'power2.out' }, '<'); tl.to(ball.position, { y: 0, duration: .3, ease: 'power2.in', onComplete: () => sfx('bounce') }, '>'); });
-        tl.to(ball.rotation, { x: -22, duration: tl.duration(), ease: 'none' }, 0);
+        tl.to(ball.userData.spin.rotation, { x: 22, duration: tl.duration(), ease: 'none' }, 0);
         tl.call(() => { guide.act('jump'); guide.expr('big'); });
         tl.to(ball.position, { x: F.x, z: F.z, duration: 1.3, ease: 'power2.inOut', delay: .9 }); tl.to(ball.position, { y: F.y + 1.2, duration: .65, ease: 'power2.out' }, '<'); tl.to(ball.position, { y: F.y, duration: .65, ease: 'bounce.out' }, '>'); },
       teddy() { const g = G(); g && g.to(teddy.rotation, { y: Math.PI * 2, duration: 1.2, ease: 'back.inOut(1.6)' }); burst(NEAR.clone().add(V(0, .8, 0)), '#fde68a', 14); },

@@ -59,7 +59,7 @@ function ballTex(kind) {
   });
 }
 function makeBall(kind) { const g = new THREE.Group(), r = kind === 'basket' ? .13 : .12;
-  add(g, new THREE.SphereGeometry(r, 32, 22), phy('#ffffff', { map: ballTex(kind), roughness: kind === 'basket' ? .7 : .35, clearcoat: kind === 'basket' ? 0 : .6 }), [0, r, 0]); g.userData.r = r; return keepAll(g); }
+  const spin = group(g, [0, r, 0]); add(spin, new THREE.SphereGeometry(r, 32, 22), phy('#ffffff', { map: ballTex(kind), roughness: kind === 'basket' ? .7 : .35, clearcoat: kind === 'basket' ? 0 : .6 }), [0, 0, 0]); g.userData.r = r; g.userData.spin = spin; return keepAll(g); }
 function wheelSet(g, xs, z, r, col, hub) { const wm = std(col, { roughness: .5 }), hm = std(hub, { roughness: .4, metalness: .3 });
   xs.forEach(x => [-1, 1].forEach(s => { add(g, new THREE.CylinderGeometry(r, r, .03, 20), wm, [x, r, s * z], [Math.PI / 2, 0, 0]); add(g, new THREE.CylinderGeometry(r * .45, r * .45, .034, 12), hm, [x, r, s * z], [Math.PI / 2, 0, 0], null, false); })); }
 function makeSteamTrain() { const g = new THREE.Group(), red = phy('#dc2626', { roughness: .3, clearcoat: .8 }), dark = std('#1f2937', { roughness: .5 }), gold = phy('#fbbf24', { metalness: .8, roughness: .3 });
@@ -209,7 +209,7 @@ export const TOY_SCENES = {
     let cam = 'overview', swingT = 0;
     const kill = o => G() && G().killTweensOf(o);
     function reset() { clearLater(); say.clear(); burst.clear();
-      for (const [k, t] of Object.entries(toys)) { const [x, y, z, ry] = PLACE[k]; kill(t.position); kill(t.rotation); t.position.set(x, y, z); t.rotation.set(0, ry, 0);
+      for (const [k, t] of Object.entries(toys)) { const [x, y, z, ry] = PLACE[k]; kill(t.position); kill(t.rotation); t.position.set(x, y, z); t.rotation.set(0, ry, 0); if (t.userData.spin) { kill(t.userData.spin.rotation); t.userData.spin.rotation.set(0, 0, 0); }
         if (t.userData.rock) { kill(t.userData.rock.rotation); t.userData.rock.rotation.set(0, 0, 0); } if (t.userData.prop) kill(t.userData.prop.rotation); if (strings[k]) strings[k].visible = true; }
       for (const c of [billy, tanya]) { kill(c.root.position); kill(c.root.rotation); ['thighR', 'kneeR'].forEach(b => kill(c.bones[b].rotation)); c.setPose('rest'); c.expr('happy'); c.lookAt(null); }
       for (const [k, c] of Object.entries({ billy, tanya })) { c.root.position.set(HOME[k][0], 0, HOME[k][1]); c.root.rotation.y = HOME[k][2]; } }
@@ -225,10 +225,10 @@ export const TOY_SCENES = {
     const REACT = {
       basketball() { const t = toys.basketball, g = G(), [x, , z] = PLACE.basketball; if (!g) return;
         const tl = g.timeline(); for (let i = 0; i < 3; i++) tl.to(t.position, { y: .55 - i * .15, duration: .28, ease: 'power2.out' }).to(t.position, { y: 0, duration: .28, ease: 'power2.in', onComplete: () => sfx('bounce') });
-        tl.to(t.position, { x: x + .5, z: z + .7, duration: .6 }).to(t.rotation, { z: -6, duration: .6 }, '<'); yes('basketball'); },
+        tl.to(t.position, { x: x + .5, z: z + .7, duration: .6 }).to(t.userData.spin.rotation, { z: -6, x: 4, duration: .6 }, '<'); yes('basketball'); },
       football() { const t = toys.football, g = G(), [x, , z] = PLACE.football; if (!g) return; const c = tanya; prep('football');
         later(() => { g.to(c.bones.thighR.rotation, { x: -.9, duration: .15, yoyo: true, repeat: 1 }); sfx('kick'); }, 300);
-        later(() => { const p = { k: 0 }; g.to(p, { k: 1, duration: .9, ease: 'power1.out', onUpdate: () => { t.position.set(x - p.k * .45, Math.sin(p.k * Math.PI) * .7, z + p.k * .75); t.rotation.x = -p.k * 12; },
+        later(() => { const p = { k: 0 }; g.to(p, { k: 1, duration: .9, ease: 'power1.out', onUpdate: () => { t.position.set(x - p.k * .45, Math.sin(p.k * Math.PI) * .7, z + p.k * .75); t.userData.spin.rotation.x = p.k * 12; },
           onComplete: () => { g.to(t.position, { x, z, y: 0, duration: .7, ease: 'bounce.out' }); sfx('bounce'); } }); }, 450);
         later(() => yes('football'), 2300); },
       redtrain() { const t = toys.redtrain, g = G(), [x, , z, ry] = PLACE.redtrain; if (!g) return; sfx('whistle'); const p = { a: 0 };
