@@ -404,10 +404,10 @@ export const SB_SCENES = {
       kill(glass.userData.fill.scale); glass.userData.fill.scale.y = .001; bowl.userData.fill.visible = false; kill(bowl.userData.fill.scale); bowl.userData.fill.scale.setScalar(.2);
       drops.forEach(d => d.visible = false); scanT = -1; beam.visible = beamDot.visible = false; }
     // detective scanner beam
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ff1744', toneMapped: false }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ff1744', toneMapped: false }));
     const beamDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: '#ff4d6d', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     beam.visible = beamDot.visible = false; beamDot.scale.setScalar(.22); sc.add(beam, beamDot); let scanT = -1;
-    function beamFrame(dt) { if (scanT < 0) return; scanT += dt; const a = N.face.getWorldPosition(V(0, 0, 0)), b = dog.head.getWorldPosition(V(0, 0, 0)).add(V(Math.sin(scanT * 7) * .13, Math.sin(scanT * 4.3) * .09, 0));
+    function beamFrame(dt) { if (scanT < 0) return; scanT += dt; const a = N.face.getWorldPosition(V(0, 0, 0)), b = dog.mouth().add(V(Math.sin(scanT * 7) * .1, .04 + Math.sin(scanT * 4.3) * .07, .04));
       const d = V(0, 0, 0).subVectors(b, a), L = d.length(); beam.position.copy(a).addScaledVector(d, .5); beam.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); beam.scale.set(1, L, 1); beamDot.position.copy(b); }
     // butterflies for the sunny garden
     const flies = Array.from({ length: LOW ? 4 : 7 }, (_, i) => { const g = group(sc, [0, 0, 0]); const m = new THREE.MeshStandardMaterial({ color: ['#f472b6', '#facc15', '#38bdf8', '#a78bfa', '#fb923c', '#f472b6', '#4ade80'][i], side: THREE.DoubleSide, roughness: .6 });
@@ -476,8 +476,8 @@ export const SB_SCENES = {
         later(() => { N.setFace('dizzy'); max.act('laugh'); max.expr('big'); dog.jump(.3); dog.bark(2); dog.wag(true); }, 1600);
         later(() => { sayB('LOTS of pasta! Beep!', 2.6, { dy: .55 }); }, 2600); },
       chips() { const g = G(); N.cap.visible = false; det.visible = true; g && g.from(det.position, { y: .6, duration: .4, ease: 'bounce.out' }); hold(arms[0], mag, [0, -.34, .1]); mag.visible = true; g && g.to(arms[0].rotation, { x: -1.3, duration: .4 }); sfx('pop');
-        later(() => { N.setFace('scan'); scanT = 0; beam.visible = beamDot.visible = true; sfx('scan'); sayB('Scanning…', 1.8); }, 700);
-        later(() => { scanT = -1; beam.visible = beamDot.visible = false; say(dog, 'Burp!', 1.6, { bg: '#fef3c7', dy: .25 }); sfx('burp'); burst(W(dog.head).add(V(0, 0, .12)), '#fbbf24', 10, { size: .03, drop: true, up: .3, spread: .1 }); dog.wag(true); }, 2400);
+        kill(bot.root.rotation); g && g.to(bot.root.rotation, { y: -1.55, duration: .5 }); later(() => { N.setFace('scan'); scanT = 0; beam.visible = beamDot.visible = true; sfx('scan'); sayB('Scanning…', 1.8); }, 700);
+        later(() => { scanT = -1; beam.visible = beamDot.visible = false; g && g.to(bot.root.rotation, { y: -.9, duration: .5 }); say(dog, 'Burp!', 1.6, { bg: '#fef3c7', dy: .25 }); sfx('burp'); burst(W(dog.head).add(V(0, 0, .12)), '#fbbf24', 10, { size: .03, drop: true, up: .3, spread: .1 }); dog.wag(true); }, 2400);
         later(() => { say(max, 'Rex!!!', 1.8, { bg: '#ffedd5' }); max.act('jump'); max.expr('surprised'); }, 3300);
         later(() => { dog.jump(.3, .4); later(() => { dog.root.position.y = 0; dog.runPath([[4.6, -1.6], [4.4, .3], [7.3, .5], [7.6, -1.3]], 3.0, () => dog.face(5, -.5)); }, 250); sfx('zoom'); }, 4000);
         later(() => { g && g.to(arms[0].rotation, { x: 0, duration: .5 }); N.setFace('wink'); }, 4500); }
