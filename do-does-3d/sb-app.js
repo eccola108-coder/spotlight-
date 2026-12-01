@@ -18,7 +18,7 @@ document.body.innerHTML = document.body.innerHTML.replaceAll('%STAR%', STAR);
 /* ---------------- the test, exactly as in the book (the dialogue lines around it are ours) ---------------- */
 const NAME = { max: 'Max', robo: 'Robo-Nanny', mum: 'Mum', dad: 'Dad', rex: 'Rex' }, EMO = { max: '👦', robo: '🤖', mum: '👩', dad: '👨', rex: '🐶' };
 const EG = { key: 'milk', pre: ['max', 'Robo, I’m thirsty!'], who: 'robo', a: 'There is ', b: ' milk in the fridge.', ok: 'some',
-  rep: ['max', 'Hey! That’s MY milk, Rex!'], at: 5000, why: '✅ утверждение → <b>some</b>' };
+  rep: ['max', 'Hey! That’s MY milk, Rex!'], at: 5000, why: '✅ утверждение (There is) → <b>some</b>', tip: 'Это <b>утверждение</b> (There is) → <b>some</b>' };
 const Q = [
   { key: 'juice', pre: ['robo', 'What would you like, Max?'], who: 'max', a: 'Can I have ', b: ' orange juice, please?', ok: 'some',
     rep: ['robo', 'Squeeeeze! …Oops! Beep!'], at: 2700, why: '🙏 просьба (Can I have…?) → <b>some</b>', tip: 'Это <b>просьба</b> (Can I have…?) → <b>some</b>' },
@@ -99,7 +99,7 @@ const av = w => `<span class="pa">${PORT[w] ? `<img src="${PORT[w]}" alt="">` : 
 const line = (w, html, cls = '') => `<div class="ln ${w} ${cls}">${av(w)}<div class="bb"><span class="nm">${NAME[w]}</span>${html}</div></div>`;
 
 /* ---------------- build the slides ---------------- */
-const finalSec = $('.s-final'), st = Q.map(() => ({ ok: false, miss: false }));
+const finalSec = $('.s-final'), TQ = [EG, ...Q], st = TQ.map(() => ({ ok: false, miss: false }));
 const add = (cls, cam, html) => { const s = document.createElement('section'); s.className = cls; s.dataset.scene = 'house'; s.dataset.cam = cam; s.innerHTML = html; finalSec.parentNode.insertBefore(s, finalSec); return s; };
 add('s-story', 'story', `<div class="sunc story" data-prevent-swipe><div class="hd"><span class="badge">🚗</span><span>Мама и папа уезжают на выходные…<br>Макс остаётся с роботом-нянькой и псом Рексом!</span></div>
   ${STORY.map(([w, t]) => line(w, t)).join('')}<button class="replay">↻ Ещё раз</button></div>`);
@@ -108,14 +108,14 @@ add('s-rule', 'rule', `<div class="sunc rule" data-prevent-swipe><h2>some или
   <div class="rr"><span class="ic">❓</span><span class="en">Are there <b class="a">any</b> apples?</span><span class="ru">вопрос → any</span></div>
   <div class="rr"><span class="ic">❌</span><span class="en">We haven’t got <b class="a">any</b> bread.</span><span class="ru">отрицание → any</span></div>
   <div class="rr"><span class="ic">🙏</span><span class="en">Can I have <b class="s">some</b> tea?</span><span class="ru">просьба → тоже some!</span></div></div>`);
-add('s-q eg', EG.key, `<div class="sunc" data-prevent-swipe><div class="hd"><span class="badge">e.g.</span> Пример: смотри, как обводим ✏️</div>
-  ${line(EG.pre[0], EG.pre[1], 'pre')}${line(EG.who, EG.a + pick() + EG.b, 'tgt')}<div class="why">${EG.why}</div>${line(EG.rep[0], EG.rep[1], 'rep')}</div>`);
+{ const s = add('s-q', EG.key, `<div class="sunc" data-prevent-swipe><div class="hd"><span class="badge">e.g.</span> Обведи правильное слово ✏️</div>
+  ${line(EG.pre[0], EG.pre[1], 'pre')}${line(EG.who, EG.a + pick() + EG.b, 'tgt')}<div class="why">${EG.why}</div>${line(EG.rep[0], EG.rep[1], 'rep')}</div><div class="toast"><span></span></div>`); s.dataset.i = 0; }
 Q.forEach((d, i) => { const s = add('s-q', d.key, `<div class="sunc" data-prevent-swipe><div class="hd"><span class="badge">${i + 1} / 5</span> Обведи правильное слово ✏️</div>
-  ${line(d.pre[0], d.pre[1], 'pre')}${line(d.who, d.a + pick() + d.b, 'tgt')}<div class="why">${d.why}</div>${line(d.rep[0], d.rep[1], 'rep')}</div><div class="toast"><span></span></div>`); s.dataset.i = i; });
+  ${line(d.pre[0], d.pre[1], 'pre')}${line(d.who, d.a + pick() + d.b, 'tgt')}<div class="why">${d.why}</div>${line(d.rep[0], d.rep[1], 'rep')}</div><div class="toast"><span></span></div>`); s.dataset.i = i + 1; });
 
 /* ---------------- tap the right word: a red marker circles it, then the gag plays and the answer line pops up ---------------- */
 const reply = (sec, ms) => wait(() => { $('.ln.rep', sec).classList.add('show'); SFX.msg(); }, ms);
-$$('.s-q:not(.eg)').forEach(sec => { const i = +sec.dataset.i, d = Q[i];
+$$('.s-q').forEach(sec => { const i = +sec.dataset.i, d = TQ[i];
   $$('.w', sec).forEach(w => w.addEventListener('click', () => { if (st[i].ok) return;
     if (w.dataset.w === d.ok) { st[i].ok = true; circle(w); SFX.marker(); setTimeout(() => SFX.right(), 300); boomAt(w);
       $$('.w', sec).forEach(o => { if (o !== w) o.classList.add('no'); }); $('.why', sec).classList.add('show');
@@ -124,10 +124,7 @@ $$('.s-q:not(.eg)').forEach(sec => { const i = +sec.dataset.i, d = Q[i];
 });
 function enterQ(sec) {
   $('.ln.rep', sec).classList.remove('show');
-  if (sec.classList.contains('eg')) { const w = $('.w[data-w="some"]', sec); $$('.ring', sec).forEach(r => r.remove()); w.classList.remove('ok'); $('.why', sec).classList.remove('show'); $('.w[data-w="any"]', sec).classList.remove('no');
-    wait(() => { circle(w); SFX.marker(); $('.w[data-w="any"]', sec).classList.add('no'); }, 900); wait(() => $('.why', sec).classList.add('show'), 1300);
-    wait(() => S() && S().react(), 1700); reply(sec, 1700 + EG.at); glowNext(); return; }
-  const i = +sec.dataset.i, d = Q[i];
+  const i = +sec.dataset.i, d = TQ[i];
   if (st[i].ok) { const w = $(`.w[data-w="${d.ok}"]`, sec); circle(w, false); $$('.w', sec).forEach(o => o.classList.toggle('no', o !== w)); $('.why', sec).classList.add('show'); $('.ln.rep', sec).classList.add('show'); }
   else { $$('.ring', sec).forEach(r => r.remove()); $$('.w', sec).forEach(o => o.classList.remove('ok', 'no')); $('.why', sec).classList.remove('show');
     gsap && gsap.fromTo($$('.w', sec), { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, stagger: .12, ease: 'back.out(2.4)', delay: .5, clearProps: 'transform,opacity' }); } }
@@ -164,8 +161,8 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
 $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
-$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; }); Reveal.slide(4); });
-window.__deck = { Reveal, world, st, Q };
+$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; }); Reveal.slide(3); });
+window.__deck = { Reveal, world, st, Q: TQ };
 
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
 const { clear: clearInk } = initInk({ skip: '.w,button,.controls', world });
