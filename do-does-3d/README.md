@@ -89,3 +89,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## This is a(n) / That is a(n) (Spotlight 4 workbook, Module 4 ex. 2)
 `tt.html` + `tt-app.js` + `tt-scenes.js`: a night Toy Museum — a long marble hall with spotlights, a near pedestal next to the guide (THIS: he lays his hand on the exhibit) and a far one at the end of the hall (THAT: he points, a glowing dotted beam runs to it). One short rule slide (This/That with two live demos, a/an by the first sound). Each sentence has two gaps — This/That and a/an; then the exhibit comes alive (doll dances, plane loops the hall, musical box plays with a spinning ballerina, elephant trumpets and sprays water, horse rocks, ball bounces down the hall). Offline: `This_That_3D_offline.html`.
+
+## some / any — Midnight Snack (Spotlight 4 Modular Test 3B, ex. 3)
+`sa.html` + `sa-app.js` + `sa-scenes.js`: a night kitchen — Tom in pyjamas, Chef-Bot, the puppy and a mouse. "Circle the correct word": tap some or any and a red marker circles it on a sheet of lined paper. Gags: milk moustache from the glowing fridge, the mouse ate the biscuits, the puppy runs off with the sausages, lemonade fountain, a thirsty plant that blooms after watering, empty chips bowl and a chip on the puppy's nose. Offline: `Some_Any_3D_offline.html`.
