@@ -468,8 +468,10 @@ export const SB_SCENES = {
         later(() => { N.setFace('zero'); sfx('sigh'); max.expr('sad'); }, 1700);
         later(() => { g && g.to(N.door.rotation, { y: 0, duration: .5 }); N.setFace('wink'); apple.visible = true; hold(arms[0], apple, [0, -.34, .08]); g && g.to(arms[0].rotation, { x: -1.2, z: .5, duration: .5 }); g && g.from(apple.scale, { x: .01, y: .01, z: .01, duration: .4, ease: 'back.out(3)' }); sfx('pop'); sayB('Have an apple!', 2.4); }, 3300);
         later(() => { max.expr('happy'); max.setPose({ armR: [-1.3, 0, -.2], elbowR: [-.4, 0, 0] }, .35); }, 4300);
-        later(() => { max.bones.handR.attach(apple); g && g.to(apple.position, { x: 0, y: -.07, z: .04, duration: .3 }); g && g.to(arms[0].rotation, { x: 0, z: .15, duration: .5 }); max.setPose('rest', .5); }, 4900);
-        later(() => { max.act('eat'); sfx('crunch'); later(() => N.inside.visible = false, 300); }, 5500); },
+        later(() => { max.lookAt(null); kill(max.root.rotation); g && g.to(max.root.rotation, { y: .15, duration: .4 }); max.head.attach(apple); g && g.to(apple.position, { x: 0, y: -.13, z: .27, duration: .45, ease: 'power2.out' });
+          g && g.to(arms[0].rotation, { x: 0, z: .15, duration: .5 }); max.setPose({ armR: [-1.35, .25, -.05], elbowR: [-1.45, 0, 0] }, .45); }, 4900);
+        for (let k = 0; k < 3; k++) later(() => { max.say(.35); sfx('crunch'); g && g.to(apple.scale, { x: '*=.82', z: '*=.82', duration: .12 }); burst(W(apple).add(V(0, 0, .05)), '#fef9c3', 6, { size: .025, drop: true, fall: true, spread: .06, dur: .6 }); if (k === 2) N.inside.visible = false; }, 5600 + k * 550);
+        later(() => { const g2 = G(); g2 ? g2.to(apple.scale, { x: .01, y: .01, z: .01, duration: .25, onComplete: () => { apple.visible = false; } }) : apple.visible = false; max.setPose('rest', .5); max.expr('big'); say(max, 'Yummy!', 1.8, { bg: '#ffedd5' }); }, 7400); },
       pasta() { const g = G(); sfx('creak'); pdoors.forEach((d, i) => g && g.to(d.rotation, { y: (i ? 1 : -1) * 1.9, duration: .45, ease: 'back.out(1.6)' })); N.setFace('wow');
         later(() => { avalanche(V(bot.root.position.x, 0, bot.root.position.z)); sfx('avalanche'); bot.act('jump'); }, 350);
         later(() => { mound.visible = true; mound.position.set(bot.root.position.x, 0, bot.root.position.z); g && g.to(mound.scale, { y: .85, duration: 1.1, ease: 'power2.out' }); }, 650);
