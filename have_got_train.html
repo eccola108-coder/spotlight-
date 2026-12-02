@@ -149,8 +149,8 @@ button:focus-visible{outline:4px solid #2F7BEA;outline-offset:4px}
 .ib:active{transform:translateY(3px)}
 .ib svg{width:30px;height:30px}
 .ib:disabled{opacity:.35;pointer-events:none}
-#pen{display:flex;height:56px;padding:0 20px;border-radius:28px;background:var(--panel);box-shadow:0 4px 0 var(--line);color:#E5232B;font-weight:800;font-size:20px;align-items:center;gap:8px}
-#pen svg{width:26px;height:26px}
+#pen{display:flex;justify-content:center;width:64px;height:64px;padding:0;border-radius:50%;background:var(--panel);box-shadow:0 4px 0 var(--line);color:#E5232B;font-weight:800;font-size:20px;align-items:center;gap:8px}
+#pen svg{width:30px;height:30px}
 #pen.on{background:#E5232B;color:#fff;box-shadow:0 4px 0 #A3151B}
 body.penmode #stage{cursor:crosshair}
 #next.shake{animation:shake .45s}
@@ -199,7 +199,7 @@ body.penmode #stage{cursor:crosshair}
 </defs></svg>
 <div id="stage"><div id="deck"><div id="bg"></div></div></div>
 <nav id="bar"><div id="prog"><i></i></div>
- <div class="bl"><button id="pen" aria-label="Ручка" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M5 23l1.5-5.5L18 6a2.6 2.6 0 0 1 3.7 3.7L10.2 21.2z" fill="currentColor"/><path d="M4 26h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Ручка</button><button id="clr" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8"/></svg>Стереть</button></div>
+ <div class="bl"><button id="pen" aria-label="Ручка" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M5 23l1.5-5.5L18 6a2.6 2.6 0 0 1 3.7 3.7L10.2 21.2z" fill="currentColor"/><path d="M4 26h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="clr" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8"/></svg>Стереть</button></div>
  <div class="bc">
   <button id="prev" class="ib" aria-label="Назад"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-8 8 8 8"/></svg></button>
   <div id="count">Start</div>
