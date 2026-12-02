@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Some Any Train</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,6 +149,11 @@ button:focus-visible{outline:4px solid #2F7BEA;outline-offset:4px}
 .ib:active{transform:translateY(3px)}
 .ib svg{width:30px;height:30px}
 .ib:disabled{opacity:.35;pointer-events:none}
+#pen{display:flex;height:56px;padding:0 20px;border-radius:28px;background:var(--panel);box-shadow:0 4px 0 var(--line);color:#E5232B;font-weight:800;font-size:20px;align-items:center;gap:8px}
+#pen svg{width:26px;height:26px}
+#pen.on{background:#E5232B;color:#fff;box-shadow:0 4px 0 #A3151B}
+body.penmode #stage{cursor:crosshair}
+#next.shake{animation:shake .45s}
 #clr{display:none;height:56px;padding:0 22px;border-radius:28px;background:var(--panel);box-shadow:0 4px 0 var(--line);color:#E5232B;font-weight:800;font-size:20px;align-items:center;gap:8px}
 #clr.show{display:flex}
 #clr svg{width:24px;height:24px}
@@ -194,7 +199,7 @@ button:focus-visible{outline:4px solid #2F7BEA;outline-offset:4px}
 </defs></svg>
 <div id="stage"><div id="deck"><div id="bg"></div></div></div>
 <nav id="bar"><div id="prog"><i></i></div>
- <div class="bl"><button id="clr" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8"/></svg>Стереть</button></div>
+ <div class="bl"><button id="pen" aria-label="Ручка" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M5 23l1.5-5.5L18 6a2.6 2.6 0 0 1 3.7 3.7L10.2 21.2z" fill="currentColor"/><path d="M4 26h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Ручка</button><button id="clr" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8"/></svg>Стереть</button></div>
  <div class="bc">
   <button id="prev" class="ib" aria-label="Назад"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-8 8 8 8"/></svg></button>
   <div id="count">Start</div>
@@ -378,7 +383,7 @@ const deck=$('#deck'), stage=$('#stage');
 function el(html,parent=deck){ const d=document.createElement('div'); d.innerHTML=html.trim(); const s=d.firstChild; parent.appendChild(s); return s; }
 function rectIn(e){ const r=e.getBoundingClientRect(), Dr=deck.getBoundingClientRect(); return {x:(r.left-Dr.left)/K, y:(r.top-Dr.top)/K, w:r.width/K, h:r.height/K}; }
 function centerVP(e){ const r=e.getBoundingClientRect(); return {x:(r.left+r.width/2)/innerWidth, y:(r.top+r.height/2)/innerHeight}; }
-const S=[]; let K=1, cur=0, dragging=false;
+const S=[]; let K=1, cur=0, dragging=false, penOn=false;
 function again(e,c){ e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }
 
 /* wheels roll exactly with the distance travelled; the coupling rod follows the crank */
@@ -428,7 +433,7 @@ const cTrains=qa(cover,'.ctrain .train');
 S.push({el:cover, idle:()=>cTrains[1], enter(){ cTrains.forEach((tr,i)=>{ park(tr,3200); setTimeout(()=>{ if(S[cur].el!==cover) return; drive(tr,3200,0,2.2,'power2.out',cover,.6); },300+i*450); });
   G.fromTo(qa(cover,'.ttl span'),{y:-220,opacity:0},{y:0,opacity:1,duration:.9,ease:'bounce.out',stagger:.15}); },
   leave(){ cTrains.forEach(tr=>park(tr,0)); }});
-$('.start',cover).addEventListener('click',()=>{ SFX.tap(); go(1); });
+$('.start',cover).addEventListener('click',()=>{ if(navLocked()) return; SFX.tap(); go(1); });
 
 /* ---------------- rule: + / − / ? trains ---------------- */
 const RULE=[['p',['I','have','got','some','rice'],'.'],['m',['I','haven’t','got','any','rice'],'.'],['q',['Have','you','got','any','rice'],'?']];
@@ -461,7 +466,7 @@ function renderPool(o){ const st0=st[o.i], d=o.sents[st0.k];
   o.pool.innerHTML=shuffled(d.w.concat(d.x),5).map(w=>`<span class="tile drag${isQW(w)?' qw':''}" data-w="${w}">${w}</span>`).join('');
   o.pool.classList.remove('done');
   qa(o.pool,'.tile').forEach(c=>c.addEventListener('pointerdown',e=>{
-    const sl=o.slots()[st[o.i].n]; if(!sl||o.busy||c.classList.contains('lifted')||c.classList.contains('used')) return;
+    const sl=o.slots()[st[o.i].n]; if(!sl||o.busy||dragging||penOn||extra.has(e.pointerId)||c.classList.contains('lifted')||c.classList.contains('used')) return;
     o.hint.classList.remove('show');
     startDrag(e,c,[o.tr()],(over,gh,moved)=>{ if(!moved||over) place(o,c,gh); else flyHome(gh,c); });
   })); }
@@ -536,14 +541,35 @@ function go(i){ i=Math.max(0,Math.min(S.length-1,i)); if(S[cur]&&S[cur].leave) S
   $('#prog i').style.width=(i/(S.length-1)*100)+'%';
   $('#prev').disabled=i===0; $('#next').disabled=i===S.length-1; $('#next').classList.remove('pulse');
   INK.length=0; redraw(); if(S[i].enter) S[i].enter(); }
-$('#prev').addEventListener('click',()=>{ SFX.tap(); go(cur-1); });
-$('#next').addEventListener('click',()=>{ SFX.tap(); go(cur+1); });
-document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);} });
+/* protection from accidental taps: a double tap never jumps two slides; leaving an unfinished exercise needs a second tap */
+let lastNav=0, skipArm=0;
+function navLocked(){ const t=performance.now(); if(t-lastNav<650) return true; lastNav=t; return false; }
+function unfinished(){ const s=S[cur]; return T.includes(s)&&!st[s.i].done; }
+function goNext(){ if(navLocked()) return;
+  if(unfinished()&&performance.now()-skipArm>2600){ skipArm=performance.now(); const nb=$('#next'); again(nb,'shake'); SFX.wrong();
+    const h=S[cur].hint; q(h,'span').textContent='Ещё раз — чтобы пропустить'; h.classList.add('show'); return; }
+  skipArm=0; SFX.tap(); go(cur+1); }
+function goPrev(){ if(navLocked()) return; SFX.tap(); go(cur-1); }
+$('#prev').addEventListener('click',goPrev);
+$('#next').addEventListener('click',goNext);
+document.addEventListener('keydown',e=>{ if(e.repeat) return; if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();goNext();} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goPrev();} });
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
+/* no zoom, no long-press menu, no page drift; a second finger (or a palm) never drags, swipes or presses anything */
+const stopEv=e=>{ if(e.cancelable) e.preventDefault(); };
+['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'].forEach(t=>document.addEventListener(t,stopEv,{passive:false,capture:true}));
+['touchstart','touchmove'].forEach(t=>document.addEventListener(t,e=>{ if(e.touches&&e.touches.length>1) stopEv(e); },{passive:false,capture:true}));
+document.addEventListener('wheel',e=>{ if(e.ctrlKey) stopEv(e); },{passive:false,capture:true});
+addEventListener('scroll',()=>{ if(scrollX||scrollY) scrollTo(0,0); },{passive:true});
+const fingers=new Set(), extra=new Set();
+document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; if(fingers.size>0){ extra.add(e.pointerId); swx=null; e.stopPropagation(); stopEv(e); } fingers.add(e.pointerId); },true);
+document.addEventListener('pointermove',e=>{ if(extra.has(e.pointerId)) e.stopPropagation(); },true);
+const liftF=e=>{ if(e.pointerType!=='touch') return; fingers.delete(e.pointerId); if(extra.has(e.pointerId)){ extra.delete(e.pointerId); e.stopPropagation(); } };
+document.addEventListener('pointerup',liftF,true); document.addEventListener('pointercancel',liftF,true);
+document.addEventListener('click',e=>{ if(fingers.size>1){ e.stopPropagation(); e.preventDefault(); } },true);
 let swx=null, swy=0;
-stage.addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'&&!e.target.closest('.drag')){ swx=e.clientX; swy=e.clientY; } });
-stage.addEventListener('pointerup',e=>{ if(swx===null||dragging){ swx=null; return; } const dx=e.clientX-swx, dy=e.clientY-swy; swx=null; if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*1.6) go(cur+(dx<0?1:-1)); });
+stage.addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'&&!penOn&&fingers.size===1&&!e.target.closest('.drag,button')){ swx=e.clientX; swy=e.clientY; } else swx=null; });
+stage.addEventListener('pointerup',e=>{ if(swx===null||dragging){ swx=null; return; } const dx=e.clientX-swx, dy=e.clientY-swy; swx=null; if(Math.abs(dx)>140&&Math.abs(dx)>Math.abs(dy)*1.8) (dx<0?goNext:goPrev)(); });
 
 /* ---------------- Apple Pencil: red dot + red ink by itself; fingers never draw; pencil on a word drags it ---------------- */
 const dot=$('#dot'); let dotT=0;
@@ -557,13 +583,16 @@ function dotAt(p){ g2.beginPath(); g2.arc(p.x,p.y,p.w/2,0,7); g2.fill(); }
 function seg(a,b){ g2.lineWidth=b.w; g2.beginPath(); g2.moveTo(a.x,a.y); g2.lineTo(b.x,b.y); g2.stroke(); }
 function redraw(){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,3200,1800); g2.setTransform(2,0,0,2,0,0); g2.lineCap='round'; g2.lineJoin='round'; g2.strokeStyle='#E5232B'; g2.fillStyle='#E5232B';
   INK.forEach(s=>{ dotAt(s[0]); for(let i=1;i<s.length;i++) seg(s[i-1],s[i]); }); $('#clr').classList.toggle('show',INK.length>0); }
-stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen'||e.target.closest('.drag')) return; inkId=e.pointerId; inkLen=0; stroke=[Pt(e)]; INK.push(stroke); redraw(); },true);
+stage.addEventListener('pointerdown',e=>{ if((e.pointerType!=='pen'&&!penOn)||inkId!==null||extra.has(e.pointerId)||e.target.closest('.drag,button')) return; if(penOn&&e.pointerType!=='pen'){ e.stopPropagation(); } inkId=e.pointerId; inkLen=0; stroke=[Pt(e)]; INK.push(stroke); redraw(); },true);
 document.addEventListener('pointermove',e=>{ if(e.pointerId!==inkId||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
   evs.forEach(ev=>{ const p=Pt(ev), l=stroke[stroke.length-1]; inkLen+=Math.hypot(p.x-l.x,p.y-l.y); seg(l,p); stroke.push(p); }); });
 const inkUp=e=>{ if(e.pointerId!==inkId) return; inkId=null; if(inkLen<10){ INK.pop(); redraw(); } else { eatClick=true; setTimeout(()=>eatClick=false,60); $('#clr').classList.add('show'); } stroke=null; };
 document.addEventListener('pointerup',inkUp); document.addEventListener('pointercancel',inkUp);
 document.addEventListener('click',e=>{ if(eatClick){ eatClick=false; e.stopPropagation(); e.preventDefault(); } },true);
 $('#clr').addEventListener('click',()=>{ INK.length=0; redraw(); });
+/* red pen button: the Apple Pencil always writes by itself; with the button on, a finger or the mouse writes too */
+const penB=$('#pen');
+penB.addEventListener('click',()=>{ penOn=!penOn; penB.classList.toggle('on',penOn); penB.setAttribute('aria-pressed',penOn); document.body.classList.toggle('penmode',penOn); SFX.tap(); });
 
 window.addEventListener('resize',fit);
 fit(); go(0);
