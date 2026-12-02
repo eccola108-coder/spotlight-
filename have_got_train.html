@@ -36,7 +36,7 @@ button:focus-visible{outline:4px solid #2F7BEA;outline-offset:4px}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;z-index:1;overflow:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 .slide.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
-@keyframes blinkw{0%,100%{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}50%{border-color:#fff;background:rgba(255,255,255,.32)}}
+@keyframes blinkw{0%,100%{opacity:0}50%{opacity:1}}
 
 /* landscape */
 #bg{position:absolute;inset:0;overflow:hidden}
@@ -58,11 +58,17 @@ button:focus-visible{outline:4px solid #2F7BEA;outline-offset:4px}
 /* train */
 .train{position:absolute;left:0;width:1600px;height:230px;pointer-events:none}
 .train svg{overflow:visible;display:block}
-.loco{position:absolute;left:50px;top:0;width:300px;height:230px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
-.wag{position:absolute;top:77px;width:220px;height:150px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.16))}
+.loco{position:absolute;left:50px;top:0;width:300px;height:230px}
+.whd{position:absolute;overflow:visible;transform-origin:50% 50%}
+.rodd{position:absolute;overflow:visible}
+.train.moving,.train.moving .whd,.train.moving .rodd{will-change:transform}
+.slide.gone{display:none}
+.cloud{position:absolute;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(140px)}}
+.wag{position:absolute;top:77px;width:220px;height:150px}
 .wag svg{position:absolute;inset:0;width:220px;height:150px}
 .slot{position:absolute;left:18px;top:22px;width:184px;height:78px;border-radius:16px;border:4px dashed rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;transition:transform .2s}
-.slot.act{animation:blinkw 1.1s infinite}
+.slot.act::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:4px solid #fff;background:rgba(255,255,255,.28);animation:blinkw 1.1s infinite;will-change:opacity;pointer-events:none}
 .slot.hot{transform:scale(1.08);border-color:#fff;background:rgba(255,255,255,.4)}
 .slot.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .45s}
 .slot.full{border:none}
@@ -157,8 +163,10 @@ body.penmode #stage{cursor:crosshair}
 #clr{display:none;height:56px;padding:0 22px;border-radius:28px;background:var(--panel);box-shadow:0 4px 0 var(--line);color:#E5232B;font-weight:800;font-size:20px;align-items:center;gap:8px}
 #clr.show{display:flex}
 #clr svg{width:24px;height:24px}
-#next.pulse{background:#F28C28;color:#fff;animation:pulse 1.4s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,140,40,.55)}50%{box-shadow:0 0 0 18px rgba(242,140,40,0)}}
+#next{position:relative}
+#next.pulse{background:#F28C28;color:#fff}
+#next.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(242,140,40,.5);animation:pulse 1.4s infinite;will-change:transform,opacity;pointer-events:none;z-index:-1}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 #count{font:600 24px/1 'Fredoka',sans-serif;color:var(--muted);min-width:90px;text-align:center}
 #dot{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#FF2B2B;box-shadow:0 0 0 7px rgba(255,43,43,.22),0 0 22px rgba(255,43,43,.65);pointer-events:none;z-index:9999;opacity:0;transition:opacity .2s}
 #dot.show{opacity:1}
@@ -246,7 +254,9 @@ $('#bg').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="none">
  <rect y="618" width="1600" height="282" fill="url(#grG)"/>
  ${Array.from({length:40},(_,i)=>`<path d="M${(i*41+17)%1600} ${700+((i*67)%180)} q4 -16 8 0 q4 -14 8 0" stroke="#5E9E46" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
 </svg>`;
-qa($('#bg'),'.cl').forEach((c,i)=>{ const b=c.getAttribute('transform'); const o={x:0}; G.to(o,{x:i%2?-120:120,duration:18+i*4,yoyo:true,repeat:-1,ease:'sine.inOut',onUpdate:()=>c.setAttribute('transform',`translate(${o.x} 0) ${b}`)}); });
+qa($('#bg'),'.cl').forEach((c,i)=>{ const m=/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(c.getAttribute('transform')), x=+m[1], y=+m[2], k=+m[3];
+  c.removeAttribute('transform'); const w=document.createElementNS('http://www.w3.org/2000/svg','svg'); w.setAttribute('viewBox','-130 -80 240 120'); w.setAttribute('class','cloud');
+  Object.assign(w.style,{left:(x-130*k)+'px',top:(y-80*k)+'px',width:(240*k)+'px',height:(120*k)+'px',animationDuration:(22+i*5)+'s',animationDelay:(-i*7)+'s'}); w.appendChild(c); $('#bg').appendChild(w); });
 
 /* ---------------- food pictures ---------------- */
 const sh=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="12" fill="#1D2B44" opacity=".1"/>`;
@@ -319,9 +329,10 @@ const foodSVG=k=>`<svg viewBox="0 0 300 250" aria-hidden="true">${FOOD[k]}</svg>
 
 /* ---------------- train (locomotive faces LEFT and drives left) ---------------- */
 function wheel(cx,cy,r,driver){ const sp=Array.from({length:driver?10:8},(_,i)=>{ const a=i*Math.PI*2/(driver?10:8); return `M${cx} ${cy}L${(cx+(r-6)*Math.cos(a)).toFixed(1)} ${(cy+(r-6)*Math.sin(a)).toFixed(1)}`; }).join('');
-  return `<g class="wh" data-cx="${cx}" data-cy="${cy}" data-r="${r}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#262B3B"/><circle cx="${cx}" cy="${cy}" r="${r-4}" fill="url(#whl)"/>
+  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#262B3B"/><circle cx="${cx}" cy="${cy}" r="${r-4}" fill="url(#whl)"/>
    <path d="${sp}" stroke="#262B3B" stroke-width="${driver?4:3.5}"/>${driver?`<path d="M${cx-r*.55} ${cy+r*.35} A${r*.65} ${r*.65} 0 0 0 ${cx+r*.55} ${cy+r*.35} Z" fill="#262B3B"/>`:''}
    <circle cx="${cx}" cy="${cy}" r="${r*.26}" fill="url(#brass)" stroke="#262B3B" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9AA3B8" stroke-width="2" opacity=".6"/></g>`; }
+function wheelEl(x,y,r,driver){ return `<svg class="whd" data-r="${r}" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px" viewBox="0 0 ${2*r} ${2*r}">${wheel(r,r,r,driver)}</svg>`; }
 function locoSVG(t){ return `<svg class="loco" viewBox="0 0 300 230">
   <rect x="18" y="166" width="282" height="18" rx="5" fill="url(#steel)"/>
   <path d="M0 220 L30 176 L56 176 L56 220Z" fill="url(#steel)"/><path d="M12 218 L34 184 M24 218 L42 184 M36 218 L48 184" stroke="#9AA3B8" stroke-width="3"/>
@@ -341,14 +352,14 @@ function locoSVG(t){ return `<svg class="loco" viewBox="0 0 300 230">
   <circle cx="150" cy="126" r="32" fill="#fff" stroke="url(#brass)" stroke-width="6"/>
   <text x="150" y="148" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="60" class="c2">${SIGN[t]}</text>
   <rect x="296" y="194" width="22" height="9" fill="url(#steel)"/>
-  ${wheel(84,204,20,false)}${wheel(176,190,34,true)}${wheel(256,190,34,true)}
-  <g class="rod"><rect x="180" y="186" width="88" height="9" rx="4.5" fill="url(#brass)" stroke="#6E5214" stroke-width="1.5"/><circle cx="188" cy="190.5" r="5" fill="#262B3B"/><circle cx="268" cy="190.5" r="5" fill="#262B3B"/></g></svg>`; }
+  </svg>${wheelEl(134,204,20,false)}${wheelEl(226,190,34,true)}${wheelEl(306,190,34,true)}
+  <svg class="rodd" style="left:226px;top:180px;width:100px;height:20px" viewBox="176 180 100 20"><rect x="180" y="186" width="88" height="9" rx="4.5" fill="url(#brass)" stroke="#6E5214" stroke-width="1.5"/><circle cx="188" cy="190.5" r="5" fill="#262B3B"/><circle cx="268" cy="190.5" r="5" fill="#262B3B"/></svg>`; }
 function wagonSVG(){ return `<svg viewBox="0 0 220 150"><rect x="-18" y="112" width="26" height="9" fill="url(#steel)"/>
   <rect x="6" y="12" width="208" height="98" rx="12" class="w1"/>
   ${[60,110,160].map(x=>`<rect x="${x-2}" y="16" width="4" height="90" fill="#000" opacity=".12"/>`).join('')}
   <rect x="2" y="6" width="216" height="14" rx="7" class="c2"/><rect x="10" y="8" width="200" height="4" rx="2" fill="#fff" opacity=".3"/>
   ${Array.from({length:9},(_,i)=>`<circle cx="${18+i*23}" cy="100" r="2.6" fill="#000" opacity=".25"/>`).join('')}
-  <rect x="0" y="106" width="220" height="12" rx="4" fill="url(#steel)"/>${wheel(50,128,20,false)}${wheel(170,128,20,false)}</svg>`; }
+  <rect x="0" y="106" width="220" height="12" rx="4" fill="url(#steel)"/></svg>${wheelEl(50,128,20,false)}${wheelEl(170,128,20,false)}`; }
 function fitFont(w){ return Math.min(50,Math.floor(172/(w.length*.56))); }
 function cargoHTML(w){ return `<span class="cargo${isQW(w)?' qw':''}" style="font-size:${fitFont(w)}px">${w}</span>`; }
 function trainHTML(t,n,words,punct){
@@ -388,18 +399,18 @@ function again(e,c){ e.classList.remove(c); void e.offsetWidth; e.classList.add(
 
 /* wheels roll exactly with the distance travelled; the coupling rod follows the crank */
 function setWheels(tr,x){
-  if(!tr._wh) tr._wh=qa(tr,'.wh').map(w=>({el:w,cx:+w.dataset.cx,cy:+w.dataset.cy,r:+w.dataset.r}));
-  tr._wh.forEach(w=>w.el.setAttribute('transform',`rotate(${(x/w.r*57.2958).toFixed(2)} ${w.cx} ${w.cy})`));
-  const rod=q(tr,'.rod'); if(rod){ const a=x/34; rod.setAttribute('transform',`translate(${(12*Math.cos(a)-12).toFixed(2)} ${(12*Math.sin(a)).toFixed(2)})`); } }
+  if(!tr._wh){ tr._wh=qa(tr,'.whd').map(w=>({el:w,r:+w.dataset.r})); tr._rod=q(tr,'.rodd'); }
+  tr._wh.forEach(w=>{ w.el.style.transform=`rotate(${(x/w.r*57.2958).toFixed(1)}deg)`; });
+  if(tr._rod){ const a=x/34; tr._rod.style.transform=`translate(${(12*Math.cos(a)-12).toFixed(1)}px,${(12*Math.sin(a)).toFixed(1)}px)`; } }
 function puff(tr,slide,scale=1){ if(RM) return; const ch=q(tr,'.chim'); if(!ch) return; const r=rectIn(ch);
   const p=document.createElement('i'); p.className='smk'; slide.appendChild(p);
   const sz=(30+Math.random()*24)*scale; Object.assign(p.style,{left:(r.x+r.w/2-sz/2)+'px',top:(r.y-sz*.6)+'px',width:sz+'px',height:sz+'px'});
   G.to(p,{x:(60+Math.random()*80)*scale,y:-(110+Math.random()*60)*scale,scale:2.3,opacity:0,duration:1.7,ease:'power1.out',onComplete:()=>p.remove()}); }
 function drive(tr,from,to,dur,ease,slide,scale=1,onDone){
   G.killTweensOf(tr); if(tr._iv) clearInterval(tr._iv); G.set(tr,{x:from}); setWheels(tr,from);
-  let n=0; const iv=setInterval(()=>{ if(++n>dur*7){ clearInterval(iv); return; } puff(tr,slide,scale); },140); tr._iv=iv;
-  return G.to(tr,{x:to,duration:dur,ease,onUpdate:()=>setWheels(tr,+G.getProperty(tr,'x')),onComplete:()=>{ clearInterval(iv); if(onDone) onDone(); }}); }
-function park(tr,x){ G.killTweensOf(tr); if(tr._iv) clearInterval(tr._iv); G.set(tr,{x}); setWheels(tr,x); }
+  tr.classList.add('moving'); let n=0; const iv=setInterval(()=>{ if(++n>dur*4){ clearInterval(iv); return; } puff(tr,slide,scale); },240); tr._iv=iv;
+  return G.to(tr,{x:to,duration:dur,ease,onUpdate:()=>setWheels(tr,+G.getProperty(tr,'x')),onComplete:()=>{ clearInterval(iv); tr.classList.remove('moving'); if(onDone) onDone(); }}); }
+function park(tr,x){ G.killTweensOf(tr); if(tr._iv) clearInterval(tr._iv); tr.classList.remove('moving'); G.set(tr,{x}); setWheels(tr,x); }
 /* idle steam from the train standing at the platform */
 setInterval(()=>{ const s=S[cur]; if(!s||!s.idle) return; const tr=s.idle(); if(tr&&!G.isTweening?.(tr)) puff(tr,s.el,.55); },900);
 
@@ -535,7 +546,7 @@ function fit(){ const r=stage.getBoundingClientRect(); K=Math.min(r.width/1600,r
   deck.style.transform=`translate(${(r.width-1600*K)/2}px,${(r.height-900*K)/2}px) scale(${K})`; }
 function go(i){ i=Math.max(0,Math.min(S.length-1,i)); if(S[cur]&&S[cur].leave) S[cur].leave(); cur=i;
   qa(deck,'.ghost,.smk').forEach(g=>g.remove()); qa(deck,'.lifted').forEach(x=>x.classList.remove('lifted'));
-  S.forEach((s,k)=>s.el.classList.toggle('on',k===i));
+  S.forEach((s,k)=>{ if(k===i) s.el.classList.remove('gone'); s.el.classList.toggle('on',k===i); }); const keep=i; clearTimeout(go._g); go._g=setTimeout(()=>S.forEach((s,k)=>{ if(k!==keep) s.el.classList.add('gone'); }),500);
   const t=T.indexOf(S[i]);
   $('#count').textContent=i===0?'Start':S[i].el===rule?'Rule':S[i].el===fin?'Finish':`${t+1} / ${P.length}`;
   $('#prog i').style.width=(i/(S.length-1)*100)+'%';
