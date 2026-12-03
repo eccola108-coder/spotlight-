@@ -1262,7 +1262,7 @@
         const d = noise.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state !== 'running' && ctx.state !== 'closed') { try { ctx.resume(); } catch (e) {} }
       return ctx;
     }
     const ok = () => !muted && ensure();
@@ -1281,7 +1281,11 @@
       s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
     }
     return {
-      unlock() { ensure(); },
+      unlock() {
+        // iOS/iPadOS 16.4+: play Web Audio as media, so the side mute switch doesn't silence it
+        try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+        const c = ensure(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} }
+      },
       get muted() { return muted; },
       /** volume of train noises (whistle, whoosh, clank; chuffs scale with its square), 0…1 */
       get trainLevel() { return trainLevel; },

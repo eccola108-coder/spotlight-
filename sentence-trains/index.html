@@ -245,16 +245,16 @@ const { el, G, Ease, tween, wait, Scope, Sound, clamp, lerp } = TK;
 
 /* ================= DATA (Spotlight: some / any) ================= */
 const SENT = [
-  { n: 1, type: 'plus', words: ['I', 'have', 'got', 'some', 'rice.'], key: [1, 2], food: 'rice' , t: [0, 0.32, 0.48, 0.72, 0.88] },
-  { n: 2, type: 'plus', words: ['She', 'has', 'got', 'some', 'potatoes.'], key: [1, 2], food: 'potatoes' , t: [0, 0.32, 0.48, 0.72, 0.92] },
-  { n: 3, type: 'plus', words: ['They', 'have', 'got', 'some', 'fruit.'], key: [1, 2], food: 'fruit' , t: [0, 0.32, 0.52, 0.72, 0.88] },
-  { n: 4, type: 'minus', words: ['We', 'haven’t', 'got', 'any', 'pasta.'], key: [1], food: 'pasta' , t: [0, 0.32, 0.64, 0.84, 1] },
-  { n: 5, type: 'question', words: ['Have', 'you', 'got', 'any', 'cheese?'], key: [0, 4], food: 'cheese' , t: [0, 0.2, 0.32, 0.6, 0.8] },
-  { n: 6, type: 'minus', words: ['I', 'haven’t', 'got', 'any', 'vegetables.'], key: [1], food: 'vegetables' , t: [0, 0.24, 0.48, 0.72, 0.96] },
-  { n: 7, type: 'question', words: ['Has', 'she', 'got', 'any', 'sausages?'], key: [0, 4], food: 'sausages' , t: [0, 0.24, 0.4, 0.56, 0.8] },
-  { n: 8, type: 'minus', words: ['She', 'hasn’t', 'got', 'any', 'meat.'], key: [1], food: 'meat' , t: [0, 0.32, 0.68, 0.92, 1.12] },
-  { n: 9, type: 'question', words: ['Have', 'we', 'got', 'any', 'juice?'], key: [0, 4], food: 'juice' , t: [0, 0.24, 0.4, 0.6, 0.8] },
-  { n: 10, type: 'minus', words: ['You', 'haven’t', 'got', 'any', 'popcorn.'], key: [1], food: 'popcorn' , t: [0, 0.24, 0.48, 0.64, 0.88] },
+  { n: 1, type: 'plus', words: ['I', 'have', 'got', 'some', 'rice.'], key: [1, 2], food: 'rice' , d: 1.6, t: [0, 0.32, 0.48, 0.72, 0.88] },
+  { n: 2, type: 'plus', words: ['She', 'has', 'got', 'some', 'potatoes.'], key: [1, 2], food: 'potatoes' , d: 1.84, t: [0, 0.32, 0.48, 0.72, 0.92] },
+  { n: 3, type: 'plus', words: ['They', 'have', 'got', 'some', 'fruit.'], key: [1, 2], food: 'fruit' , d: 1.52, t: [0, 0.32, 0.52, 0.72, 0.88] },
+  { n: 4, type: 'minus', words: ['We', 'haven’t', 'got', 'any', 'pasta.'], key: [1], food: 'pasta' , d: 1.92, t: [0, 0.32, 0.64, 0.84, 1] },
+  { n: 5, type: 'question', words: ['Have', 'you', 'got', 'any', 'cheese?'], key: [0, 4], food: 'cheese' , d: 1.44, t: [0, 0.2, 0.32, 0.6, 0.8] },
+  { n: 6, type: 'minus', words: ['I', 'haven’t', 'got', 'any', 'vegetables.'], key: [1], food: 'vegetables' , d: 2.08, t: [0, 0.24, 0.48, 0.72, 0.96] },
+  { n: 7, type: 'question', words: ['Has', 'she', 'got', 'any', 'sausages?'], key: [0, 4], food: 'sausages' , d: 1.68, t: [0, 0.24, 0.4, 0.56, 0.8] },
+  { n: 8, type: 'minus', words: ['She', 'hasn’t', 'got', 'any', 'meat.'], key: [1], food: 'meat' , d: 1.84, t: [0, 0.32, 0.68, 0.92, 1.12] },
+  { n: 9, type: 'question', words: ['Have', 'we', 'got', 'any', 'juice?'], key: [0, 4], food: 'juice' , d: 1.44, t: [0, 0.24, 0.4, 0.6, 0.8] },
+  { n: 10, type: 'minus', words: ['You', 'haven’t', 'got', 'any', 'popcorn.'], key: [1], food: 'popcorn' , d: 1.92, t: [0, 0.24, 0.48, 0.64, 0.88] },
 ];
 const SA = 3; // index of the some/any word
 
@@ -262,27 +262,40 @@ const SA = 3; // index of the some/any word
    audio/sNN.mp3 = sentence n read aloud; t = start time of each word (s) for the word-by-word highlight.
    The offline build puts the files in window.VOICE_DATA as data: URIs. */
 const Voice = (() => {
-  const raw = {}, buf = {};
-  let now = null;
+  // Main path: one <audio> element, unlocked on the first touch (iPad plays it as media, even with the mute switch on).
+  // Fallback: Web Audio buffer through TrainKit.Sound.
   const src = n => (window.VOICE_DATA && window.VOICE_DATA[n]) || `audio/s${String(n).padStart(2, '0')}.mp3`;
-  function prefetch() { SENT.forEach(s => { raw[s.n] = fetch(src(s.n)).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); }); }
-  async function get(n) {
-    if (buf[n] !== undefined) return buf[n];
-    const ab = await raw[n];
-    buf[n] = ab ? await Sound.load(ab) : null;
-    return buf[n];
+  const au = new Audio(); au.preload = 'auto'; au.setAttribute('playsinline', '');
+  let unlocked = false, now = null, cur = 0;
+  const buf = {};
+  function unlock() {
+    if (unlocked) return; unlocked = true;
+    try { au.muted = true; cur = SENT[0].n; au.src = src(cur); const p = au.play(); if (p) p.then(() => { au.pause(); au.muted = false; }, () => { au.muted = false; unlocked = false; }); else { au.pause(); au.muted = false; } } catch (e) { au.muted = false; unlocked = false; }
+  }
+  async function viaWebAudio(n) {
+    if (buf[n] === undefined) { try { const r = await fetch(src(n)); buf[n] = r.ok ? await Sound.load(await r.arrayBuffer()) : null; } catch (e) { buf[n] = null; } }
+    now = buf[n] && Sound.play(buf[n], 1);
+    return now ? now.duration : 0;
   }
   return {
-    prefetch,
-    /** decode early so playback starts on time */
-    warm(n) { get(n); },
-    /** plays sentence n; resolves to its duration in seconds, or 0 if it can't play (muted / no file) */
+    unlock,
+    prefetch() {},
+    warm(n) { if (!Sound.muted && au.paused && cur !== n) { cur = n; au.src = src(n); try { au.load(); } catch (e) {} } },
+    /** plays sentence n; resolves to its duration in seconds once it starts, or 0 if it can't play */
     async say(n) {
       this.stop();
       if (Sound.muted) return 0;
-      const b = await get(n);
-      now = b && Sound.play(b, 1);
-      return now ? now.duration : 0;
+      const sn = SENT.find(x => x.n === n);
+      try {
+        au.muted = false; au.volume = 1;
+        if (cur !== n) { cur = n; au.src = src(n); }
+        au.currentTime = 0;
+        await au.play();
+        now = { stop() { au.pause(); } };
+        return isFinite(au.duration) && au.duration > 0 ? au.duration : sn.d;
+      } catch (e) {
+        return viaWebAudio(n);
+      }
     },
     stop() { if (now) now.stop(); now = null; },
   };
@@ -1012,7 +1025,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
 });
-addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+addEventListener('pointerdown', () => { Sound.unlock(); Voice.unlock(); });
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
 document.addEventListener('dblclick', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
