@@ -3,7 +3,7 @@
 A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 1–10; 1 is the book's worked example *I have got some rice.*).
 Three trains: **＋** orange (positive → *some*), **−** blue (negative → *any*), **?** green (question → *any*).
 The child drags each sentence ticket to the right train, then loads the word crates into the wagons
-in order and chooses **some** or **any**. The full train leaves the station and the sentence is read aloud.
+in order and chooses **some** or **any**. The full train leaves the station (no voice-over; train noises are kept very quiet).
 
 Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no libraries.
 
@@ -20,15 +20,15 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 
 ## How the lesson plays
 1. **Title**: three trains loop past with food cargo. *All aboard!*
-2. **Rule**: `+ some`, `− any`, `? any` with three example trains (tap a train to hear it).
+2. **Rule**: `+ some`, `− any`, `? any` with three example trains.
 3. **Sentences 1–10**, each in two steps:
    - **Sort**: drag the ticket (or tap a track) to the + / − / ? train. A wrong train shakes its head
      and the key words (*has got*, *haven’t*, *Have…?*) light up with a hint.
    - **Build**: the chosen train moves to the platform and five empty wagons roll in and couple.
      Drag the word crates into wagons 1–5. There is one extra crate (*some* or *any*), so the child has to choose.
-     A wrong choice gets a hint from the train. A finished train whistles, reads the sentence word by word and leaves.
+     A wrong choice gets a hint from the train. A finished train whistles, lights up its words one by one and leaves.
    - Stars: 3 minus mistakes (minimum 1). The 💡 button shows the right train or the next crate.
-4. **Departures board**: all ten sentences on a split-flap board, grouped by train. Tap a row to hear it.
+4. **Departures board**: all ten sentences on a split-flap board, grouped by train.
 
 Controls: ‹ › buttons, arrow keys, progress tickets (jump), sound on/off, full screen.
 `index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–11 = sentences 1–10, 12 = board).
@@ -62,6 +62,7 @@ TK.createFood('cheese');        // rice potatoes fruit pasta cheese vegetables s
 TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg> for HTML
 
 const fx = TK.createFX(canvas); fx.resize(cssScale);  // steam, sparks, confetti, burst, dust, ring
+TK.Sound.trainLevel = .12;  // 0…1 volume of chuff/whistle/whoosh
 TK.Sound.whistle(); TK.Sound.chuff(.5);               // + ding correct boing clank thunk pop pick whoosh tick stamp fanfare
 await TK.tween({ dur: .6, ease: TK.Ease.outBack, update: k => {}, scope });
 const scope = new TK.Scope(); scope.kill();           // cancel every tween/ticker of a scene

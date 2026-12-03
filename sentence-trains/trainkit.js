@@ -1181,7 +1181,7 @@
    * Sound board (WebAudio synthesis — no files).
    * ------------------------------------------------------------------ */
   const Sound = (() => {
-    let ctx = null, master = null, noise = null, muted = false;
+    let ctx = null, master = null, noise = null, muted = false, trainLevel = 1;
     function ensure() {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1214,20 +1214,23 @@
     return {
       unlock() { ensure(); },
       get muted() { return muted; },
+      /** volume of train noises (chuff, whistle, whoosh), 0…1 */
+      get trainLevel() { return trainLevel; },
+      set trainLevel(v) { trainLevel = Math.max(0, Math.min(1, v)); },
       set muted(v) { muted = !!v; },
-      chuff(p = 0.5) { if (!ok()) return; const t = ctx.currentTime; nz(t, 0.12 + p * 0.1, 0.12 + p * 0.22, 'bandpass', 700 + p * 500, 0.9); },
+      chuff(p = 0.5) { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime; nz(t, 0.12 + p * 0.1, (0.12 + p * 0.22) * trainLevel, 'bandpass', 700 + p * 500, 0.9); },
       whistle(len = 0.55) {
-        if (!ok()) return; const t = ctx.currentTime;
+        if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime, tl = trainLevel;
         [0, len + 0.12].forEach((o, i) => {
           [[587, 0.12], [740, 0.1], [880, 0.08]].forEach(([f, v]) => {
             const osc = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
             osc.type = 'triangle'; osc.frequency.setValueAtTime(f * 0.94, t + o); osc.frequency.linearRampToValueAtTime(f, t + o + 0.08);
             lfo.frequency.value = 6; lg.gain.value = 5; lfo.connect(lg); lg.connect(osc.frequency);
             const d = i ? len * 1.4 : len;
-            g.gain.setValueAtTime(0.0001, t + o); g.gain.exponentialRampToValueAtTime(v, t + o + 0.05); g.gain.setValueAtTime(v, t + o + d - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + o + d);
+            g.gain.setValueAtTime(0.0001, t + o); g.gain.exponentialRampToValueAtTime(v * tl, t + o + 0.05); g.gain.setValueAtTime(v * tl, t + o + d - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + o + d);
             osc.connect(g); g.connect(master); osc.start(t + o); lfo.start(t + o); osc.stop(t + o + d + 0.05); lfo.stop(t + o + d + 0.05);
           });
-          nz(t + o, i ? len * 1.4 : len, 0.05, 'bandpass', 2400, 2);
+          nz(t + o, i ? len * 1.4 : len, 0.05 * tl, 'bandpass', 2400, 2);
         });
       },
       ding() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 1318.5, t, 0.9, 0.22); tone('sine', 1975.5, t + 0.002, 0.6, 0.1); tone('sine', 2637, t + 0.004, 0.3, 0.05); },
@@ -1237,7 +1240,7 @@
       thunk() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 220, t, 0.16, 0.3, 90); nz(t, 0.06, 0.15, 'lowpass', 900); },
       pop() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 520 + Math.random() * 200, t, 0.09, 0.2, 1200); },
       pick() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 880, t, 0.07, 0.12, 1320); },
-      whoosh(d = 0.8) { if (!ok()) return; const t = ctx.currentTime; nz(t, d, 0.25, 'bandpass', 300, 0.8, 2400); },
+      whoosh(d = 0.8) { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime; nz(t, d, 0.25 * trainLevel, 'bandpass', 300, 0.8, 2400); },
       tick() { if (!ok()) return; const t = ctx.currentTime; nz(t, 0.025, 0.12, 'highpass', 3500); },
       stamp() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 150, t, 0.2, 0.4, 60); nz(t, 0.08, 0.3, 'lowpass', 1200); },
       fanfare() {
