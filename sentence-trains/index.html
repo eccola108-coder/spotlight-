@@ -245,18 +245,48 @@ const { el, G, Ease, tween, wait, Scope, Sound, clamp, lerp } = TK;
 
 /* ================= DATA (Spotlight: some / any) ================= */
 const SENT = [
-  { n: 1, type: 'plus', words: ['I', 'have', 'got', 'some', 'rice.'], key: [1, 2], food: 'rice' },
-  { n: 2, type: 'plus', words: ['She', 'has', 'got', 'some', 'potatoes.'], key: [1, 2], food: 'potatoes' },
-  { n: 3, type: 'plus', words: ['They', 'have', 'got', 'some', 'fruit.'], key: [1, 2], food: 'fruit' },
-  { n: 4, type: 'minus', words: ['We', 'haven’t', 'got', 'any', 'pasta.'], key: [1], food: 'pasta' },
-  { n: 5, type: 'question', words: ['Have', 'you', 'got', 'any', 'cheese?'], key: [0, 4], food: 'cheese' },
-  { n: 6, type: 'minus', words: ['I', 'haven’t', 'got', 'any', 'vegetables.'], key: [1], food: 'vegetables' },
-  { n: 7, type: 'question', words: ['Has', 'she', 'got', 'any', 'sausages?'], key: [0, 4], food: 'sausages' },
-  { n: 8, type: 'minus', words: ['She', 'hasn’t', 'got', 'any', 'meat.'], key: [1], food: 'meat' },
-  { n: 9, type: 'question', words: ['Have', 'we', 'got', 'any', 'juice?'], key: [0, 4], food: 'juice' },
-  { n: 10, type: 'minus', words: ['You', 'haven’t', 'got', 'any', 'popcorn.'], key: [1], food: 'popcorn' },
+  { n: 1, type: 'plus', words: ['I', 'have', 'got', 'some', 'rice.'], key: [1, 2], food: 'rice' , t: [0, 0.32, 0.48, 0.72, 0.88] },
+  { n: 2, type: 'plus', words: ['She', 'has', 'got', 'some', 'potatoes.'], key: [1, 2], food: 'potatoes' , t: [0, 0.32, 0.48, 0.72, 0.92] },
+  { n: 3, type: 'plus', words: ['They', 'have', 'got', 'some', 'fruit.'], key: [1, 2], food: 'fruit' , t: [0, 0.32, 0.52, 0.72, 0.88] },
+  { n: 4, type: 'minus', words: ['We', 'haven’t', 'got', 'any', 'pasta.'], key: [1], food: 'pasta' , t: [0, 0.32, 0.64, 0.84, 1] },
+  { n: 5, type: 'question', words: ['Have', 'you', 'got', 'any', 'cheese?'], key: [0, 4], food: 'cheese' , t: [0, 0.2, 0.32, 0.6, 0.8] },
+  { n: 6, type: 'minus', words: ['I', 'haven’t', 'got', 'any', 'vegetables.'], key: [1], food: 'vegetables' , t: [0, 0.24, 0.48, 0.72, 0.96] },
+  { n: 7, type: 'question', words: ['Has', 'she', 'got', 'any', 'sausages?'], key: [0, 4], food: 'sausages' , t: [0, 0.24, 0.4, 0.56, 0.8] },
+  { n: 8, type: 'minus', words: ['She', 'hasn’t', 'got', 'any', 'meat.'], key: [1], food: 'meat' , t: [0, 0.32, 0.68, 0.92, 1.12] },
+  { n: 9, type: 'question', words: ['Have', 'we', 'got', 'any', 'juice?'], key: [0, 4], food: 'juice' , t: [0, 0.24, 0.4, 0.6, 0.8] },
+  { n: 10, type: 'minus', words: ['You', 'haven’t', 'got', 'any', 'popcorn.'], key: [1], food: 'popcorn' , t: [0, 0.24, 0.48, 0.64, 0.88] },
 ];
 const SA = 3; // index of the some/any word
+
+/* ================= VOICE (ElevenLabs, voice “Elliot”) =================
+   audio/sNN.mp3 = sentence n read aloud; t = start time of each word (s) for the word-by-word highlight.
+   The offline build puts the files in window.VOICE_DATA as data: URIs. */
+const Voice = (() => {
+  const raw = {}, buf = {};
+  let now = null;
+  const src = n => (window.VOICE_DATA && window.VOICE_DATA[n]) || `audio/s${String(n).padStart(2, '0')}.mp3`;
+  function prefetch() { SENT.forEach(s => { raw[s.n] = fetch(src(s.n)).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); }); }
+  async function get(n) {
+    if (buf[n] !== undefined) return buf[n];
+    const ab = await raw[n];
+    buf[n] = ab ? await Sound.load(ab) : null;
+    return buf[n];
+  }
+  return {
+    prefetch,
+    /** decode early so playback starts on time */
+    warm(n) { get(n); },
+    /** plays sentence n; resolves to its duration in seconds, or 0 if it can't play (muted / no file) */
+    async say(n) {
+      this.stop();
+      if (Sound.muted) return 0;
+      const b = await get(n);
+      now = b && Sound.play(b, 1);
+      return now ? now.duration : 0;
+    },
+    stop() { if (now) now.stop(); now = null; },
+  };
+})();
 const TYPES = ['plus', 'minus', 'question'];
 const SIGN = { plus: '+', minus: '−', question: '?' };
 const RULE_WORD = { plus: 'some', minus: 'any', question: 'any' };
@@ -488,6 +518,7 @@ function updateStars(pop) { const e = $('#stars'); e.querySelector('span').textC
 let cur = -1, busy = false, S = null;
 function teardown() {
   if (S) S.sc.kill();
+  Voice.stop();
   Object.values(L).forEach(g => (g.innerHTML = ''));
   ui.innerHTML = '';
   lines = []; signposts = []; platform = null; crates = []; phase = 'none';
@@ -674,6 +705,7 @@ function buildTask(sc, idx) {
 
   // ---- build phase ----
   async function startBuild(ri) {
+    Voice.warm(s.n);
     phase = 'zoom';
     const row = rows[ri], line = row.line;
     line.audible = true;
@@ -851,14 +883,19 @@ function buildTask(sc, idx) {
       });
       await wait(0.35, sc);
       Sound.correct(); Sound.whistle(0.5); line.loco.whistle(); line.loco.driver.cheer(2); line.loco.hop(0.8);
+      // the whole sentence is read aloud; each wagon lights up as its word is spoken
+      await wait(0.55, sc);
+      if (S.sc !== sc) return;
+      const dur = await Voice.say(s.n);
+      const at = dur ? s.t.map(x => Math.max(0, x - 0.04)) : s.words.map((_, j) => 0.2 + j * 0.42);
       line.wagons.forEach((w, j) => {
-        wait(0.2 + j * 0.42, sc).then(() => {
+        wait(at[j], sc).then(() => {
           const c = w.cargo.firstChild && crates.find(x => x.c.root === w.cargo.firstChild);
           if (c) { c.c.highlight(P.light); w.bump(1.4); tween({ scope: sc, dur: 0.5, ease: Ease.outElastic, update: k => c.c.inner.setAttribute('transform', `translate(0,${(-18 * (1 - k)).toFixed(1)})`) }); }
           const p = line.toStage(w.x + w.width / 2, -150); fx.sparks(p.x, p.y, 10);
         });
       });
-      await wait(2.8, sc);
+      await wait(Math.max(2.3, dur + 0.9), sc);
       line.loco.expr('go'); line.loco.driver.wave(3);
       tween({ scope: sc, dur: 0.6, update: k => { tk.el.style.opacity = 1 - k; } });
       await line.depart(sc, { accel: 480 });
@@ -990,6 +1027,7 @@ addEventListener('resize', fit);
     let n = 0, acc = 0;
     const off = TK.Ticker.add(dt => { if (dt > 0) { n++; acc += dt; } if (acc > 2.5) { if (n / acc < 45) TK.Ticker.maxFps = 30; off(); } });
   }
+  Voice.prefetch();
   Sound.trainLevel = 0.1; // train noise: whistle/clank very quiet, chuffing almost silent (level²)
   fit();
   try { await Promise.race([document.fonts.load('600 44px Fredoka'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}

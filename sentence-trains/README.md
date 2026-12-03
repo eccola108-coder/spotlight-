@@ -3,7 +3,7 @@
 A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 1–10; 1 is the book's worked example *I have got some rice.*).
 Three trains: **＋** orange (positive → *some*), **−** blue (negative → *any*), **?** green (question → *any*).
 The child drags each sentence ticket to the right train, then loads the word crates into the wagons
-in order and chooses **some** or **any**. The full train leaves the station (no voice-over; train noises are kept very quiet).
+in order and chooses **some** or **any**. When all crates are loaded, the sentence is read aloud (ElevenLabs, voice *Elliot*) while each wagon lights up with its word, then the full train leaves the station (train noises are kept very quiet).
 
 Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no libraries.
 
@@ -12,6 +12,7 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 |---|---|
 | `index.html` | the deck: title → rule → 10 sentence trains → departures board |
 | `Some_Any_Trains_offline.html` | **one file, works with no internet** (kit + fonts inlined), for iPad Files / Safari |
+| `audio/s01.mp3 … s10.mp3` | the ten sentences read by ElevenLabs voice *Elliot* (file number = book number) |
 | `trainkit.js` | **TrainKit**: the reusable rigged art + motion kit (see API below) |
 | `gallery.html` | rig playground: every loco action, expression, driver move, food icon |
 | `assets/svg/*.svg`, `assets/png/*.png` | every drawing exported as standalone SVG and transparent PNG @2x |
@@ -71,6 +72,7 @@ TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg>
 
 const fx = TK.createFX(canvas); fx.resize(cssScale);  // steam, sparks, confetti, burst, dust, ring
 TK.Sound.trainLevel = .1;   // 0…1 volume of whistle/whoosh/clank; chuffs use its square
+const buf = await TK.Sound.load('audio/s01.mp3'); TK.Sound.play(buf);   // voice lines (respects mute)
 TK.Sound.whistle(); TK.Sound.chuff(.5);               // + ding correct boing clank thunk pop pick whoosh tick stamp fanfare
 await TK.tween({ dur: .6, ease: TK.Ease.outBack, update: k => {}, scope });
 const scope = new TK.Scope(); scope.kill();           // cancel every tween/ticker of a scene
@@ -81,5 +83,5 @@ You can pass `{ palette: { main: '#…', … } }` to any train part to recolour 
 ## Rebuild
 ```bash
 node tools/export-assets.js                     # assets/svg + assets/png
-NODE_USE_ENV_PROXY=1 node build-offline.mjs     # Some_Any_Trains_offline.html  (env flag only behind a proxy)
+NODE_USE_ENV_PROXY=1 node build-offline.mjs     # Some_Any_Trains_offline.html with fonts + audio/ inlined (env flag only behind a proxy)
 ```

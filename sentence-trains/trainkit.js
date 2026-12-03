@@ -1287,6 +1287,21 @@
       get trainLevel() { return trainLevel; },
       set trainLevel(v) { trainLevel = Math.max(0, Math.min(1, v)); },
       set muted(v) { muted = !!v; },
+      /** decode an audio file (url or data: URI, or an ArrayBuffer) into an AudioBuffer; resolves null on failure */
+      async load(src) {
+        try {
+          const ab = src instanceof ArrayBuffer ? src : await (await fetch(src)).arrayBuffer();
+          const c = ensure(); if (!c) return null;
+          return await new Promise((res) => c.decodeAudioData(ab.slice(0), res, () => res(null)));
+        } catch (e) { return null; }
+      },
+      /** play a decoded AudioBuffer (e.g. a voice line) at full level, independent of trainLevel; returns { stop, duration } or null */
+      play(buf, vol = 1) {
+        if (!buf || !ok()) return null;
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(ctx.destination); s.start();
+        return { duration: buf.duration, stop() { try { s.stop(); } catch (e) {} } };
+      },
       chuff(p = 0.5) { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime; nz(t, 0.12 + p * 0.1, (0.12 + p * 0.22) * trainLevel * trainLevel, 'bandpass', 700 + p * 500, 0.9); },
       whistle(len = 0.55) {
         if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime, tl = trainLevel;

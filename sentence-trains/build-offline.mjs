@@ -1,7 +1,7 @@
 // Builds a single self-contained HTML file (kit + fonts inlined) that opens from disk with no internet.
 // Usage (from sentence-trains/):  node build-offline.mjs [in.html] [out.html]
 // Behind a proxy on Node >= 22.21:  NODE_USE_ENV_PROXY=1 node build-offline.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,13 @@ async function inlineFonts() {
 let html = readFileSync(IN, 'utf8');
 const kit = readFileSync(join(here, 'trainkit.js'), 'utf8');
 html = html.replace('<script src="trainkit.js"></script>', () => `<script>\n${kit}\n</script>`);
+// voice lines (audio/s01.mp3 … s10.mp3) → window.VOICE_DATA as data: URIs
+const voice = {};
+for (const f of readdirSync(join(here, 'audio')).filter(f => /^s\d+\.mp3$/.test(f))) {
+  voice[parseInt(f.slice(1), 10)] = 'data:audio/mpeg;base64,' + readFileSync(join(here, 'audio', f)).toString('base64');
+}
+html = html.replace('<script>\n(function () {', () => `<script>window.VOICE_DATA=${JSON.stringify(voice)};</script>\n<script>\n(function () {`);
+console.log('voice lines embedded:', Object.keys(voice).length);
 try {
   const fonts = await inlineFonts();
   html = html.replace(/<!--FONTS-->[\s\S]*?<!--\/FONTS-->/, () => fonts);
