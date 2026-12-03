@@ -24,7 +24,7 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 3. **Sentences 1–10** in a new random order every time, arranged so that the next sentence always goes to a different train than the one before (the progress tickets show the book numbers). Each has two steps:
    - **Sort**: drag the ticket (or tap a track) to the + / − / ? train. A wrong train shakes its head
      and the key words (*has got*, *haven’t*, *Have…?*) light up with a hint.
-   - **Build**: the chosen train moves to the platform and five empty wagons roll in and couple.
+   - **Build**: the train takes the ticket (it flies into the cab, so the sentence is no longer visible), moves to the platform and five empty wagons roll in and couple.
      Drag the word crates into wagons 1–5. There is one extra crate (*some* or *any*), so the child has to choose.
      A wrong choice gets a hint from the train. A finished train whistles, lights up its words one by one and leaves.
    - Stars: 3 minus mistakes (minimum 1). The 💡 button shows the right train or the next crate.

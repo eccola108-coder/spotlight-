@@ -676,9 +676,11 @@ function buildTask(sc, idx) {
     tkEl.querySelector('.stub').style.background = P.light + '66';
     const hlEl = tk.el.querySelector('.hintline'); hlEl.classList.remove('on');
     fx.sparks(tk.cx - tk.w * tk.s / 2 + 86 * tk.s, tk.cy, 18);
-    // ticket glides to top
+    // the train "takes" the ticket: it flies into the cab and disappears, so no hint is left while loading
     const t0 = { cx: tk.cx, cy: tk.cy, s: tk.s, r: tk.r };
-    tween({ scope: sc, dur: 0.9, delay: 0.25, ease: Ease.inOutCubic, update: k => { tk.cx = lerp(t0.cx, 800, k); tk.cy = lerp(t0.cy, 148, k); tk.s = lerp(t0.s, 0.76, k); tk.r = lerp(t0.r, 0, k); tk.h = tk.el.offsetHeight; tk.apply(); } });
+    const cab = line.toStage(line.loco.x + 61, -150);
+    tween({ scope: sc, dur: 0.8, delay: 0.55, ease: Ease.inBack, update: k => { tk.cx = lerp(t0.cx, cab.x, k); tk.cy = lerp(t0.cy, cab.y, k); tk.s = lerp(t0.s, 0.06, k); tk.r = lerp(t0.r, 25, k); tk.apply(); tk.el.style.opacity = k > 0.8 ? (1 - (k - 0.8) / 0.2).toFixed(2) : 1; } })
+      .then(() => { tk.el.remove(); Sound.pop(); fx.sparks(cab.x, cab.y, 12); line.loco.driver.nod(); });
     tk.el.style.cursor = 'default';
     // others leave, props fade
     rows.forEach((r, j) => {
