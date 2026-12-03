@@ -1669,16 +1669,35 @@ const SA = 3; // index of the some/any word
    audio/sNN.mp3 = sentence n read aloud; t = start time of each word (s) for the word-by-word highlight.
    The offline build puts the files in window.VOICE_DATA as data: URIs. */
 const Voice = (() => {
-  // Main path: one <audio> element, unlocked on the first touch (iPad plays it as media, even with the mute switch on).
-  // Fallback: Web Audio buffer through TrainKit.Sound.
-  const src = n => (window.VOICE_DATA && window.VOICE_DATA[n]) || `audio/s${String(n).padStart(2, '0')}.mp3`;
-  const au = new Audio(); au.preload = 'auto'; au.setAttribute('playsinline', '');
-  let unlocked = false, now = null, cur = 0;
+  // Main path: one <audio> element. iPad only lets it make sound after it has played once inside a real tap
+  // (finger lifted: touchend / pointerup / click — not touchstart, and not muted), so the first tap plays a tiny
+  // silent clip on it. After that it plays as media, even with the mute switch on. Fallback: Web Audio.
+  const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAHAAADkQBQUFBQUFBQUFBQUFBQUG1tbW1tbW1tbW1tbW1tioqKioqKioqKioqKioqoqKioqKioqKioqKioqKjFxcXFxcXFxcXFxcXFxeLi4uLi4uLi4uLi4uLi//////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJANpAAAAAAAAA5G5oLCCAAAAAAD/+xDEAAPAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsQpg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EMRTg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sSxH0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sQxKcDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xLE0IPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
+  const urls = {};
+  function src(n) {
+    if (urls[n]) return urls[n];
+    const d = window.VOICE_DATA && window.VOICE_DATA[n];
+    if (!d) return (urls[n] = `audio/s${String(n).padStart(2, '0')}.mp3`);
+    try { // blob: URLs are more reliable than long data: URIs in iOS Safari
+      const bin = atob(d.slice(d.indexOf(',') + 1)), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return (urls[n] = URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' })));
+    } catch (e) { return (urls[n] = d); }
+  }
+  const au = new Audio(); au.preload = 'auto'; au.setAttribute('playsinline', ''); au.setAttribute('webkit-playsinline', '');
+  let unlocked = false, trying = false, now = null, cur = 0;
   const buf = {};
   function unlock() {
-    if (unlocked) return; unlocked = true;
-    try { au.muted = true; cur = SENT[0].n; au.src = src(cur); const p = au.play(); if (p) p.then(() => { au.pause(); au.muted = false; }, () => { au.muted = false; unlocked = false; }); else { au.pause(); au.muted = false; } } catch (e) { au.muted = false; unlocked = false; }
+    if (unlocked || trying || !au.paused) return;
+    trying = true; cur = 0;
+    try {
+      au.muted = false; au.src = SILENT;
+      const p = au.play();
+      const done = ok => { trying = false; if (ok) unlocked = true; };
+      if (p && p.then) p.then(() => done(true), () => done(false)); else done(true);
+    } catch (e) { trying = false; }
   }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
   async function viaWebAudio(n) {
     if (buf[n] === undefined) { try { const r = await fetch(src(n)); buf[n] = r.ok ? await Sound.load(await r.arrayBuffer()) : null; } catch (e) { buf[n] = null; } }
     now = buf[n] && Sound.play(buf[n], 1);
@@ -1687,7 +1706,7 @@ const Voice = (() => {
   return {
     unlock,
     prefetch() {},
-    warm(n) { if (!Sound.muted && au.paused && cur !== n) { cur = n; au.src = src(n); try { au.load(); } catch (e) {} } },
+    warm(n) { if (unlocked && au.paused && cur !== n) { cur = n; au.src = src(n); try { au.load(); } catch (e) {} } },
     /** plays sentence n; resolves to its duration in seconds once it starts, or 0 if it can't play */
     async say(n) {
       this.stop();
@@ -2432,7 +2451,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
 });
-addEventListener('pointerdown', () => { Sound.unlock(); Voice.unlock(); });
+['pointerdown', 'touchend', 'pointerup', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true }));
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
 document.addEventListener('dblclick', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
