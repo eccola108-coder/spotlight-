@@ -29,7 +29,8 @@ body{background:#8ED37A;font-family:'Nunito',system-ui,sans-serif;color:var(--in
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
-#bgs,#world{overflow:visible}
+#tracksS,#platS,#world{overflow:visible}
+#tracksS,#platS{pointer-events:none}
 #deck>svg,#deck>canvas,#ui{position:absolute;left:0;top:0;width:1600px;height:900px}
 #fx,#wipeC,#wipeS{pointer-events:none}
 #ui{pointer-events:none}
@@ -39,7 +40,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 /* ---------------- HUD ---------------- */
 #hud{position:absolute;left:18px;right:18px;top:14px;height:68px;display:flex;align-items:center;gap:14px;z-index:20;pointer-events:none}
 #hud>*{pointer-events:auto}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+.glass{background:rgba(255,255,255,.84);
   border:2px solid rgba(255,255,255,.75);box-shadow:0 10px 30px rgba(40,50,120,.16),inset 0 1px 0 #fff}
 .brand{display:flex;align-items:center;gap:10px;height:64px;padding:0 20px 0 10px;border-radius:24px}
 .brand svg{width:78px;height:54px}
@@ -77,7 +78,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .L{display:inline-block;color:#fff;
   text-shadow:0 3px 0 var(--d),0 6px 0 var(--d),0 9px 0 var(--dd),0 12px 0 var(--dd),0 26px 30px rgba(40,30,110,.35);
   animation:drop 1s cubic-bezier(.2,1.6,.35,1) both,bob 3.4s ease-in-out infinite;
-  animation-delay:calc(var(--i)*75ms),calc(var(--i)*140ms + 1s)}
+  animation-delay:calc(var(--i)*75ms),calc(var(--i)*140ms + 1s);will-change:transform,translate}
 .L.sm{font-size:96px;vertical-align:14px}
 @keyframes drop{0%{transform:translateY(-420px) rotate(var(--r,-20deg)) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
 @keyframes bob{50%{translate:0 -12px}}
@@ -90,8 +91,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .start{position:absolute;left:50%;top:384px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:18px 44px 18px 30px;border-radius:999px;
   font:700 42px/1 var(--F);color:#fff;background:linear-gradient(180deg,#9AA6FF,#5B63E8);box-shadow:0 8px 0 #3C43B8,0 22px 40px rgba(70,80,220,.45);
   overflow:hidden;animation:rise .8s 1.2s cubic-bezier(.2,1.4,.4,1) both;text-shadow:0 3px 0 rgba(40,40,140,.4)}
-.start::after{content:'';position:absolute;top:0;bottom:0;width:80px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 2.6s 2s ease-in-out infinite}
-@keyframes shine{0%,60%{left:-120px}100%{left:120%}}
+.start::after{content:'';position:absolute;top:0;bottom:0;width:80px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 2.6s 2s ease-in-out infinite;will-change:transform}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(560px) skewX(-20deg)}}
 .start:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #3C43B8}
 .start .pl{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .start .pl svg{width:22px;height:22px;margin-left:4px}
@@ -106,7 +107,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .rchip.plus{color:var(--plus-d)}.rchip.minus{color:var(--minus-d)}.rchip.question{color:var(--q-d)}
 
 /* ---------------- Ticket ---------------- */
-.tkw{position:absolute;left:0;top:0;filter:drop-shadow(0 16px 22px rgba(50,40,120,.28)) drop-shadow(0 2px 0 rgba(160,130,90,.35));touch-action:none;cursor:grab;will-change:transform}
+.tkw{position:absolute;left:0;top:0;filter:drop-shadow(0 12px 14px rgba(50,40,120,.3));touch-action:none;cursor:grab;will-change:transform}
 .ticket{display:flex;height:150px;border-radius:28px;background:linear-gradient(180deg,#FFFEFA,#FFF1DC);
   -webkit-mask:radial-gradient(circle at 172px 0,#0000 17px,#000 18px) top/100% 51% no-repeat,radial-gradient(circle at 172px 100%,#0000 17px,#000 18px) bottom/100% 51% no-repeat;
   mask:radial-gradient(circle at 172px 0,#0000 17px,#000 18px) top/100% 51% no-repeat,radial-gradient(circle at 172px 100%,#0000 17px,#000 18px) bottom/100% 51% no-repeat}
@@ -150,9 +151,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 @keyframes sIn{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 .success .rays{position:absolute;left:150px;top:150px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;z-index:-1;pointer-events:none;
   background:repeating-conic-gradient(from 0deg,var(--rl) 0 9deg,transparent 9deg 18deg);
-  -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 18s linear infinite;opacity:.9}
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 18s linear infinite;opacity:.9;will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
-.success .big{width:230px;height:230px;flex:none;animation:foodBob 2.2s ease-in-out infinite}
+.success .big{width:230px;height:230px;flex:none;animation:foodBob 2.2s ease-in-out infinite;will-change:transform}
 .success .big svg{width:230px;height:230px;filter:drop-shadow(0 14px 14px rgba(60,40,90,.25))}
 @keyframes foodBob{50%{transform:translateY(-12px) rotate(3deg)}}
 .success .txt{flex:1;min-width:0}
@@ -211,7 +212,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 </head>
 <body>
 <div id="deck">
-  <svg id="bgs" viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true"></svg>
+  <svg id="tracksS" viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true"></svg>
+  <svg id="platS" viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true"></svg>
   <svg id="world" viewBox="0 0 1600 900" width="1600" height="900" aria-label="Train station">
     <g id="L-props"></g><g id="L-lines"></g><g id="L-platform"></g><g id="L-crates"></g>
   </svg>
@@ -278,13 +280,13 @@ const results = SENT.map(() => ({ done: false, stars: 0 }));
 /* ================= DOM / stage ================= */
 const $ = s => document.querySelector(s);
 const deck = $('#deck'), ui = $('#ui'), world = $('#world');
-const L = { props: $('#L-props'), lines: $('#L-lines'), platform: $('#L-platform'), crates: $('#L-crates') };
+const L = { tracks: $('#tracksS'), plat: $('#platS'), props: $('#L-props'), lines: $('#L-lines'), platform: $('#L-platform'), crates: $('#L-crates') };
 function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 const sgc = t => `<span class="sgc ${t}">${SIGN[t]}</span>`;
 const STAR = '<svg viewBox="-12 -12 24 24"><path d="M0,-11 L3.2,-3.6 11,-3.4 4.9,1.6 7,9.4 0,5 -7,9.4 -4.9,1.6 -11,-3.4 -3.2,-3.6Z" fill="#FFC21A" stroke="#E08A00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-const fx = TK.createFX($('#fx'));
+const fx = TK.createFX($('#fx'), { maxScale: 1.2 });
 const wipeFx = $('#wipeC');
 let K = 1, OX = 0, OY = 0;
 function fit() {
@@ -297,18 +299,20 @@ const stagePt = e => ({ x: (e.clientX - OX) / K, y: (e.clientY - OY) / K });
 function on(t, ev, fn, o) { t.addEventListener(ev, fn, o); return () => t.removeEventListener(ev, fn, o); }
 
 /* ================= Scenery + global loop ================= */
-const scenery = TK.createScenery({ horizon: 420 });
-$('#bgs').appendChild(scenery.root);
+// still scenery painted once + compositor-animated clouds/sun/balloon/windmill/birds
+TK.mountScenery(deck, $('#tracksS'), { horizon: 420 });
 let lines = [], signposts = [], platform = null, crates = [], phase = 'none';
 const brandLoco = TK.createLoco({ type: 'plus' });
 $('#brandLoco').appendChild(brandLoco.root);
+brandLoco.update(0.016, 0); // drawn once (a live HUD icon would repaint every frame)
 
 /* ================= Line = track + loco + wagons ================= */
 class Line {
   constructor(type, o = {}) {
     this.type = type; this.P = TK.PALETTES[type];
     this.g = G(L.lines);
-    this.g.appendChild(TK.createTrack().root);
+    this.tg = G(L.tracks);                       // rails live in a separate, rarely repainted layer
+    this.tg.appendChild(TK.createTrack({ from: -2600, to: 4600 }).root);
     this.cpl = G(this.g);
     this.veh = G(this.g);
     this.loco = TK.createLoco({ type });
@@ -343,8 +347,13 @@ class Line {
   rearRel() { return this.wagons.length ? this.wagons[0].rel : 0; }
   teleport(dx) { this.loco.teleport(dx); this.wagons.forEach(w => w.teleport(dx)); }
   update(dt, t) {
-    this.g.setAttribute('transform', `translate(${this.tx.toFixed(2)},${this.y.toFixed(2)}) scale(${this.s.toFixed(4)})`);
-    if (this.op !== this._op) { this.g.setAttribute('opacity', this.op.toFixed(3)); this._op = this.op; }
+    const tf = `translate(${this.tx.toFixed(2)},${this.y.toFixed(2)}) scale(${this.s.toFixed(4)})`;
+    if (tf !== this._tf) { this.g.setAttribute('transform', tf); this.tg.setAttribute('transform', tf); this._tf = tf; }
+    if (this.op !== this._op) { this.g.setAttribute('opacity', this.op.toFixed(3)); this.tg.setAttribute('opacity', this.op.toFixed(3)); this._op = this.op; }
+    // off-screen trains are not redrawn at all (big saving on the title/board parades)
+    const right = this.toStage(this.loco.x + 380, 0).x, left = this.toStage(this.loco.x + this.rearRel() - 30, 0).x;
+    if (right < -60 || left > 1660) { this._off = true; return; }
+    if (this._off) { this._off = false; this.loco.sync(); this.wagons.forEach(w => { if (w.coupled) { w.x = this.loco.x + w.rel; w.vx = this.loco.vel; } w.sync(); }); }
     this.loco.update(dt, t);
     let front = this.loco, frontRel = 0, frontV = this.loco.vel;
     for (let i = this.wagons.length - 1; i >= 0; i--) {
@@ -430,7 +439,7 @@ const Wipe = (() => {
     ctx.globalAlpha = 1;
   }
   return {
-    resize(cssScale) { k = Math.max(0.5, Math.min(1.5, cssScale * (window.devicePixelRatio || 1))); cv.width = Math.round(1600 * k); cv.height = Math.round(900 * k); draw(); },
+    resize(cssScale) { k = Math.max(0.5, Math.min(1, cssScale * (window.devicePixelRatio || 1))); cv.width = Math.round(1600 * k); cv.height = Math.round(900 * k); draw(); },
     update(dt, t) { if (loco) loco.update(dt, t); if (state !== 'idle' || puffs.length) draw(); },
     cover() {
       build(); state = 'cover'; p = 0;
@@ -701,10 +710,9 @@ function buildTask(sc, idx) {
     // camera-like move of the chosen line
     const y0 = line.y, s0 = line.s, lx0 = line.toStage(line.loco.x, 0).x;
     Sound.whoosh(1.2);
-    platform = TK.createPlatform({ width: 4000, height: 900, lamps: [1254, 2746] }); L.platform.appendChild(platform.root);
-    tween({ scope: sc, dur: 1.2, delay: 0.5, ease: Ease.outCubic, update: k => platform.root.setAttribute('transform', `translate(-1200,${(600 + 340 * (1 - k)).toFixed(1)})`) });
-    platform.root.setAttribute('transform', 'translate(-1200,940)');
-    sc.tick((dt, t) => platform && platform.update(dt, t));
+    platform = TK.createPlatform({ width: 3400, height: 800, lamps: [954, 2446] }); L.plat.appendChild(platform.root);
+    tween({ scope: sc, dur: 1.2, delay: 0.5, ease: Ease.outCubic, update: k => platform.root.setAttribute('transform', `translate(-900,${(600 + 340 * (1 - k)).toFixed(1)})`) });
+    platform.root.setAttribute('transform', 'translate(-900,940)');
     await tween({ scope: sc, dur: 1.5, ease: Ease.inOutCubic, update: k => { line.y = lerp(y0, BUILD_RAIL, k); line.s = lerp(s0, sb, k); line.setLocoStageX(lerp(lx0, locoStage1, k)); } });
     // wagons roll in and couple
     const finals = line.wagons.map(w => line.loco.x + w.rel);
@@ -950,10 +958,8 @@ function buildFinal(sc) {
 
 /* ================= Wiring ================= */
 TK.Ticker.add((dt, t) => {
-  scenery.update(dt, t);
   signposts.forEach(s => s.update(dt, t));
   lines.forEach(l => l.update(dt, t));
-  brandLoco.update(dt, t);
   fx.update(dt); fx.draw();
   Wipe.update(dt, t);
 });
@@ -977,10 +983,16 @@ document.addEventListener('touchmove', e => e.preventDefault(), { passive: false
 addEventListener('resize', fit);
 
 (async function boot() {
+  // adaptive quality: if the device can't keep ~45 fps, cap the animation loop at 30 fps
+  const q = new URLSearchParams(location.search);
+  if (q.has('fps')) TK.Ticker.maxFps = +q.get('fps');
+  else {
+    let n = 0, acc = 0;
+    const off = TK.Ticker.add(dt => { if (dt > 0) { n++; acc += dt; } if (acc > 2.5) { if (n / acc < 45) TK.Ticker.maxFps = 30; off(); } });
+  }
   Sound.trainLevel = 0.1; // train noise: whistle/clank very quiet, chuffing almost silent (level²)
   fit();
   try { await Promise.race([document.fonts.load('600 44px Fredoka'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-  const q = new URLSearchParams(location.search);
   const start = q.has('slide') ? clamp(parseInt(q.get('slide'), 10) || 0, 0, SLIDES.length - 1) : 0;
   go(start, true);
   window.__deck = { go, SLIDES, results, get cur() { return cur; }, get phase() { return phase; } };

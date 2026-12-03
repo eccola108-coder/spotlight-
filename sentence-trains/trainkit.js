@@ -25,6 +25,8 @@
     return e;
   }
   const G = (parent, attrs) => el('g', attrs, parent);
+  /** setAttribute only when the value really changes (avoids needless SVG repaints/style work). */
+  function sa(e, k, v) { const c = e._tk || (e._tk = {}); if (c[k] !== v) { c[k] = v; e.setAttribute(k, v); } }
 
   function lin(defs, id, stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) {
     const g = el('linearGradient', { id, x1, y1, x2, y2 }, defs);
@@ -93,12 +95,14 @@
 
   const Ticker = (() => {
     const fns = new Set();
-    let last = 0, running = false, time = 0;
+    let last = 0, running = false, time = 0, minDt = 0;
     function loop(now) {
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      requestAnimationFrame(loop);
+      const raw = (now - last) / 1000;
+      if (minDt && raw < minDt * 0.85) return; // frame cap (e.g. 30 fps on slow tablets)
+      const dt = Math.min(0.05, Math.max(0, raw));
       last = now; time += dt;
       fns.forEach(f => f(dt, time));
-      requestAnimationFrame(loop);
     }
     return {
       add(f) {
@@ -107,6 +111,9 @@
         return () => fns.delete(f);
       },
       get time() { return time; },
+      /** 0 = uncapped (display rate); 30 halves the work on slow devices */
+      get maxFps() { return minDt ? Math.round(1 / minDt) : 0; },
+      set maxFps(v) { minDt = v ? 1 / v : 0; },
     };
   })();
 
@@ -193,9 +200,9 @@
     }
     el('circle', { r: r * 0.3, fill: GOLD, stroke: GOLD_DK, 'stroke-width': 2 }, rot);
     el('circle', { r: r * 0.1, fill: GOLD_DK }, rot);
-    const sa = -2.5, sb = -1.2, sr = r - 2;
-    el('path', { d: `M${Math.cos(sa) * sr},${Math.sin(sa) * sr}A${sr},${sr} 0 0 1 ${Math.cos(sb) * sr},${Math.sin(sb) * sr}`, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-width': 3, 'stroke-linecap': 'round' }, g0);
-    return { g: g0, rot, set(a) { rot.setAttribute('transform', `rotate(${((a * 180) / Math.PI) % 360})`); } };
+    const ha = -2.5, hb = -1.2, sr = r - 2;
+    el('path', { d: `M${Math.cos(ha) * sr},${Math.sin(ha) * sr}A${sr},${sr} 0 0 1 ${Math.cos(hb) * sr},${Math.sin(hb) * sr}`, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-width': 3, 'stroke-linecap': 'round' }, g0);
+    return { g: g0, rot, set(a) { sa(rot, 'transform', `rotate(${(((a * 180) / Math.PI) % 360).toFixed(1)})`); } };
   }
 
   /* ------------------------------------------------------------------ *
@@ -298,7 +305,7 @@
         if (st.blink < 0) { st.blinkT = 0; st.blink = 2 + Math.random() * 3.5; }
         let bk = 0;
         if (st.blinkT >= 0) { st.blinkT += dt; bk = Math.sin(Math.min(1, st.blinkT / 0.16) * Math.PI); if (st.blinkT > 0.16) st.blinkT = -1; }
-        eyeGs.forEach(e => e.setAttribute('transform', `scale(1,${(1 - bk * 0.9).toFixed(3)})`));
+        eyeGs.forEach(e => sa(e, 'transform', `scale(1,${(1 - bk * 0.9).toFixed(2)})`));
         // actions
         let tilt = Math.sin(t * 1.3) * 3, hy = Math.sin(t * 2.1) * 0.8;
         st.armTarget = 160;
@@ -313,10 +320,10 @@
         }
         st.armA = lerp(st.armA, st.armTarget, Math.min(1, dt * 12));
         st.tilt = lerp(st.tilt, tilt, Math.min(1, dt * 10));
-        armR.setAttribute('transform', `rotate(${st.armA.toFixed(2)})`);
+        sa(armR, 'transform', `rotate(${st.armA.toFixed(1)})`);
         tilt && tilt;
-        head.setAttribute('transform', `translate(0,${hy.toFixed(2)}) rotate(${st.tilt.toFixed(2)},0,12)`);
-        ears.forEach((e, i) => e.g.setAttribute('transform', `rotate(${(Math.sin(t * 2.3 + i * 1.7) * 4 + (st.act === 'cheer' ? Math.sin(t * 20 + i) * 8 : 0)).toFixed(2)},0,0)`));
+        sa(head, 'transform', `translate(0,${hy.toFixed(1)}) rotate(${st.tilt.toFixed(1)},0,12)`);
+        ears.forEach((e, i) => sa(e.g, 'transform', `rotate(${(Math.sin(t * 2.3 + i * 1.7) * 4 + (st.act === 'cheer' ? Math.sin(t * 20 + i) * 8 : 0)).toFixed(1)},0,0)`));
       },
     };
     return api;
@@ -392,7 +399,7 @@
 
     // headlamp (behind face top)
     const lamp = G(body, { transform: 'translate(300,-186)' });
-    const glow = el('circle', { cx: 18, cy: -2, r: 46, fill: gGlow, opacity: 0.7 }, lamp);
+    el('circle', { cx: 18, cy: -2, r: 46, fill: gGlow, opacity: 0.65 }, lamp);
     el('rect', { x: -15, y: -14, width: 28, height: 22, rx: 7, fill: gGold, stroke: GOLD_DK, 'stroke-width': 2 }, lamp);
     el('ellipse', { cx: 13, cy: -3, rx: 5, ry: 8, fill: '#FFF6BE', stroke: GOLD_DK, 'stroke-width': 2 }, lamp);
 
@@ -480,6 +487,7 @@
         if (api.onPuff) { const p = stagePoint(chimTip); if (p) api.onPuff(p.x, p.y, power, 'chimney'); }
       },
       teleport(dx) { api.x += dx; st.px += dx; },
+      sync() { st.px = api.x; },
       update(dt, t) {
         const dx = api.x - st.px; st.px = api.x;
         const v = dx / Math.max(dt, 1e-4);
@@ -503,18 +511,18 @@
         st.tilt.t = clamp(-st.accel / 900, -2.2, 2.2);
         const tilt = st.tilt.step(dt);
         const hop = st.hop.step(dt);
-        whole.setAttribute('transform', `translate(${api.x.toFixed(2)},${hop.toFixed(2)})`);
-        body.setAttribute('transform', `translate(0,${bob.toFixed(2)}) rotate(${tilt.toFixed(3)},180,-60)`);
+        sa(whole, 'transform', `translate(${api.x.toFixed(1)},${hop.toFixed(1)})`);
+        sa(body, 'transform', `translate(0,${bob.toFixed(1)}) rotate(${tilt.toFixed(2)},180,-60)`);
         const cs = st.chim.step(dt);
-        chim.setAttribute('transform', `translate(218,-170) scale(${(1 + (1 - cs) * 0.5).toFixed(3)},${cs.toFixed(3)}) translate(-218,170)`);
+        sa(chim, 'transform', `translate(218,-170) scale(${(1 + (1 - cs) * 0.5).toFixed(2)},${cs.toFixed(2)}) translate(-218,170)`);
         const bs = st.badge.step(dt);
-        badgeIn.setAttribute('transform', `scale(${bs.toFixed(3)}) rotate(${((bs - 1) * 60).toFixed(2)})`);
-        glow.setAttribute('opacity', (0.55 + Math.sin(t * 3.1) * 0.15 + Math.sin(t * 7.3) * 0.05).toFixed(3));
-        // wheels + rods
+        sa(badgeIn, 'transform', `scale(${bs.toFixed(2)}) rotate(${((bs - 1) * 60).toFixed(1)})`);
+        // wheels + rods (only when the wheels actually turned)
         const a = st.angle;
+        if (a !== st.drawnAngle) { st.drawnAngle = a;
         wD1.set(a); wD2.set(a); wP.set(a * 34 / 21);
-        const pr = 17, ca = Math.cos(a) * pr, sa = Math.sin(a) * pr;
-        const p1x = 62 + ca, p1y = -34 + sa, p2x = 146 + ca, p2y = -34 + sa;
+        const pr = 17, ca = Math.cos(a) * pr, sn = Math.sin(a) * pr;
+        const p1x = 62 + ca, p1y = -34 + sn, p2x = 146 + ca, p2y = -34 + sn;
         const yc = -52, L = 96, xc = p2x + Math.sqrt(L * L - (yc - p2y) * (yc - p2y));
         [cRodBack, cRod].forEach(l => { l.setAttribute('x1', p1x.toFixed(2)); l.setAttribute('y1', p1y.toFixed(2)); l.setAttribute('x2', p2x.toFixed(2)); l.setAttribute('y2', p2y.toFixed(2)); });
         mainRod.setAttribute('x1', p2x.toFixed(2)); mainRod.setAttribute('y1', p2y.toFixed(2));
@@ -522,6 +530,7 @@
         cross.setAttribute('x', (xc - 8).toFixed(2)); cross.setAttribute('y', yc - 6);
         pins[0].setAttribute('cx', p1x.toFixed(2)); pins[0].setAttribute('cy', p1y.toFixed(2));
         pins[1].setAttribute('cx', p2x.toFixed(2)); pins[1].setAttribute('cy', p2y.toFixed(2));
+        }
         // face: look
         if (st.lookPt) {
           const fc = stagePoint(faceWrap);
@@ -537,16 +546,16 @@
         let bk = 0;
         if (st.blinkT >= 0) { st.blinkT += dt; bk = Math.sin(Math.min(1, st.blinkT / 0.17) * Math.PI); if (st.blinkT > 0.17) st.blinkT = -1; }
         eyes.forEach(e => {
-          e.open.setAttribute('transform', `translate(${(st.lx * 1.6).toFixed(2)},${(st.ly * 1.2).toFixed(2)}) scale(${st.eyeS.toFixed(3)},${(st.eyeS * (1 - bk * 0.92)).toFixed(3)})`);
-          e.pupil.setAttribute('transform', `translate(${(st.lx * 4.6).toFixed(2)},${(st.ly * 5.6).toFixed(2)})`);
+          sa(e.open, 'transform', `translate(${(st.lx * 1.6).toFixed(1)},${(st.ly * 1.2).toFixed(1)}) scale(${st.eyeS.toFixed(2)},${(st.eyeS * (1 - bk * 0.92)).toFixed(2)})`);
+          sa(e.pupil, 'transform', `translate(${(st.lx * 4.6).toFixed(1)},${(st.ly * 5.6).toFixed(1)})`);
         });
         // expression timer
         if (st.exprT > 0) { st.exprT -= dt; if (st.exprT <= 0) { st.expr = 'smile'; applyExpr(); } }
-        brows.forEach((b, i) => b.setAttribute('transform', `translate(0,${st.browY}) rotate(${(i ? -st.browR : st.browR)})`));
+        brows.forEach((b, i) => sa(b, 'transform', `translate(0,${st.browY}) rotate(${(i ? -st.browR : st.browR)})`));
         // head shake
         let fr = 0;
         if (st.shakeT > 0) { st.shakeT -= dt; fr = Math.sin(st.shakeT * 34) * 9 * (st.shakeT / 0.75); }
-        face.setAttribute('transform', `rotate(${fr.toFixed(2)}) translate(${(st.lx * 2).toFixed(2)},${(st.ly * 1.5).toFixed(2)})`);
+        sa(face, 'transform', `rotate(${fr.toFixed(1)}) translate(${(st.lx * 2).toFixed(1)},${(st.ly * 1.5).toFixed(1)})`);
         driver && driver.update(dt, t);
       },
     };
@@ -611,17 +620,18 @@
       },
       bump(p = 1) { st.bob.kick(-120 * p); },
       teleport(dx) { api.x += dx; st.px += dx; },
+      sync() { st.px = api.x; },
       update(dt, t) {
         const dx = api.x - st.px; st.px = api.x;
         st.angle += dx / 19;
         wl.set(st.angle); wr.set(st.angle);
         const b = st.bob.step(dt) + Math.sin(st.angle * 2 + W) * Math.min(1.6, Math.abs(dx) * 0.4);
-        whole.setAttribute('transform', `translate(${api.x.toFixed(2)},0)`);
-        body.setAttribute('transform', `translate(0,${b.toFixed(2)})`);
+        sa(whole, 'transform', `translate(${api.x.toFixed(1)},0)`);
+        sa(body, 'transform', `translate(0,${b.toFixed(1)})`);
         if (st.slot === 'hint' || st.slot === 'special') {
-          slotRect.setAttribute('stroke-dashoffset', ((t * 30) % 42).toFixed(1));
-          slot.setAttribute('opacity', (0.75 + Math.sin(t * 6) * 0.25).toFixed(2));
-        } else slot.setAttribute('opacity', 1);
+          sa(slotRect, 'stroke-dashoffset', ((t * 30) % 42).toFixed(0));
+          sa(slot, 'opacity', (0.75 + Math.sin(t * 6) * 0.25).toFixed(2));
+        } else sa(slot, 'opacity', '1');
       },
     };
     return api;
@@ -711,7 +721,7 @@
     return {
       root: rootG,
       wobble(p = 1) { sp.kick(60 * p); },
-      update(dt, t) { const a = sp.step(dt) + Math.sin(t * 1.6 + (opts.phase || 0)) * 1.2; board.setAttribute('transform', `rotate(${a.toFixed(2)},0,-50)`); },
+      update(dt) { const a = sp.step(dt); sa(board, 'transform', `rotate(${a.toFixed(1)},0,-50)`); },
     };
   }
 
@@ -751,7 +761,7 @@
       el('path', { d: 'M-20,-226 L20,-226 L14,-252 L-14,-252 Z', fill: '#FFE89A', stroke: '#3A4066', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
       el('path', { d: 'M-24,-252 L24,-252 L0,-270 Z', fill: '#3A4066', 'stroke-linejoin': 'round', stroke: '#3A4066', 'stroke-width': 4 }, g);
     });
-    return { root: rootG, update(dt, t) { lampGlows.forEach((g, i) => g.setAttribute('opacity', (0.7 + Math.sin(t * 2 + i) * 0.2).toFixed(2))); } };
+    return { root: rootG, update() {} }; // static: lamp glow does not pulse (keeps tablets fast)
   }
 
   /* ------------------------------------------------------------------ *
@@ -1068,6 +1078,7 @@
     }
     return {
       root: rootG,
+      parts: { W, H, HZ, sun, rays, sunBody, clouds, balloon, bIn, blades, millHub: { x: 1180, y: HZ - 166 }, birds },
       update(dt, t) {
         rays.setAttribute('transform', `rotate(${(t * 6) % 360})`);
         sunBody.setAttribute('transform', `translate(0,${(Math.sin(t * 1.1) * 3).toFixed(2)}) scale(${(1 + Math.sin(t * 2.2) * 0.015).toFixed(4)})`);
@@ -1084,6 +1095,62 @@
         });
       },
     };
+  }
+
+  /**
+   * Fast scenery for tablets: the still parts are painted ONCE into a static <svg>;
+   * clouds, sun, balloon, windmill and birds become tiny separate layers moved with
+   * compositor animations (no SVG repaint per frame). Inserts into `host` before `before`.
+   */
+  function mountScenery(host, before = null, opts = {}) {
+    const sc = createScenery(opts), P = sc.parts, W = P.W, H = P.H;
+    sc.update(0, 0);
+    const bg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, 'aria-hidden': 'true', class: 'tk-scenery-static' });
+    bg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none';
+    bg.appendChild(sc.root);
+    host.insertBefore(bg, before);
+    const layer = document.createElement('div');
+    layer.className = 'tk-scenery-sprites';
+    layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none';
+    host.insertBefore(layer, before);
+    const anims = [];
+    const loop = (e, kf, o) => { if (e.animate) anims.push(e.animate(kf, Object.assign({ iterations: Infinity }, o))); };
+    function sprite(node, x, y, w, h, parent = layer, nodeTf = '') {
+      const sv = el('svg', { viewBox: `${-w / 2} ${-h / 2} ${w} ${h}`, width: w, height: h });
+      sv.style.cssText = `position:absolute;left:${x - w / 2}px;top:${y - h / 2}px;overflow:visible;will-change:transform`;
+      if (nodeTf) node.setAttribute('transform', nodeTf); else node.removeAttribute('transform');
+      sv.appendChild(node); parent.appendChild(sv); return sv;
+    }
+    // sun: glow stays static, rays spin, face bobs
+    const rays = sprite(P.rays, 1360, 150, 250, 250);
+    loop(rays, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 60000 });
+    const body = sprite(P.sunBody, 1360, 150, 150, 150);
+    loop(body, [{ transform: 'translateY(-3px)' }, { transform: 'translateY(3px)' }], { duration: 2800, direction: 'alternate', easing: 'ease-in-out' });
+    // clouds drift across
+    P.clouds.forEach(c => {
+      const s = c.s, y = 60 + (c.y - 60) * 0.55;
+      const sv = sprite(c.g, 0, y, 180 * s, 110 * s, layer, `scale(${s})`);
+      const span = W + 520, dur = (span / c.v) * 1000;
+      loop(sv, [{ transform: 'translateX(-260px)' }, { transform: `translateX(${W + 260}px)` }], { duration: dur, delay: -((c.x + 260) / span) * dur });
+    });
+    // balloon floats
+    const bal = sprite(P.balloon, 250, 200, 120, 200);
+    P.bIn.setAttribute('transform', 'translate(0,-20)');
+    loop(bal, [{ transform: 'translate(-60px,0)' }, { transform: 'translate(0,-14px)' }, { transform: 'translate(60px,0)' }, { transform: 'translate(0,12px)' }, { transform: 'translate(-60px,0)' }], { duration: 36000, easing: 'ease-in-out' });
+    // windmill blades turn
+    const bl = sprite(P.blades, P.millHub.x, P.millHub.y, 140, 140);
+    loop(bl, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 9000 });
+    // birds glide + flap
+    P.birds.forEach((b, i) => {
+      const d = document.createElement('div');
+      d.style.cssText = `position:absolute;left:0;top:${b.y}px;width:0;height:0;will-change:transform`;
+      layer.appendChild(d);
+      const sv = sprite(b.g, 0, 0, 30 * b.s, 20 * b.s, d, `scale(${b.s})`);
+      const dur = ((W + 160) / b.v) * 1000;
+      loop(d, [{ transform: 'translate(-80px,0)' }, { transform: `translate(${W / 2}px,-10px)` }, { transform: `translate(${W + 80}px,0)` }], { duration: dur, delay: -Math.random() * dur });
+      loop(sv, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(-0.6)' }], { duration: 340 + i * 30, direction: 'alternate', easing: 'ease-in-out' });
+    });
+    return { root: bg, layer, update() {}, pause() { anims.forEach(a => a.pause()); }, play() { anims.forEach(a => a.play()); } };
   }
 
   /* ------------------------------------------------------------------ *
@@ -1112,7 +1179,7 @@
     return {
       resize(cssScale) {
         const dpr = window.devicePixelRatio || 1;
-        k = Math.max(0.6, Math.min(2, cssScale * dpr));
+        k = Math.max(0.6, Math.min(opts.maxScale || 1.5, cssScale * dpr));
         canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
       },
       steam(x, y, o = {}) {
@@ -1139,7 +1206,7 @@
         for (let i = 0; i < n; i++) P.push({ t: 'steam', x: x + (Math.random() - 0.5) * 60 * scale, y, vx: (Math.random() - 0.5) * 120, vy: -20 - Math.random() * 30, r0: 6 * scale, r1: 22 * scale, life: 0.7, age: 0, a: 0.55, tint: true });
       },
       ring(x, y, color = '#FFD34D', r1 = 90) { P.push({ t: 'ring', x, y, r1, life: 0.55, age: 0, c: color }); },
-      clear() { P.length = 0; },
+      clear() { P.length = 0; this._empty = false; },
       update(dt) {
         for (let i = P.length - 1; i >= 0; i--) {
           const p = P[i];
@@ -1151,6 +1218,8 @@
         }
       },
       draw() {
+        if (!P.length && this._empty) return;   // nothing to draw, canvas already clear
+        this._empty = !P.length;
         ctx.setTransform(k, 0, 0, k, 0, 0);
         ctx.clearRect(0, 0, W, H);
         for (const p of P) {
@@ -1252,11 +1321,11 @@
 
   root.TrainKit = {
     version: '1.0.0',
-    NS, el, G, lin, rad, rr, shade, uid, stagePoint, rng,
+    NS, el, G, sa, lin, rad, rr, shade, uid, stagePoint, rng,
     clamp, lerp, Ease, Ticker, Scope, tween, wait, Spring,
     PALETTES, INK, GOLD, GOLD_DK, METAL, signShape,
     createLoco, createDriver, createWagon, createCrate, measure, CRATE_FONT,
     createTrack, createSignpost, createPlatform, createFood, foodSVG, FOOD_NAMES: Object.keys(FOODS),
-    createScenery, createFX, Sound,
+    createScenery, mountScenery, createFX, Sound,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

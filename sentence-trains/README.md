@@ -34,6 +34,13 @@ Controls: ‹ › buttons, arrow keys, progress tickets (jump), sound on/off, fu
 `index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–11 = the sentences in the shuffled order, 12 = board).
 Gestures that zoom, scroll or open menus are blocked, so it works well on an iPad.
 
+## Speed on tablets
+- The still scenery is painted once (`TK.mountScenery`); clouds, sun, balloon, windmill and birds are separate
+  layers moved by the browser's compositor, so the landscape is never repainted while playing.
+- Rails and the platform live in their own layers; trains off-screen are not redrawn; SVG attributes are only
+  written when they change (`TK.sa`); no live blur under the panels; particle canvases are capped in resolution.
+- If the device can't keep ~45 fps, the animation loop drops to 30 fps automatically. Force it with `?fps=30` (or `?fps=60`).
+
 ## TrainKit API (`trainkit.js`, global `TrainKit`)
 Every factory returns `{ root: <g>, update(dt, t), … }`. Append `root` to an `<svg>`, then call `update` every frame
 (`TrainKit.Ticker.add((dt, t) => thing.update(dt, t))`).
@@ -57,6 +64,7 @@ wagon.cargo.append(crate.root); wagon.setSlot('filled');
 
 TK.createTrack({ from, to }); TK.createSignpost({ type, word: 'any' });
 TK.createPlatform({ width, height, lamps: [x1, x2] });
+TK.mountScenery(host, beforeEl); // fast: static picture + composited sprites
 TK.createScenery();             // sky, sun with a face, clouds, mountains, balloon, windmill, town, trees, birds
 TK.createFood('cheese');        // rice potatoes fruit pasta cheese vegetables sausages meat juice popcorn
 TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg> for HTML
