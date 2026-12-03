@@ -1505,11 +1505,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
     return {
       unlock() { ensure(); },
       get muted() { return muted; },
-      /** volume of train noises (chuff, whistle, whoosh), 0…1 */
+      /** volume of train noises (whistle, whoosh, clank; chuffs scale with its square), 0…1 */
       get trainLevel() { return trainLevel; },
       set trainLevel(v) { trainLevel = Math.max(0, Math.min(1, v)); },
       set muted(v) { muted = !!v; },
-      chuff(p = 0.5) { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime; nz(t, 0.12 + p * 0.1, (0.12 + p * 0.22) * trainLevel, 'bandpass', 700 + p * 500, 0.9); },
+      chuff(p = 0.5) { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime; nz(t, 0.12 + p * 0.1, (0.12 + p * 0.22) * trainLevel * trainLevel, 'bandpass', 700 + p * 500, 0.9); },
       whistle(len = 0.55) {
         if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime, tl = trainLevel;
         [0, len + 0.12].forEach((o, i) => {
@@ -1527,7 +1527,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
       ding() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 1318.5, t, 0.9, 0.22); tone('sine', 1975.5, t + 0.002, 0.6, 0.1); tone('sine', 2637, t + 0.004, 0.3, 0.05); },
       correct() { if (!ok()) return; const t = ctx.currentTime; [523.25, 659.25, 783.99].forEach((f, i) => tone('triangle', f, t + i * 0.08, 0.35, 0.18)); tone('sine', 1567.98, t + 0.24, 0.6, 0.12); },
       boing() { if (!ok()) return; const t = ctx.currentTime; tone('triangle', 330, t, 0.32, 0.25, 110); tone('sine', 180, t + 0.05, 0.25, 0.15, 90); },
-      clank() { if (!ok()) return; const t = ctx.currentTime; nz(t, 0.07, 0.35, 'highpass', 2500, 0.7); tone('square', 190, t, 0.08, 0.08, 120); tone('sine', 1250, t, 0.18, 0.06); },
+      clank() { if (!ok() || trainLevel <= 0) return; const t = ctx.currentTime, l = trainLevel; nz(t, 0.07, 0.35 * l, 'highpass', 2500, 0.7); tone('square', 190, t, 0.08, 0.08 * l, 120); tone('sine', 1250, t, 0.18, 0.06 * l); },
       thunk() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 220, t, 0.16, 0.3, 90); nz(t, 0.06, 0.15, 'lowpass', 900); },
       pop() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 520 + Math.random() * 200, t, 0.09, 0.2, 1200); },
       pick() { if (!ok()) return; const t = ctx.currentTime; tone('sine', 880, t, 0.07, 0.12, 1320); },
@@ -2284,7 +2284,7 @@ document.addEventListener('touchmove', e => e.preventDefault(), { passive: false
 addEventListener('resize', fit);
 
 (async function boot() {
-  Sound.trainLevel = 0.12; // train noise at the station: barely audible
+  Sound.trainLevel = 0.1; // train noise: whistle/clank very quiet, chuffing almost silent (level²)
   fit();
   try { await Promise.race([document.fonts.load('600 44px Fredoka'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   const q = new URLSearchParams(location.search);

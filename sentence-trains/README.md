@@ -62,7 +62,7 @@ TK.createFood('cheese');        // rice potatoes fruit pasta cheese vegetables s
 TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg> for HTML
 
 const fx = TK.createFX(canvas); fx.resize(cssScale);  // steam, sparks, confetti, burst, dust, ring
-TK.Sound.trainLevel = .12;  // 0…1 volume of chuff/whistle/whoosh
+TK.Sound.trainLevel = .1;   // 0…1 volume of whistle/whoosh/clank; chuffs use its square
 TK.Sound.whistle(); TK.Sound.chuff(.5);               // + ding correct boing clank thunk pop pick whoosh tick stamp fanfare
 await TK.tween({ dur: .6, ease: TK.Ease.outBack, update: k => {}, scope });
 const scope = new TK.Scope(); scope.kill();           // cancel every tween/ticker of a scene

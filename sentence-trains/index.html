@@ -966,7 +966,7 @@ document.addEventListener('touchmove', e => e.preventDefault(), { passive: false
 addEventListener('resize', fit);
 
 (async function boot() {
-  Sound.trainLevel = 0.12; // train noise at the station: barely audible
+  Sound.trainLevel = 0.1; // train noise: whistle/clank very quiet, chuffing almost silent (level²)
   fit();
   try { await Promise.race([document.fonts.load('600 44px Fredoka'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   const q = new URLSearchParams(location.search);
