@@ -68,9 +68,10 @@
 <style>
 :root{
   --ink:#2B2D52; --muted:#6B6F9C;
-  --plus:#34C27B; --plus-d:#1E9A5E; --plus-dd:#13683F; --plus-l:#C9F5DD;
-  --minus:#FF6F61; --minus-d:#E04B4B; --minus-dd:#A3303F; --minus-l:#FFE0DC;
-  --q:#8B6CFF; --q-d:#6747E8; --q-dd:#4329AE; --q-l:#E6DEFF;
+  --plus:#FF9A2E; --plus-d:#F07A12; --plus-dd:#B5530A; --plus-l:#FFE6C7;
+  --minus:#3D8BFF; --minus-d:#2468E0; --minus-dd:#1A45A3; --minus-l:#DCEBFF;
+  --q:#34C27B; --q-d:#1E9A5E; --q-dd:#13683F; --q-l:#C9F5DD;
+  --hint:#D6336C;
   --gold:#FFC94A; --gold-d:#E59E12;
   --glass:rgba(255,255,255,.62);
   --F:'Fredoka','Nunito',system-ui,sans-serif;
@@ -104,7 +105,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .chip::before,.chip::after{content:'';position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:rgba(190,215,255,.9)}
 .chip::before{left:-5px}.chip::after{right:-5px}
 .chip.mini{width:30px;font-size:16px}
-.chip.cur{transform:translateY(-3px) scale(1.16);color:#fff;background:linear-gradient(180deg,#FFD66B,#FFAE2B);box-shadow:0 4px 0 #D8870C,0 8px 18px rgba(255,170,40,.45)}
+.chip.cur{transform:translateY(-3px) scale(1.16);color:#fff;background:linear-gradient(180deg,#9AA6FF,#5B63E8);box-shadow:0 4px 0 #3C43B8,0 8px 18px rgba(91,99,232,.45)}
 .chip.done{color:#fff}
 .chip.done.plus{background:var(--plus);box-shadow:0 3px 0 var(--plus-dd)}
 .chip.done.minus{background:var(--minus);box-shadow:0 3px 0 var(--minus-dd)}
@@ -141,11 +142,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .sgc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 32px/1 var(--F);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
 .sgc.plus{background:var(--plus)}.sgc.minus{background:var(--minus)}.sgc.question{background:var(--q)}
 .start{position:absolute;left:50%;top:384px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:18px 44px 18px 30px;border-radius:999px;
-  font:700 42px/1 var(--F);color:#fff;background:linear-gradient(180deg,#FFD15C,#FF9A2E);box-shadow:0 8px 0 #D16E0A,0 22px 40px rgba(230,120,20,.45);
-  overflow:hidden;animation:rise .8s 1.2s cubic-bezier(.2,1.4,.4,1) both;text-shadow:0 3px 0 rgba(170,80,0,.4)}
+  font:700 42px/1 var(--F);color:#fff;background:linear-gradient(180deg,#9AA6FF,#5B63E8);box-shadow:0 8px 0 #3C43B8,0 22px 40px rgba(70,80,220,.45);
+  overflow:hidden;animation:rise .8s 1.2s cubic-bezier(.2,1.4,.4,1) both;text-shadow:0 3px 0 rgba(40,40,140,.4)}
 .start::after{content:'';position:absolute;top:0;bottom:0;width:80px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 2.6s 2s ease-in-out infinite}
 @keyframes shine{0%,60%{left:-120px}100%{left:120%}}
-.start:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #D16E0A}
+.start:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #3C43B8}
 .start .pl{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .start .pl svg{width:22px;height:22px;margin-left:4px}
 
@@ -176,10 +177,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .ticket .main{display:flex;flex-direction:column;justify-content:center;padding:0 44px 0 36px}
 .sent{font:600 54px/1.15 var(--F);white-space:nowrap;color:var(--ink)}
 .sent .w{display:inline-block;transition:color .3s}
-.sent .k.hint{animation:keyp 1s ease-in-out 3;color:#E0611B}
+.sent .k.hint{animation:keyp 1s ease-in-out 3;color:var(--hint)}
 @keyframes keyp{50%{transform:translateY(-6px) scale(1.12)}}
 .sa{display:inline-block;padding:2px 14px 6px;border-radius:16px;background:linear-gradient(180deg,#FFF3B8,#FFDC6A);color:#8A5A00;font-style:italic;box-shadow:inset 0 -3px 0 #E8B92A}
-.hintline{font:800 26px/1 'Nunito';color:#E0611B;height:0;overflow:visible;opacity:0;transition:opacity .3s;white-space:nowrap}
+.hintline{font:800 26px/1 'Nunito';color:var(--hint);height:0;overflow:visible;opacity:0;transition:opacity .3s;white-space:nowrap}
 .hintline.on{opacity:1;height:auto;margin-top:8px}
 .hintline .sgc{display:inline-grid;width:32px;height:32px;font-size:24px;vertical-align:-5px}
 .dragme{position:absolute;left:50%;top:268px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;font:800 22px/1 'Nunito';color:var(--ink);
@@ -196,7 +197,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 @keyframes bpop{from{transform:scale(.2) translateY(30px);opacity:0}}
 @keyframes bout{to{transform:scale(.6);opacity:0}}
 .bubble .sgc{display:inline-grid;width:36px;height:36px;font-size:27px;vertical-align:-6px;margin-right:4px}
-.bubble b{color:var(--c,#E0611B)}
+.bubble b{color:var(--c,var(--hint))}
 
 /* ---------------- Success ---------------- */
 .success{position:absolute;left:50%;top:330px;width:1060px;height:300px;margin-left:-530px;margin-top:-150px;display:flex;align-items:center;gap:34px;padding:0 44px;border-radius:44px;
@@ -443,9 +444,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
    * ------------------------------------------------------------------ */
   const INK = '#2B2D52', GOLD = '#FFC94A', GOLD_DK = '#E59E12', METAL = '#3A4066';
   const PALETTES = {
-    plus: { name: 'plus', sign: '+', main: '#34C27B', light: '#8DEBB6', dark: '#1E9A5E', deep: '#13683F', wheel: '#FF7A59', beam: '#FF6A4D', face: '#FFF1DC', driver: 'bunny' },
-    minus: { name: 'minus', sign: '−', main: '#FF6F61', light: '#FFB3A8', dark: '#E04B4B', deep: '#A3303F', wheel: '#4F6BFF', beam: '#3E57E0', face: '#FFF1DC', driver: 'fox' },
-    question: { name: 'question', sign: '?', main: '#8B6CFF', light: '#C8B9FF', dark: '#6747E8', deep: '#4329AE', wheel: '#FFB020', beam: '#FF8A1F', face: '#FFF1DC', driver: 'owl' },
+    plus: { name: 'plus', sign: '+', main: '#FF9A2E', light: '#FFD29A', dark: '#F07A12', deep: '#B5530A', wheel: '#E8505B', beam: '#E8505B', face: '#FFF1DC', driver: 'bunny' },
+    minus: { name: 'minus', sign: '−', main: '#3D8BFF', light: '#A6CBFF', dark: '#2468E0', deep: '#1A45A3', wheel: '#FFB020', beam: '#FF8A1F', face: '#FFF1DC', driver: 'fox' },
+    question: { name: 'question', sign: '?', main: '#34C27B', light: '#9FEBC2', dark: '#1E9A5E', deep: '#13683F', wheel: '#FF7A59', beam: '#FF6A4D', face: '#FFF1DC', driver: 'owl' },
   };
 
   /** Draw +, − or ? as vector shapes (font independent). Centred at 0,0, ~32 px tall. */
@@ -1188,7 +1189,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
     (FOODS[name] || FOODS.fruit)(g, defs);
     if (opts.badge) { // ✓ ✗ ? badge
       const b = G(rootG, { transform: 'translate(36,-36)' });
-      const c = { yes: '#34C27B', no: '#FF5A5A', ask: '#8B6CFF' }[opts.badge];
+      const c = { yes: '#FF9A2E', no: '#3D8BFF', ask: '#34C27B' }[opts.badge];
       el('circle', { r: 15, fill: c, stroke: '#fff', 'stroke-width': 3.5 }, b);
       if (opts.badge === 'yes') el('path', { d: 'M-6,0 L-1.5,5 L7,-5', fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, b);
       else if (opts.badge === 'no') el('path', { d: 'M-5.5,-5.5 L5.5,5.5 M5.5,-5.5 L-5.5,5.5', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' }, b);
@@ -1823,10 +1824,10 @@ async function go(i, instant) {
 function buildTitle(sc) {
   const box = h('div', 'title np');
   const word = (txt, vars, cls = '') => `<span class="wd">${[...txt].map((ch, i) => `<span class="L ${cls}" style="--i:${i + vars.o};--d:${vars.d};--dd:${vars.dd};--r:${(i % 2 ? 1 : -1) * (10 + i * 6)}deg">${ch}</span>`).join('')}</span>`;
-  box.innerHTML = `<h1>${word('Some', { o: 0, d: '#1E9A5E', dd: '#13683F' })}${word('or', { o: 4, d: '#8D93C8', dd: '#5A6096' }, 'sm')}<span class="wd">${word('Any', { o: 6, d: '#E04B4B', dd: '#A3303F' }).slice(17, -7)}${word('?', { o: 9, d: '#6747E8', dd: '#4329AE' }).slice(17, -7)}</span></h1>
+  box.innerHTML = `<h1>${word('Some', { o: 0, d: '#F07A12', dd: '#B5530A' })}${word('or', { o: 4, d: '#8D93C8', dd: '#5A6096' }, 'sm')}<span class="wd">${word('Any', { o: 6, d: '#2468E0', dd: '#1A45A3' }).slice(17, -7)}${word('?', { o: 9, d: '#1E9A5E', dd: '#13683F' }).slice(17, -7)}</span></h1>
     <div class="sub glass">Build the sentence trains <span class="sg3">${sgc('plus')}${sgc('minus')}${sgc('question')}</span></div>`;
   ui.appendChild(box);
-  const start = h('button', 'start', `<span class="pl"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#FF9A2E"/></svg></span>All aboard!`);
+  const start = h('button', 'start', `<span class="pl"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#5B63E8"/></svg></span>All aboard!`);
   start.onclick = () => { Voice.unlock(); go(1); };
   ui.appendChild(start);
   const cargo = { plus: ['potatoes', 'fruit', 'cheese'], minus: ['sausages', 'meat', 'vegetables'], question: ['juice', 'popcorn', 'pasta'] };
@@ -1889,7 +1890,7 @@ function makeTicket(s) {
 }
 function bubble(sc, line, html, dur = 2.2, color) {
   ui.querySelectorAll('.bubble').forEach(b => b.remove());
-  const b = h('div', 'bubble', `<div class="in" style="--c:${color || '#E0611B'}">${html}</div>`);
+  const b = h('div', 'bubble', `<div class="in" style="--c:${color || '#D6336C'}">${html}</div>`);
   ui.appendChild(b);
   const inn = b.firstChild;
   const place = () => {

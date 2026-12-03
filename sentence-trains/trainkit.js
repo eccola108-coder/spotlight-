@@ -152,9 +152,9 @@
    * ------------------------------------------------------------------ */
   const INK = '#2B2D52', GOLD = '#FFC94A', GOLD_DK = '#E59E12', METAL = '#3A4066';
   const PALETTES = {
-    plus: { name: 'plus', sign: '+', main: '#34C27B', light: '#8DEBB6', dark: '#1E9A5E', deep: '#13683F', wheel: '#FF7A59', beam: '#FF6A4D', face: '#FFF1DC', driver: 'bunny' },
-    minus: { name: 'minus', sign: '−', main: '#FF6F61', light: '#FFB3A8', dark: '#E04B4B', deep: '#A3303F', wheel: '#4F6BFF', beam: '#3E57E0', face: '#FFF1DC', driver: 'fox' },
-    question: { name: 'question', sign: '?', main: '#8B6CFF', light: '#C8B9FF', dark: '#6747E8', deep: '#4329AE', wheel: '#FFB020', beam: '#FF8A1F', face: '#FFF1DC', driver: 'owl' },
+    plus: { name: 'plus', sign: '+', main: '#FF9A2E', light: '#FFD29A', dark: '#F07A12', deep: '#B5530A', wheel: '#E8505B', beam: '#E8505B', face: '#FFF1DC', driver: 'bunny' },
+    minus: { name: 'minus', sign: '−', main: '#3D8BFF', light: '#A6CBFF', dark: '#2468E0', deep: '#1A45A3', wheel: '#FFB020', beam: '#FF8A1F', face: '#FFF1DC', driver: 'fox' },
+    question: { name: 'question', sign: '?', main: '#34C27B', light: '#9FEBC2', dark: '#1E9A5E', deep: '#13683F', wheel: '#FF7A59', beam: '#FF6A4D', face: '#FFF1DC', driver: 'owl' },
   };
 
   /** Draw +, − or ? as vector shapes (font independent). Centred at 0,0, ~32 px tall. */
@@ -897,7 +897,7 @@
     (FOODS[name] || FOODS.fruit)(g, defs);
     if (opts.badge) { // ✓ ✗ ? badge
       const b = G(rootG, { transform: 'translate(36,-36)' });
-      const c = { yes: '#34C27B', no: '#FF5A5A', ask: '#8B6CFF' }[opts.badge];
+      const c = { yes: '#FF9A2E', no: '#3D8BFF', ask: '#34C27B' }[opts.badge];
       el('circle', { r: 15, fill: c, stroke: '#fff', 'stroke-width': 3.5 }, b);
       if (opts.badge === 'yes') el('path', { d: 'M-6,0 L-1.5,5 L7,-5', fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, b);
       else if (opts.badge === 'no') el('path', { d: 'M-5.5,-5.5 L5.5,5.5 M5.5,-5.5 L-5.5,5.5', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' }, b);

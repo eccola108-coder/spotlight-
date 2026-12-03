@@ -1,7 +1,7 @@
 # Some or Any? — Sentence Trains
 
 A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 2–10).
-Three trains: **＋** (positive → *some*), **−** (negative → *any*), **?** (question → *any*).
+Three trains: **＋** orange (positive → *some*), **−** blue (negative → *any*), **?** green (question → *any*).
 The child drags each sentence ticket to the right train, then loads the word crates into the wagons
 in order and chooses **some** or **any**. The full train leaves the station and the sentence is read aloud.
 
