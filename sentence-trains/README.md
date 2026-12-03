@@ -1,0 +1,76 @@
+# Some or Any? — Sentence Trains
+
+A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 2–10).
+Three trains: **＋** (positive → *some*), **−** (negative → *any*), **?** (question → *any*).
+The child drags each sentence ticket to the right train, then loads the word crates into the wagons
+in order and chooses **some** or **any**. The full train leaves the station and the sentence is read aloud.
+
+Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no libraries.
+
+## Files
+| file | what |
+|---|---|
+| `index.html` | the deck: title → rule → 9 sentence trains → departures board |
+| `Some_Any_Trains_offline.html` | **one file, works with no internet** (kit + fonts inlined), for iPad Files / Safari |
+| `trainkit.js` | **TrainKit**: the reusable rigged art + motion kit (see API below) |
+| `gallery.html` | rig playground: every loco action, expression, driver move, food icon |
+| `assets/svg/*.svg`, `assets/png/*.png` | every drawing exported as standalone SVG and transparent PNG @2x |
+| `tools/export-assets.js` | re-exports `assets/` (Playwright + Chromium) |
+| `build-offline.mjs` | rebuilds the offline file |
+
+## How the lesson plays
+1. **Title**: three trains loop past with food cargo. *All aboard!*
+2. **Rule**: `+ some`, `− any`, `? any` with three example trains (tap a train to hear it).
+3. **Sentences 2–10**, each in two steps:
+   - **Sort**: drag the ticket (or tap a track) to the + / − / ? train. A wrong train shakes its head
+     and the key words (*has got*, *haven’t*, *Have…?*) light up with a hint.
+   - **Build**: the chosen train moves to the platform and five empty wagons roll in and couple.
+     Drag the word crates into wagons 1–5. There is one extra crate (*some* or *any*), so the child has to choose.
+     A wrong choice gets a hint from the train. A finished train whistles, reads the sentence word by word and leaves.
+   - Stars: 3 minus mistakes (minimum 1). The 💡 button shows the right train or the next crate.
+4. **Departures board**: all nine sentences on a split-flap board, grouped by train. Tap a row to hear it.
+
+Controls: ‹ › buttons, arrow keys, progress tickets (jump), sound on/off, full screen.
+`index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–10 = sentences 2–10, 11 = board).
+Gestures that zoom, scroll or open menus are blocked, so it works well on an iPad.
+
+## TrainKit API (`trainkit.js`, global `TrainKit`)
+Every factory returns `{ root: <g>, update(dt, t), … }`. Append `root` to an `<svg>`, then call `update` every frame
+(`TrainKit.Ticker.add((dt, t) => thing.update(dt, t))`).
+
+```js
+const TK = TrainKit;
+// Locomotive: 372×245, faces right, y = 0 is the rail top. type: 'plus' | 'minus' | 'question'
+const loco = TK.createLoco({ type: 'question' });   // driver: bunny / fox / owl by type (or { driver: 'fox' | false })
+svg.append(loco.root);
+loco.x = 300;                 // move it: wheels, rods and chuffs follow the distance travelled
+loco.expr('grin', 1.5);       // smile | grin | oh | worry | go   (optional hold seconds)
+loco.lookAt(x, y);            // eyes follow a point in svg units; lookAt(null) = wander
+loco.whistle(); loco.hop(); loco.shake(); loco.bump(); loco.pulseBadge();
+loco.driver.wave(); loco.driver.cheer(); loco.driver.nod(); loco.driver.shake();
+loco.onPuff  = (x, y, power, kind) => fx.steam(x, y);   // steam hook (stage coords)
+loco.onChuff = power => TK.Sound.chuff(power);
+
+const wagon = TK.createWagon({ type: 'plus', width: 180, label: 1 });  // slot: idle|hover|special|hint|filled
+const crate = TK.createCrate({ text: 'some', special: true });         // origin bottom-centre
+wagon.cargo.append(crate.root); wagon.setSlot('filled');
+
+TK.createTrack({ from, to }); TK.createSignpost({ type, word: 'any' });
+TK.createPlatform({ width, height, lamps: [x1, x2] });
+TK.createScenery();             // sky, sun with a face, clouds, mountains, balloon, windmill, town, trees, birds
+TK.createFood('cheese');        // potatoes fruit pasta cheese vegetables sausages meat juice popcorn
+TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg> for HTML
+
+const fx = TK.createFX(canvas); fx.resize(cssScale);  // steam, sparks, confetti, burst, dust, ring
+TK.Sound.whistle(); TK.Sound.chuff(.5);               // + ding correct boing clank thunk pop pick whoosh tick stamp fanfare
+await TK.tween({ dur: .6, ease: TK.Ease.outBack, update: k => {}, scope });
+const scope = new TK.Scope(); scope.kill();           // cancel every tween/ticker of a scene
+```
+Palettes: `TK.PALETTES.plus | minus | question` (`main light dark deep wheel beam face driver`).
+You can pass `{ palette: { main: '#…', … } }` to any train part to recolour it for another topic.
+
+## Rebuild
+```bash
+node tools/export-assets.js                     # assets/svg + assets/png
+NODE_USE_ENV_PROXY=1 node build-offline.mjs     # Some_Any_Trains_offline.html  (env flag only behind a proxy)
+```
