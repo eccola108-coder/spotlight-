@@ -21,7 +21,7 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 ## How the lesson plays
 1. **Title**: three trains loop past with food cargo. *All aboard!*
 2. **Rule**: `+ some`, `− any`, `? any` with three example trains.
-3. **Sentences 1–10**, each in two steps:
+3. **Sentences 1–10** in a new random order every time, arranged so that the next sentence always goes to a different train than the one before (the progress tickets show the book numbers). Each has two steps:
    - **Sort**: drag the ticket (or tap a track) to the + / − / ? train. A wrong train shakes its head
      and the key words (*has got*, *haven’t*, *Have…?*) light up with a hint.
    - **Build**: the chosen train moves to the platform and five empty wagons roll in and couple.
@@ -31,7 +31,7 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 4. **Departures board**: all ten sentences on a split-flap board, grouped by train.
 
 Controls: ‹ › buttons, arrow keys, progress tickets (jump), sound on/off, full screen.
-`index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–11 = sentences 1–10, 12 = board).
+`index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–11 = the sentences in the shuffled order, 12 = board).
 Gestures that zoom, scroll or open menus are blocked, so it works well on an iPad.
 
 ## TrainKit API (`trainkit.js`, global `TrainKit`)

@@ -263,6 +263,15 @@ const RULE_SENT = {
   minus: ['I', 'haven’t', 'got', 'any', 'apples.'],
   question: ['Have', 'you', 'got', 'any', 'apples?'],
 };
+/** Shuffle the sentences so that two neighbours never use the same train (+ − ? always alternate). */
+function mixSentences() {
+  for (let tries = 0; tries < 500; tries++) {
+    const a = SENT.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (a.every((x, i) => !i || x.type !== a[i - 1].type)) { SENT.splice(0, SENT.length, ...a); return; }
+  }
+}
+mixSentences();
 const SLIDES = [{ k: 'title' }, { k: 'rules' }, ...SENT.map((s, i) => ({ k: 'task', i })), { k: 'final' }];
 const results = SENT.map(() => ({ done: false, stars: 0 }));
 
@@ -892,9 +901,9 @@ function buildFinal(sc) {
       <button class="again"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="#2A2F66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Again</button>
     </div><div class="rows"></div>`;
   ui.appendChild(board);
-  board.querySelector('.again').onclick = () => { results.forEach((r, i) => (results[i] = { done: false, stars: 0 })); updateStars(); go(2); };
+  board.querySelector('.again').onclick = () => { mixSentences(); results.forEach((r, i) => (results[i] = { done: false, stars: 0 })); updateStars(); go(2); };
   const rowsEl = board.querySelector('.rows');
-  const order = TYPES.flatMap(t => SENT.filter(s => s.type === t));
+  const order = TYPES.flatMap(t => SENT.filter(s => s.type === t).sort((a, b) => a.n - b.n));
   const cells = [];
   order.forEach((s, r) => {
     const row = h('div', 'brow');
