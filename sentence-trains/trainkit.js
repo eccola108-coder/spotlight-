@@ -817,6 +817,20 @@
       el('path', { d: 'M-34,10 Q-30,24 -16,30', fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0.5, 'stroke-linecap': 'round' }, g);
       kawaii(g, 0, 17, 1);
     },
+    rice(g, d) {
+      const gb = lin(d, uid('rb'), [[0, '#FF8FA8'], [1, '#E2547A']]);
+      el('path', { d: 'M14,-20 L44,-52', stroke: '#B07A52', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, g);
+      el('path', { d: 'M22,-16 L50,-42', stroke: '#C98B5E', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, g);
+      const mound = G(g);
+      [[-26, -2, 15], [-12, -14, 17], [6, -18, 17], [22, -8, 15], [-2, -4, 18], [30, 0, 10], [-34, 2, 9]].forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, fill: '#FFFFFF', stroke: '#E3E7F3', 'stroke-width': 2 }, mound));
+      [[-22, -8, 20], [-10, -22, -30], [4, -12, 10], [14, -24, 60], [24, -10, -20], [-4, -28, 40], [10, -4, -45], [-28, -14, 70], [30, -4, 15], [-14, -2, -10]].forEach(([x, y, a]) => el('ellipse', { cx: x, cy: y, rx: 3.2, ry: 1.6, fill: '#E6E9F5', transform: `rotate(${a},${x},${y})` }, mound));
+      el('ellipse', { cx: -10, cy: -24, rx: 7, ry: 3, fill: '#fff', opacity: 0.9 }, mound);
+      el('path', { d: 'M-42,0 L42,0 Q40,32 0,36 Q-40,32 -42,0 Z', fill: gb, stroke: '#B83A5E', 'stroke-width': 2.5 }, g);
+      el('ellipse', { cx: 0, cy: 0, rx: 42, ry: 6, fill: '#FFD1DD', stroke: '#B83A5E', 'stroke-width': 2.5 }, g);
+      el('path', { d: 'M-30,14 Q0,22 30,14', fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0.55, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round' }, g);
+      el('path', { d: 'M-34,8 Q-30,22 -18,28', fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0.5, 'stroke-linecap': 'round' }, g);
+      kawaii(g, 0, 20, 1);
+    },
     cheese(g, d) {
       const gc = lin(d, uid('c'), [[0, '#FFE170'], [1, '#FFC52E']]);
       el('path', { d: 'M-42,6 L42,-16 L42,28 Q42,32 38,32 L-38,32 Q-42,32 -42,28 Z', fill: gc, stroke: '#D9961A', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);

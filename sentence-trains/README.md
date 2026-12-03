@@ -1,6 +1,6 @@
 # Some or Any? — Sentence Trains
 
-A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 2–10).
+A 2D lesson game for the Spotlight exercise *“She has got some/any potatoes…”* (sentences 1–10; 1 is the book's worked example *I have got some rice.*).
 Three trains: **＋** orange (positive → *some*), **−** blue (negative → *any*), **?** green (question → *any*).
 The child drags each sentence ticket to the right train, then loads the word crates into the wagons
 in order and chooses **some** or **any**. The full train leaves the station and the sentence is read aloud.
@@ -10,7 +10,7 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 ## Files
 | file | what |
 |---|---|
-| `index.html` | the deck: title → rule → 9 sentence trains → departures board |
+| `index.html` | the deck: title → rule → 10 sentence trains → departures board |
 | `Some_Any_Trains_offline.html` | **one file, works with no internet** (kit + fonts inlined), for iPad Files / Safari |
 | `trainkit.js` | **TrainKit**: the reusable rigged art + motion kit (see API below) |
 | `gallery.html` | rig playground: every loco action, expression, driver move, food icon |
@@ -21,17 +21,17 @@ Everything is hand-made vector art (SVG) driven by code. No 3D, no images, no li
 ## How the lesson plays
 1. **Title**: three trains loop past with food cargo. *All aboard!*
 2. **Rule**: `+ some`, `− any`, `? any` with three example trains (tap a train to hear it).
-3. **Sentences 2–10**, each in two steps:
+3. **Sentences 1–10**, each in two steps:
    - **Sort**: drag the ticket (or tap a track) to the + / − / ? train. A wrong train shakes its head
      and the key words (*has got*, *haven’t*, *Have…?*) light up with a hint.
    - **Build**: the chosen train moves to the platform and five empty wagons roll in and couple.
      Drag the word crates into wagons 1–5. There is one extra crate (*some* or *any*), so the child has to choose.
      A wrong choice gets a hint from the train. A finished train whistles, reads the sentence word by word and leaves.
    - Stars: 3 minus mistakes (minimum 1). The 💡 button shows the right train or the next crate.
-4. **Departures board**: all nine sentences on a split-flap board, grouped by train. Tap a row to hear it.
+4. **Departures board**: all ten sentences on a split-flap board, grouped by train. Tap a row to hear it.
 
 Controls: ‹ › buttons, arrow keys, progress tickets (jump), sound on/off, full screen.
-`index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–10 = sentences 2–10, 11 = board).
+`index.html?slide=N` opens slide N (0 = title, 1 = rule, 2–11 = sentences 1–10, 12 = board).
 Gestures that zoom, scroll or open menus are blocked, so it works well on an iPad.
 
 ## TrainKit API (`trainkit.js`, global `TrainKit`)
@@ -58,7 +58,7 @@ wagon.cargo.append(crate.root); wagon.setSlot('filled');
 TK.createTrack({ from, to }); TK.createSignpost({ type, word: 'any' });
 TK.createPlatform({ width, height, lamps: [x1, x2] });
 TK.createScenery();             // sky, sun with a face, clouds, mountains, balloon, windmill, town, trees, birds
-TK.createFood('cheese');        // potatoes fruit pasta cheese vegetables sausages meat juice popcorn
+TK.createFood('cheese');        // rice potatoes fruit pasta cheese vegetables sausages meat juice popcorn
 TK.foodSVG('juice', 120, { badge: 'yes' | 'no' | 'ask' });   // standalone <svg> for HTML
 
 const fx = TK.createFX(canvas); fx.resize(cssScale);  // steam, sparks, confetti, burst, dust, ring

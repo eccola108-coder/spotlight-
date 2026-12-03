@@ -22,7 +22,7 @@ const JOBS = [
   { name: 'track', make: `TK.createTrack({from:0,to:800})` },
   { name: 'platform', make: `TK.createPlatform()`, box: [0, -130, 1600, 460] },
   { name: 'scenery', make: `TK.createScenery()`, box: [0, 0, 1600, 900] },
-  ...['potatoes', 'fruit', 'pasta', 'cheese', 'vegetables', 'sausages', 'meat', 'juice', 'popcorn'].map(f => ({ name: `food-${f}`, make: `TK.createFood('${f}')` })),
+  ...['rice', 'potatoes', 'fruit', 'pasta', 'cheese', 'vegetables', 'sausages', 'meat', 'juice', 'popcorn'].map(f => ({ name: `food-${f}`, make: `TK.createFood('${f}')` })),
 ];
 
 (async () => {
