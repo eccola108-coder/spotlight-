@@ -653,13 +653,15 @@
       if (i === 2) t = t.replace(label(c.item), `<span class="item">${label(c.item)}</span>`);
       return `<div class="line ${cl}" data-i="${i}"><span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span><span class="dash">${cl.toUpperCase()}:</span><span>${t}</span></div>`;
     }).join('');
-    $$('.line', box).forEach((l, i) => l.onclick = () => { if (!s6.busy) Voice.play(L[i][2], null, { rate: VOICE[L[i][1]] }); });
+    $$('.line', box).forEach((l, i) => l.onclick = () => playLine(i));
     if (animate) gsap.from($$('.line', box), { x: 120, opacity: 0, rotation: 2, duration: .55, stagger: .12, ease: 'back.out(2)' });
   }
   function buildReel(strip, cells, finalIdx) { strip.innerHTML = cells.join(''); return -finalIdx * 230; }
   async function spin() {
     if (s6.busy) return; s6.busy = true; Sfx.unlock();
     clearBubbles($('.bubbles', S6));
+    drop(s6.chef, 'r'); drop(s6.panda, 'l');
+    [s6.chef, s6.panda].forEach((r, i) => { r.pose('rest', .3); r.mood('surprised'); r.turn(.9); r.look && r.look(1, -.3); gsap.delayedCall(.3 + i * .2, () => r.hop(30)); });
     const feel = Math.random() < .5 ? 'hungry' : 'thirsty';
     const pool = feel === 'thirsty' ? DRINKS : FOOD;
     let item = pick(pool); if (s6.combo && s6.combo.item === item) item = pick(pool.filter(x => x !== item));
@@ -689,33 +691,51 @@
     // character previews the feeling
     s6.panda.mood(feel); s6.panda.pose(feel === 'hungry' ? 'hungry' : 'fan', .5);
     if (feel === 'hungry') { s6.panda.rumble(); Sfx.rumble(); }
+    s6.chef.mood('happy'); s6.chef.turn(.7); s6.panda.turn(-.6);
     s6.busy = false;
+    gsap.delayedCall(1.1, () => s6.active && performCombo());
+  }
+  async function playStep(i) {
+    const c = s6.combo, L = scriptFor(c), lay = $('.bubbles', S6), { chef, panda } = s6;
+    $$('.p-script .line', S6).forEach((l, j) => l.classList.toggle('on', j === i));
+    if (i === 0) {
+      chef.turn(.7); panda.turn(-.6); panda.mood('happy');
+      chef.pose('reachR', .4); await say(lay, chef, L[0][2], 1, { maxX: 980, hl: [c.ask] }); chef.pose('rest');
+    } else if (i === 1) {
+      panda.mood(c.feel); panda.turn(-.7);
+      if (c.ask === c.feel) panda.nod(2); else panda.shake(2);
+      if (c.feel === 'hungry') { panda.pose('hungry', .4); panda.rumble(); Sfx.rumble(); } else panda.pose('fan', .4);
+      const fan = c.feel === 'thirsty' ? gsap.to(panda.p.foreR, { rotation: -30, duration: .2, yoyo: true, repeat: 9, ease: 'sine.inOut' }) : null;
+      await say(lay, panda, L[1][2], -1, { maxX: 980, hl: [c.feel] });
+      fan && fan.kill(); panda.pose('rest', .4);
+    } else {
+      // the chef picks the item up, offers it, hands it across, the panda eats / drinks it
+      drop(chef, 'r'); drop(panda, 'l');
+      chef.turn(.7); hold(chef, 'r', c.item); Sfx.pop(); chef.pose('give', .5);
+      await say(lay, chef, L[2][2], 1, { maxX: 980, hl: [label(c.item).split(' ')[0], label(c.item).split(' ')[1] || '~'] });
+      if (!s6.active) return;
+      panda.mood('delight'); panda.pose('reach', .4); await sleep(.2);
+      await pass(chef, 'r', panda, 'l', $('.scene', S6), $('.props', S6));
+      chef.pose('rest'); panda.pose('rest', .4); await sleep(.3);
+      if (!s6.active) return;
+      clearBubbles(lay);
+      if (isDrink(c.item)) await drinkUp(panda, 'l', lay); else await eatUp(panda, 'l', lay);
+      chef.mood('delight'); chef.hop(); Sfx.sparkle(); await sleep(.8); chef.mood('happy');
+    }
   }
   async function performCombo() {
     if (s6.busy || !s6.combo) return; s6.busy = true; Sfx.unlock();
-    const c = s6.combo, L = scriptFor(c), lay = $('.bubbles', S6), { chef, panda } = s6;
-    const lines = $$('.p-script .line', S6), on = i => lines.forEach((l, j) => l.classList.toggle('on', j === i));
-    drop(chef, 'r'); drop(panda, 'l'); panda.mood('happy'); panda.pose('rest', .3);
-    chef.turn(.7); panda.turn(-.6);
-    on(0); chef.pose('reachR', .4); await say(lay, chef, L[0][2], 1, { maxX: 980, hl: [c.ask] }); chef.pose('rest');
-    if (!s6.active) return (s6.busy = false);
-    await sleep(.3); on(1);
-    panda.mood(c.feel); panda.turn(-.7);
-    if (c.ask === c.feel) panda.nod(2); else panda.shake(2);
-    if (c.feel === 'hungry') { panda.pose('hungry', .4); panda.rumble(); } else panda.pose('fan', .4);
-    await say(lay, panda, L[1][2], -1, { maxX: 980, hl: [c.feel] });
-    if (!s6.active) return (s6.busy = false);
-    await sleep(.3); on(2);
-    hold(chef, 'r', c.item); Sfx.pop(); chef.pose('give', .5);
-    await say(lay, chef, L[2][2], 1, { maxX: 980, hl: [label(c.item).split(' ')[0], label(c.item).split(' ')[1] || '~'] });
-    if (!s6.active) return (s6.busy = false);
-    panda.pose('reach', .4); await sleep(.2);
-    await pass(chef, 'r', panda, 'l', $('.scene', S6), $('.props', S6));
-    chef.pose('rest'); panda.pose('rest', .4); await sleep(.3);
-    clearBubbles(lay);
-    if (isDrink(c.item)) await drinkUp(panda, 'l', lay); else await eatUp(panda, 'l', lay);
-    chef.mood('delight'); chef.hop(); await sleep(.8); chef.mood('happy');
-    lines.forEach(l => l.classList.remove('on'));
+    clearBubbles($('.bubbles', S6));
+    drop(s6.chef, 'r'); drop(s6.panda, 'l'); s6.panda.mood('happy'); s6.panda.pose('rest', .3);
+    for (let i = 0; i < 3 && s6.active; i++) { await playStep(i); await sleep(.3); }
+    $$('.p-script .line', S6).forEach(l => l.classList.remove('on'));
+    s6.busy = false;
+  }
+  async function playLine(i) {
+    if (s6.busy || !s6.combo) return; s6.busy = true; Sfx.unlock();
+    clearBubbles($('.bubbles', S6));
+    await playStep(i);
+    $$('.p-script .line', S6).forEach(l => l.classList.remove('on'));
     s6.busy = false;
   }
   async function eatUp(rig, side, layer) {
