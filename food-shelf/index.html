@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>On the shelf! — Spotlight</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div class="bg">
+      <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+      <div class="dots"></div>
+      <div class="doodles" id="doodles"></div>
+    </div>
+
+    <section class="slide" id="s0" data-tx="shutter"></section>
+    <section class="slide" id="s1" data-tx="iris"></section>
+    <section class="slide" id="s2" data-tx="shutter"></section>
+    <section class="slide" id="s3" data-tx="iris"></section>
+    <section class="slide" id="s4" data-tx="shutter"></section>
+
+    <div class="grain"></div>
+    <canvas id="fx" width="1600" height="1120"></canvas>
+    <div id="hud">
+      <div class="nav" id="prev"><svg viewBox="0 0 40 40"><path d="M25 8 L12 20 L25 32" fill="none" stroke="#3a2440" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div id="dots"></div>
+      <div class="nav" id="next"><svg viewBox="0 0 40 40"><path d="M15 8 L28 20 L15 32" fill="none" stroke="#3a2440" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div id="snd"><svg viewBox="0 0 40 40"><path d="M6 15 H13 L22 7 V33 L13 25 H6Z" fill="#3a2440"/><g class="w" fill="none" stroke="#3a2440" stroke-width="3.5" stroke-linecap="round"><path d="M27 14 Q31 20 27 26"/><path d="M31 10 Q38 20 31 30"/></g></svg></div>
+    </div>
+    <div id="tx"></div>
+  </div>
+</div>
+<script src="audio/audio-data.js"></script>
+<script src="art/food-art.js"></script>
+<script src="art/rig.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
