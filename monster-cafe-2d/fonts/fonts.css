@@ -1,0 +1,9 @@
+@font-face{font-family:'Baloo 2';font-weight:600;font-style:normal;font-display:swap;src:url(Baloo2-600-latin.woff2) format('woff2');}
+@font-face{font-family:'Baloo 2';font-weight:700;font-style:normal;font-display:swap;src:url(Baloo2-700-latin.woff2) format('woff2');}
+@font-face{font-family:'Baloo 2';font-weight:800;font-style:normal;font-display:swap;src:url(Baloo2-800-latin.woff2) format('woff2');}
+@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(Nunito-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF;}
+@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(Nunito-700-cyrillic.woff2) format('woff2');unicode-range:U+0400-04FF;}
+@font-face{font-family:'Nunito';font-weight:800;font-style:normal;font-display:swap;src:url(Nunito-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF;}
+@font-face{font-family:'Nunito';font-weight:800;font-style:normal;font-display:swap;src:url(Nunito-800-cyrillic.woff2) format('woff2');unicode-range:U+0400-04FF;}
+@font-face{font-family:'Nunito';font-weight:900;font-style:normal;font-display:swap;src:url(Nunito-900-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF;}
+@font-face{font-family:'Nunito';font-weight:900;font-style:normal;font-display:swap;src:url(Nunito-900-cyrillic.woff2) format('woff2');unicode-range:U+0400-04FF;}
