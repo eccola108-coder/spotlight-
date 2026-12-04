@@ -1,0 +1,39 @@
+# Hungry or Thirsty?: 2D motion deck (Spotlight, ex. 4 "Talk to your classmate")
+
+The deck is fully 2D (SVG + GSAP, no three.js). All art, motion, transitions and characters were made for this lesson.
+The voice is ElevenLabs **Elliot**. It is built on the reusable [`../kit-2d`](../kit-2d) library.
+
+**On an iPad, or with no internet:** open **`Hungry_Thirsty_2D_offline.html`**. This single file (~850 KB)
+contains everything: fonts, GSAP, art and all 30 voice clips. It opens from Files, Safari, AirDrop or a USB stick.
+`index.html` is the editable source version. It needs to be served over http, or opened from a checkout of this repository.
+
+## Slides
+| # | slide | what happens |
+|---|---|---|
+| 0 | **Title** | 3D-style extruded title letters drop in, 9 food items orbit the title, Benny & Bobo pop up and wave. Tap the words to hear them. |
+| 1 | **How do you feel?** | Two panels. *hungry*: Bobo's tummy rumbles ("Grrr!"), he drools and dreams of cake. *thirsty*: Benny's tongue is out, a sweat drop falls, he fans himself under a smiling sun. Tap a panel to hear the word. |
+| 2 | **Drinks** | A liquid-filled title. Cards deal in for orange juice, tea, lemonade and cola, each with its own idle motion (bubbles, steam, fizz, waves). Tap a card to hear the word and see a reaction burst. |
+| 3 | **Food** | A candy-stripe title. Cards for chocolate (shine sweep), cake (flickering candle), salad and cheese. |
+| 4 | **Drinks or food?** | Rebuild the textbook table: drag each picture, or tap it and then tap a column. Right answers snap into the table's row order and are spoken; wrong ones buzz and bounce back. Confetti when the table is complete. |
+| 5 | **Dialogue** | Café scene. Benny: *Are you hungry?* Bobo (tongue out, fanning): *No, I'm not. I'm thirsty.* Benny picks up the glass: *Here is some water.* The glass flies over, Bobo drinks it empty ("Ahh!"). Lip-sync and karaoke-style highlighting follow the real word timings. Tap a script line to replay it. |
+| 6 | **Your turn!** | Slot machine: **Spin** picks *hungry/thirsty* and an item from the table, and builds the A/B script (*Are you…? / No, I'm not. I'm… / Yes, I am. / Here is some…*). **Listen**: the characters act it out (drinking, or eating in three bites with crumbs). Pupils read in pairs. |
+| 7 | **Listen and tap!** | 8 rounds: hear a word and tap the right picture. Stars fill up, Bobo cheers or shakes his head. Shows the score at the end. |
+| 8 | **Well done!** | Celebration: falling food (physics), confetti, both characters cheer. *Well done! Thank you!* |
+
+Controls: ← → keys, the round buttons, or a swipe. The bottom-left buttons switch sound on/off and go full screen.
+To open a given slide directly, add its number to the URL, e.g. `index.html#5`.
+
+## Motion & design notes
+- Design: a 1920×1080 stage scaled to fit any screen. Sticker-style ink outlines and hard "lip" shadows, a Fredoka/Nunito type pair,
+  a palette taken from the textbook's orange table header, drifting colour blobs with a grain texture, and a rotating sunburst on the title and finale.
+- Four custom transitions, each with a spinning food badge: **liquid** (two wavy layers rise, bubbles, then drain), **bubbles** (circle burst),
+  **stripes** (diagonal panels), **iris** (circle wipe with an expanding ring).
+- The characters are rigged: two-bone arms, ear springs, mouth shapes that morph (MorphSVG), blinking, glances, a 2.5D head turn and squash & stretch.
+  Held props follow the hand every frame and stay upright.
+- Benny's lines play at 1.12× speed with the pitch shifted up. Bobo's play at 0.97×. This gives two different voices from one Elliot recording.
+- The progress bar is a moving juice wave.
+
+## Files
+- `index.html`, `deck.css`, `deck.js`: the lesson
+- `build-offline.mjs`: `node build-offline.mjs` rebuilds `Hungry_Thirsty_2D_offline.html` (no npm packages needed)
+- voice clips: `../kit-2d/voice/elliot/` (shared library, so other lessons can reuse them)

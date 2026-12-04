@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kit-2d — art library &amp; rig playground</title>
+<style>
+  @font-face { font-family: 'Fredoka'; font-weight: 700; src: url(vendor/fonts/fredoka-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url(vendor/fonts/nunito-latin-800-normal.woff2) format('woff2'); }
+  :root { --ink: #2A1E3B; }
+  body { margin: 0; font-family: Nunito, system-ui, sans-serif; font-weight: 800; color: var(--ink); background: #FFF4E6; }
+  header { padding: 36px 48px 10px; }
+  h1 { font: 700 56px/1 Fredoka, sans-serif; margin: 0 0 8px; }
+  h2 { font: 700 34px/1 Fredoka, sans-serif; margin: 34px 48px 16px; }
+  p { margin: 0; color: #5B4E6E; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; padding: 0 48px; }
+  .tile { background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 6px 0 var(--ink); padding: 10px; text-align: center; cursor: pointer; }
+  .tile svg { width: 100%; height: 190px; }
+  .tile b { display: block; font: 700 22px/1.2 Fredoka, sans-serif; }
+  .tile small { color: #8a7f99; font-size: 13px; }
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 48px 60px; }
+  .stage { background: #fff; border: 4px solid var(--ink); border-radius: 32px; box-shadow: 0 6px 0 var(--ink); }
+  .stage svg { width: 100%; height: 520px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; border-top: 3px dashed #e4dbe9; }
+  .btns span { width: 100%; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #8a7f99; }
+  button { font: 800 15px Nunito, sans-serif; padding: 8px 14px; border-radius: 999px; border: 3px solid var(--ink); background: #FFC93C; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  button.alt { background: #fff; } button.mint { background: #2EC4A0; color: #fff; }
+  code { background: #fff; padding: 2px 8px; border-radius: 8px; border: 2px solid #e4dbe9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>kit-2d</h1>
+  <p>Reusable 2D art (SVG), rigged characters, motion engine and voice library. Tap an item to see its reaction. Every item is also saved as a standalone file in <code>art/svg/</code>.</p>
+</header>
+
+<h2>Characters · rig playground</h2>
+<div class="play" id="play"></div>
+
+<h2>Food &amp; drinks</h2>
+<div class="grid" id="items"></div>
+
+<h2>Voice library · Elliot (ElevenLabs)</h2>
+<div class="grid" id="voice"></div>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/MorphSVGPlugin.min.js"></script>
+<script src="vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="art/food-drinks.js"></script>
+<script src="art/characters.js"></script>
+<script src="rig2d.js"></script>
+<script src="stage2d.js"></script>
+<script src="voice/elliot/clips.js"></script>
+<script>
+  gsap.registerPlugin(MorphSVGPlugin, DrawSVGPlugin);
+  Art2D.installDefs();
+  Voice.register(window.CLIPS);
+  // items
+  const items = document.getElementById('items');
+  Art2D.names.forEach(n => {
+    const t = document.createElement('div'); t.className = 'tile';
+    t.innerHTML = Art2D.svg(n) + `<b>${Art2D.labels[n] || n}</b><small>Art2D.item('${n}')</small>`;
+    items.appendChild(t); Art2D.idle(t.querySelector('.k-item'));
+    t.onclick = () => { Art2D.react(t.querySelector('.k-item')); if (Voice.clips[n]) Voice.play(n); };
+  });
+  // characters
+  const play = document.getElementById('play');
+  const POSES = Object.keys(Rig2D.POSES), MOODS = ['happy', 'hungry', 'thirsty', 'delight', 'sad', 'surprised', 'neutral'];
+  ['bunny', 'bear'].forEach(kind => {
+    const box = document.createElement('div'); box.className = 'stage';
+    box.innerHTML = Art2D.characterSVG(kind);
+    play.appendChild(box);
+    const rig = new Rig2D(box.querySelector('.c-char')); rig.idle(); rig.kind = kind;
+    const rate = kind === 'bunny' ? 1.12 : .97;
+    const row = (title, list, fn, cls = '') => {
+      const d = document.createElement('div'); d.className = 'btns'; d.innerHTML = `<span>${title}</span>`;
+      list.forEach(x => { const b = document.createElement('button'); b.className = cls; b.textContent = x; b.onclick = () => fn(x); d.appendChild(b); });
+      box.appendChild(d);
+    };
+    row('pose(name)', POSES, p => rig.pose(p));
+    row('mood(name)', MOODS, m => rig.mood(m), 'alt');
+    row('actions', ['hop', 'wave', 'rumble', 'cheer', 'chomp', 'gulp', 'nod', 'shake', 'turn ←', 'turn →', 'turn 0'], a => {
+      if (a.startsWith('turn')) return rig.turn(a.endsWith('←') ? -1 : a.endsWith('→') ? 1 : 0);
+      if (a === 'chomp' || a === 'gulp') return rig[a](3);
+      rig[a]();
+    }, 'mint');
+    row('lip-sync a line (Voice.play(id, rig, {rate}))', ['q-hungry', 'a-not-hungry', 'here-water', 'a-yes', 'thanks'], id => Voice.play(id, rig, { rate }));
+  });
+  // voice clips
+  const vb = document.getElementById('voice');
+  Object.keys(Voice.clips).forEach(id => {
+    const t = document.createElement('div'); t.className = 'tile'; t.style.padding = '14px';
+    t.innerHTML = `<b>${Voice.text(id)}</b><small>${id}.mp3</small>`;
+    t.onclick = () => Voice.play(id);
+    vb.appendChild(t);
+  });
+</script>
+</body>
+</html>

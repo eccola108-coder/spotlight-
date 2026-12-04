@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="440" height="472" class="k-svg " viewBox="-10 -14 220 236" xmlns="http://www.w3.org/2000/svg" aria-label="glass" role="img"><defs>
+  <linearGradient id="k2-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="#E9F7FF" stop-opacity=".55"/><stop offset=".8" stop-color="#DDF1FF" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="k2-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE3FF"/><stop offset="1" stop-color="#3FA8F2"/></linearGradient>
+  <linearGradient id="k2-oj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC93C"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient>
+  <linearGradient id="k2-lemon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7A8"/><stop offset="1" stop-color="#FFD83A"/></linearGradient>
+  <linearGradient id="k2-cola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A4424"/><stop offset="1" stop-color="#3A160A"/></linearGradient>
+  <linearGradient id="k2-tea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D98945"/><stop offset="1" stop-color="#9A4E22"/></linearGradient>
+  <linearGradient id="k2-cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB3C6"/><stop offset=".6" stop-color="#FF8FAE"/><stop offset="1" stop-color="#F06D93"/></linearGradient>
+  <linearGradient id="k2-choc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E5634"/><stop offset="1" stop-color="#55291A"/></linearGradient>
+  <linearGradient id="k2-wrap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5A6E"/><stop offset=".55" stop-color="#E8364F"/><stop offset="1" stop-color="#C9223D"/></linearGradient>
+  <linearGradient id="k2-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#F2C94C"/><stop offset="1" stop-color="#FFE58A"/></linearGradient>
+  <linearGradient id="k2-sponge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE7B8"/><stop offset=".7" stop-color="#FFD58C"/><stop offset="1" stop-color="#F2BB6A"/></linearGradient>
+  <linearGradient id="k2-icing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC2DA"/><stop offset="1" stop-color="#FF8DB8"/></linearGradient>
+  <linearGradient id="k2-bowl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FE6D2"/><stop offset=".65" stop-color="#4CC9AC"/><stop offset="1" stop-color="#2FAE91"/></linearGradient>
+  <linearGradient id="k2-cheese" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFC21F"/></linearGradient>
+  <linearGradient id="k2-cheese-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4B8"/><stop offset="1" stop-color="#FFE06A"/></linearGradient>
+  <linearGradient id="k2-yog" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F4EEFF"/><stop offset="1" stop-color="#E2D6FF"/></linearGradient>
+  <linearGradient id="k2-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E4F2"/></linearGradient>
+  <radialGradient id="k2-flame" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#FFF8C4"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#FF6B2C"/></radialGradient>
+  <radialGradient id="k2-tomato" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FF8A7A"/><stop offset="1" stop-color="#E8303F"/></radialGradient>
+  <radialGradient id="k2-orange" cx=".4" cy=".4" r=".65"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#FF9A1F"/></radialGradient>
+  <radialGradient id="k2-berry" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FF7A8C"/><stop offset="1" stop-color="#D81E45"/></radialGradient></defs><g class="k-item k-empty-glass" data-item="empty-glass"><g class="k-body"><ellipse class="k-shadow" cx="100" cy="206" rx="62" ry="9" fill="#2A1E3B" opacity=".13"/>
+      
+      <clipPath id="k2uempty-glassnfc"><path d="M44 46 L156 46 L146 186 Q145 198 132 198 L68 198 Q55 198 54 186 Z"/></clipPath>
+      <path d="M44 46 L156 46 L146 186 Q145 198 132 198 L68 198 Q55 198 54 186 Z" fill="url(#k2-glass)"/>
+      <g clip-path="url(#k2uempty-glassnfc)"><g class="k-level" data-top="190">
+        <g class="k-wavewrap"><path class="k-wave" d="M-150 190 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 q12.5 -2 25 0 t25 0 V260 H-150 Z" fill="url(#k2-water)"/></g>
+        <rect x="30" y="196" width="140" height="140" fill="url(#k2-water)"/>
+        
+      </g></g>
+      <path d="M44 46 L156 46 L146 186 Q145 198 132 198 L68 198 Q55 198 54 186 Z" fill="none" stroke="#2A1E3B" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M58 62 L66 176" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+      <path d="M140 62 L138 80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="100" cy="46" rx="56" ry="5" fill="#fff" opacity=".5"/>
+      </g></g></svg>
