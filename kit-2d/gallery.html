@@ -66,12 +66,12 @@
   // characters
   const play = document.getElementById('play');
   const POSES = Object.keys(Rig2D.POSES), MOODS = ['happy', 'hungry', 'thirsty', 'delight', 'sad', 'surprised', 'neutral'];
-  ['bunny', 'bear'].forEach(kind => {
+  Art2D.characters.forEach(kind => {
     const box = document.createElement('div'); box.className = 'stage';
     box.innerHTML = Art2D.characterSVG(kind);
     play.appendChild(box);
     const rig = new Rig2D(box.querySelector('.c-char')); rig.idle(); rig.kind = kind;
-    const rate = kind === 'bunny' ? 1.12 : .97;
+    const rate = { panda: 1.12, chef: .95, bunny: 1.12, bear: .97 }[kind] || 1;
     const row = (title, list, fn, cls = '') => {
       const d = document.createElement('div'); d.className = 'btns'; d.innerHTML = `<span>${title}</span>`;
       list.forEach(x => { const b = document.createElement('button'); b.className = cls; b.textContent = x; b.onclick = () => fn(x); d.appendChild(b); });

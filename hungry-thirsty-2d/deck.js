@@ -22,7 +22,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg>';
   const HAND = `<svg viewBox="0 0 64 64" class="hand"><path d="M24 30V12a5 5 0 0 1 10 0v14l12 3a6 6 0 0 1 4.5 7L48 50a8 8 0 0 1-8 6H30a8 8 0 0 1-6.4-3.2L14 40a5 5 0 0 1 7-7z" fill="#FFE0C7" stroke="#2A1E3B" stroke-width="4" stroke-linejoin="round"/></svg>`;
-  const VOICE = { bunny: 1.12, bear: .97, narrator: 1 };
+  const VOICE = { chef: .95, panda: 1.12, narrator: 1 };
 
   /* ===================================================== background & HUD */
   const THEMES = {
@@ -95,11 +95,11 @@
   // speak a clip with a character: lip-sync + karaoke speech bubble
   function bubble(layer, rig, text, side = 1, opts = {}) {
     const b = document.createElement('div');
-    b.className = 'bubble b-' + (rig.kind === 'bunny' ? 'lulu' : 'bobo');
+    b.className = 'bubble b-' + (rig.kind === 'chef' ? 'chef' : 'panda');
     b.innerHTML = text.split(' ').map((w, i) => `<span class="w" data-i="${i}">${w}</span>`).join(' ');
     layer.appendChild(b);
     const { x, y, s } = rig.box;
-    const headX = x + 200 * s, top = y + (rig.kind === 'bunny' ? 10 : 70) * s;
+    const headX = x + 200 * s, top = y + (rig.kind === 'chef' ? 50 : 70) * s;
     const w = b.offsetWidth, h = b.offsetHeight;
     let left = headX - w / 2 + side * 120 * s + (opts.dx || 0);
     left = Math.max(20, Math.min(left, (opts.maxX || 1900) - w));
@@ -204,7 +204,7 @@
   (() => {
     const orbit = $('.orbit', S0), cast = $('.cast', S0);
     ['water', ...ALL].forEach((n, i) => { const g = placeItem(orbit, n, 0, 0, 1); s0.orbitItems.push({ g, a: i / 9 * Math.PI * 2, n }); });
-    s0.rigs = [placeChar(cast, 'bunny', 120, 450, .95), placeChar(cast, 'bear', 1400, 470, .92)];
+    s0.rigs = [placeChar(cast, 'chef', 120, 450, .95), placeChar(cast, 'panda', 1400, 470, .92)];
     // title chars
     const or = $('.t-or', S0);
     or.style.cssText = 'display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;background:#2A1E3B;color:#fff;font-size:52px;vertical-align:middle;margin:0 18px;transform:translateY(-14px);box-shadow:0 8px 0 rgba(42,30,59,.25)';
@@ -261,7 +261,7 @@
       <g class="think" transform="translate(470 40)"><circle cx="40" cy="250" r="12" fill="#fff" stroke="#2A1E3B" stroke-width="5"/><circle cx="70" cy="214" r="18" fill="#fff" stroke="#2A1E3B" stroke-width="5"/>
       <path d="M70 70 q0 -60 70 -60 q30 -30 80 -6 q60 -10 70 50 q40 30 0 80 q-10 50 -80 40 q-40 30 -90 0 q-60 10 -60 -40 q-30 -40 10 -64z" fill="#fff" stroke="#2A1E3B" stroke-width="6"/></g>`;
     placeItem($('.think', hs), 'cake', 118, 6, .85);
-    s1.bear = placeChar(hs, 'bear', 30, 52, .9);
+    s1.panda = placeChar(hs, 'panda', 30, 52, .9);
     s1.plate = placeItem(hs, 'plate', 470, 300, 1.35);
     // thirsty panel: sun with rays + heat waves, thought bubble with water
     ts.innerHTML = `<g class="sun" transform="translate(690 110)"><g class="rays">${[...Array(12)].map((_, i) => `<rect x="-9" y="-122" width="18" height="40" rx="9" fill="#FFC93C" stroke="#2A1E3B" stroke-width="5" transform="rotate(${i * 30})"/>`).join('')}</g>
@@ -270,7 +270,7 @@
       <g class="think" transform="translate(430 150)"><circle cx="40" cy="250" r="12" fill="#fff" stroke="#2A1E3B" stroke-width="5"/><circle cx="62" cy="216" r="17" fill="#fff" stroke="#2A1E3B" stroke-width="5"/>
       <path d="M70 90 q0 -50 60 -50 q30 -26 70 -4 q50 -6 58 44 q34 26 0 68 q-8 42 -68 34 q-34 26 -76 0 q-52 8 -52 -34 q-26 -34 8 -58z" fill="#fff" stroke="#2A1E3B" stroke-width="6"/></g>`;
     placeItem($('.think', ts), 'water', 114, 40, .72);
-    s1.bunny = placeChar(ts, 'bunny', 40, 40, .9);
+    s1.chef = placeChar(ts, 'chef', 40, 40, .9);
     s1.glass = placeItem(ts, 'empty-glass', 520, 330, 1.05);
     $$('.spk', S1).forEach(s => s.innerHTML = SPK);
     splitChars($('.f-hungry .word .stk', S1)); splitChars($('.f-thirsty .word .stk', S1));
@@ -283,11 +283,11 @@
     gsap.fromTo($$('.word .char', panel), { y: 0 }, { y: -30, duration: .2, yoyo: true, repeat: 1, stagger: .04, ease: 'power2.out' });
     Voice.play(w);
     if (w === 'hungry') {
-      Sfx.rumble(); s1.bear.rumble(); s1.bear.mood('hungry');
+      Sfx.rumble(); s1.panda.rumble(); s1.panda.mood('hungry');
       pow(S1, 'Grrr!', 520, 560, '#FF6B2C', -10);
       Art2D.react(s1.plate);
     } else {
-      Sfx.slurp(); s1.bunny.mood('thirsty'); s1.bunny.shake(2);
+      Sfx.slurp(); s1.chef.mood('thirsty'); s1.chef.shake(2);
       gsap.fromTo($('.sun', panel), { scale: 1 }, { scale: 1.25, duration: .2, yoyo: true, repeat: 3, svgOrigin: '690 110' });
       pow(S1, 'Phew!', 1380, 560, '#3BA9FF', 8);
       Art2D.react(s1.glass);
@@ -303,20 +303,20 @@
         .fromTo(tp, { x: 1000, rotation: 14 }, { x: 0, rotation: 1.5, duration: 1, ease: 'elastic.out(1,.7)' }, .2)
         .from($$('.word .char', el), { scale: 0, y: 60, duration: .6, stagger: .04, ease: 'back.out(3)' }, .7)
         .from($$('.think', el), { scale: 0, transformOrigin: '20% 100%', duration: .7, ease: 'back.out(2)', stagger: .2 }, 1);
-      [s1.bear, s1.bunny].forEach(r => { r.idle(); });
-      s1.bear.pose('hungry', .8); s1.bear.mood('hungry'); s1.bear.turn(.5);
-      s1.bunny.pose('fan', .8); s1.bunny.mood('thirsty'); s1.bunny.turn(.5);
+      [s1.panda, s1.chef].forEach(r => { r.idle(); });
+      s1.panda.pose('hungry', .8); s1.panda.mood('hungry'); s1.panda.turn(.5);
+      s1.chef.pose('fan', .8); s1.chef.mood('thirsty'); s1.chef.turn(.5);
       this.loops = [
-        gsap.to(s1.bunny.p.foreR, { rotation: -30, duration: .22, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
+        gsap.to(s1.chef.p.foreR, { rotation: -30, duration: .22, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
         gsap.to($('.f-thirsty .rays', el), { rotation: 360, svgOrigin: '0 0', duration: 14, repeat: -1, ease: 'none' }),
         gsap.to($$('.f-thirsty .heat path', el), { y: -30, opacity: 0, duration: 1.6, repeat: -1, stagger: .5, ease: 'sine.in' }),
         gsap.to($$('.think', el), { y: -10, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
-        gsap.delayedCall(2.5, () => s1.bear.rumble()),
+        gsap.delayedCall(2.5, () => s1.panda.rumble()),
       ];
       [s1.plate, s1.glass, ...$$('.think .k-item', el)].forEach(g => Art2D.idle(g));
       this.hint = gsap.to([hp, tp], { scale: 1.015, duration: .9, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: .45 });
     },
-    leave(el) { (this.loops || []).forEach(t => t.kill()); this.hint && this.hint.kill(); [s1.bear, s1.bunny].forEach(r => r.stopIdle()); }
+    leave(el) { (this.loops || []).forEach(t => t.kill()); this.hint && this.hint.kill(); [s1.panda, s1.chef].forEach(r => r.stopIdle()); }
   });
 
   /* ===================================================== 2/3 · DRINKS & FOOD cards */
@@ -461,34 +461,59 @@
 
   /* ===================================================== café set (dialogue + practice) */
   function cafeSet(g, w = 1220) {
+    // a cosy sushi bar: noren curtain, paper lanterns, round window with a mountain view
+    const cx = w * .49, I = '#2A1E3B', navy = '#24477A';
+    const lantern = (x, len, s) => `<g class="lamp" data-x="${x}"><path d="M${x} -10 V${len}" stroke="${I}" stroke-width="5"/>
+      <g transform="translate(${x} ${len + 70 * s}) scale(${s})">
+        <circle r="120" fill="#FFB347" opacity=".18"/>
+        <rect x="-30" y="-78" width="60" height="16" rx="5" fill="${I}"/><rect x="-30" y="62" width="60" height="16" rx="5" fill="${I}"/>
+        <ellipse rx="66" ry="68" fill="#FF5A4E" stroke="${I}" stroke-width="6"/>
+        <path d="M-64 -30 Q0 -22 64 -30 M-68 0 H68 M-64 30 Q0 22 64 30" stroke="#C8323A" stroke-width="4" fill="none"/>
+        <path d="M-40 -60 Q-70 0 -40 60" stroke="#fff" stroke-width="8" fill="none" opacity=".35" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="22" fill="#fff" opacity=".9"/><path d="M-12 0 Q0 -10 12 0 Q0 10 -12 0Z M11 0 L19 -6 V6Z" fill="#FF5A4E"/>
+        <path d="M0 78 V104" stroke="${I}" stroke-width="5"/><path d="M-8 104 h16 l-4 26 h-8z" fill="#FFC93C" stroke="${I}" stroke-width="4"/></g></g>`;
+    const nP = 6, pw = (w + 40) / nP;
+    const noren = [...Array(nP)].map((_, i) => {
+      const x = -20 + i * pw + 6;
+      return `<g class="noren-p" data-x="${x + pw / 2}"><path d="M${x} 20 H${x + pw - 12} V118 Q${x + pw / 2 - 6} 126 ${x} 118Z" fill="${navy}" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
+        ${[0, 1, 2].map(k => `<path d="M${x + 14 + k * (pw - 40) / 2} 104 a${(pw - 40) / 4} 16 0 0 1 ${(pw - 40) / 2} 0" stroke="#fff" stroke-width="5" fill="none" opacity=".55"/>`).join('')}</g>`;
+    }).join('');
     g.innerHTML = `
-      <defs><linearGradient id="wall${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6EEFF"/><stop offset="1" stop-color="#E7DAFF"/></linearGradient>
-      <linearGradient id="sky${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CCBFF"/><stop offset="1" stop-color="#C9ECFF"/></linearGradient>
-      <clipPath id="win${w}"><rect x="${w * .34}" y="130" width="${w * .3}" height="300" rx="30"/></clipPath></defs>
+      <defs><linearGradient id="wall${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4E2"/><stop offset="1" stop-color="#FBE0BC"/></linearGradient>
+      <linearGradient id="sky${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB8A3"/><stop offset=".55" stop-color="#FFE1B0"/><stop offset="1" stop-color="#C9ECFF"/></linearGradient>
+      <clipPath id="win${w}"><circle cx="${cx}" cy="300" r="150"/></clipPath></defs>
       <clipPath id="setclip${w}"><rect x="-20" y="-20" width="${w + 20}" height="1120"/></clipPath><g clip-path="url(#setclip${w})">
       <rect x="-20" y="-20" width="${w + 20}" height="1120" fill="url(#wall${w})"/>
-      ${[...Array(Math.ceil(w / 80))].map((_, i) => `<rect x="${i * 80}" y="0" width="40" height="860" fill="#fff" opacity=".35"/>`).join('')}
-      <g clip-path="url(#win${w})"><rect x="${w * .34}" y="130" width="${w * .3}" height="300" fill="url(#sky${w})"/>
-        <g class="clouds">${[[w * .36, 220, 1], [w * .52, 300, .8], [w * .7, 190, .9]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30 q0 -34 36 -30 q12 -30 48 -18 q34 -10 40 24 q26 6 18 24z" fill="#fff"/></g>`).join('')}</g>
-        <circle cx="${w * .6}" cy="190" r="34" fill="#FFE07A"/></g>
-      <rect x="${w * .34}" y="130" width="${w * .3}" height="300" rx="30" fill="none" stroke="#2A1E3B" stroke-width="10"/>
-      <path d="M${w * .49} 130 V430 M${w * .34} 280 H${w * .64}" stroke="#2A1E3B" stroke-width="8"/>
-      <rect x="${w * .32}" y="424" width="${w * .34}" height="26" rx="13" fill="#FFB38A" stroke="#2A1E3B" stroke-width="6"/>
-      <g class="lamp" data-x="${w * .14}"><path d="M${w * .14} -10 V110" stroke="#2A1E3B" stroke-width="5"/><path d="M${w * .14 - 60} 170 Q${w * .14 - 50} 104 ${w * .14} 104 Q${w * .14 + 50} 104 ${w * .14 + 60} 170Z" fill="#FF6B2C" stroke="#2A1E3B" stroke-width="6" stroke-linejoin="round"/><ellipse cx="${w * .14}" cy="176" rx="20" ry="12" fill="#FFE07A" stroke="#2A1E3B" stroke-width="5"/></g>
-      <g class="lamp" data-x="${w * .86}"><path d="M${w * .86} -10 V80" stroke="#2A1E3B" stroke-width="5"/><path d="M${w * .86 - 54} 140 Q${w * .86 - 46} 76 ${w * .86} 76 Q${w * .86 + 46} 76 ${w * .86 + 54} 140Z" fill="#2EC4A0" stroke="#2A1E3B" stroke-width="6" stroke-linejoin="round"/><ellipse cx="${w * .86}" cy="146" rx="18" ry="11" fill="#FFE07A" stroke="#2A1E3B" stroke-width="5"/></g>
-      <g class="shelf"><rect x="${w * .73}" y="330" width="${w * .22}" height="18" rx="9" fill="#C98A55" stroke="#2A1E3B" stroke-width="6"/></g>
-      <rect x="-20" y="860" width="${w + 20}" height="260" fill="#FFD3A8"/>
-      ${[...Array(Math.ceil(w / 120) + 1)].map((_, i) => `<path d="M${i * 120} 860 L${i * 120 - 80} 1080" stroke="#F2B987" stroke-width="6"/>`).join('')}
-      <rect x="-20" y="852" width="${w + 20}" height="16" fill="#C98A55" stroke="#2A1E3B" stroke-width="6"/>
-      </g><path d="M${w} -20 V1100" stroke="#2A1E3B" stroke-width="8"/>`;
+      ${[...Array(Math.ceil(w / 80))].map((_, i) => `<rect x="${i * 80 + 36}" y="0" width="8" height="860" fill="#E9C59A" opacity=".55"/>`).join('')}
+      <rect x="-20" y="620" width="${w + 20}" height="240" fill="#C98A55" opacity=".28"/>
+      <path d="M-20 620 H${w}" stroke="#B87443" stroke-width="8" opacity=".6"/>
+      <circle cx="${cx}" cy="300" r="170" fill="#C98A55" stroke="${I}" stroke-width="8"/>
+      <g clip-path="url(#win${w})"><rect x="${cx - 160}" y="140" width="320" height="320" fill="url(#sky${w})"/>
+        <circle cx="${cx + 66}" cy="236" r="34" fill="#FF6B5B"/>
+        <g class="clouds">${[[cx - 150, 210, .9], [cx + 20, 280, .7], [cx + 150, 190, .8]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30 q0 -34 36 -30 q12 -30 48 -18 q34 -10 40 24 q26 6 18 24z" fill="#fff"/></g>`).join('')}</g>
+        <path d="M${cx - 220} 460 L${cx - 62} 320 Q${cx} 296 ${cx + 62} 320 L${cx + 220} 460Z" fill="#6E8FD8" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M${cx - 62} 320 Q${cx} 296 ${cx + 62} 320 L${cx + 40} 342 L${cx + 18} 328 L${cx} 346 L${cx - 20} 328 L${cx - 40} 342Z" fill="#fff" stroke="${I}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M${cx - 160} 420 Q${cx - 80} 400 ${cx} 424 Q${cx + 80} 448 ${cx + 160} 420 V460 H${cx - 160}Z" fill="#7FD3B4" stroke="${I}" stroke-width="5"/></g>
+      <circle cx="${cx}" cy="300" r="150" fill="none" stroke="${I}" stroke-width="8"/>
+      <path d="M${cx} 150 V450" stroke="#C98A55" stroke-width="8" opacity=".9"/>
+      ${lantern(w * .13, 150, .95)}${lantern(w * .87, 120, .85)}
+      <g class="shelf"><rect x="${w * .73}" y="400" width="${w * .22}" height="18" rx="9" fill="#C98A55" stroke="${I}" stroke-width="6"/></g>
+      <rect x="-20" y="860" width="${w + 20}" height="260" fill="#E8B98A"/>
+      ${[...Array(Math.ceil(w / 120) + 1)].map((_, i) => `<path d="M${i * 120} 860 L${i * 120 - 80} 1080" stroke="#D9A272" stroke-width="6"/>`).join('')}
+      <rect x="-20" y="852" width="${w + 20}" height="16" fill="#9C6338" stroke="${I}" stroke-width="6"/>
+      <path d="M-20 20 H${w}" stroke="#9C6338" stroke-width="16"/>
+      ${noren}
+      <path d="M-20 20 H${w}" stroke="${I}" stroke-width="22" opacity=".0"/><rect x="-20" y="8" width="${w + 20}" height="20" rx="10" fill="#B87443" stroke="${I}" stroke-width="6"/>
+      </g><path d="M${w} -20 V1100" stroke="${I}" stroke-width="8"/>`;
     const shelf = $('.shelf', g);
-    placeItem(shelf, 'yogurt', w * .735, 205, .62); placeItem(shelf, 'cheese', w * .815, 222, .56); placeItem(shelf, 'tea', w * .875, 216, .55);
+    placeItem(shelf, 'yogurt', w * .735, 275, .62); placeItem(shelf, 'cheese', w * .815, 292, .56); placeItem(shelf, 'tea', w * .875, 286, .55);
     return g;
   }
   function setLoops(g) {
     return [
       gsap.to($('.clouds', g), { x: -160, duration: 18, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
-      ...$$('.lamp', g).map((l, i) => gsap.fromTo(l, { rotation: -3 }, { rotation: 3, svgOrigin: `${l.dataset.x} 0`, duration: 2.4 + i * .4, yoyo: true, repeat: -1, ease: 'sine.inOut' }))
+      ...$$('.lamp', g).map((l, i) => gsap.fromTo(l, { rotation: -3 }, { rotation: 3, svgOrigin: `${l.dataset.x} 0`, duration: 2.4 + i * .4, yoyo: true, repeat: -1, ease: 'sine.inOut' })),
+      ...$$('.noren-p', g).map((n, i) => gsap.fromTo(n, { skewX: -1.5 }, { skewX: 1.5, svgOrigin: `${n.dataset.x} 20`, duration: 1.8 + (i % 3) * .3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: i * .15 }))
     ];
   }
 
@@ -502,9 +527,9 @@
     // little round table with a jug and the glass of water
     set.insertAdjacentHTML('beforeend', `<g class="tbl2"><ellipse cx="610" cy="905" rx="150" ry="20" fill="#2A1E3B" opacity=".14"/><rect x="598" y="740" width="24" height="160" fill="#C98A55" stroke="#2A1E3B" stroke-width="6"/><ellipse cx="610" cy="900" rx="80" ry="14" fill="#C98A55" stroke="#2A1E3B" stroke-width="6"/><ellipse cx="610" cy="738" rx="150" ry="28" fill="#FF8DB8" stroke="#2A1E3B" stroke-width="6"/><path d="M470 742 q140 40 280 0" stroke="#fff" stroke-width="6" fill="none" stroke-dasharray="4 18" stroke-linecap="round"/></g>`);
     s5.glassOnTable = placeItem(set, 'water', 560, 610, .58);
-    s5.benny = placeChar($('.cast', S5), 'bunny', 150, 445, .92);
-    s5.bobo = placeChar($('.cast', S5), 'bear', 790, 462, .9);
-    const lines = [['a', 'bunny', 'q-hungry'], ['b', 'bear', 'a-not-hungry'], ['a', 'bunny', 'here-water']];
+    s5.chef = placeChar($('.cast', S5), 'chef', 150, 445, .92);
+    s5.panda = placeChar($('.cast', S5), 'panda', 790, 462, .9);
+    const lines = [['a', 'chef', 'q-hungry'], ['b', 'panda', 'a-not-hungry'], ['a', 'chef', 'here-water']];
     $('.d-script', S5).innerHTML = `<div style="font:800 26px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:0 0 6px 8px">Listen &amp; read</div>` +
       lines.map(([c, k, id], i) => `<div class="line ${c}" data-i="${i}"><span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span><span>${Voice.text(id)}</span></div>`).join('');
     $$('.d-script .line', S5).forEach((l, i) => l.onclick = () => dialogueLine(i, true));
@@ -514,36 +539,36 @@
   async function dialogueLine(i, single) {
     if (s5.busy && single) return;
     const L = $$('.d-script .line', S5); L.forEach((l, j) => l.classList.toggle('on', j === i));
-    const { benny, bobo } = s5;
+    const { chef, panda } = s5;
     if (i === 0) {
-      benny.turn(.7); bobo.turn(-.5); bobo.mood('happy'); benny.mood('happy');
-      benny.pose('reachR', .5);
-      await say(bL5(), benny, 'q-hungry', 1, { maxX: 1200 });
-      benny.pose('rest');
+      chef.turn(.7); panda.turn(-.5); panda.mood('happy'); chef.mood('happy');
+      chef.pose('reachR', .5);
+      await say(bL5(), chef, 'q-hungry', 1, { maxX: 1200 });
+      chef.pose('rest');
     } else if (i === 1) {
-      bobo.turn(-.7); bobo.mood('thirsty'); bobo.pose('fan', .5);
-      const fan = gsap.to(bobo.p.foreR, { rotation: -30, duration: .2, yoyo: true, repeat: 9, ease: 'sine.inOut' });
-      bobo.shake(2);
-      await say(bL5(), bobo, 'a-not-hungry', -1, { maxX: 1200, hl: ['thirsty'] });
-      fan.kill(); bobo.pose('rest');
+      panda.turn(-.7); panda.mood('thirsty'); panda.pose('fan', .5);
+      const fan = gsap.to(panda.p.foreR, { rotation: -30, duration: .2, yoyo: true, repeat: 9, ease: 'sine.inOut' });
+      panda.shake(2);
+      await say(bL5(), panda, 'a-not-hungry', -1, { maxX: 1200, hl: ['thirsty'] });
+      fan.kill(); panda.pose('rest');
     } else {
-      // Benny picks up the glass from the table, offers it, passes it to Bobo
-      benny.turn(.7);
-      if (!benny.held_r && !bobo.held_l) {
+      // Chef picks up the glass from the table, offers it, passes it to Pom
+      chef.turn(.7);
+      if (!chef.held_r && !panda.held_l) {
         gsap.to(s5.glassOnTable, { opacity: 0, duration: .15 });
-        hold(benny, 'r', 'water'); Sfx.pop();
+        hold(chef, 'r', 'water'); Sfx.pop();
       }
-      benny.pose('give', .5);
-      await say(bL5(), benny, 'here-water', 1, { maxX: 1200, hl: ['water'] });
-      if (benny.held_r) {
-        bobo.pose('reach', .4); await sleep(.2);
-        await pass(benny, 'r', bobo, 'l', $('.scene', S5), $('.props', S5));
-        benny.pose('rest'); bobo.pose('rest', .4);
+      chef.pose('give', .5);
+      await say(bL5(), chef, 'here-water', 1, { maxX: 1200, hl: ['water'] });
+      if (chef.held_r) {
+        panda.pose('reach', .4); await sleep(.2);
+        await pass(chef, 'r', panda, 'l', $('.scene', S5), $('.props', S5));
+        chef.pose('rest'); panda.pose('rest', .4);
         await sleep(.35);
       }
-      await drinkUp(bobo, 'l', bL5());
-      benny.mood('delight'); benny.hop(); Sfx.sparkle();
-      await sleep(.8); benny.mood('happy');
+      await drinkUp(panda, 'l', bL5());
+      chef.mood('delight'); chef.hop(); Sfx.sparkle();
+      await sleep(.8); chef.mood('happy');
     }
     if (single) L.forEach(l => l.classList.remove('on'));
   }
@@ -579,18 +604,18 @@
     btn.style.opacity = 1; s5.busy = false;
   }
   function resetDialogue() {
-    drop(s5.benny, 'r'); drop(s5.bobo, 'l');
+    drop(s5.chef, 'r'); drop(s5.panda, 'l');
     gsap.to(s5.glassOnTable, { opacity: 1, duration: .3 });
     Art2D.sip($('.k-item', s5.glassOnTable), 1, 0);
-    [s5.benny, s5.bobo].forEach(r => { r.mood('happy'); r.pose('rest', .3); });
+    [s5.chef, s5.panda].forEach(r => { r.mood('happy'); r.pose('rest', .3); });
   }
   S.push({
     id: 'dialogue', transition: { kind: 'iris', color: '#B05CFF', ring: '#FFC93C' },
     enter(el) {
       s5.active = true;
       this.loops = setLoops($('.set', el));
-      [s5.benny, s5.bobo].forEach((r, i) => { r.idle(); gsap.fromTo(r.wrap, { x: i ? 500 : -500 }, { x: 0, duration: 1, ease: 'back.out(1.2)', delay: .2 + i * .15 }); });
-      s5.benny.turn(.6); s5.bobo.turn(-.6);
+      [s5.chef, s5.panda].forEach((r, i) => { r.idle(); gsap.fromTo(r.wrap, { x: i ? 500 : -500 }, { x: 0, duration: 1, ease: 'back.out(1.2)', delay: .2 + i * .15 }); });
+      s5.chef.turn(.6); s5.panda.turn(-.6);
       Art2D.idle(s5.glassOnTable);
       gsap.from($('.d-script', el), { x: 700, rotation: 8, duration: 1, ease: 'elastic.out(1,.7)', delay: .3 });
       gsap.from($$('.d-script .line', el), { x: 200, opacity: 0, duration: .6, stagger: .12, ease: 'back.out(2)', delay: .7 });
@@ -598,7 +623,7 @@
       resetDialogue();
       gsap.delayedCall(1.6, () => { if (s5.active) playDialogue(); });
     },
-    leave(el) { s5.active = false; Voice.stop(); this.loops.forEach(t => t.kill()); [s5.benny, s5.bobo].forEach(r => r.stopIdle()); clearBubbles(bL5()); Art2D.stopIdle(s5.glassOnTable); }
+    leave(el) { s5.active = false; Voice.stop(); this.loops.forEach(t => t.kill()); [s5.chef, s5.panda].forEach(r => r.stopIdle()); clearBubbles(bL5()); Art2D.stopIdle(s5.glassOnTable); }
   });
 
   /* ===================================================== 6 · PRACTICE (slot machine) */
@@ -606,8 +631,8 @@
   const s6 = { combo: null };
   (() => {
     cafeSet($('.set', S6), 980);
-    s6.benny = placeChar($('.cast', S6), 'bunny', 60, 450, .92);
-    s6.bobo = placeChar($('.cast', S6), 'bear', 560, 466, .9);
+    s6.chef = placeChar($('.cast', S6), 'chef', 60, 450, .92);
+    s6.panda = placeChar($('.cast', S6), 'panda', 560, 466, .9);
     const slot = $('.slot', S6);
     slot.innerHTML = `<div class="reel r1"><div class="strip"></div></div><div class="reel r2"><div class="strip"></div></div>`;
     $('.p-spin', S6).onclick = () => spin();
@@ -618,7 +643,7 @@
   function scriptFor(c) {
     // c = {feel:'hungry'|'thirsty', ask:'hungry'|'thirsty', item}
     const q = 'q-' + c.ask, a = c.ask === c.feel ? 'a-yes' : (c.feel === 'thirsty' ? 'a-not-hungry' : 'a-not-thirsty');
-    return [['a', 'bunny', q], ['b', 'bear', a], ['a', 'bunny', 'here-' + c.item]];
+    return [['a', 'chef', q], ['b', 'panda', a], ['a', 'chef', 'here-' + c.item]];
   }
   function renderScript(c, animate = true) {
     const box = $('.p-script', S6);
@@ -662,34 +687,34 @@
     cells.forEach(c => Art2D.idle($('.k-item', c)));
     renderScript(s6.combo);
     // character previews the feeling
-    s6.bobo.mood(feel); s6.bobo.pose(feel === 'hungry' ? 'hungry' : 'fan', .5);
-    if (feel === 'hungry') { s6.bobo.rumble(); Sfx.rumble(); }
+    s6.panda.mood(feel); s6.panda.pose(feel === 'hungry' ? 'hungry' : 'fan', .5);
+    if (feel === 'hungry') { s6.panda.rumble(); Sfx.rumble(); }
     s6.busy = false;
   }
   async function performCombo() {
     if (s6.busy || !s6.combo) return; s6.busy = true; Sfx.unlock();
-    const c = s6.combo, L = scriptFor(c), lay = $('.bubbles', S6), { benny, bobo } = s6;
+    const c = s6.combo, L = scriptFor(c), lay = $('.bubbles', S6), { chef, panda } = s6;
     const lines = $$('.p-script .line', S6), on = i => lines.forEach((l, j) => l.classList.toggle('on', j === i));
-    drop(benny, 'r'); drop(bobo, 'l'); bobo.mood('happy'); bobo.pose('rest', .3);
-    benny.turn(.7); bobo.turn(-.6);
-    on(0); benny.pose('reachR', .4); await say(lay, benny, L[0][2], 1, { maxX: 980, hl: [c.ask] }); benny.pose('rest');
+    drop(chef, 'r'); drop(panda, 'l'); panda.mood('happy'); panda.pose('rest', .3);
+    chef.turn(.7); panda.turn(-.6);
+    on(0); chef.pose('reachR', .4); await say(lay, chef, L[0][2], 1, { maxX: 980, hl: [c.ask] }); chef.pose('rest');
     if (!s6.active) return (s6.busy = false);
     await sleep(.3); on(1);
-    bobo.mood(c.feel); bobo.turn(-.7);
-    if (c.ask === c.feel) bobo.nod(2); else bobo.shake(2);
-    if (c.feel === 'hungry') { bobo.pose('hungry', .4); bobo.rumble(); } else bobo.pose('fan', .4);
-    await say(lay, bobo, L[1][2], -1, { maxX: 980, hl: [c.feel] });
+    panda.mood(c.feel); panda.turn(-.7);
+    if (c.ask === c.feel) panda.nod(2); else panda.shake(2);
+    if (c.feel === 'hungry') { panda.pose('hungry', .4); panda.rumble(); } else panda.pose('fan', .4);
+    await say(lay, panda, L[1][2], -1, { maxX: 980, hl: [c.feel] });
     if (!s6.active) return (s6.busy = false);
     await sleep(.3); on(2);
-    hold(benny, 'r', c.item); Sfx.pop(); benny.pose('give', .5);
-    await say(lay, benny, L[2][2], 1, { maxX: 980, hl: [label(c.item).split(' ')[0], label(c.item).split(' ')[1] || '~'] });
+    hold(chef, 'r', c.item); Sfx.pop(); chef.pose('give', .5);
+    await say(lay, chef, L[2][2], 1, { maxX: 980, hl: [label(c.item).split(' ')[0], label(c.item).split(' ')[1] || '~'] });
     if (!s6.active) return (s6.busy = false);
-    bobo.pose('reach', .4); await sleep(.2);
-    await pass(benny, 'r', bobo, 'l', $('.scene', S6), $('.props', S6));
-    benny.pose('rest'); bobo.pose('rest', .4); await sleep(.3);
+    panda.pose('reach', .4); await sleep(.2);
+    await pass(chef, 'r', panda, 'l', $('.scene', S6), $('.props', S6));
+    chef.pose('rest'); panda.pose('rest', .4); await sleep(.3);
     clearBubbles(lay);
-    if (isDrink(c.item)) await drinkUp(bobo, 'l', lay); else await eatUp(bobo, 'l', lay);
-    benny.mood('delight'); benny.hop(); await sleep(.8); benny.mood('happy');
+    if (isDrink(c.item)) await drinkUp(panda, 'l', lay); else await eatUp(panda, 'l', lay);
+    chef.mood('delight'); chef.hop(); await sleep(.8); chef.mood('happy');
     lines.forEach(l => l.classList.remove('on'));
     s6.busy = false;
   }
@@ -718,8 +743,8 @@
     enter(el) {
       s6.active = true;
       this.loops = setLoops($('.set', el));
-      [s6.benny, s6.bobo].forEach((r, i) => { r.idle(); r.mood('happy'); r.pose('rest', 0); gsap.fromTo(r.wrap, { y: 700 }, { y: 0, duration: .9, ease: 'back.out(1.3)', delay: .2 + i * .15 }); });
-      s6.benny.turn(.6); s6.bobo.turn(-.6);
+      [s6.chef, s6.panda].forEach((r, i) => { r.idle(); r.mood('happy'); r.pose('rest', 0); gsap.fromTo(r.wrap, { y: 700 }, { y: 0, duration: .9, ease: 'back.out(1.3)', delay: .2 + i * .15 }); });
+      s6.chef.turn(.6); s6.panda.turn(-.6);
       gsap.from($('.h-slide', el), { y: -160, opacity: 0, duration: .7, ease: 'back.out(2)' });
       gsap.from($('.slot', el), { scale: 0, rotation: -12, duration: .9, ease: 'elastic.out(1,.6)', delay: .3 });
       gsap.from($('.p-script', el), { y: 300, opacity: 0, duration: .8, ease: 'back.out(1.6)', delay: .5 });
@@ -729,14 +754,14 @@
       renderScript(s6.combo, false);
       gsap.delayedCall(1.2, () => s6.active && spin());
     },
-    leave(el) { s6.active = false; Voice.stop(); this.loops.forEach(t => t.kill()); [s6.benny, s6.bobo].forEach(r => { r.stopIdle(); drop(r, 'l'); drop(r, 'r'); }); clearBubbles($('.bubbles', el)); s6.busy = false; }
+    leave(el) { s6.active = false; Voice.stop(); this.loops.forEach(t => t.kill()); [s6.chef, s6.panda].forEach(r => { r.stopIdle(); drop(r, 'l'); drop(r, 'r'); }); clearBubbles($('.bubbles', el)); s6.busy = false; }
   });
 
   /* ===================================================== 7 · LISTEN & TAP */
   const S7 = $('[data-slide="quiz"]');
   const s7 = { round: 0, order: [], miss: new Set() };
   (() => {
-    s7.bobo = placeChar($('.cast', S7), 'bear', -30, 560, .6);
+    s7.panda = placeChar($('.cast', S7), 'panda', -30, 560, .6);
     $('.stars', S7).innerHTML = [...Array(8)].map(() => `<svg viewBox="-30 -30 60 60"><path d="M0 -26 L7.6 -10.5 24.7 -8 12.4 4 15.3 21 0 13 -15.3 21 -12.4 4 -24.7 -8 -7.6 -10.5Z" fill="#fff" stroke="#2A1E3B" stroke-width="4" stroke-linejoin="round"/><path class="fill" d="M0 -26 L7.6 -10.5 24.7 -8 12.4 4 15.3 21 0 13 -15.3 21 -12.4 4 -24.7 -8 -7.6 -10.5Z" fill="#FFC93C" stroke="#2A1E3B" stroke-width="4" stroke-linejoin="round" transform="scale(0)"/></svg>`).join('');
     $('.q-say', S7).onclick = () => { Sfx.unlock(); sayTarget(); };
   })();
@@ -772,23 +797,23 @@
       gsap.timeline().to(c, { scale: 1.12, rotation: 0, duration: .25, ease: 'back.out(3)' }).to(c, { scale: 1, duration: .4 });
       const star = $$('.stars .fill', S7)[s7.round];
       gsap.to(star, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)', svgOrigin: '0 0' });
-      s7.bobo.mood('delight'); s7.bobo.hop(40); s7.bobo.pose('cheer', .4);
+      s7.panda.mood('delight'); s7.panda.hop(40); s7.panda.pose('cheer', .4);
       Voice.play(c.dataset.item);
       await sleep(1.6);
-      s7.bobo.mood('happy'); s7.bobo.pose('rest', .4);
+      s7.panda.mood('happy'); s7.panda.pose('rest', .4);
       gsap.to($$('.q-opt', S7), { y: -900, rotation: () => R(-20, 20), duration: .5, ease: 'back.in(1.5)', stagger: .05 });
       await sleep(.6);
       s7.round++; quizRound();
     } else {
       c.classList.add('wrong'); Sfx.buzz(); s7.miss.add(s7.round);
       gsap.fromTo(c, { x: -16 }, { x: 16, duration: .06, repeat: 5, yoyo: true, onComplete: () => gsap.set(c, { x: 0 }) });
-      s7.bobo.mood('sad'); s7.bobo.shake(2);
-      gsap.delayedCall(.7, () => { s7.bobo.mood('happy'); sayTarget(); });
+      s7.panda.mood('sad'); s7.panda.shake(2);
+      gsap.delayedCall(.7, () => { s7.panda.mood('happy'); sayTarget(); });
     }
   }
   function quizDone() {
     Sfx.tada(); Confetti.rain(2500); Confetti.burst(960, 600, { n: 140, speed: 24 });
-    s7.bobo.cheer(); Voice.play('well-done');
+    s7.panda.cheer(); Voice.play('well-done');
     const box = $('.q-opts', S7);
     const first = 8 - s7.miss.size;
     box.innerHTML = `<div class="q-end" style="position:absolute;left:0;right:0;top:470px;text-align:center;font:700 120px/1 var(--display)"><span class="stk" style="--c:var(--sun)">${first} / 8</span><div style="font:800 34px/1.4 var(--text);color:var(--ink-2)">${first === 8 ? 'Perfect listening!' : 'right first time'}</div></div><button class="btn q-again" style="position:absolute;left:50%;top:700px;transform:translateX(-50%)"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg></span>Again</button>`;
@@ -805,23 +830,23 @@
   S.push({
     id: 'quiz', transition: { kind: 'bubbles', badge: Art2D.svg('cola') },
     enter(el) {
-      s7.bobo.idle(); s7.bobo.turn(.5); s7.bobo.mood('happy'); s7.bobo.pose('rest', 0);
+      s7.panda.idle(); s7.panda.turn(.5); s7.panda.mood('happy'); s7.panda.pose('rest', 0);
       gsap.from($('.h-slide', el), { y: -160, opacity: 0, duration: .7, ease: 'back.out(2)' });
       gsap.from($('.stars', el).children, { scale: 0, rotation: -180, duration: .5, stagger: .05, ease: 'back.out(2)', delay: .3 });
       gsap.from($('.q-say', el), { scale: 0, duration: .8, ease: 'elastic.out(1,.5)', delay: .4 });
-      gsap.fromTo(s7.bobo.wrap, { x: -400 }, { x: 0, duration: .9, ease: 'back.out(1.4)', delay: .5 });
+      gsap.fromTo(s7.panda.wrap, { x: -400 }, { x: 0, duration: .9, ease: 'back.out(1.4)', delay: .5 });
       this.pulse = gsap.to($('.q-say .ring', el), { scale: 1.5, opacity: 0, duration: 1.4, repeat: -1, ease: 'power2.out' });
       quizStart();
     },
-    leave(el) { this.pulse && this.pulse.kill(); s7.bobo.stopIdle(); $$('.k-item', el).forEach(Art2D.stopIdle); }
+    leave(el) { this.pulse && this.pulse.kill(); s7.panda.stopIdle(); $$('.k-item', el).forEach(Art2D.stopIdle); }
   });
 
   /* ===================================================== 8 · FINALE */
   const S8 = $('[data-slide="finale"]');
   const s8 = {};
   (() => {
-    s8.benny = placeChar($('.cast', S8), 'bunny', 120, 450, .95);
-    s8.bobo = placeChar($('.cast', S8), 'bear', 1400, 470, .92);
+    s8.chef = placeChar($('.cast', S8), 'chef', 120, 450, .95);
+    s8.panda = placeChar($('.cast', S8), 'panda', 1400, 470, .92);
     splitChars($('.f-title .stk', S8));
     $('.f-again', S8).onclick = () => { Sfx.click(); deck.go(0, { kind: 'iris' }); };
     $('.f-practice', S8).onclick = () => { Sfx.click(); deck.go(S.findIndex(s => s.id === 'practice')); };
@@ -840,19 +865,19 @@
       gsap.fromTo(chars, { y: -400, scale: 2, rotation: () => R(-90, 90), opacity: 0 }, { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 1.2, ease: 'elastic.out(1,.5)', stagger: .06, delay: .2 });
       this.wob = gsap.to(chars, { y: -18, rotation: () => R(-6, 6), duration: .5, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: { each: .07, yoyo: true, repeat: -1 }, delay: 1.8 });
       gsap.from($$('.layer .btn', el), { scale: 0, duration: .7, ease: 'back.out(2)', stagger: .15, delay: 1.2 });
-      [s8.benny, s8.bobo].forEach((r, i) => { r.idle(); r.pose('rest', 0); gsap.fromTo(r.wrap, { y: 700 }, { y: 0, duration: .9, ease: 'back.out(1.3)', delay: .3 + i * .15 }); });
-      s8.benny.turn(.5); s8.bobo.turn(-.5);
+      [s8.chef, s8.panda].forEach((r, i) => { r.idle(); r.pose('rest', 0); gsap.fromTo(r.wrap, { y: 700 }, { y: 0, duration: .9, ease: 'back.out(1.3)', delay: .3 + i * .15 }); });
+      s8.chef.turn(.5); s8.panda.turn(-.5);
       this.party = gsap.timeline({ repeat: -1, delay: 1.2 })
-        .add(s8.benny.cheer(), 0).add(s8.bobo.cheer(), .3)
-        .add(s8.benny.pose('rest', .5), 1.4).add(s8.bobo.pose('rest', .5), 1.6)
-        .call(() => { s8.benny.mood('happy'); s8.bobo.mood('happy'); }, null, 1.6)
-        .add(s8.benny.wave(3), 2.2).add(s8.bobo.wave(3, 'l'), 2.4).add(s8.benny.pose('rest', .4), 3.4).add(s8.bobo.pose('rest', .4), 3.6).to({}, { duration: .6 });
+        .add(s8.chef.cheer(), 0).add(s8.panda.cheer(), .3)
+        .add(s8.chef.pose('rest', .5), 1.4).add(s8.panda.pose('rest', .5), 1.6)
+        .call(() => { s8.chef.mood('happy'); s8.panda.mood('happy'); }, null, 1.6)
+        .add(s8.chef.wave(3), 2.2).add(s8.panda.wave(3, 'l'), 2.4).add(s8.chef.pose('rest', .4), 3.4).add(s8.panda.pose('rest', .4), 3.6).to({}, { duration: .6 });
       this.rain = setInterval(rainItems, 380);
       gsap.delayedCall(.6, () => { Sfx.tada(); Confetti.rain(3000); Confetti.burst(960, 300, { n: 160, speed: 26 }); });
       gsap.delayedCall(1, () => Voice.play('well-done'));
       gsap.delayedCall(2.6, () => Voice.play('thanks'));
     },
-    leave() { this.wob && this.wob.kill(); this.party && this.party.kill(); clearInterval(this.rain); $('.rain', S8).innerHTML = ''; [s8.benny, s8.bobo].forEach(r => r.stopIdle()); }
+    leave() { this.wob && this.wob.kill(); this.party && this.party.kill(); clearInterval(this.rain); $('.rain', S8).innerHTML = ''; [s8.chef, s8.panda].forEach(r => r.stopIdle()); }
   });
 
   /* ===================================================== deck */

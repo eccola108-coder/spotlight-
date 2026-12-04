@@ -117,10 +117,10 @@ svg { overflow: visible; }
 .bubble .w { display: inline-block; transition: color .15s, translate .15s; }
 .bubble .w.on { color: var(--orange); translate: 0 -4px; }
 .bubble .w.hl { color: var(--sky); }
-.bubble.b-lulu { background: #FFF0EA; }
-.bubble.b-bobo { background: #EAFBF6; }
-.bubble.b-lulu::after { background: #FFF0EA; }
-.bubble.b-bobo::after { background: #EAFBF6; }
+.bubble.b-chef { background: #FFF0EA; }
+.bubble.b-panda { background: #EAFBF6; }
+.bubble.b-chef::after { background: #FFF0EA; }
+.bubble.b-panda::after { background: #EAFBF6; }
 
 /* script panel */
 .script { position: absolute; padding: 26px 30px; display: flex; flex-direction: column; gap: 14px; }

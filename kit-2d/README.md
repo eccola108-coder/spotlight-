@@ -9,8 +9,8 @@ try every pose, mood and action, and hear every voice clip.
 kit-2d/
 ├── art/
 │   ├── food-drinks.js     Art2D: 12 kawaii food & drink illustrations with animatable parts
-│   ├── characters.js      Art2D.character('bear' | 'bunny'): rigged characters
-│   └── svg/               every item and character exported as a standalone .svg (26 files)
+│   ├── characters.js      Art2D.character('panda' | 'chef' | 'bear' | 'bunny'): rigged characters
+│   └── svg/               every item and character exported as a standalone .svg (28 files)
 ├── rig2d.js               Rig2D: puppet controller (poses, moods, lip-sync, actions)
 ├── stage2d.js             Stage2D / Deck / Transitions / Voice / Sfx / Confetti / Burst
 ├── voice/elliot/          30 ElevenLabs "Elliot" clips + word timings (manifest.json, clips.js)
@@ -33,7 +33,9 @@ Art2D.sip(el, 0..1);   // set the liquid level of a drink
 Animatable parts carry classes: `.k-eye .k-mouth .k-bubble .k-steam .k-flame .k-wave .k-level .k-bite .k-shine .k-slice …`
 
 ## Characters: `Art2D.character()` + `Rig2D`
-Two characters: **Bobo the bear** (`'bear'`) and **Benny the bunny** (`'bunny'`). Each has a two-bone arm
+Four characters share one rig: **Pom the panda** (`'panda'`, napkin bib), **Chef Kenta** (`'chef'`, a Japanese sushi chef with a kappōgi coat,
+apron and hachimaki headband whose knot tails are rigged as the springy "ears"), **Bobo the bear** (`'bear'`) and
+**Benny the bunny** (`'bunny'`). Each has a two-bone arm
 rig (shoulder → elbow → hand slot) whose outline and fill sit on separate layers, so the elbow shows no seam.
 They also have ear springs, morphing mouth shapes, and a face that can turn left or right.
 ```js
