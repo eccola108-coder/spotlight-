@@ -251,7 +251,7 @@
 
   /* ═════════ MAP: drag each food to its country ═════════ */
   const MAPW = 1560, MAPH = 600, MO = { lonMin: -170, lonMax: 190, latMin: -58, latMax: 82 };
-  const BADGE = { us: [-30, -70], uk: [-130, -20], es: [-150, 70], it: [90, 110], ru: [70, 30], cn: [20, 40], jp: [110, 60] };
+  const BADGE = { us: [-30, -70], uk: [-130, -20], es: [-150, 70], it: [90, 110], ru: [70, 30], cn: [10, 150], jp: [110, 60] };
   const map = {
     init(s) {
       this.s = s;
