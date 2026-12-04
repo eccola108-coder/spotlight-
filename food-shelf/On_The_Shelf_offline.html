@@ -813,15 +813,31 @@ window.FOOD_AUDIO={"banana":{"b64":"SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYzLjEuMTAy
         } catch (e) { console.warn('audio', k, e); }
       }));
     },
+    // one voice channel: a new clip stops the previous one; the promise resolves
+    // true when the clip played to the end, false if it was interrupted
     say(name, rig) {
-      const d = (window.FOOD_AUDIO || {})[name]; if (!d) return Promise.resolve();
-      const go = () => {
-        if (rig) rig.talk(d.env, 50);
-        if (this.muted || !this.ctx || !this.bufs[name]) return;
-        const s = this.ctx.createBufferSource(); s.buffer = this.bufs[name]; s.connect(this.out); s.start();
-      };
-      if (this.ctx && !this.bufs[name] && this.ready) this.ready.then(go); else go();
-      return wait(d.dur * 1000);
+      const d = (window.FOOD_AUDIO || {})[name]; if (!d) return Promise.resolve(false);
+      this.stopVoice();
+      const token = this.vtok = (this.vtok || 0) + 1;
+      return new Promise((res) => {
+        this.vres = res;
+        const go = () => {
+          if (token !== this.vtok) return;
+          this.vrig = rig || null; if (rig) rig.talk(d.env, 50);
+          const done = () => { if (token !== this.vtok) return; this.voice = null; this.vres = null; res(true); };
+          if (this.muted || !this.ctx || !this.bufs[name]) { this.vt = setTimeout(done, d.dur * 1000 + 60); return; }
+          const s = this.ctx.createBufferSource(); s.buffer = this.bufs[name]; s.connect(this.out);
+          s.onended = done; this.voice = s; s.start();
+        };
+        if (this.ctx && !this.bufs[name] && this.ready) this.ready.then(go); else go();
+      });
+    },
+    stopVoice() {
+      this.vtok = (this.vtok || 0) + 1;
+      if (this.voice) { const v = this.voice; this.voice = null; v.onended = null; try { v.stop(); } catch (e) {} }
+      clearTimeout(this.vt);
+      if (this.vrig) { this.vrig.env = null; this.vrig = null; }
+      if (this.vres) { const r = this.vres; this.vres = null; r(false); }
     },
     tone(f0, f1, dur, type = 'sine', vol = .2, delay = 0) {
       if (this.muted || !this.ctx) return;
@@ -1001,7 +1017,7 @@ window.FOOD_AUDIO={"banana":{"b64":"SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYzLjEuMTAy
     const next = slides[i];
     if (cur >= 0) await cover(next.el.dataset.tx, origin || { x: 1530, y: 1050 });
     if (cur >= 0) { slides[cur].el.classList.remove('on'); slides[cur].leave && slides[cur].leave(); }
-    resetSlideFx();
+    resetSlideFx(); Audio.stopVoice();
     cur = i; next.el.classList.add('on');
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
     $('#next').classList.remove('pulse');
@@ -1181,7 +1197,7 @@ window.FOOD_AUDIO={"banana":{"b64":"SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYzLjEuMTAy
       ch.rig.cheer(); FX.burst(440, 560, [CATS[k].color, '#ffcf4a', '#fff', CATS[k].dark], 60, 1.1);
       [...el.querySelectorAll('.choice')].forEach(x => x.classList.toggle('dim', x !== b));
       thumbs[idx].classList.add('done');
-      await Audio.say(f.id, ch.rig); await wait(120); await Audio.say(k, ch.rig);
+      const rg = ch.rig; if (await Audio.say(f.id, rg)) { await wait(350); if (!Audio.vres) await Audio.say(k, rg); }
       $('#next').classList.add('pulse');
       lock = false;
     }));
@@ -1268,7 +1284,7 @@ window.FOOD_AUDIO={"banana":{"b64":"SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYzLjEuMTAy
           $('.box', hb.b).animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)' });
           score++; const s = $('.score span', el); s.textContent = score;
           $('.score', el).animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-          await Audio.say(c.id, c.rig); await Audio.say(hb.k, c.rig);
+          if (await Audio.say(c.id, c.rig)) { await wait(350); if (!Audio.vres) await Audio.say(hb.k, c.rig); }
           if (score === 12) win();
         } else {
           if (hb) { Audio.sfx('buzz'); c.rig.shake(); $('.box', hb.b).animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-14px)' }, { transform: 'translateX(12px)' }, { transform: 'none' }], { duration: 380 }); Audio.say('try-again', c.rig); }
