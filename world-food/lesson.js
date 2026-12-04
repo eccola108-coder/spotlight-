@@ -205,7 +205,6 @@
         s.style.setProperty('--accent', it.accent); s.style.setProperty('--accent2', it.accent2); s.style.setProperty('--cloth', it.cloth);
         if (idx === 0) s.classList.add('demo');
         s.querySelector('.pc-num').textContent = idx + 1;
-        s.querySelector('.pc-label').textContent = it.label;
         s.querySelector('.pc-char').innerHTML = `<${it.tag} flag="${it.flag}" mood="calm" track></${it.tag}>`;
         rig = s.querySelector(it.tag); host = s.querySelector('.task-host'); bub = s.querySelector('.task-bubble'); stampBox = s.querySelector('.pc-stamp');
         listenBtn = s.querySelector('.listen');
