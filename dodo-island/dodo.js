@@ -4,7 +4,7 @@
    Attributes:  mood="calm|happy|alert|curious|angry|sleepy|love|sad"
                 morph="classic|sunset|mint|chick"   paused   (boolean)
    API:         setMood(m) setMorph(m) lookAt(x,y|null) setAudioLevel(0..1)
-                hop() wave() dance(sec) shake() nod() cheer() think() walk(sec)
+                hop() wave() dance(sec) shake() nod() cheer() think() walk(sec) munch(sec) highlight(part)
                 flap() poke() talk(sec) emit(type,n)   type = heart|star|dot|note|poof
    Rig:         every part is a nested <g> with a fixed pivot (viewBox 0 0 500 600).
                 Springs drive every channel, so motion overshoots and settles.
@@ -259,6 +259,25 @@
       this.emit('heart', 3);
       return this._act(.9, (p, c) => { c.squash = p < .14 ? .75 : 0; const e = env(p, .1, .3); c.happy = e; c.mouth = .55 * e; c.blush = .8 * e; c.wingL = c.wingR = 30 * e; });
     }
+    munch(sec = 1.6) {
+      let n = 0;
+      return this._act(sec, (p, c, t) => { const e = env(p, .08, .15); c.mouth = (.15 + Math.abs(Math.sin(t * 13)) * .6) * e; c.headY = Math.abs(Math.sin(t * 13)) * 6 * e;
+        c.happy = e; c.blush = .9 * e; c.puff = .3 * e; if (p > n * .3 && n < 3) { n++; this.emit('dot', 1, [250, 300]); } });
+    }
+    /* flash one part: beak | eyes | wings | crest | tail | legs */
+    highlight(part) {
+      const at = { beak: [250, 300], eyes: [250, 150], wings: [80, 420], crest: [250, -10], tail: [470, 400], legs: [250, 560] }[part] || [250, 300];
+      this.emit('star', 4, at);
+      return this._act(1.4, (p, c, t) => {
+        const e = env(p, .1, .25);
+        if (part === 'beak') c.mouth = Math.abs(Math.sin(t * 12)) * .8 * e;
+        else if (part === 'eyes') { c.eyeScale = .35 * bell(p * 2); c.lookX = Math.sin(t * 8) * .9; c.lookY = 0; }
+        else if (part === 'wings') c.wingL = c.wingR = (60 + Math.sin(t * 22) * 40) * e;
+        else if (part === 'crest') { c.crest = Math.sin(t * 16) * 30 * e; c.headRot = Math.sin(t * 8) * 4 * e; }
+        else if (part === 'tail') { c.tail = Math.sin(t * 18) * 22 * e; c.sway = Math.sin(t * 9) * 4 * e; }
+        else if (part === 'legs') { const s = Math.sin(t * 14); c.legL = Math.max(0, s) * 26 * e; c.legR = Math.max(0, -s) * 26 * e; c.lift = Math.abs(s) * 6 * e; }
+      });
+    }
     emit(type, n = 1, at) {
       const [ox, oy] = at || [250, 40];
       for (let i = 0; i < n; i++) {
@@ -286,7 +305,7 @@
       if (!this.g) return;
       const s = this.s, M = MOODS[this._mood], g = this.g;
       const c = { lift: 0, squash: 0, headRot: 0, headY: 0, wingL: 0, wingR: 0, legL: 0, legR: 0, sway: 0, mouth: 0, crest: 0,
-        tilt: 0, happy: 0, blush: 0, browY: 0, lookX: null, lookY: null };
+        tilt: 0, happy: 0, blush: 0, browY: 0, lookX: null, lookY: null, eyeScale: 0, puff: 0, tail: 0 };
       this._acts = this._acts.filter(a => { a.t += dt; const p = clamp(a.t / a.dur, 0, 1); a.fn(p, c, a.t); if (p >= 1) { a.done && a.done(); return false; } return true; });
 
       /* look: action → forced → pointer → idle saccades */
@@ -315,8 +334,8 @@
       let mouthT = Math.max(M.mouth, c.mouth, this._audio * 1.1);
       if (talking) mouthT = Math.max(mouthT, .12 + .8 * Math.abs(Math.sin(t * 14.5)) * (.55 + .45 * Math.sin(t * 5.1)));
       s.mouth.t = clamp(mouthT, 0, 1);
-      s.crest.t = M.crest + c.crest; s.spread.t = M.spread; s.tilt.t = M.tilt + c.tilt; s.puff.t = M.puff; s.stretch.t = M.stretch;
-      s.blush.t = Math.max(M.blush, c.blush); s.lid.t = M.lid; s.lidA.t = M.lidA; s.brow.t = M.brow; s.eyeScale.t = M.eyeScale;
+      s.crest.t = M.crest + c.crest; s.spread.t = M.spread; s.tilt.t = M.tilt + c.tilt; s.puff.t = M.puff + c.puff; s.stretch.t = M.stretch;
+      s.blush.t = Math.max(M.blush, c.blush); s.lid.t = M.lid; s.lidA.t = M.lidA; s.brow.t = M.brow; s.eyeScale.t = M.eyeScale + c.eyeScale;
       s.happy.t = Math.max(M.eye === 'happy' ? 1 : 0, c.happy); s.closed.t = M.eye === 'closed' && c.happy < .5 ? 1 : 0;
       s.wingL.t = M.wing + c.wingL; s.wingR.t = M.wing + c.wingR; s.squash.t = c.squash; s.browY.t = c.browY + (M.eyeScale - 1) * -40;
       for (const k in s) s[k].step(dt);
@@ -346,7 +365,7 @@
         const a = +el.dataset.a * spread + crest * (i === 1 ? .6 : 1) + Math.sin(t * 2.2 + i) * 2;
         el.setAttribute('transform', `translate(${250 + (i - 1) * 16} ${78 + Math.abs(i - 1) * 6}) rotate(${a.toFixed(2)})`);
       });
-      g.tail.setAttribute('transform', `rotate(${(Math.sin(t * 1.7) * 4 - sway * .7 + s.tailFT.v).toFixed(2)} ${PIVOT.tail[0]} ${PIVOT.tail[1]})`);
+      g.tail.setAttribute('transform', `rotate(${(Math.sin(t * 1.7) * 4 - sway * .7 + s.tailFT.v + c.tail).toFixed(2)} ${PIVOT.tail[0]} ${PIVOT.tail[1]})`);
       g.wingL.setAttribute('transform', `rotate(${s.wingL.v.toFixed(2)} ${PIVOT.wingL[0]} ${PIVOT.wingL[1]})`);
       g.wingR.setAttribute('transform', `rotate(${(-s.wingR.v).toFixed(2)} ${PIVOT.wingR[0]} ${PIVOT.wingR[1]})`);
       g.legL.setAttribute('transform', `translate(0 ${(-c.legL).toFixed(2)})`);
