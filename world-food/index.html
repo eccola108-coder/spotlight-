@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFF4E4">
+<title>Where is it from? — Food from around the world</title>
+<meta name="description" content="Spotlight exercise: Look, read and underline. Rice, fish and chips, paella and sushi — which country are they from? A 2D motion-graphics lesson with rigged food characters and waving flags.">
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ═════════ 1 · TITLE ═════════ -->
+  <section class="slide s-title" data-id="title" data-transition="stripes">
+    <div class="bg-paper"></div>
+    <div class="sunburst"></div>
+    <div class="bunting" aria-hidden="true"></div>
+    <svg class="flightpath" viewBox="0 0 1920 1080" aria-hidden="true"><path id="titlePath" d="M-80 820C260 640 420 900 720 760C1040 610 980 260 1340 210C1640 170 1800 360 2000 300" fill="none" stroke="#1F2547" stroke-width="4" stroke-dasharray="2 18" stroke-linecap="round" opacity=".28"/></svg>
+    <div class="title-copy">
+      <div class="kicker in" style="--d:.15s"><span class="pill">Spotlight</span> Food &amp; countries · Exercise 3</div>
+      <h1 class="headline"><span class="l1 kin">Where is it</span><span class="l2"><span class="kin">from?</span><svg class="mark-under" viewBox="0 0 520 60" preserveAspectRatio="none"><path d="M8 38C120 18 260 50 380 26C430 16 480 22 512 30" pathLength="1"/></svg></span></h1>
+      <p class="sub in" style="--d:1.1s">Food from around the world</p>
+      <button class="cta in tap" style="--d:1.35s" data-act="start"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 26L42 8 32 42 24 30 6 26Z" fill="#fff"/><path d="M24 30L42 8" stroke="#1F2547" stroke-width="3" opacity=".25"/></svg><span>Let’s travel!</span></button>
+    </div>
+    <div class="globe-wrap">
+      <div class="orbit-back"></div>
+      <canvas class="globe" width="640" height="640"></canvas>
+      <svg class="orbit-ring" viewBox="0 0 1100 340" aria-hidden="true"><ellipse cx="550" cy="170" rx="530" ry="150" fill="none" stroke="#1F2547" stroke-width="3" stroke-dasharray="3 14" stroke-linecap="round" opacity=".35"/></svg>
+      <div class="orbiters">
+        <food-rice class="orb" mood="happy" idle="low"></food-rice>
+        <food-fish class="orb" mood="happy" idle="low"></food-fish>
+        <food-paella class="orb" mood="happy" idle="low"></food-paella>
+        <food-sushi class="orb" mood="happy" idle="low"></food-sushi>
+      </div>
+    </div>
+    <div class="plane" aria-hidden="true"><svg viewBox="0 0 120 80"><path d="M8 44C40 30 78 22 112 24C116 30 112 36 104 38C78 44 50 50 20 52Z" fill="#fff" stroke="#1F2547" stroke-width="4" stroke-linejoin="round"/><path d="M52 40L72 8 82 10 72 42Z" fill="#FF5A4E" stroke="#1F2547" stroke-width="4" stroke-linejoin="round"/><path d="M14 46L6 26 16 26 26 44Z" fill="#FFB72B" stroke="#1F2547" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="30" r="4" fill="#5EC2FF"/><circle cx="80" cy="31" r="4" fill="#5EC2FF"/></svg></div>
+    <chubby-penguin class="host-title" variant="pilot" passport mood="happy" track></chubby-penguin>
+  </section>
+
+  <!-- ═════════ 2 · COUNTRIES ═════════ -->
+  <section class="slide s-countries" data-id="countries" data-transition="page">
+    <div class="bg-paper tint-sky"></div>
+    <header class="slide-head">
+      <div class="kicker in"><span class="pill">Listen &amp; repeat</span> Tap a flag</div>
+      <h2 class="kin">Countries</h2>
+    </header>
+    <div class="flag-grid"></div>
+    <chubby-penguin class="host-corner" variant="pilot" mood="happy" track></chubby-penguin>
+    <div class="bubble host-bubble"><span>Tap a flag!</span></div>
+  </section>
+
+  <!-- ═════════ 3 · FOODS ═════════ -->
+  <section class="slide s-foods" data-id="foods" data-transition="iris">
+    <div class="bg-paper tint-peach"></div>
+    <header class="slide-head">
+      <div class="kicker in"><span class="pill">Yummy!</span> Tap and listen</div>
+      <h2 class="kin">Food</h2>
+    </header>
+    <chubby-penguin class="chef-host" variant="chef" mood="happy" track></chubby-penguin>
+    <div class="bubble chef-bubble"><span>Mmm, yummy!</span></div>
+    <div class="table">
+      <div class="cloth"></div>
+      <div class="plates"></div>
+    </div>
+  </section>
+
+  <!-- ═════════ 4–7 · EXERCISE ═════════ -->
+  <section class="slide s-task" data-id="q1" data-item="0" data-transition="blob" data-color="#FF5A4E"></section>
+  <section class="slide s-task" data-id="q2" data-item="1" data-transition="page"></section>
+  <section class="slide s-task" data-id="q3" data-item="2" data-transition="stripes"></section>
+  <section class="slide s-task" data-id="q4" data-item="3" data-transition="iris"></section>
+
+  <!-- ═════════ 8 · MAP ═════════ -->
+  <section class="slide s-map" data-id="map" data-transition="plate">
+    <div class="bg-paper tint-sky"></div>
+    <header class="slide-head">
+      <div class="kicker in"><span class="pill">Fly them home</span> Drag the food to its country</div>
+      <h2 class="kin">Where is it from?</h2>
+    </header>
+    <div class="map-card">
+      <canvas class="map-canvas" width="1640" height="640"></canvas>
+      <svg class="routes" viewBox="0 0 1640 640"></svg>
+      <div class="pins"></div>
+    </div>
+    <div class="tray"></div>
+    <div class="map-sentence" aria-live="polite"></div>
+  </section>
+
+  <!-- ═════════ 9 · WELL DONE ═════════ -->
+  <section class="slide s-end" data-id="end" data-transition="blob" data-color="#8C6CF0">
+    <div class="bg-paper tint-plum"></div>
+    <div class="sunburst"></div>
+    <div class="passport-spread">
+      <div class="pp-page pp-left">
+        <div class="pp-head"><span>PASSPORT</span><span>WORLD FOOD</span></div>
+        <div class="pp-photo"><chubby-penguin variant="chef" mood="happy" idle="low"></chubby-penguin></div>
+        <div class="pp-lines"><i>Name: <b>Chef Pip</b></i><i>Trips: <b>4 countries</b></i><i>Food: <b>yummy!</b></i></div>
+        <div class="pp-mrz">P&lt;WORLD&lt;FOOD&lt;&lt;CHEF&lt;PIP&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>RICE&lt;FISH&lt;PAELLA&lt;SUSHI&lt;&lt;&lt;&lt;4&lt;&lt;</div>
+      </div>
+      <div class="pp-page pp-right"><div class="pp-stamps"></div></div>
+    </div>
+    <h2 class="end-title"><span class="kin">Well done!</span></h2>
+    <div class="end-friends">
+      <food-rice mood="happy" flag="cn"></food-rice><food-fish mood="happy" flag="uk"></food-fish>
+      <chubby-penguin class="end-host" variant="pilot" mood="excited"></chubby-penguin>
+      <food-paella mood="happy" flag="es"></food-paella><food-sushi mood="happy" flag="jp"></food-sushi>
+    </div>
+    <button class="cta small tap" data-act="again"><span>Play again</span></button>
+  </section>
+
+  <nav id="nav" aria-label="Slides">
+    <button class="nb prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="dots"></div>
+    <button class="nb next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep"></span>
+    <button class="nb sound" aria-label="Sound on/off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" class="fill"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M19 5c3 2.6 3 11.4 0 14" class="w"/><path d="M16 9l6 6M22 9l-6 6" class="x"/></svg></button>
+    <button class="nb full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </nav>
+</div>
+
+<template id="task-tpl">
+  <div class="bg-paper"></div>
+  <div class="task-glow"></div>
+  <header class="task-head">
+    <div class="ex-badge"><b>3</b></div>
+    <div class="ex-title"><span class="kin">Look, read and underline.</span></div>
+    <div class="stamps-row"></div>
+  </header>
+  <div class="photo-card">
+    <div class="pc-num"></div>
+    <div class="pc-burst"></div>
+    <div class="pc-cloth"></div>
+    <div class="pc-char"></div>
+    <div class="pc-stamp"></div>
+    <div class="pc-label"></div>
+  </div>
+  <div class="sentence-zone">
+    <div class="demo-tag">Example</div>
+    <p class="sentence"><span class="lead"></span> <span class="choices"></span></p>
+    <div class="task-tools">
+      <button class="tool tap listen" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M19 5c3 2.6 3 11.4 0 14" fill="none"/></svg><span>Listen</span></button>
+      <button class="tool tap hint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+    </div>
+  </div>
+  <chubby-penguin class="task-host" variant="pilot" mood="calm" track></chubby-penguin>
+  <div class="bubble task-bubble"><span></span></div>
+</template>
+
+<script src="audio/clips.js"></script>
+<script src="kit/rig-core.js"></script>
+<script src="kit/flags.js"></script>
+<script src="kit/world-map.js"></script>
+<script src="kit/food-friends.js"></script>
+<script src="kit/penguin-rig.js"></script>
+<script src="kit/deck-engine.js"></script>
+<script src="lesson.js"></script>
+</body>
+</html>

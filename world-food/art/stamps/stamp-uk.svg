@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <filter id="st3r" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 .85 1"/></feComponentTransfer></filter>
+      <path id="st3p" d="M100 100m-68 0a68 68 0 1 1 136 0a68 68 0 1 1-136 0"/>
+      <clipPath id="st3c"><circle cx="100" cy="100" r="44"/></clipPath></defs>
+      <g filter="url(#st3r)">
+        <circle cx="100" cy="100" r="92" fill="rgba(255,255,255,.55)" stroke="#1F3A93" stroke-width="8"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#1F3A93" stroke-width="3"/>
+        <text font-family="Fredoka, sans-serif" font-weight="700" font-size="17" letter-spacing="2.4" fill="#1F3A93"><textPath href="#st3p" textLength="420">UK ★ FISH AND CHIPS ★ UK ★ </textPath></text>
+        <circle cx="100" cy="100" r="50" fill="none" stroke="#1F3A93" stroke-width="3"/>
+        <g clip-path="url(#st3c)"><g transform="translate(34 56) scale(.44)"><defs><clipPath id="st3-ukt"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs>
+          <g transform="scale(5 6.6667)"><rect width="60" height="30" fill="#012169"/>
+          <path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/>
+          <path d="M0 0L60 30M60 0L0 30" clip-path="url(#st3-ukt)" stroke="#C8102E" stroke-width="4"/>
+          <path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/>
+          <path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></g></g>
+        <circle cx="100" cy="100" r="44" fill="none" stroke="#1F3A93" stroke-width="4"/>
+      </g></svg>

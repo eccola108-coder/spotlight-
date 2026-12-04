@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <filter id="st1r" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 .85 1"/></feComponentTransfer></filter>
+      <path id="st1p" d="M100 100m-68 0a68 68 0 1 1 136 0a68 68 0 1 1-136 0"/>
+      <clipPath id="st1c"><circle cx="100" cy="100" r="44"/></clipPath></defs>
+      <g filter="url(#st1r)">
+        <circle cx="100" cy="100" r="92" fill="rgba(255,255,255,.55)" stroke="#C8102E" stroke-width="8"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#C8102E" stroke-width="3"/>
+        <text font-family="Fredoka, sans-serif" font-weight="700" font-size="17" letter-spacing="2.4" fill="#C8102E"><textPath href="#st1p" textLength="420">CHINA ★ RICE ★ CHINA ★ </textPath></text>
+        <circle cx="100" cy="100" r="50" fill="none" stroke="#C8102E" stroke-width="3"/>
+        <g clip-path="url(#st1c)"><g transform="translate(34 56) scale(.44)"><rect width="300" height="200" fill="#DE2910"/><path d="M50 20L56.74 40.73L78.53 40.73L60.9 53.54L67.63 74.27L50 61.46L32.37 74.27L39.1 53.54L21.47 40.73L43.26 40.73ZM91.43 25.14L96.19 19.66L92.46 13.43L99.14 16.28L103.91 10.8L103.28 18.03L109.96 20.88L102.88 22.51L102.24 29.75L98.51 23.52ZM110.1 41.41L116.62 38.21L115.6 31.02L120.65 36.24L127.18 33.04L123.78 39.46L128.84 44.67L121.68 43.43L118.29 49.85L117.26 42.66ZM110.38 67.25L117.65 66.99L119.64 60.01L122.13 66.83L129.39 66.57L123.67 71.05L126.16 77.87L120.14 73.82L114.42 78.3L116.41 71.31ZM92.19 83.75L98.99 86.32L103.53 80.64L103.19 87.9L109.99 90.46L102.98 92.39L102.65 99.64L98.65 93.57L91.65 95.5L96.18 89.82Z" fill="#FFDE00"/></g></g>
+        <circle cx="100" cy="100" r="44" fill="none" stroke="#C8102E" stroke-width="4"/>
+      </g></svg>

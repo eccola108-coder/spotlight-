@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -40 460 540" role="img" aria-label="Chubby penguin" width="460" height="540"><defs><radialGradient id="pg6-eye" cx=".5" cy=".72" r=".66"><stop offset="0" stop-color="#6b5a86"/><stop offset=".62" stop-color="#1c1528"/><stop offset="1" stop-color="#1c1528"/></radialGradient>
+      <clipPath id="pg6-eyeclip"><ellipse rx="17.5" ry="21.5"/></clipPath><radialGradient id="pg6-cheek" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7E9D" stop-opacity=".95"/><stop offset=".55" stop-color="#FF7E9D" stop-opacity=".6"/><stop offset="1" stop-color="#FF7E9D" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pg6-ink" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#5A6BC0"/><stop offset="0.45" stop-color="#33407F"/><stop offset="1" stop-color="#1C2352"/></radialGradient>
+        <radialGradient id="pg6-belly" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.7" stop-color="#FFF8EE"/><stop offset="1" stop-color="#EADFCF"/></radialGradient>
+        <linearGradient id="pg6-beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC75A"/><stop offset="0.6" stop-color="#FF9F2E"/><stop offset="1" stop-color="#E2741A"/></linearGradient>
+        <linearGradient id="pg6-leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9824A"/><stop offset="0.6" stop-color="#9B5A2C"/><stop offset="1" stop-color="#6E3C1C"/></linearGradient>
+        <radialGradient id="pg6-lens" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#E8FBFF"/><stop offset="0.5" stop-color="#7FD3F7"/><stop offset="1" stop-color="#2E8EC9"/></radialGradient>
+        <linearGradient id="pg6-scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A6E"/><stop offset="0.6" stop-color="#F0453C"/><stop offset="1" stop-color="#B92D2A"/></linearGradient>
+        <linearGradient id="pg6-kerchief" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD56A"/><stop offset="1" stop-color="#F0A321"/></linearGradient>
+        <clipPath id="pg6-bodyclip"><path d="M200 70C300 70 344 172 344 282C344 392 288 444 200 444C112 444 56 392 56 282C56 172 100 70 200 70Z"/></clipPath>
+      </defs>
+      <ellipse data-rig="shadow" rx="150" ry="18" fill="#1b1538" opacity="0.200" transform="translate(200 450) scale(1.000 1.000)"/>
+      <g data-rig="root" transform="translate(200 452) rotate(0) scale(1.0000 1.0000) translate(-200 -452)">
+        <g transform="translate(150 446)"><g data-rig="footL" transform="translate(0 0) rotate(0)"><path d="M-40 6C-44-8-26-16 0-16C26-16 44-8 40 6C36 14 24 12 18 8C12 14 6 14 0 9C-6 14-12 14-18 8C-24 12-36 14-40 6Z" fill="url(#pg6-beak)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/><path d="M-22-9C-10-12 6-12 18-9" stroke="#FFE2A6" stroke-width="4" stroke-linecap="round" fill="none"/></g></g><g transform="translate(250 446)"><g data-rig="footR" transform="translate(0 0) rotate(0)"><path d="M-40 6C-44-8-26-16 0-16C26-16 44-8 40 6C36 14 24 12 18 8C12 14 6 14 0 9C-6 14-12 14-18 8C-24 12-36 14-40 6Z" fill="url(#pg6-beak)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/><path d="M-22-9C-10-12 6-12 18-9" stroke="#FFE2A6" stroke-width="4" stroke-linecap="round" fill="none"/></g></g>
+        <g transform="translate(68 252)"><g data-rig="armL" data-part="flipper" transform="rotate(8)"><g transform="">
+          <path d="M6 -6C-24 4-44 50-46 96C-47 118-34 124-22 112C2 88 18 46 20 10C21-2 16-8 6-6Z" fill="url(#pg6-ink)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M-6 8C-22 26-32 54-36 84" fill="none" stroke="#7F8FD6" stroke-width="5" stroke-linecap="round" opacity=".55"/></g></g></g>
+        <g data-rig="body">
+          <path d="M200 70C300 70 344 172 344 282C344 392 288 444 200 444C112 444 56 392 56 282C56 172 100 70 200 70Z" fill="url(#pg6-ink)" stroke="#1d1838" stroke-width="5"/>
+          <g clip-path="url(#pg6-bodyclip)">
+            <path d="M200 132C238 112 292 138 292 196C292 222 284 236 282 252C312 300 312 410 200 432C88 410 88 300 118 252C116 236 108 222 108 196C108 138 162 112 200 132Z" fill="url(#pg6-belly)"/>
+            <path d="M118 380C140 410 170 422 200 424" stroke="#E2D5C2" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <ellipse cx="128" cy="130" rx="26" ry="44" fill="#fff" opacity=".14" transform="rotate(30 128 130)"/>
+          </g>
+          
+        <g data-part="scarf">
+          <path data-rig="scarfTail" d="M246 300C262 316 270 350 262 384L238 380C244 352 236 322 226 306Z" fill="url(#pg6-scarf)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round" transform="rotate(0 232 304)"/>
+          <path d="M108 284C150 304 250 304 292 284C298 296 296 310 290 318C250 336 150 336 110 318C104 310 102 296 108 284Z" fill="url(#pg6-scarf)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M126 300C160 314 240 314 274 300" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5" stroke-dasharray="14 10"/>
+        </g>
+          <path d="M184 368C190 374 210 374 216 368M174 396C186 404 214 404 226 396" stroke="#E2D5C2" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g data-rig="head" data-part="face" transform="translate(200 220) rotate(0) translate(-200 -220)">
+          <g data-rig="cheekL" transform="translate(124 248)" opacity="0.450"><ellipse rx="22" ry="13" fill="url(#pg6-cheek)"/><ellipse cx="-6.6" cy="-4.5" rx="4.4" ry="2.9" fill="#fff" opacity=".75"/></g><g data-rig="cheekR" transform="translate(276 248)" opacity="0.450"><ellipse rx="22" ry="13" fill="url(#pg6-cheek)"/><ellipse cx="-6.6" cy="-4.5" rx="4.4" ry="2.9" fill="#fff" opacity=".75"/></g>
+          
+      <g data-rig="eyeL" transform="translate(160 206) scale(1 1)">
+        <g data-rig="eyeOpenL" opacity="1.000">
+          <ellipse rx="19.5" ry="23.5" fill="none" opacity="0"/>
+          <ellipse rx="17" ry="21" fill="url(#pg6-eye)"/>
+          <g data-rig="pupilL" transform="translate(0 0)">
+            <ellipse cx="0" cy="3.8" rx="10.5" ry="12.6" fill="#4a3a5c" opacity=".55"/>
+            <circle data-rig="glintAL" cx="-6.5" cy="-8.4" r="7.1" fill="#fff"/>
+            <circle cx="6.5" cy="7.6" r="2.9" fill="#fff" opacity=".9"/>
+          </g>
+          <path d="M-12.7 11.6Q0 22.1 12.8 11.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+          <g clip-path="url(#pg6-eyeclip)"><rect data-rig="lidL" x="-23" y="-27" width="46" height="54" fill="#FFF8EE" transform="scale(1 0.000)"/></g>
+        </g>
+        <path data-rig="eyeHappyL" d="M-17 5.3Q0 -19.9 17 5.3" fill="none" stroke="#1d1838" stroke-width="5.5" stroke-linecap="round" opacity="0.000"/>
+        <path data-rig="eyeClosedL" d="M-17 -2.1Q0 14.7 17 -2.1" fill="none" stroke="#1d1838" stroke-width="5" stroke-linecap="round" opacity="0.000"/>
+      </g>
+      <g data-rig="eyeR" transform="translate(240 206) scale(1 1)">
+        <g data-rig="eyeOpenR" opacity="1.000">
+          <ellipse rx="19.5" ry="23.5" fill="none" opacity="0"/>
+          <ellipse rx="17" ry="21" fill="url(#pg6-eye)"/>
+          <g data-rig="pupilR" transform="translate(0 0)">
+            <ellipse cx="0" cy="3.8" rx="10.5" ry="12.6" fill="#4a3a5c" opacity=".55"/>
+            <circle data-rig="glintAR" cx="-6.5" cy="-8.4" r="7.1" fill="#fff"/>
+            <circle cx="6.5" cy="7.6" r="2.9" fill="#fff" opacity=".9"/>
+          </g>
+          <path d="M-12.7 11.6Q0 22.1 12.8 11.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+          <g clip-path="url(#pg6-eyeclip)"><rect data-rig="lidR" x="-23" y="-27" width="46" height="54" fill="#FFF8EE" transform="scale(1 0.000)"/></g>
+        </g>
+        <path data-rig="eyeHappyR" d="M-17 5.3Q0 -19.9 17 5.3" fill="none" stroke="#1d1838" stroke-width="5.5" stroke-linecap="round" opacity="0.000"/>
+        <path data-rig="eyeClosedR" d="M-17 -2.1Q0 14.7 17 -2.1" fill="none" stroke="#1d1838" stroke-width="5" stroke-linecap="round" opacity="0.000"/>
+      </g>
+          <g transform="translate(200 240)">
+            <path data-rig="beakIn" d="M-20 2Q0 4 20 2L14 4Q0 8 -14 4Z" fill="#7a2236"/>
+            <g data-rig="beakBot" transform="translate(0 0) rotate(0)"><path d="M-22 2C-14 14 14 14 22 2C12 6-12 6-22 2Z" fill="#E2741A" stroke="#1d1838" stroke-width="4.5" stroke-linejoin="round"/></g>
+            <g data-rig="beakTop" transform="translate(0 0) rotate(0)"><path d="M-26 2C-26-14-12-22 0-22C12-22 26-14 26 2C14 8-14 8-26 2Z" fill="url(#pg6-beak)" stroke="#1d1838" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="-8" cy="-12" rx="7" ry="3.5" fill="#fff" opacity=".6"/></g>
+          </g>
+          
+        <g data-rig="hat" data-part="hat" transform="translate(0 0) rotate(0 200 130)">
+          <path d="M88 150C84 80 140 40 200 40C260 40 316 80 312 150C290 132 250 122 200 122C150 122 110 132 88 150Z" fill="url(#pg6-leather)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M200 42V122" stroke="#6B3E1F" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>
+          <path d="M120 74C140 56 168 48 190 48" stroke="#E7AF79" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+          <path d="M88 150C76 166 70 196 80 224C92 220 98 200 100 180Z M312 150C324 166 330 196 320 224C308 220 302 200 300 180Z" fill="url(#pg6-leather)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M84 142C120 126 160 120 200 120C240 120 280 126 316 142" stroke="#F6E7D0" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M84 142C120 126 160 120 200 120C240 120 280 126 316 142" stroke="#1d1838" stroke-width="3" stroke-linecap="round" fill="none" stroke-dasharray="1 9"/>
+          <g data-rig="goggles" transform="translate(0 0)">
+            <path d="M104 98C140 86 260 86 296 98" stroke="#5A3A86" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <g transform="translate(160 92)"><circle r="27" fill="#C7A15A" stroke="#1d1838" stroke-width="5"/><circle r="19" fill="url(#pg6-lens)"/><path d="M-10-8C-6-13 0-14 5-13" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+            <g transform="translate(240 92)"><circle r="27" fill="#C7A15A" stroke="#1d1838" stroke-width="5"/><circle r="19" fill="url(#pg6-lens)"/><path d="M-10-8C-6-13 0-14 5-13" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+            <path d="M187 92H213" stroke="#1d1838" stroke-width="6" stroke-linecap="round"/>
+          </g>
+        </g>
+        </g>
+        <g transform="translate(332 252)"><g data-rig="armR" data-part="flipper" transform="rotate(-8)"><g transform="scale(-1 1)">
+          <path d="M6 -6C-24 4-44 50-46 96C-47 118-34 124-22 112C2 88 18 46 20 10C21-2 16-8 6-6Z" fill="url(#pg6-ink)" stroke="#1d1838" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M-6 8C-22 26-32 54-36 84" fill="none" stroke="#7F8FD6" stroke-width="5" stroke-linecap="round" opacity=".55"/></g></g></g>
+      </g><g data-rig="fx"/></svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <filter id="st6r" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 .85 1"/></feComponentTransfer></filter>
+      <path id="st6p" d="M100 100m-68 0a68 68 0 1 1 136 0a68 68 0 1 1-136 0"/>
+      <clipPath id="st6c"><circle cx="100" cy="100" r="44"/></clipPath></defs>
+      <g filter="url(#st6r)">
+        <circle cx="100" cy="100" r="92" fill="rgba(255,255,255,.55)" stroke="#C2410C" stroke-width="8"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#C2410C" stroke-width="3"/>
+        <text font-family="Fredoka, sans-serif" font-weight="700" font-size="17" letter-spacing="2.4" fill="#C2410C"><textPath href="#st6p" textLength="420">SPAIN ★ PAELLA ★ SPAIN ★ </textPath></text>
+        <circle cx="100" cy="100" r="50" fill="none" stroke="#C2410C" stroke-width="3"/>
+        <g clip-path="url(#st6c)"><g transform="translate(34 56) scale(.44)"><rect width="300" height="200" fill="#AA151B"/><rect y="50" width="300" height="100" fill="#F1BF00"/></g></g>
+        <circle cx="100" cy="100" r="44" fill="none" stroke="#C2410C" stroke-width="4"/>
+      </g></svg>

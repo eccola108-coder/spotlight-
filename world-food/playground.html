@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Food kit — character playground</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<style>
+  body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:#FFF6E9;color:#1F2547}
+  h1{font-family:'Bricolage Grotesque',Fredoka,sans-serif;font-weight:800;margin:24px 32px 4px;font-size:40px}
+  p{margin:0 32px 16px;opacity:.75}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:0 32px 24px}
+  .card{background:#fff;border-radius:28px;box-shadow:0 10px 30px rgba(31,37,71,.1);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .card>*:first-child{width:100%}
+  .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  button{font:600 14px Fredoka,sans-serif;border:0;border-radius:99px;padding:6px 12px;background:#EEF0FF;color:#1F2547;cursor:pointer}
+  button:hover{background:#FFC64A}
+  .flags{display:grid;grid-template-columns:repeat(7,1fr);gap:16px;padding:0 32px 40px}
+  .flags canvas{width:100%}
+  .flags div{text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<h1>World Food kit</h1>
+<p>Rigged characters and waving flags. Tap a character, or use the buttons. <code>?pose=1</code> freezes for export.</p>
+<div class="grid" id="grid"></div>
+<div class="flags" id="flags"></div>
+<script src="kit/rig-core.js"></script>
+<script src="kit/flags.js"></script>
+<script src="kit/world-map.js"></script>
+<script src="kit/food-friends.js"></script>
+<script src="kit/penguin-rig.js"></script>
+<script>
+  const chars = [
+    ['chubby-penguin', { variant: 'pilot', passport: '' }],
+    ['food-rice', { flag: 'cn' }], ['food-fish', { flag: 'uk' }], ['food-paella', { flag: 'es' }], ['food-sushi', { flag: 'jp' }],
+  ];
+  const moods = ['calm', 'happy', 'excited', 'surprised', 'thinking', 'sad', 'love', 'sleepy'];
+  const acts = ['hop', 'wiggle', 'dance', 'cheer', 'shake', 'nod', 'wave', 'talk', 'signature', 'waddle', 'stamp'];
+  const grid = document.getElementById('grid');
+  chars.forEach(([tag, attrs]) => {
+    const card = document.createElement('div'); card.className = 'card';
+    const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); el.setAttribute('track', '');
+    card.appendChild(el);
+    const label = document.createElement('b'); label.textContent = tag; card.appendChild(label);
+    const r1 = document.createElement('div'); r1.className = 'row';
+    moods.forEach(m => { const b = document.createElement('button'); b.textContent = m; b.onclick = () => el.setMood(m); r1.appendChild(b); });
+    const r2 = document.createElement('div'); r2.className = 'row';
+    acts.forEach(a => { if (!el[a]) return; const b = document.createElement('button'); b.textContent = a + '()'; b.onclick = () => el[a](); r2.appendChild(b); });
+    card.append(r1, r2); grid.appendChild(card);
+  });
+  if (customElements.get('chubby-penguin')) {
+    const vs = document.createElement('div'); vs.className = 'row';
+    ['pilot', 'chef', 'plain'].forEach(v => { const b = document.createElement('button'); b.textContent = 'variant ' + v; b.onclick = () => document.querySelector('chubby-penguin').setAttribute('variant', v); vs.appendChild(b); });
+    grid.firstChild.appendChild(vs);
+  }
+  const fl = document.getElementById('flags');
+  Object.entries(FlagKit.FLAGS).forEach(([code, f]) => {
+    const d = document.createElement('div'); const c = document.createElement('canvas'); d.appendChild(c);
+    d.append(f.name); fl.appendChild(d);
+    requestAnimationFrame(() => { const w = new FlagKit.Waving(c, code, { always: true }); c.onclick = () => w.gust(); });
+  });
+</script>
+</body>
+</html>

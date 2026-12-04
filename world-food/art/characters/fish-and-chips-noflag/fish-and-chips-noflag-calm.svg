@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -40 440 450" role="img" aria-label="Fish and chips character" width="440" height="450"><defs><radialGradient id="fish52-eye" cx=".5" cy=".72" r=".66"><stop offset="0" stop-color="#6b5a86"/><stop offset=".62" stop-color="#1c1528"/><stop offset="1" stop-color="#1c1528"/></radialGradient>
+      <clipPath id="fish52-eyeclip"><ellipse rx="15.5" ry="18.5"/></clipPath><radialGradient id="fish52-cheek" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7E9D" stop-opacity=".95"/><stop offset=".55" stop-color="#FF7E9D" stop-opacity=".6"/><stop offset="1" stop-color="#FF7E9D" stop-opacity="0"/></radialGradient>
+        <radialGradient id="fish52-batter" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#FFE69A"/><stop offset="0.45" stop-color="#FFC85A"/><stop offset="0.85" stop-color="#EC9A2E"/><stop offset="1" stop-color="#C9741C"/></radialGradient>
+        <linearGradient id="fish52-chip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE08A"/><stop offset="0.6" stop-color="#FFC94F"/><stop offset="1" stop-color="#E59B2C"/></linearGradient>
+        <linearGradient id="fish52-cone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9E2F5"/></linearGradient>
+        <pattern id="fish52-stripe" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="34" height="34" fill="#fff"/><rect width="15" height="34" fill="#FF5A4E"/></pattern>
+        <radialGradient id="fish52-sauce" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FF7A6A"/><stop offset="1" stop-color="#C8202A"/></radialGradient>
+      </defs>
+      <ellipse data-rig="shadow" rx="160" ry="16" fill="#1b1538" opacity="0.220" transform="translate(200 376) scale(1.000 1.000)"/>
+      <g data-rig="root" transform="translate(200 372) rotate(0) scale(1.0000 1.0000) translate(-200 -372)">
+        <g data-rig="chips" data-part="chips" transform="rotate(1.1 318 330)">
+          <g data-rig="chip0" transform="translate(0 0)"><g transform="translate(292 150) rotate(-16)"><rect x="-12" y="-70" width="24" height="90" rx="7" fill="url(#fish52-chip)" stroke="#2b2238" stroke-width="4"/><path d="M-5 -62V-4" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-56" r="2.4" fill="#D28B2C"/></g></g><g data-rig="chip1" transform="translate(0 0)"><g transform="translate(318 140) rotate(-4)"><rect x="-12" y="-82" width="24" height="102" rx="7" fill="url(#fish52-chip)" stroke="#2b2238" stroke-width="4"/><path d="M-5 -74V-4" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-68" r="2.4" fill="#D28B2C"/></g></g><g data-rig="chip2" transform="translate(0 0)"><g transform="translate(344 146) rotate(10)"><rect x="-12" y="-74" width="24" height="94" rx="7" fill="url(#fish52-chip)" stroke="#2b2238" stroke-width="4"/><path d="M-5 -66V-4" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-60" r="2.4" fill="#D28B2C"/></g></g><g data-rig="chip3" transform="translate(0 0)"><g transform="translate(306 160) rotate(22)"><rect x="-12" y="-58" width="24" height="78" rx="7" fill="url(#fish52-chip)" stroke="#2b2238" stroke-width="4"/><path d="M-5 -50V-4" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-44" r="2.4" fill="#D28B2C"/></g></g><g data-rig="chip4" transform="translate(0 0)"><g transform="translate(336 162) rotate(-26)"><rect x="-12" y="-56" width="24" height="76" rx="7" fill="url(#fish52-chip)" stroke="#2b2238" stroke-width="4"/><path d="M-5 -48V-4" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-42" r="2.4" fill="#D28B2C"/></g></g>
+          <path d="M264 158H372L344 330H292Z" fill="url(#fish52-stripe)" stroke="#2b2238" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M258 152H378V176H258Z" fill="#fff" stroke="#2b2238" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M276 184L300 318" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        </g>
+        <g data-rig="ketchup" data-part="ketchup" transform="translate(286 6)">
+          <path d="M42 318H96L92 354Q69 362 46 354Z" fill="#F7F3FF" stroke="#2b2238" stroke-width="4.5" stroke-linejoin="round"/>
+          <ellipse cx="69" cy="318" rx="27" ry="9" fill="url(#fish52-sauce)" stroke="#2b2238" stroke-width="4.5"/>
+          <path d="M58 300C58 286 80 286 80 300C80 310 69 316 69 316C69 316 58 310 58 300Z" fill="url(#fish52-sauce)" stroke="#2b2238" stroke-width="4"/>
+          <circle cx="64" cy="296" r="3" fill="#fff" opacity=".8"/>
+        </g>
+        <g data-part="feet"><ellipse cx="160" cy="364" rx="26" ry="14" fill="#E39A2C" stroke="#2b2238" stroke-width="4"/><ellipse cx="240" cy="364" rx="26" ry="14" fill="#E39A2C" stroke="#2b2238" stroke-width="4"/>
+        <ellipse cx="152" cy="358" rx="8" ry="4" fill="#fff" opacity=".4"/><ellipse cx="232" cy="358" rx="8" ry="4" fill="#fff" opacity=".4"/></g>
+        
+        <g data-rig="tail" data-part="tail" transform="rotate(0 70 244)">
+          <path d="M70 236C46 210 22 196 2 200C14 224 14 252 2 278C24 282 50 268 72 250Z" fill="url(#fish52-batter)" stroke="#2b2238" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M54 234L18 212M54 248L18 266" stroke="#C9741C" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        </g>
+        <g data-rig="armL" data-part="arm" transform="translate(84 286) rotate(18)"><rect x="-11" y="-6" width="22" height="50" rx="11" fill="#FFC85A" stroke="#2b2238" stroke-width="4"/><ellipse cx="-3" cy="8" rx="4" ry="9" fill="#fff" opacity=".35"/></g><g data-rig="armR" data-part="arm" transform="translate(304 284) rotate(-18)"><rect x="-11" y="-6" width="22" height="50" rx="11" fill="#FFC85A" stroke="#2b2238" stroke-width="4"/><ellipse cx="-3" cy="8" rx="4" ry="9" fill="#fff" opacity=".35"/></g>
+        <g data-rig="fishBody" data-part="fish" transform="translate(0 0)">
+          <path d="M324 254Q336 268.4 321 279.5Q328.2 297.3 308.5 304.4Q302.7 322.6 280.5 324.8Q270.4 340.9 247.2 337.9Q231.3 356.4 209.3 348.7Q190 346 170.8 334.2Q147.8 342.1 132.4 327.5Q110 323.4 100.2 308Q79.1 309.7 75.8 294.1Q53.8 288.1 56.9 274Q42.7 265.2 52.2 254Q44 242.1 59.1 233.5Q58 220.4 77.2 216.3Q76.9 196.7 99.2 196.2Q111.5 179.8 134.3 183.7Q147.1 164.6 169.9 172.7Q190 148.1 209.2 160.1Q233 154.6 248.9 169.8Q272.3 168.9 282.5 185.9Q303.9 183.6 307.6 201.8Q328.8 211.1 325.9 228Q334.8 238.7 325.3 254Z" fill="url(#fish52-batter)" stroke="#2b2238" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="278.2" cy="233.7" r="5" fill="#FFE7A3" opacity=".8"/><circle cx="285.6" cy="233.8" r="3.1" fill="#FFE7A3" opacity=".8"/><circle cx="278.5" cy="254.5" r="4.9" fill="#FFE7A3" opacity=".8"/><circle cx="156.7" cy="206.7" r="4.6" fill="#C97A1E" opacity=".8"/><circle cx="290.6" cy="220.6" r="3.3" fill="#FFE7A3" opacity=".8"/><circle cx="142.5" cy="297.9" r="3.1" fill="#C97A1E" opacity=".8"/><circle cx="227.4" cy="303.4" r="3.7" fill="#FFE7A3" opacity=".8"/><circle cx="280.1" cy="297.5" r="5" fill="#FFE7A3" opacity=".8"/><circle cx="246" cy="208.8" r="3.5" fill="#C97A1E" opacity=".8"/><circle cx="269.4" cy="241.1" r="4.7" fill="#C97A1E" opacity=".8"/><circle cx="249" cy="316.4" r="4.1" fill="#C97A1E" opacity=".8"/><circle cx="221" cy="213.7" r="4.6" fill="#C97A1E" opacity=".8"/><circle cx="269" cy="293.1" r="4.6" fill="#C97A1E" opacity=".8"/><circle cx="193.1" cy="209.7" r="4.6" fill="#C97A1E" opacity=".8"/><circle cx="269" cy="265.3" r="2.9" fill="#FFE7A3" opacity=".8"/><circle cx="154.7" cy="307.6" r="5" fill="#C97A1E" opacity=".8"/>
+          <path d="M96 196C116 168 150 154 188 152" fill="none" stroke="#FFF3C4" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+          <path d="M250 300C236 320 210 332 182 334" fill="none" stroke="#C9741C" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+          <g transform="translate(250 196) rotate(-24)"><path d="M0 0C8-10 26-10 30 2C26 10 8 10 0 0Z" fill="#FFF7BD" stroke="#2b2238" stroke-width="3.5"/><path d="M5 1H24" stroke="#E7C23E" stroke-width="2.5"/></g>
+        </g>
+        <g data-rig="face" data-part="face" transform="translate(195 252) rotate(0) translate(-195 -252)">
+        <g data-rig="cheekL" transform="translate(124 266)" opacity="0.450"><ellipse rx="20" ry="12" fill="url(#fish52-cheek)"/><ellipse cx="-6" cy="-4.2" rx="4" ry="2.6" fill="#fff" opacity=".75"/></g><g data-rig="cheekR" transform="translate(266 266)" opacity="0.450"><ellipse rx="20" ry="12" fill="url(#fish52-cheek)"/><ellipse cx="-6" cy="-4.2" rx="4" ry="2.6" fill="#fff" opacity=".75"/></g>
+        
+      <g data-rig="eyeL" transform="translate(158 238) scale(1 1)">
+        <g data-rig="eyeOpenL" opacity="1.000">
+          <ellipse rx="17.5" ry="20.5" fill="none" opacity="0"/>
+          <ellipse rx="15" ry="18" fill="url(#fish52-eye)"/>
+          <g data-rig="pupilL" transform="translate(0 0)">
+            <ellipse cx="0" cy="3.2" rx="9.3" ry="10.8" fill="#4a3a5c" opacity=".55"/>
+            <circle data-rig="glintAL" cx="-5.7" cy="-7.2" r="6.3" fill="#fff"/>
+            <circle cx="5.7" cy="6.5" r="2.6" fill="#fff" opacity=".9"/>
+          </g>
+          <path d="M-11.2 9.9Q0 18.9 11.3 9.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+          <g clip-path="url(#fish52-eyeclip)"><rect data-rig="lidL" x="-21" y="-24" width="42" height="48" fill="#F6C760" transform="scale(1 0.000)"/></g>
+        </g>
+        <path data-rig="eyeHappyL" d="M-15 4.5Q0 -17.1 15 4.5" fill="none" stroke="#2b2238" stroke-width="5.5" stroke-linecap="round" opacity="0.000"/>
+        <path data-rig="eyeClosedL" d="M-15 -1.8Q0 12.6 15 -1.8" fill="none" stroke="#2b2238" stroke-width="5" stroke-linecap="round" opacity="0.000"/>
+      </g>
+      <g data-rig="eyeR" transform="translate(232 238) scale(1 1)">
+        <g data-rig="eyeOpenR" opacity="1.000">
+          <ellipse rx="17.5" ry="20.5" fill="none" opacity="0"/>
+          <ellipse rx="15" ry="18" fill="url(#fish52-eye)"/>
+          <g data-rig="pupilR" transform="translate(0 0)">
+            <ellipse cx="0" cy="3.2" rx="9.3" ry="10.8" fill="#4a3a5c" opacity=".55"/>
+            <circle data-rig="glintAR" cx="-5.7" cy="-7.2" r="6.3" fill="#fff"/>
+            <circle cx="5.7" cy="6.5" r="2.6" fill="#fff" opacity=".9"/>
+          </g>
+          <path d="M-11.2 9.9Q0 18.9 11.3 9.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+          <g clip-path="url(#fish52-eyeclip)"><rect data-rig="lidR" x="-21" y="-24" width="42" height="48" fill="#F6C760" transform="scale(1 0.000)"/></g>
+        </g>
+        <path data-rig="eyeHappyR" d="M-15 4.5Q0 -17.1 15 4.5" fill="none" stroke="#2b2238" stroke-width="5.5" stroke-linecap="round" opacity="0.000"/>
+        <path data-rig="eyeClosedR" d="M-15 -1.8Q0 12.6 15 -1.8" fill="none" stroke="#2b2238" stroke-width="5" stroke-linecap="round" opacity="0.000"/>
+      </g>
+        <g transform="translate(195 272)"><path data-rig="mouth" d="M-15 -0.4Q0 3.5 15 -0.4" fill="#7a2236" stroke="#2b2238" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+      </g>
+      </g><g data-rig="fx"/></svg>
