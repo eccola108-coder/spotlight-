@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>At the shop — Look, read and complete</title>
+<style id="fonts">
+@font-face{font-family:'Fredoka';font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url(fonts/nunito-cyrillic-900-normal.woff2) format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:'Playpen Sans';font-weight:600;font-display:swap;src:url(fonts/playpen-sans-latin-600-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{--ink:#2B2140;--ink2:#5B4E73;--cream:#FFF9EE;--paper:#FFFFFF;--red:#E5323B;--green:#2FA54F;--green2:#1E7A39;--sun:#FFC93C;--blue:#3D7BE0;
+  --c-kilo:#FFB4A8;--c-bottle:#A9CBFF;--c-carton:#BDEBC8;--c-loaf:#FFD79A;--c-price:#DCCFFF;
+  --e-back:cubic-bezier(.34,1.56,.64,1);--e-out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1E2B3F;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#view{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#EAF6EE}
+.slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.slide.on{visibility:visible}
+.abs{position:absolute}
+chubby-person{display:block;position:absolute}
+chubby-person svg{width:100%;height:auto;display:block;overflow:visible}
+.en{font-family:'Fredoka','Nunito',sans-serif}
+
+/* scene */
+.scene{position:absolute;inset:0}
+.scene svg.bg{position:absolute;inset:0;width:1600px;height:900px}
+.counter{position:absolute;left:470px;top:690px;width:1130px;height:210px;z-index:6}
+.prod{position:absolute;z-index:7;transform-origin:50% 100%}
+.tag{position:absolute;z-index:8;transform-origin:0 50%}
+.reg{position:absolute;left:1030px;top:552px;width:170px;z-index:7}
+.cashier{left:1220px;top:430px;width:320px;z-index:4}
+.boy{left:60px;top:480px;width:290px;z-index:9}
+.basket{position:absolute;left:62px;top:742px;width:170px;z-index:10;pointer-events:none}
+
+/* dialogue */
+.bub{position:absolute;z-index:12;background:var(--paper);border:5px solid var(--ink);border-radius:40px;padding:22px 34px 22px 26px;box-shadow:0 8px 0 var(--ink);
+  display:flex;align-items:center;gap:20px;font:600 46px/1.15 'Fredoka',sans-serif;white-space:nowrap;transition:opacity .4s,transform .5s var(--e-back)}
+.bub::after{content:'';position:absolute;bottom:-25px;width:32px;height:32px;background:var(--paper);border-right:5px solid var(--ink);border-bottom:5px solid var(--ink);transform:skewX(32deg) rotate(45deg);border-bottom-right-radius:6px}
+.bub.a{left:40px;top:24px}.bub.a::after{left:96px}
+.bub.b{right:40px;top:168px}.bub.b::after{right:110px}
+.bub.dim{opacity:.45;transform:scale(.97)}
+.who{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:700 32px/1 'Fredoka';color:#fff;border:4px solid var(--ink)}
+.a .who{background:var(--blue)}.b .who{background:var(--green)}
+.eg{position:absolute;left:40px;top:-22px;font:700 26px/1 'Fredoka';background:var(--sun);border:4px solid var(--ink);border-radius:999px;padding:8px 16px 6px}
+.gap{display:inline-block;min-width:190px;height:64px;vertical-align:middle;border-bottom:5px dashed var(--ink2);margin:0 10px;border-radius:6px;text-align:center;
+  color:var(--green2);transition:background .3s,min-width .4s var(--e-out)}
+.gap.wide{min-width:380px}
+.gap.act{background:rgba(255,201,60,.28);border-bottom-color:var(--ink);animation:gapPulse 1.4s ease-in-out infinite}
+@keyframes gapPulse{50%{background:rgba(255,201,60,.55)}}
+.gap.hot{background:rgba(47,165,79,.25)!important}
+.gap.done{border-bottom-color:transparent;min-width:0;padding:0 4px;font-weight:700;animation:none;background:none}
+.gap.done.given{color:var(--ink)}
+
+/* chips */
+.chips{position:absolute;left:0;right:0;top:322px;display:flex;justify-content:center;gap:22px;z-index:14;pointer-events:none}
+.chip{pointer-events:auto;font:600 42px/1 'Fredoka';padding:20px 34px 18px;border-radius:999px;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);
+  touch-action:none;position:relative;transition:box-shadow .2s,transform .2s var(--e-back),opacity .3s}
+.chip:active{box-shadow:0 3px 0 var(--ink)}
+.chip.lift{z-index:30;box-shadow:0 18px 24px rgba(43,33,64,.35);transition:none}
+.chip.fade{opacity:0;pointer-events:none}
+.chip[data-w="kilo"]{background:var(--c-kilo)}.chip[data-w="bottle"]{background:var(--c-bottle)}.chip[data-w="carton"]{background:var(--c-carton)}.chip[data-w="loaf"]{background:var(--c-loaf)}
+.chip.price{background:var(--c-price)}
+.hint{position:absolute;left:58%;top:770px;transform:translateX(-50%) scale(.6);opacity:0;z-index:15;background:#fff;border:4px solid var(--red);color:var(--red);
+  font:800 30px/1.1 'Nunito';padding:14px 24px;border-radius:22px;white-space:nowrap;transition:opacity .25s,transform .35s var(--e-back);pointer-events:none}
+.hint.show{opacity:1;transform:translateX(-50%) scale(1)}
+.watch{position:absolute;left:50%;top:330px;transform:translateX(-50%);z-index:14;font:700 36px/1 'Fredoka';padding:20px 34px;border-radius:999px;background:var(--sun);border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+
+/* cover */
+.title{font:700 132px/.9 'Fredoka';letter-spacing:-.02em;color:var(--ink)}
+.title .ch{display:inline-block;transform-origin:50% 100%}
+.sub{font:600 40px/1.2 'Fredoka';color:var(--ink2)}
+.ru{font:800 30px/1.2 'Nunito';color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:16px;font:700 44px/1 'Fredoka';padding:26px 46px;border-radius:999px;background:var(--red);color:#fff;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);transition:transform .2s var(--e-back),box-shadow .2s}
+.btn:active{transform:translateY(7px);box-shadow:0 3px 0 var(--ink)}
+.btn svg{width:38px;height:38px}
+
+/* final */
+.receipt{position:absolute;left:70px;top:40px;width:820px;height:820px;background:#fff;border:5px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 14px 0 rgba(43,33,64,.25);padding:40px 46px;z-index:5}
+.receipt::after{content:'';position:absolute;left:-5px;right:-5px;bottom:-26px;height:26px;background:linear-gradient(-45deg,transparent 13px,#fff 0) 0 0/26px 26px,linear-gradient(45deg,transparent 13px,#fff 0) 0 0/26px 26px}
+.rh{text-align:center;font:900 44px/1 'Nunito';color:var(--red)}
+.rs{text-align:center;font:800 22px/1 'Nunito';color:var(--ink2);margin:10px 0 18px;letter-spacing:.2em}
+.rl{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:18px;padding:12px 0;border-bottom:3px dashed #D8D0E6;font:600 34px/1.1 'Fredoka'}
+.rl svg{width:90px;height:76px}
+.rl small{display:block;font:600 26px/1.2 'Fredoka';color:var(--green2)}
+.rl b{font:700 36px/1 'Fredoka'}
+.rt{display:flex;justify-content:space-between;font:700 46px/1 'Fredoka';padding-top:20px}
+.pts{position:absolute;right:70px;top:60px;z-index:5;text-align:center;background:#fff;border:5px solid var(--ink);border-radius:36px;box-shadow:0 10px 0 var(--ink);padding:24px 36px}
+.pts .n{font:700 92px/1 'Fredoka'}.pts .ru{font-size:26px}
+.stars{display:flex;gap:10px;justify-content:center;margin-top:8px}.stars svg{width:64px;height:64px}
+
+/* fx + bottom bar */
+#confetti{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:60}
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:70}
+#dot{position:fixed;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(229,50,59,.25);pointer-events:none;z-index:99;opacity:0;transition:opacity .2s}
+#dot.show{opacity:1}
+#bar{height:84px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;gap:14px;background:#1E2B3F;position:relative}
+#prog{position:absolute;left:0;right:0;top:0;height:6px;background:rgba(255,255,255,.12)}#prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .6s var(--e-out)}
+.bl{display:flex;gap:14px;align-items:center}.br{display:flex;gap:14px;justify-content:flex-end}
+.ib{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .2s var(--e-back),opacity .3s}
+.ib:active{transform:translateY(4px)}.ib[disabled]{opacity:.3;pointer-events:none}.ib svg{width:30px;height:30px}
+#next{background:var(--red);color:#fff}
+#next.pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.14);box-shadow:0 0 0 12px rgba(229,50,59,.25),0 5px 0 rgba(0,0,0,.35)}}
+#count{font:700 26px/1 'Fredoka';color:#fff;min-width:110px;text-align:center}
+#clr{display:none;font:800 22px/1 'Nunito';color:#fff;background:var(--red);border-radius:999px;padding:14px 20px;gap:8px;align-items:center}
+#clr.show{display:inline-flex}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+  <div id="slides"></div>
+  <canvas id="confetti" width="1600" height="900"></canvas>
+  <canvas id="ink" width="3200" height="1800"></canvas>
+</div></div>
+<nav id="bar"><div id="prog"><i></i></div>
+  <div class="bl"><button class="ib" id="prev" aria-label="Назад"><svg viewBox="0 0 30 30"><path d="M19 6 10 15l9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="clr"><svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8"/></svg>Стереть</button></div>
+  <div id="count">Start</div>
+  <div class="br"><button class="ib" id="next" aria-label="Дальше"><svg viewBox="0 0 30 30"><path d="M11 6l9 9-9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</nav>
+<div id="dot"></div>
+
+<script src="person.js"></script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const INK = '#2B2140', S = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* ───────── iPad guards + stage scaling ───────── */
+['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'dragstart'].forEach(e => document.addEventListener(e, ev => ev.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+const view = $('#view'), stage = $('#stage'); let K = 1;
+function fit() { const r = view.getBoundingClientRect(); K = Math.min(r.width / 1600, r.height / 900);
+  stage.style.transform = `translate(${(r.width - 1600 * K) / 2}px,${(r.height - 900 * K) / 2}px) scale(${K})`; }
+addEventListener('resize', fit);
+const toStage = (cx, cy) => { const r = stage.getBoundingClientRect(); return [(cx - r.left) / K, (cy - r.top) / K]; };
+
+/* ───────── sounds (WebAudio tones, no files) ───────── */
+let AC = null;
+const ac = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; };
+addEventListener('pointerdown', ac, { capture: true, once: true });
+function tone(f0, f1, dur, type = 'sine', vol = .16, delay = 0) { const a = AC; if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02); }
+const sfx = { tap: () => tone(600, 800, .08, 'sine', .12), pick: () => tone(420, 640, .1, 'triangle', .12), drop: () => tone(500, 300, .1, 'triangle', .12),
+  right: () => { tone(784, 784, .18, 'triangle', .14); tone(1175, 1175, .3, 'triangle', .12, .1); }, wrong: () => tone(220, 140, .3, 'square', .07),
+  ching: () => { tone(1568, 1568, .12, 'triangle', .12); tone(2093, 2093, .5, 'triangle', .12, .09); tone(180, 120, .15, 'square', .05); },
+  coin: () => tone(1320, 1760, .12, 'sine', .1), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .45, 'triangle', .13, i * .1)),
+  whoosh: () => tone(300, 900, .25, 'sine', .06) };
+
+/* ───────── art ───────── */
+const ART = {
+  tomatoes: `<svg viewBox="0 0 300 250"><path d="M30 214h240l-14 26H44z" fill="#B9C2D6" ${S}/><rect x="70" y="176" width="160" height="40" rx="10" fill="#E9EDF5" ${S}/>
+    <rect x="112" y="186" width="76" height="22" rx="5" fill="#2B2140"/><text x="150" y="203" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="18" fill="#7CF29A">1.000 kg</text>
+    <path d="M40 178C40 150 260 150 260 178Z" fill="#DDE3EE" ${S}/>
+    ${[[108, 120, 46], [196, 118, 48], [152, 76, 44]].map(([x, y, r]) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#F0453E" ${S}/><path d="M${-r * .5} ${-r * .3}C${-r * .4} ${-r * .6} ${-r * .1} ${-r * .75} ${r * .1} ${-r * .75}" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/>
+      <path d="M0 ${-r + 4}l-16 -6l12 -2l-6 -12l10 8l6 -10l2 12l14 -4l-10 10z" fill="#3BB57C" ${S} stroke-width="3"/></g>`).join('')}</svg>`,
+  coke: `<svg viewBox="0 0 120 290"><rect x="42" y="4" width="36" height="18" rx="4" fill="#E5323B" ${S}/>
+    <path d="M44 22h32v12c0 20 10 28 16 44c8 22 10 48 10 76v104c0 14-10 24-24 24H42c-14 0-24-10-24-24V154c0-28 2-54 10-76c6-16 16-24 16-44Z" fill="#4A1F14" ${S}/>
+    <rect x="18" y="160" width="84" height="56" fill="#E5323B" stroke="${INK}" stroke-width="5"/><path d="M24 196c20-14 52-14 72 0" stroke="#fff" stroke-width="5" fill="none"/>
+    <text x="60" y="187" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="22" fill="#fff">cola</text>
+    <path d="M34 92c-6 20-8 44-8 60M32 228v20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".35"/></svg>`,
+  milk: `<svg viewBox="0 0 190 270"><path d="M30 80L64 30H150L170 80Z" fill="#DCE8FF" ${S}/><path d="M30 80L64 30L98 80Z" fill="#fff" ${S}/><rect x="60" y="14" width="44" height="18" rx="3" fill="#fff" ${S}/>
+    <rect x="30" y="80" width="106" height="176" fill="#fff" ${S}/><path d="M136 80H170V236L136 256Z" fill="#BCD2F5" ${S}/>
+    <rect x="30" y="112" width="106" height="44" fill="#3D7BE0"/><text x="83" y="143" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="28" fill="#fff">MILK</text>
+    <path d="M30 112h106M30 156h106" stroke="${INK}" stroke-width="5"/>
+    <ellipse cx="58" cy="196" rx="14" ry="10" fill="${INK}"/><ellipse cx="104" cy="222" rx="16" ry="11" fill="${INK}"/><ellipse cx="96" cy="180" rx="8" ry="6" fill="${INK}"/></svg>`,
+  bread: `<svg viewBox="0 0 320 170"><ellipse cx="160" cy="150" rx="140" ry="14" fill="${INK}" opacity=".12"/>
+    <path d="M24 108C14 62 70 24 160 24C250 24 306 62 296 108C290 140 250 150 160 150C70 150 30 140 24 108Z" fill="#E3A04F" ${S}/>
+    <path d="M44 92C52 60 100 40 160 40C222 40 270 60 278 92" stroke="#F7C77C" stroke-width="14" fill="none" stroke-linecap="round" opacity=".7"/>
+    ${[90, 140, 190, 240].map(x => `<path d="M${x - 20} 56C${x - 6} 74 ${x + 8} 92 ${x + 18} 104" stroke="#B5702C" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}</svg>`,
+  coin: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFC93C" ${S}/><circle cx="30" cy="30" r="18" fill="none" stroke="#E0A020" stroke-width="4"/><text x="30" y="40" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="#9A6A10">£</text></svg>`,
+  basket: `<svg viewBox="0 0 170 150"><path d="M40 60C40 10 130 10 130 60" fill="none" stroke="#C9252E" stroke-width="10" stroke-linecap="round"/>
+    <g class="inbasket"></g>
+    <path d="M10 58H160L146 140H24Z" fill="#E5323B" ${S}/><path d="M18 82H152M22 108H148" stroke="#fff" stroke-width="5" opacity=".55"/>
+    ${[40, 64, 88, 112, 136].map(x => `<path d="M${x} 62V134" stroke="#fff" stroke-width="4" opacity=".35"/>`).join('')}</svg>`,
+};
+const priceTag = txt => `<svg viewBox="0 0 220 110"><path d="M6 55C40 40 50 10 70 18" stroke="${INK}" stroke-width="4" fill="none"/>
+  <path d="M70 10H200Q212 10 212 22V88Q212 100 200 100H70L44 55Z" fill="#FFF" ${S}/><circle cx="64" cy="55" r="7" fill="none" stroke="${INK}" stroke-width="4"/>
+  <text x="132" y="72" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="46" fill="${INK}">${txt}</text></svg>`;
+const REG = `<svg viewBox="0 0 170 140"><rect x="10" y="60" width="150" height="70" rx="12" fill="#3A3F5C" ${S}/><rect x="22" y="72" width="126" height="40" rx="6" fill="#535A80"/>
+  ${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${30 + c * 23}" y="${76 + r * 9}" width="16" height="5" rx="2" fill="#C9CEE6"/>`).join('')).join('')}
+  <g class="drawer"><rect x="18" y="118" width="134" height="18" rx="4" fill="#565C80" ${S} stroke-width="4"/></g>
+  <path d="M60 60V36M110 60V36" stroke="${INK}" stroke-width="6"/><rect x="34" y="4" width="102" height="40" rx="8" fill="#1E2B3F" ${S}/>
+  <text class="disp" x="85" y="33" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#7CF29A">£0.00</text></svg>`;
+
+/* store interior background */
+function shopBG() {
+  let shelves = '';
+  const cols = ['#F7B267', '#F4845F', '#7AC7A1', '#8FB8ED', '#F7D96B', '#C9A0DC', '#FF9EAA', '#9AD0C2'];
+  let k = 0;
+  for (const y of [520, 610]) for (let x = 20; x < 1580; x += 0) {
+    const w = 34 + (k * 37 % 30), h = 46 + (k * 53 % 34), kind = k % 3, c = cols[k * 5 % cols.length]; k++;
+    if (kind === 0) shelves += `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="#2B2140" stroke-opacity=".35" stroke-width="3"/><rect x="${x + 6}" y="${y - h + 10}" width="${w - 12}" height="10" rx="3" fill="#fff" opacity=".6"/>`;
+    else if (kind === 1) shelves += `<path d="M${x + w * .3} ${y - h}h${w * .4}v8q${w * .3} 6 ${w * .3} 20v${h - 28}H${x}v${-(h - 28)}q0 -14 ${w * .3} -20z" fill="${c}" stroke="#2B2140" stroke-opacity=".35" stroke-width="3"/>`;
+    else shelves += `<rect x="${x}" y="${y - h * .7}" width="${w}" height="${h * .7}" rx="10" fill="${c}" stroke="#2B2140" stroke-opacity=".35" stroke-width="3"/><rect x="${x - 2}" y="${y - h * .7 - 8}" width="${w + 4}" height="12" rx="4" fill="#fff" stroke="#2B2140" stroke-opacity=".35" stroke-width="3"/>`;
+    x += w + 10;
+  }
+  let tiles = ''; for (let x = 0; x < 1600; x += 100) for (let y = 690; y < 900; y += 70) if (((x / 100) + Math.round((y - 690) / 70)) % 2) tiles += `<rect x="${x}" y="${y}" width="100" height="70" fill="#000" opacity=".04"/>`;
+  return `<svg class="bg" viewBox="0 0 1600 900"><defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6FBF7"/><stop offset="1" stop-color="#DDF0E3"/></linearGradient></defs>
+    <rect width="1600" height="690" fill="url(#wall)"/><rect y="0" width="1600" height="14" fill="#E5323B"/><rect y="14" width="1600" height="10" fill="#2FA54F"/>
+    <rect y="430" width="1600" height="260" fill="#CFE6D7"/>${shelves}
+    <rect x="0" y="520" width="1600" height="12" fill="#B4C2CF" stroke="#2B2140" stroke-opacity=".3" stroke-width="3"/><rect x="0" y="610" width="1600" height="12" fill="#B4C2CF" stroke="#2B2140" stroke-opacity=".3" stroke-width="3"/>
+    <rect y="690" width="1600" height="210" fill="#F2EADB"/>${tiles}</svg>`;
+}
+const COUNTER = `<svg viewBox="0 0 1130 210" style="width:1130px;height:210px;display:block"><rect x="0" y="0" width="1130" height="24" rx="6" fill="#D4DAE4" stroke="${INK}" stroke-width="5"/>
+  <rect x="40" y="2" width="470" height="18" rx="9" fill="#3A3F5C"/><rect x="0" y="22" width="1130" height="200" fill="#2FA54F" stroke="${INK}" stroke-width="5"/>
+  <rect x="0" y="22" width="1130" height="30" fill="#1E7A39"/><rect x="0" y="120" width="1130" height="16" fill="#E5323B"/></svg>`;
+
+/* ───────── data (book order) ───────── */
+const ITEMS = [
+  { key: 'tomatoes', art: 'tomatoes', w: 'kilo', of: 'tomatoes', price: '£2.25', say: 'two pounds twenty-five', ex: true, pw: 300, py: 0 },
+  { key: 'coke', art: 'coke', w: 'bottle', of: 'Coke', price: '85p', say: 'eighty-five pence', opts: ['eighty-five pounds', 'eighty-five pence', 'fifty-eight pence'], pw: 112, py: 0 },
+  { key: 'milk', art: 'milk', w: 'carton', of: 'milk', price: '£1', say: 'one pound', opts: ['one pound', 'one penny', 'ten pounds'], pw: 170, py: 0 },
+  { key: 'bread', art: 'bread', w: 'loaf', of: 'bread', price: '70p', say: 'seventy pence', opts: ['seventeen pence', 'seventy pounds', 'seventy pence'], pw: 300, py: 0 },
+];
+const WORDS = ['kilo', 'bottle', 'carton', 'loaf'];
+const HINT1 = { coke: 'Посмотри на картинку: в чём кола?', milk: 'Посмотри на картинку: в чём молоко?', bread: 'Хлеб — это целая буханка' };
+const HINT2 = 'Посмотри на ценник: p — pence, £ — pounds';
+
+/* ───────── slides ───────── */
+const SL = $('#slides');
+function slide(html, cls = '') { const s = document.createElement('section'); s.className = 'slide ' + cls; s.innerHTML = html; SL.appendChild(s); return s; }
+
+/* cover: the shop from outside */
+const cover = slide(`
+  <svg class="abs" viewBox="0 0 1600 900" style="inset:0;width:1600px;height:900px">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#DFF3FF"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g class="clouds"><g transform="translate(120 120)"><circle r="40" fill="#fff"/><circle cx="44" cy="-14" r="34" fill="#fff"/><circle cx="84" cy="4" r="30" fill="#fff"/><rect x="-36" y="0" width="150" height="34" rx="17" fill="#fff"/></g>
+      <g transform="translate(560 80) scale(.8)"><circle r="40" fill="#fff"/><circle cx="44" cy="-14" r="34" fill="#fff"/><circle cx="84" cy="4" r="30" fill="#fff"/><rect x="-36" y="0" width="150" height="34" rx="17" fill="#fff"/></g></g>
+    <rect x="640" y="190" width="920" height="600" fill="#FFF4E0" stroke="${INK}" stroke-width="6"/>
+    <rect x="640" y="190" width="920" height="40" fill="#F2E2C6" stroke="${INK}" stroke-width="6"/>
+    <rect x="680" y="250" width="840" height="130" rx="26" fill="#E5323B" stroke="${INK}" stroke-width="6"/>
+    <path d="M1440 266C1480 262 1500 296 1488 326C1470 316 1446 300 1440 266Z" fill="#3BB57C" stroke="${INK}" stroke-width="5"/>
+    <text x="1060" y="345" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="96" fill="#fff">Пятёрочка</text>
+    <rect x="690" y="420" width="250" height="250" rx="10" fill="#BFE6F2" stroke="${INK}" stroke-width="6"/><rect x="1300" y="420" width="220" height="250" rx="10" fill="#BFE6F2" stroke="${INK}" stroke-width="6"/>
+    <g transform="translate(720 600)"><rect width="190" height="40" rx="6" fill="#C98A4B" stroke="${INK}" stroke-width="4"/><circle cx="36" cy="-6" r="22" fill="#F0453E" stroke="${INK}" stroke-width="4"/><circle cx="80" cy="-10" r="24" fill="#FF8A3D" stroke="${INK}" stroke-width="4"/><circle cx="126" cy="-6" r="22" fill="#F7D24B" stroke="${INK}" stroke-width="4"/><circle cx="162" cy="-4" r="18" fill="#3BB57C" stroke="${INK}" stroke-width="4"/></g>
+    <g transform="translate(1330 600)"><rect width="160" height="40" rx="6" fill="#C98A4B" stroke="${INK}" stroke-width="4"/><rect x="18" y="-60" width="34" height="60" rx="6" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="66" y="-50" width="34" height="50" rx="6" fill="#8FB8ED" stroke="${INK}" stroke-width="4"/><rect x="114" y="-56" width="30" height="56" rx="6" fill="#FFD79A" stroke="${INK}" stroke-width="4"/></g>
+    <rect x="990" y="410" width="260" height="380" fill="#2B3A55" stroke="${INK}" stroke-width="6"/>
+    <g class="doorL"><rect x="994" y="414" width="126" height="372" fill="#BFE6F2" opacity=".92"/><path d="M1020 440l40 60" stroke="#fff" stroke-width="10" opacity=".7"/></g>
+    <g class="doorR"><rect x="1120" y="414" width="126" height="372" fill="#BFE6F2" opacity=".92"/><path d="M1150 440l40 60" stroke="#fff" stroke-width="10" opacity=".7"/></g>
+    <path d="M1120 414V786" stroke="${INK}" stroke-width="5" class="doorSeam"/>
+    <rect y="790" width="1600" height="110" fill="#C9CED8"/><path d="M0 790H1600" stroke="${INK}" stroke-width="6"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 220} 830h120" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/>`).join('')}
+  </svg>
+  <div class="abs" style="left:70px;top:70px;width:560px">
+    <div class="ru" style="margin-bottom:14px">Магазин · Look, read and complete</div>
+    <h1 class="title" data-drop>At the<br>shop</h1>
+    <p class="sub" style="margin:26px 0 40px">Can I have a … of …, please?</p>
+    <button class="btn" id="start">Start <svg viewBox="0 0 40 40"><path d="M8 20h22M21 10l10 10-10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <chubby-person who="boy" id="p-cover" style="left:300px;top:420px;width:300px"></chubby-person>`, 'cover');
+
+/* scene slides */
+const scenes = ITEMS.map((it, i) => {
+  const s = slide(`<div class="scene">${shopBG()}</div>
+    <chubby-person who="cashier" class="cashier"></chubby-person>
+    <div class="counter">${COUNTER}</div>
+    <div class="reg">${REG}</div>
+    <div class="prod" style="left:${760 - it.pw / 2}px;width:${it.pw}px">${ART[it.art]}</div>
+    <div class="tag" style="width:180px">${priceTag(it.price)}</div>
+    <chubby-person who="boy" class="boy"></chubby-person>
+    <div class="basket">${ART.basket}</div>
+    <div class="bub a">${it.ex ? '<span class="eg">e.g.</span>' : ''}<span class="who">A</span><span class="en">Can I have a <span class="gap g1"></span> of ${it.of}, please?</span></div>
+    <div class="bub b dim"><span class="who">B</span><span class="en">Here you are. That’s <span class="gap g2 wide"></span>.</span></div>
+    <div class="chips"></div>
+    <div class="hint"></div>`, 'task');
+  s.dataset.i = i; return s;
+});
+/* final slide: the receipt with the whole exercise solved */
+const fin = slide(`<div class="scene">${shopBG()}</div>
+  <div class="receipt"><div class="rh">Пятёрочка</div><div class="rs">— — RECEIPT — —</div>
+    ${ITEMS.map(it => `<div class="rl"><span>${ART[it.art]}</span><span>a ${it.w} of ${it.of}<small>That’s ${it.say}.</small></span><b>${it.price}</b></div>`).join('')}
+    <div class="rt"><span>TOTAL</span><span>£4.80</span></div>
+    <p class="en" style="font:600 30px/1.2 'Playpen Sans';color:var(--ink2);margin-top:18px;text-align:center">Thank you! Goodbye!</p></div>
+  <div class="pts"><div class="ru">Баллы</div><div class="n en"><span id="sn">0</span> / 18</div><div class="stars" id="stars"></div>
+    <button class="btn" id="again" style="font-size:32px;padding:18px 30px;margin-top:22px">↺ Play again</button></div>
+  <chubby-person who="cashier" style="left:1240px;top:430px;width:320px;z-index:4" id="p-fc"></chubby-person>
+  <div class="counter" style="left:960px;width:640px;overflow:hidden">${COUNTER}</div>
+  <chubby-person who="boy" style="left:930px;top:430px;width:330px;z-index:9" id="p-fb"></chubby-person>
+  <div class="basket" style="left:955px;top:756px;width:190px" id="finBasket">${ART.basket}</div>`, 'final');
+const slides = $$('.slide');
+
+/* ───────── confetti ───────── */
+const cv = $('#confetti'), cx = cv.getContext('2d'); let bits = [];
+function confetti(x = 800, y = 360, n = 110) { const C = ['#E5323B', '#2FA54F', '#FFC93C', '#3D7BE0', '#FF8FAB'];
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 500 + Math.random() * 800;
+    bits.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 10 + Math.random() * 12, h: 7 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * 14, c: C[i % 5], ph: Math.random() * 6, life: 0 }); } }
+function updConfetti(dt) { if (!bits.length) return; cx.clearRect(0, 0, 1600, 900);
+  bits = bits.filter(b => { b.life += dt; b.vy += 1400 * dt; b.vx *= Math.pow(.3, dt); b.vy *= Math.pow(.4, dt); b.x += (b.vx + Math.sin(b.life * 8 + b.ph) * 100) * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.scale(1, Math.cos(b.life * 9 + b.ph)); cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore(); return b.y < 1000 && b.life < 5; });
+  if (!bits.length) cx.clearRect(0, 0, 1600, 900); }
+
+/* ───────── helpers ───────── */
+const shake = n => n.animate([{ transform: 'none' }, { transform: 'translateX(-18px) rotate(-3deg)' }, { transform: 'translateX(14px) rotate(2deg)' }, { transform: 'translateX(-7px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+const squish = n => n.animate([{ transform: 'scale(1.18,.84)' }, { transform: 'scale(.94,1.06)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+function arc(node, dx, dy, { h = 200, dur = 650, s1 = 1, rot = 0, fill = 'forwards' } = {}) { const kf = [];
+  for (let k = 0; k <= 14; k++) { const p = k / 14, a = -Math.sin(p * Math.PI) * h; kf.push({ transform: `translate(${(dx * p).toFixed(1)}px,${(dy * p + a).toFixed(1)}px) rotate(${(rot * p).toFixed(1)}deg) scale(${lerp(1, s1, p).toFixed(3)})`, offset: p }); }
+  return node.animate(kf, { duration: dur, easing: 'cubic-bezier(.45,0,.35,1)', fill }).finished; }
+const rectS = n => { const r = n.getBoundingClientRect(), [x, y] = toStage(r.left, r.top); return { x, y, w: r.width / K, h: r.height / K }; };
+function hint(s, txt) { const h = $('.hint', s); h.textContent = txt; h.classList.add('show'); clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('show'), 2400); }
+
+/* ───────── per-slide state ───────── */
+const ST = ITEMS.map(() => ({ step: 0, miss1: false, miss2: false, solved: false }));
+const bought = new Set();
+function points() { return ITEMS.reduce((n, it, i) => n + (it.ex || !ST[i].solved ? 0 : (ST[i].miss1 ? 0 : 3) + (ST[i].miss2 ? 0 : 3)), 0); }
+
+function layoutScene(s, it) {
+  const p = $('.prod', s), t = $('.tag', s), h = { tomatoes: 250 * it.pw / 300, coke: 290 * it.pw / 120, milk: 270 * it.pw / 190, bread: 170 * it.pw / 320 }[it.key];
+  p.style.top = (692 - h) + 'px'; t.style.left = (760 + it.pw / 2 + 6) + 'px'; t.style.top = (692 - h * .75) + 'px';
+  fillBasket(s);
+}
+function fillBasket(s) { const g = $('.inbasket', s); g.innerHTML = '';
+  const mini = { tomatoes: '<circle cx="0" cy="0" r="18" fill="#F0453E" stroke="#2B2140" stroke-width="4"/>', coke: '<rect x="-9" y="-46" width="18" height="56" rx="6" fill="#4A1F14" stroke="#2B2140" stroke-width="4"/><rect x="-9" y="-22" width="18" height="12" fill="#E5323B"/>',
+    milk: '<rect x="-16" y="-40" width="32" height="50" fill="#fff" stroke="#2B2140" stroke-width="4"/><rect x="-16" y="-26" width="32" height="10" fill="#3D7BE0"/>', bread: '<ellipse cx="0" cy="-6" rx="34" ry="18" fill="#E3A04F" stroke="#2B2140" stroke-width="4"/>' };
+  const pos = { tomatoes: [50, 52], coke: [80, 52], milk: [108, 54], bread: [128, 60] };
+  bought.forEach(k => g.insertAdjacentHTML('beforeend', `<g transform="translate(${pos[k][0]} ${pos[k][1]})">${mini[k]}</g>`)); }
+
+function setChips(s, list, cls, onPick) { const box = $('.chips', s); box.innerHTML = '';
+  list.forEach((w, k) => { const c = document.createElement('button'); c.className = 'chip en ' + cls; c.textContent = w; if (!cls) c.dataset.w = w; box.appendChild(c);
+    c.animate([{ transform: 'translateY(40px) scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 120 + k * 70, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    dragChip(c, s, onPick); }); }
+
+/* drag (pencil or finger) with a tap alternative */
+function dragChip(c, s, onPick) {
+  c.addEventListener('pointerdown', e => {
+    if (c._busy) return; e.preventDefault(); e.stopPropagation(); sfx.pick();
+    const sx = e.clientX, sy = e.clientY; let moved = false; try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    const gap = $('.gap.act', s);
+    const mv = ev => { const dx = (ev.clientX - sx) / K, dy = (ev.clientY - sy) / K; if (!moved && Math.hypot(dx, dy) > 10) { moved = true; c.classList.add('lift'); }
+      if (moved) { c.style.transform = `translate(${dx}px,${dy}px) rotate(${clamp(dx / 30, -8, 8)}deg) scale(1.06)`;
+        if (gap) { const r = gap.getBoundingClientRect(); gap.classList.toggle('hot', ev.clientX > r.left - 40 && ev.clientX < r.right + 40 && ev.clientY > r.top - 50 && ev.clientY < r.bottom + 50); } } };
+    const up = ev => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+      let onGap = !moved; if (moved && gap) { onGap = gap.classList.contains('hot'); gap.classList.remove('hot'); }
+      c.classList.remove('lift');
+      if (onGap) onPick(c); else { sfx.drop(); c.animate([{ transform: c.style.transform }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' }); c.style.transform = ''; } };
+    c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  });
+}
+/* the chip flies from where it is into the gap, then the gap fills */
+async function chipToGap(c, gap, txt) { c._busy = true; const a = rectS(c), b = rectS(gap);
+  const cur = c.style.transform; c.style.transform = ''; const base = rectS(c); c.style.transform = cur;
+  const ox = a.x - base.x, oy = a.y - base.y;
+  await c.animate([{ transform: `translate(${ox}px,${oy}px)` }, { transform: `translate(${b.x - base.x + (b.w - a.w) / 2}px,${b.y - base.y + (b.h - a.h) / 2}px) scale(.9)` }], { duration: 420, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished;
+  c.style.visibility = 'hidden'; gap.textContent = txt; gap.classList.remove('act'); gap.classList.add('done'); squish(gap); }
+
+/* ───────── task flow ───────── */
+function startTask(s, i) {
+  const it = ITEMS[i], st = ST[i], boy = $('.boy', s), cash = $('.cashier', s), g1 = $('.g1', s), g2 = $('.g2', s), bA = $('.bub.a', s), bB = $('.bub.b', s);
+  Object.assign(st, { step: 0, miss1: false, miss2: false, solved: false });
+  [g1, g2].forEach(g => { g.textContent = ''; g.className = g.className.replace(/ ?(act|done|given|hot)/g, ''); });
+  bB.classList.add('dim'); $('.disp', s).textContent = '£0.00'; $('.prod', s).style.opacity = 1; $('.prod', s).getAnimations().forEach(a => a.cancel());
+  layoutScene(s, it); boy.setMood('calm'); cash.setMood('calm');
+  boy.lookAt(.9, -.3); cash.lookAt(-.9, .1);
+  g1.classList.add('act');
+  setChips(s, WORDS, '', c => pick1(s, i, c));
+  bA.animate([{ transform: 'translateY(-40px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 200, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+  setTimeout(() => boy.talk(1.4), 500);
+}
+async function pick1(s, i, c) {
+  const it = ITEMS[i], st = ST[i]; if (st.step !== 0) return; const boy = $('.boy', s), cash = $('.cashier', s);
+  if (c.textContent !== it.w) { st.miss1 = true; sfx.wrong(); shake(c); hint(s, HINT1[it.key]); boy.setMood('think'); cash.shake(); setTimeout(() => boy.setMood('calm'), 1300); return; }
+  st.step = 1; $(".hint", s).classList.remove("show"); sfx.right(); $$('.chip', s).forEach(x => x !== c && x.classList.add('fade'));
+  await chipToGap(c, $('.g1', s), it.w); boy.setMood('happy'); boy.talk(1.2); boy.point(1.4);
+  const p = $('.prod', s); p.animate([{ transform: 'none' }, { transform: 'translateY(-40px) scale(1.06,.94)' }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
+  await wait(700); cash.setMood('happy'); cash.nod(); cash.talk(1.2);
+  $('.bub.b', s).classList.remove('dim'); $('.g2', s).classList.add('act');
+  setChips(s, it.opts, 'price', c2 => pick2(s, i, c2));
+}
+async function pick2(s, i, c) {
+  const it = ITEMS[i], st = ST[i]; if (st.step !== 1) return; const boy = $('.boy', s), cash = $('.cashier', s);
+  if (c.textContent !== it.say) { st.miss2 = true; sfx.wrong(); shake(c); hint(s, HINT2); cash.setMood('think'); $('.tag', s).animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) scale(1.1)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 700 }); setTimeout(() => cash.setMood('calm'), 1300); return; }
+  st.step = 2; $(".hint", s).classList.remove("show"); sfx.right(); $$('.chip', s).forEach(x => x !== c && x.classList.add('fade'));
+  await chipToGap(c, $('.g2', s), it.say); cash.talk(1.6); await pay(s, i);
+  st.solved = true; $('#next').classList.add('pulse');
+}
+/* pay: price on the till, coins fly to the cashier, ka-ching, product into the basket */
+async function pay(s, i) {
+  const it = ITEMS[i], boy = $('.boy', s), cash = $('.cashier', s), disp = $('.disp', s);
+  const val = parseFloat(it.price.replace('£', '').replace('p', '')) / (it.price.endsWith('p') ? 100 : 1); const t0 = performance.now();
+  await new Promise(r => { const f = n => { const p = Math.min(1, (n - t0) / 600); disp.textContent = '£' + (val * p).toFixed(2); p < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+  boy.give(1.2);
+  for (let k = 0; k < 3; k++) { const coin = document.createElement('div'); coin.className = 'abs'; coin.style.cssText = `left:${300 + k * 10}px;top:700px;width:52px;z-index:20`; coin.innerHTML = ART.coin; s.appendChild(coin);
+    sfx.coin(); arc(coin, 800 - k * 20, -110, { h: 220, dur: 700, s1: .7, rot: 360 }).then(() => coin.remove()); await wait(150); }
+  await wait(650); sfx.ching(); $('.drawer', s).animate([{ transform: 'none' }, { transform: 'translateY(14px)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  cash.give(1.2); const p = $('.prod', s), a = rectS(p), b = rectS($('.basket', s));
+  await arc(p, b.x + b.w / 2 - (a.x + a.w / 2), b.y + 40 - (a.y + a.h), { h: 260, dur: 800, s1: .25, rot: -20 });
+  p.style.opacity = 0; bought.add(it.key); fillBasket(s); squish($('.basket', s));
+  boy.setMood('happy'); boy.cheer(); cash.wave(); confetti(780, 400, 90); sfx.win();
+}
+
+/* example slide plays by itself */
+async function playExample(s) {
+  const it = ITEMS[0], boy = $('.boy', s), cash = $('.cashier', s), g1 = $('.g1', s), g2 = $('.g2', s), run = ++exRun, alive = () => run === exRun && slides[cur] === s;
+  [g1, g2].forEach(g => { g.textContent = ''; g.className = g.className.replace(/ ?(act|done|given|hot)/g, ''); });
+  $('.bub.b', s).classList.add('dim'); $('.prod', s).style.opacity = 1; $('.prod', s).getAnimations().forEach(a => a.cancel()); $('.disp', s).textContent = '£0.00';
+  bought.delete('tomatoes'); layoutScene(s, it); $('.chips', s).innerHTML = '';
+  boy.lookAt(.9, -.3); cash.lookAt(-.9, .1);
+  await wait(900); if (!alive()) return; boy.talk(1.6); boy.point(1.6); await wait(500); g1.textContent = 'kilo'; g1.classList.add('done', 'given'); squish(g1); sfx.tap();
+  await wait(1300); if (!alive()) return; cash.nod(); cash.talk(1.8); $('.bub.b', s).classList.remove('dim'); await wait(600);
+  g2.textContent = 'two pounds twenty-five'; g2.classList.add('done', 'given'); squish(g2); sfx.tap();
+  await wait(900); if (!alive()) return; await pay(s, 0); $('#next').classList.add('pulse');
+}
+let exRun = 0;
+
+/* ───────── deck ───────── */
+let cur = 0;
+function go(i) { i = clamp(i, 0, slides.length - 1); const prev = cur; cur = i;
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  $$('chubby-person').forEach(p => p.live = !!p.closest('.slide.on'));
+  $('#count').textContent = i === 0 ? 'Start' : i === 1 ? 'e.g.' : i === slides.length - 1 ? 'Finish' : `${i - 1} / 3`;
+  $('#prog i').style.width = (i / (slides.length - 1) * 100) + '%';
+  $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1; $('#next').classList.remove('pulse');
+  inkClear(); if (prev !== i) sfx.whoosh();
+  const s = slides[i];
+  s.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
+  if (s === cover) coverEnter();
+  else if (s === fin) finEnter();
+  else { const k = +s.dataset.i; if (ITEMS[k].ex) playExample(s); else if (ST[k].solved) { fillBasket(s); $('#next').classList.add('pulse'); } else startTask(s, k); }
+}
+$('#prev').addEventListener('click', () => go(cur - 1)); $('#next').addEventListener('click', () => go(cur + 1)); $('#start').addEventListener('click', () => go(1));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1); });
+
+/* cover choreography: letters drop, the boy walks to the door, doors slide open */
+$$('[data-drop]').forEach(n => { n.innerHTML = n.innerHTML.split('<br>').map(l => [...l].map(ch => ch === ' ' ? ' ' : `<span class="ch">${ch}</span>`).join('')).join('<br>'); });
+async function coverEnter() {
+  $$('.cover .ch').forEach((c, k) => c.animate([{ transform: 'translateY(-420px) rotate(-12deg)', opacity: 0 }, { transform: 'translateY(0) scale(1.25,.75)', opacity: 1, offset: .55 }, { transform: 'translateY(-30px) scale(.95,1.06)', offset: .75 }, { transform: 'none', opacity: 1 }],
+    { duration: 950, delay: 150 + k * 70, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'backwards' }));
+  const b = $('#p-cover'); b.setMood('happy'); b.lookAt(1, 0);
+  const dL = $('.cover .doorL'), dR = $('.cover .doorR');
+  [dL, dR].forEach(d => d.getAnimations().forEach(a => a.cancel()));
+  b.walk(2.6); await b.animate([{ transform: 'translateX(-420px)' }, { transform: 'translateX(380px)' }], { duration: 2600, easing: 'cubic-bezier(.3,.1,.4,1)', fill: 'forwards' }).finished.catch(() => {});
+  if (slides[cur] !== cover) return;
+  dL.animate([{ transform: 'none' }, { transform: 'translateX(-120px)' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  dR.animate([{ transform: 'none' }, { transform: 'translateX(120px)' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  b.lookAt(null); b.wave(); b.talk(1);
+}
+function finEnter() {
+  const n = points(); $('#sn').textContent = n; const st = n >= 15 ? 3 : n >= 9 ? 2 : n > 0 ? 1 : 0;
+  $('#stars').innerHTML = [0, 1, 2].map(k => `<svg viewBox="-50 -50 100 100"><path d="M0 -44L13 -14L46 -12L20 9L29 42L0 24L-29 42L-20 9L-46 -12L-13 -14Z" fill="${k < st ? '#FFC93C' : '#E6E0EF'}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></svg>`).join('');
+  $$('#stars svg').forEach((s, k) => s.animate([{ transform: 'scale(0) rotate(-180deg)' }, { transform: 'scale(1.3)', offset: .7 }, { transform: 'none' }], { duration: 700, delay: 500 + k * 200, fill: 'backwards' }));
+  $$('.receipt .rl').forEach((r, k) => r.animate([{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 200 + k * 160, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }));
+  ITEMS.forEach(it => bought.add(it.key)); fillBasket(fin);
+  const b = $('#p-fb'), c = $('#p-fc'); b.setMood('happy'); c.setMood('happy'); setTimeout(() => { b.cheer(); c.wave(); sfx.win(); if (n) confetti(1100, 380, 120); }, 700);
+}
+$('#again').addEventListener('click', () => { ST.forEach(s => Object.assign(s, { step: 0, miss1: false, miss2: false, solved: false })); bought.clear(); inkClear(); go(1); });
+
+/* ───────── Apple Pencil: red dot + red ink, fingers never draw; pencil on a chip drags it ───────── */
+const ink = $('#ink'), gx = ink.getContext('2d'), dot = $('#dot'); let strokes = [], st0 = null;
+function inkRedraw() { gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, 3200, 1800); gx.setTransform(2, 0, 0, 2, 0, 0); gx.lineCap = gx.lineJoin = 'round'; gx.strokeStyle = gx.fillStyle = '#E5232B';
+  strokes.forEach(s => { for (let i = 1; i < s.length; i++) seg(s[i - 1], s[i]); }); $('#clr').classList.toggle('show', strokes.length > 0); }
+function seg(a, b) { gx.lineWidth = b.w; gx.beginPath(); gx.moveTo(a.x, a.y); gx.lineTo(b.x, b.y); gx.stroke(); }
+function inkClear() { strokes = []; inkRedraw(); }
+const PP = e => { const [x, y] = toStage(e.clientX, e.clientY); return { x, y, w: 3 + 7 * (e.pressure || .5) }; };
+stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'pen' || e.target.closest('.chip,button')) return; e.preventDefault(); st0 = [PP(e)]; strokes.push(st0); $('#clr').classList.add('show'); }, true);
+addEventListener('pointermove', e => { if (e.pointerType === 'pen' || e.pointerType === 'mouse') { dot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; dot.classList.toggle('show', e.pointerType === 'pen'); }
+  if (!st0 || e.pointerType !== 'pen') return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (evs.length ? evs : [e]).forEach(ev => { const p = PP(ev); seg(st0[st0.length - 1], p); st0.push(p); }); }, { passive: true });
+addEventListener('pointerup', e => { if (e.pointerType === 'pen') { st0 = null; setTimeout(() => dot.classList.remove('show'), 1500); } });
+$('#clr').addEventListener('click', inkClear); inkRedraw();
+
+/* ───────── loop ───────── */
+let last = performance.now();
+(function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; ChubbyPerson.tick(dt, now / 1000); updConfetti(dt); requestAnimationFrame(frame); })(last);
+fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+go(Math.max(0, Math.min(slides.length - 1, (+new URLSearchParams(location.search).get('s') || 1) - 1)));
+window.__deck = { go, get cur() { return cur; }, slides };
+</script>
+</body>
+</html>
