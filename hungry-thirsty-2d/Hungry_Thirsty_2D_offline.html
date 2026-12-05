@@ -182,6 +182,21 @@ svg { overflow: visible; }
 .d-script .line .av { width: 58px; height: 58px; }
 .p-btns { position: absolute; display: flex; flex-direction: column; gap: 26px; }
 .p-btns .btn { width: 250px; justify-content: flex-start; }
+.p-btns .btn.off { filter: grayscale(.85); opacity: .5; }
+.p-head { font: 800 22px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-left: 8px; display: flex; gap: 12px; align-items: center; }
+.p-head b { color: var(--orange); }
+.p-script .bline { font-size: 32px; white-space: normal; flex-wrap: wrap; row-gap: 10px; padding: 8px 22px 8px 10px; cursor: default; }
+.p-script .bline .av { width: 52px; height: 52px; }
+.p-script .bline.done { cursor: pointer; }
+.p-script .bline.act { background: #FFF6D2; border-style: dashed; }
+.p-script .bline .blank { color: #C9BFD6; letter-spacing: .12em; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; min-width: 0; }
+.opts.full { flex-basis: 100%; padding-left: 6px; gap: 8px; }
+.chip { font: 700 28px/1 var(--display); color: var(--ink); padding: 12px 20px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: translate .12s, box-shadow .12s; }
+.chip:hover { background: #FFF0C2; }
+.chip:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+.chip.ic { width: 66px; height: 66px; padding: 3px; border-radius: 18px; }
+.chip.ic svg { width: 100%; height: 100%; display: block; }
 
 </style>
 </head>
@@ -253,11 +268,11 @@ svg { overflow: visible; }
   <section class="slide" data-slide="practice">
     <svg class="scene" viewBox="0 0 1920 1080"><g class="set"></g><g class="cast"></g><g class="props"></g></svg>
     <div class="layer bubbles"></div>
-    <h2 class="h-slide" style="left:960px;right:40px;top:40px;font-size:76px"><span class="stk" style="--c:var(--orange)">Your turn!</span><small>Spin · read with your classmate</small></h2>
+    <h2 class="h-slide" style="left:960px;right:40px;top:40px;font-size:76px"><span class="stk" style="--c:var(--orange)">Your turn!</span><small>Watch the example · then build your own dialogue</small></h2>
     <div class="slot" style="left:1010px;top:206px"></div>
-    <div class="card script p-script" style="left:1010px;top:520px;width:880px"></div>
+    <div class="card script p-script" style="left:1010px;top:500px;width:880px"></div>
     <div class="p-btns" style="left:1636px;top:218px">
-      <button class="btn p-spin"><span class="ico"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 4a8 8 0 1 0 8 8h-2.5A5.5 5.5 0 1 1 12 6.5V9l4-3.5L12 2z" fill="currentColor"/></svg></span>Spin</button>
+      <button class="btn p-spin"><span class="ico"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 4a8 8 0 1 0 8 8h-2.5A5.5 5.5 0 1 1 12 6.5V9l4-3.5L12 2z" fill="currentColor"/></svg></span>Example</button>
       <button class="btn mint p-listen"><span class="ico"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg></span>Listen</button>
     </div>
   </section>
@@ -2321,7 +2336,7 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
     const slot = $('.slot', S6);
     slot.innerHTML = `<div class="reel r1"><div class="strip"></div></div><div class="reel r2"><div class="strip"></div></div>`;
     $('.p-spin', S6).onclick = () => spin();
-    $('.p-listen', S6).onclick = () => performCombo();
+    $('.p-listen', S6).onclick = () => listenBuilt();
   })();
   const FEEL_CELL = f => `<div class="cellr">${Art2D.svg(f === 'hungry' ? 'plate' : 'empty-glass')}<span class="big" style="color:${f === 'hungry' ? 'var(--orange)' : 'var(--sky)'}">${f}</span></div>`;
   const ITEM_CELL = n => `<div class="cellr">${Art2D.svg(n)}<span>${label(n)}</span></div>`;
@@ -2336,14 +2351,15 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
     box.innerHTML = L.map(([cl, k, id], i) => {
       let t = Voice.text(id).replace(/(hungry|thirsty)/, m => `<span class="item">${m}</span>`);
       if (i === 2) t = t.replace(label(c.item), `<span class="item">${label(c.item)}</span>`);
-      return `<div class="line ${cl}" data-i="${i}"><span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span><span class="dash">${cl.toUpperCase()}:</span><span>${t}</span></div>`;
+      return (i ? '' : `<div class="p-head">Example</div>`) + `<div class="line ${cl}" data-i="${i}"><span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span><span class="dash">${cl.toUpperCase()}:</span><span>${t}</span></div>`;
     }).join('');
-    $$('.line', box).forEach((l, i) => l.onclick = () => playLine(i));
+    $$('.line', box).forEach((l, i) => l.onclick = () => s6.mode === 'example' && playLine(i));
     if (animate) gsap.from($$('.line', box), { x: 120, opacity: 0, rotation: 2, duration: .55, stagger: .12, ease: 'back.out(2)' });
   }
   function buildReel(strip, cells, finalIdx) { strip.innerHTML = cells.join(''); return -finalIdx * 230; }
   async function spin() {
     if (s6.busy) return; s6.busy = true; Sfx.unlock();
+    s6.mode = 'example'; setListen(true);
     clearBubbles($('.bubbles', S6));
     drop(s6.chef, 'r'); drop(s6.panda, 'l');
     [s6.chef, s6.panda].forEach((r, i) => { r.pose('rest', .3); r.mood('surprised'); r.turn(.9); r.look && r.look(1, -.3); gsap.delayedCall(.3 + i * .2, () => r.hop(30)); });
@@ -2415,6 +2431,104 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
     for (let i = 0; i < 3 && s6.active; i++) { await playStep(i); await sleep(.3); }
     $$('.p-script .line', S6).forEach(l => l.classList.remove('on'));
     s6.busy = false;
+    if (s6.mode === 'example' && s6.active) { await sleep(.6); s6.active && startBuilder(); }
+  }
+
+  /* ---- builder: the pupil chooses every line; it can be voiced only when all three are chosen ---- */
+  const ANS = ['a-yes', 'a-not-thirsty', 'a-not-hungry']; // Yes, I am. / No, I'm not. I'm hungry. / No, I'm not. I'm thirsty.
+  const ITEMS6 = ['water', ...DRINKS, ...FOOD];
+  const feelOf = b => b.ans === 'a-yes' ? b.ask : b.ans === 'a-not-hungry' ? 'thirsty' : 'hungry';
+  const AV = k => `<span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span>`;
+  const hlw = t => t.replace(/(hungry|thirsty)/, m => `<span class="item">${m}</span>`);
+  function setListen(on) {
+    const b = $('.p-listen', S6); b.classList.toggle('off', !on);
+    s6.pulse && s6.pulse.kill(); s6.pulse = null; gsap.set(b, { scale: 1 });
+    if (on && s6.mode === 'build') s6.pulse = gsap.to(b, { scale: 1.08, duration: .5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  }
+  function rollReel(n, cells, dur = .9) {
+    const strip = $(`.r${n} .strip`, S6), y = buildReel(strip, cells, cells.length - 1);
+    gsap.set(strip, { y: 0 }); Sfx.tick();
+    return gsap.to(strip, { y, duration: dur, ease: 'back.out(1.2)', onComplete: () => { const c = $$(`.r${n} .cellr`, S6).pop(); c && Art2D.idle($('.k-item', c)); } });
+  }
+  const QCELL = '<div class="cellr"><span class="face" style="color:#C9BFD6">?</span></div>';
+  function startBuilder() {
+    s6.mode = 'build'; s6.b = { ask: null, ans: null, item: null };
+    clearBubbles($('.bubbles', S6));
+    drop(s6.chef, 'r'); drop(s6.panda, 'l');
+    [s6.chef, s6.panda].forEach(r => { r.mood('happy'); r.pose('rest', .4); });
+    s6.chef.turn(.6); s6.panda.turn(-.6);
+    $('.r1 .strip', S6).innerHTML = QCELL; $('.r2 .strip', S6).innerHTML = QCELL; gsap.set($$('.reel .strip', S6), { y: 0 });
+    setListen(false);
+    renderBuilder(true);
+  }
+  function renderBuilder(animate) {
+    const box = $('.p-script', S6), b = s6.b;
+    const act = b.ask == null ? 0 : b.ans == null ? 1 : b.item == null ? 2 : -1;
+    const blank = '<span class="blank">_ _ _ _ _</span>';
+    const row = (i, cl, k, body) => `<div class="line bline ${cl}${act === i ? ' act' : ''}${act > i || act < 0 ? ' done' : ''}" data-i="${i}">${AV(k)}<span class="dash">${cl.toUpperCase()}:</span>${body}</div>`;
+    const r0 = b.ask ? `<span>${hlw(Voice.text('q-' + b.ask))}</span>`
+      : `<span class="opts">${['hungry', 'thirsty'].map(w => `<button class="chip" data-v="${w}">${hlw(Voice.text('q-' + w))}</button>`).join('')}</span>`;
+    const r1 = b.ans ? `<span>${hlw(Voice.text(b.ans))}</span>`
+      : act === 1 ? `<span class="opts">${ANS.map(id => `<button class="chip" data-v="${id}">${Voice.text(id)}</button>`).join('')}</span>` : blank;
+    const r2 = b.item ? `<span>Here is some <span class="item">${label(b.item)}</span>.</span>`
+      : act === 2 ? `<span>Here is some ${blank}</span><span class="opts full">${ITEMS6.map(n => `<button class="chip ic" data-v="${n}" aria-label="${label(n)}">${Art2D.svg(n)}</button>`).join('')}</span>` : blank;
+    const head = act < 0 ? 'Your dialogue <b>· ready! Press Listen</b>' : 'Your dialogue <b>· tap to choose</b>';
+    box.innerHTML = `<div class="p-head">${head}</div>` + row(0, 'a', 'chef', r0) + row(1, 'b', 'panda', r1) + row(2, 'a', 'chef', r2);
+    $$('.chip', box).forEach(c => c.onclick = e => { e.stopPropagation(); choose(act, c.dataset.v, c); });
+    $$('.bline.done', box).forEach(l => l.onclick = () => { if (s6.busy) return; const i = +l.dataset.i; if (i <= 0) b.ask = null; if (i <= 1) b.ans = null; b.item = null; resetFrom(i); });
+    if (animate) gsap.from($$('.line', box), { x: 120, opacity: 0, duration: .5, stagger: .1, ease: 'back.out(2)' });
+    const a = $('.bline.act', box); if (a) gsap.from($$('.chip', a), { scale: 0, duration: .4, stagger: .04, ease: 'back.out(2.5)' });
+  }
+  function resetFrom(i) {
+    Sfx.swoosh && Sfx.swoosh(); setListen(false);
+    if (i <= 1) { $('.r1 .strip', S6).innerHTML = QCELL; gsap.set($('.r1 .strip', S6), { y: 0 }); s6.panda.mood('happy'); s6.panda.pose('rest', .3); }
+    $('.r2 .strip', S6).innerHTML = QCELL; gsap.set($('.r2 .strip', S6), { y: 0 });
+    drop(s6.chef, 'r'); drop(s6.panda, 'l'); clearBubbles($('.bubbles', S6));
+    renderBuilder(false);
+  }
+  function nope(chip) {
+    Sfx.buzz(); s6.panda.shake(2); s6.panda.mood('surprised');
+    gsap.fromTo(chip, { x: -10 }, { x: 0, duration: .5, ease: 'elastic.out(1,.25)' });
+    chip.style.background = '#FFD1D1'; gsap.delayedCall(.6, () => { chip.style.background = ''; s6.b.ans && s6.panda.mood(feelOf(s6.b)); });
+  }
+  function choose(i, v, chip) {
+    if (s6.busy) return; Sfx.unlock();
+    const b = s6.b, { chef, panda } = s6;
+    if (i === 0) {
+      b.ask = v; Sfx.pop(); chef.pose('reachR', .3); gsap.delayedCall(.8, () => chef.pose('rest', .4)); panda.look(-1, 0);
+    } else if (i === 1) {
+      if ((v === 'a-not-hungry' && b.ask !== 'hungry') || (v === 'a-not-thirsty' && b.ask !== 'thirsty')) return nope(chip); // "No, I'm not" must name the other feeling
+      b.ans = v; Sfx.pop();
+      const f = feelOf(b);
+      panda.mood(f); if (v === 'a-yes') panda.nod(2); else panda.shake(2);
+      if (f === 'hungry') { panda.pose('hungry', .4); panda.rumble(); Sfx.rumble(); } else panda.pose('fan', .4);
+      const c1 = []; for (let k = 0; k < 7; k++) c1.push(FEEL_CELL(k % 2 ? 'hungry' : 'thirsty')); c1.push(FEEL_CELL(f));
+      rollReel(1, c1);
+    } else if (i === 2) {
+      const f = feelOf(b);
+      if (isDrink(v) !== (f === 'thirsty')) return nope(chip); // a hungry panda wants food, a thirsty one a drink
+      b.item = v; Sfx.ding();
+      const c2 = []; for (let k = 0; k < 9; k++) c2.push(ITEM_CELL(ALL[k % 8])); c2.push(ITEM_CELL(v));
+      rollReel(2, c2, 1.1);
+      s6.combo = { feel: f, ask: b.ask, item: v };
+      const r = Stage2D.rectOf($('.p-listen', S6)); Burst.at(S6, r.cx, r.cy, 'stars', { n: 12 }); Sfx.sparkle();
+      s6.chef.hop(30); s6.chef.mood('delight'); gsap.delayedCall(.8, () => s6.chef.mood('happy'));
+    }
+    renderBuilder(false);
+    if (i === 2) setListen(true);
+  }
+  function listenBuilt() {
+    if (s6.busy) return;
+    if (s6.mode !== 'build') return performCombo();
+    const b = s6.b;
+    if (!(b.ask && b.ans && b.item)) { // not finished yet: no voice, just point at the empty line
+      Sfx.buzz();
+      gsap.fromTo($('.p-listen', S6), { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1,.25)' });
+      const a = $('.bline.act', S6); a && gsap.fromTo(a, { scale: 1.05 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
+      return;
+    }
+    s6.pulse && s6.pulse.kill(); gsap.set($('.p-listen', S6), { scale: 1 });
+    performCombo();
   }
   async function playLine(i) {
     if (s6.busy || !s6.combo) return; s6.busy = true; Sfx.unlock();
@@ -2459,7 +2573,7 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
       renderScript(s6.combo, false);
       gsap.delayedCall(1.2, () => s6.active && spin());
     },
-    leave(el) { s6.active = false; Voice.stop(); this.loops.forEach(t => t.kill()); [s6.chef, s6.panda].forEach(r => { r.stopIdle(); drop(r, 'l'); drop(r, 'r'); }); clearBubbles($('.bubbles', el)); s6.busy = false; }
+    leave(el) { s6.active = false; Voice.stop(); s6.pulse && s6.pulse.kill(); this.loops.forEach(t => t.kill()); [s6.chef, s6.panda].forEach(r => { r.stopIdle(); drop(r, 'l'); drop(r, 'r'); }); clearBubbles($('.bubbles', el)); s6.busy = false; }
   });
 
   /* ===================================================== 7 · LISTEN & TAP */

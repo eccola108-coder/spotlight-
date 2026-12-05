@@ -174,3 +174,18 @@ svg { overflow: visible; }
 .d-script .line .av { width: 58px; height: 58px; }
 .p-btns { position: absolute; display: flex; flex-direction: column; gap: 26px; }
 .p-btns .btn { width: 250px; justify-content: flex-start; }
+.p-btns .btn.off { filter: grayscale(.85); opacity: .5; }
+.p-head { font: 800 22px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-left: 8px; display: flex; gap: 12px; align-items: center; }
+.p-head b { color: var(--orange); }
+.p-script .bline { font-size: 32px; white-space: normal; flex-wrap: wrap; row-gap: 10px; padding: 8px 22px 8px 10px; cursor: default; }
+.p-script .bline .av { width: 52px; height: 52px; }
+.p-script .bline.done { cursor: pointer; }
+.p-script .bline.act { background: #FFF6D2; border-style: dashed; }
+.p-script .bline .blank { color: #C9BFD6; letter-spacing: .12em; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; min-width: 0; }
+.opts.full { flex-basis: 100%; padding-left: 6px; gap: 8px; }
+.chip { font: 700 28px/1 var(--display); color: var(--ink); padding: 12px 20px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: translate .12s, box-shadow .12s; }
+.chip:hover { background: #FFF0C2; }
+.chip:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+.chip.ic { width: 66px; height: 66px; padding: 3px; border-radius: 18px; }
+.chip.ic svg { width: 100%; height: 100%; display: block; }
