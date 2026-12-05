@@ -110,6 +110,7 @@
 
   <!-- HUD -->
   <div class="hud tools">
+    <button class="round h-menu" aria-label="All exercises"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" fill="currentColor"/></svg></button>
     <button class="round h-sound" aria-label="Sound on/off"><svg viewBox="0 0 24 24"><path class="on" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/><path class="off" d="M4 9v6h4l5 4V5L8 9zm11 1.4L16.4 9 18 10.6 19.6 9 21 10.4 19.4 12l1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z" fill="currentColor" style="display:none"/></svg></button>
     <button class="round h-pen" aria-label="Pen: draw on the slide"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></button>
     <div class="pen-bar">
@@ -117,7 +118,13 @@
       <button class="round p-clear" aria-label="Clear drawing"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg></button>
     </div>
   </div>
-  <div class="progress"><svg viewBox="0 0 420 34" preserveAspectRatio="none"><g class="pfill"><path class="pwave"/></g></svg><div class="dots"></div></div>
+  <div class="jump-wrap" aria-hidden="true">
+    <div class="jump card" role="dialog" aria-label="Exercises">
+      <h3><span class="stk" style="--c:var(--orange)">Exercises</span></h3>
+      <div class="jgrid"></div>
+      <button class="round j-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 4.9 12 10.6l5.6-5.7 1.5 1.5-5.7 5.6 5.7 5.6-1.5 1.5-5.6-5.7-5.6 5.7-1.5-1.5 5.7-5.6-5.7-5.6z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
   <div class="hud nav">
     <button class="round h-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8 1.8-1.8L11.1 12l6.2-6.2z" fill="currentColor"/></svg></button>
     <button class="round go h-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M8.5 4 16.5 12l-8 8-1.8-1.8L12.9 12 6.7 5.8z" fill="currentColor"/></svg></button>

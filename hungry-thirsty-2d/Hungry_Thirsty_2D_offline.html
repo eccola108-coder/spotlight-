@@ -84,10 +84,21 @@ svg { overflow: visible; }
 .pen-bar .pc.on { scale: 1.18; box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--ink); }
 .pen-bar .round { width: 64px; height: 64px; border-width: 4px; }
 .pen-bar .round svg { width: 32px; height: 32px; }
-.progress { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: 420px; height: 30px; border-radius: 999px; border: 5px solid var(--ink); background: var(--paper); overflow: hidden; z-index: 600; box-shadow: var(--lip-sm); }
-.progress svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.progress .dots { position: absolute; inset: 0; display: flex; justify-content: space-around; align-items: center; padding: 0 10px; }
-.progress .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); opacity: .25; }
+/* exercise menu: one button bottom-left opens a 3×3 grid of all exercises */
+.round.h-menu.on { background: var(--sun); }
+.jump-wrap { position: absolute; inset: 0; z-index: 700; display: none; place-items: center; background: rgba(42, 30, 59, .38); }
+.jump-wrap.show { display: grid; }
+.jump { position: relative; width: 1180px; padding: 34px 40px 40px; }
+.jump h3 { margin: 0 0 24px; text-align: center; font: 700 64px/1 var(--display); }
+.jgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.jgrid button { display: flex; align-items: center; gap: 18px; padding: 14px 20px 14px 14px; border-radius: 30px; border: 5px solid var(--ink); background: #fff; box-shadow: var(--lip-sm); font: 700 34px/1.05 var(--display); color: var(--ink); text-align: left; cursor: pointer; transition: translate .12s, box-shadow .12s; }
+.jgrid button:active { translate: 0 5px; box-shadow: 0 1px 0 var(--ink); }
+.jgrid button.on { background: var(--sun); }
+.jgrid .ji { position: relative; flex: none; width: 96px; height: 96px; border-radius: 22px; background: #FFF3DC; border: 4px solid var(--ink); overflow: hidden; display: grid; place-items: center; }
+.jgrid .ji svg { width: 84px; height: 84px; display: block; }
+.jgrid .ji svg.c-svg { width: 100%; height: 100%; }
+.jgrid .n { display: block; font: 800 20px/1 var(--body); color: var(--ink-2); margin-bottom: 6px; }
+.j-close { position: absolute; right: -26px; top: -26px; }
 
 /* ---------- cards ---------- */
 .card { position: absolute; background: var(--paper); border: 5px solid var(--ink); border-radius: var(--r-xl); box-shadow: var(--lip), var(--soft); }
@@ -312,6 +323,7 @@ svg { overflow: visible; }
 
   <!-- HUD -->
   <div class="hud tools">
+    <button class="round h-menu" aria-label="All exercises"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" fill="currentColor"/></svg></button>
     <button class="round h-sound" aria-label="Sound on/off"><svg viewBox="0 0 24 24"><path class="on" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/><path class="off" d="M4 9v6h4l5 4V5L8 9zm11 1.4L16.4 9 18 10.6 19.6 9 21 10.4 19.4 12l1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z" fill="currentColor" style="display:none"/></svg></button>
     <button class="round h-pen" aria-label="Pen: draw on the slide"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></button>
     <div class="pen-bar">
@@ -319,7 +331,13 @@ svg { overflow: visible; }
       <button class="round p-clear" aria-label="Clear drawing"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg></button>
     </div>
   </div>
-  <div class="progress"><svg viewBox="0 0 420 34" preserveAspectRatio="none"><g class="pfill"><path class="pwave"/></g></svg><div class="dots"></div></div>
+  <div class="jump-wrap" aria-hidden="true">
+    <div class="jump card" role="dialog" aria-label="Exercises">
+      <h3><span class="stk" style="--c:var(--orange)">Exercises</span></h3>
+      <div class="jgrid"></div>
+      <button class="round j-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 4.9 12 10.6l5.6-5.7 1.5 1.5-5.7 5.6 5.7 5.6-1.5 1.5-5.6-5.7-5.6 5.7-1.5-1.5 5.7-5.6-5.7-5.6z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
   <div class="hud nav">
     <button class="round h-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8 1.8-1.8L11.1 12l6.2-6.2z" fill="currentColor"/></svg></button>
     <button class="round go h-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M8.5 4 16.5 12l-8 8-1.8-1.8L12.9 12 6.7 5.8z" fill="currentColor"/></svg></button>
@@ -1765,12 +1783,6 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
     gsap.to('#bg .sunburst', { opacity: id === 'title' || id === 'finale' ? 1 : 0, duration: 1 });
   }
 
-  // juice-filled progress bar
-  const pwave = $('.progress .pwave'), pfill = $('.progress .pfill');
-  (() => { let d = 'M-60 10'; for (let i = 0; i < 14; i++) d += ' q15 -7 30 0 t30 0'; pwave.setAttribute('d', d + ' V40 H-60Z'); pwave.setAttribute('fill', '#FF9A3C');
-    gsap.to(pwave, { x: 60, duration: 1.4, repeat: -1, ease: 'none' }); })();
-  const clip = document.createElementNS(NS, 'clipPath'); clip.id = 'pclip'; const crect = document.createElementNS(NS, 'rect');
-  crect.setAttribute('height', 40); crect.setAttribute('y', -3); crect.setAttribute('width', 0); clip.appendChild(crect); $('.progress svg').prepend(clip); pfill.setAttribute('clip-path', 'url(#pclip)');
 
   const sndBtn = $('.h-sound');
   sndBtn.onclick = () => { Sfx.muted = !Sfx.muted; $('.on', sndBtn).style.display = Sfx.muted ? 'none' : ''; $('.off', sndBtn).style.display = Sfx.muted ? '' : 'none'; if (Sfx.muted) Voice.stop(); };
@@ -2680,20 +2692,49 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
 
   /* ===================================================== deck */
   const N = S.length;
-  $('.progress .dots').innerHTML = S.map(() => '<i></i>').join('');
+  // exercise switcher (replaces the progress bar): a picture button per slide
+  const face = k => Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"');
+  const ic = (p, fill) => `<svg viewBox="-1 -1 26 26"><path d="${p}" fill="${fill}" stroke="#2A1E3B" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const JUMP = {
+    title: ['Start', ic('M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', '#FFC93C')],
+    feel: ['How do you feel?', face('panda')],
+    drinks: ['Drinks', Art2D.svg('orange-juice')],
+    food: ['Food', Art2D.svg('cake')],
+    table: ['Drinks or food?', ic('M3 4h18v16H3zM3 9h18M12 4v16M3 14.5h18', '#fff')],
+    dialogue: ['Dialogue', face('chef')],
+    practice: ['Your turn!', ic('M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', '#7CCBFF')],
+    quiz: ['Listen and tap!', ic('M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z', '#FF9A3C')],
+    finale: ['Well done!', ic('M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3z', '#FFC93C')]
+  };
+  const jwrap = $('.jump-wrap'), jgrid = $('.jgrid');
+  jgrid.innerHTML = S.map((s, i) => { const [t, icon] = JUMP[s.id] || [s.id, '']; return `<button data-i="${i}"><span class="ji">${icon}</span><span><span class="n">${i + 1}</span>${t}</span></button>`; }).join('');
+  const menu = open => {
+    if (open === jwrap.classList.contains('show')) return;
+    $('.h-menu').classList.toggle('on', open);
+    if (open) {
+      $$('button', jgrid).forEach((b, j) => b.classList.toggle('on', j === deck.i));
+      jwrap.classList.add('show'); jwrap.removeAttribute('aria-hidden');
+      gsap.fromTo(jwrap, { opacity: 0 }, { opacity: 1, duration: .2 });
+      gsap.fromTo('.jump', { scale: .6, rotation: -3 }, { scale: 1, rotation: 0, duration: .5, ease: 'back.out(1.8)' });
+      gsap.from($$('button', jgrid), { y: 40, opacity: 0, duration: .35, stagger: .03, ease: 'back.out(2)' });
+    } else gsap.to(jwrap, { opacity: 0, duration: .18, onComplete: () => { jwrap.classList.remove('show'); jwrap.setAttribute('aria-hidden', 'true'); } });
+  };
+  $('.h-menu').onclick = () => { Sfx.click(); menu(!jwrap.classList.contains('show')); };
+  $('.j-close').onclick = () => menu(false);
+  jwrap.addEventListener('pointerdown', e => { if (e.target === jwrap) menu(false); });
+  $$('button', jgrid).forEach(b => b.onclick = () => { Sfx.pop(); menu(false); deck.go(+b.dataset.i); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   const deck = new Deck({
     stage, slides: S, onChange(i, s) {
       theme(s.id);
-      gsap.to(crect, { attr: { width: (i + 1) / N * 420 }, duration: 1, ease: 'power3.inOut' });
       inkClear();
       $('.h-prev').disabled = i === 0; $('.h-next').disabled = i === N - 1;
-      $$('.progress .dots i').forEach((d, j) => gsap.to(d, { opacity: j <= i ? .7 : .25, scale: j === i ? 1.6 : 1, backgroundColor: j <= i ? '#fff' : '#2A1E3B', duration: .4 }));
     }
   });
   window.deck = deck;
   // swipe between slides (only when not dragging tokens / not on buttons)
   let sw = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer,.jump-wrap')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   stage.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 120 && Math.abs(dy) < 90 && performance.now() - sw.t < 600) dx < 0 ? deck.next() : deck.prev({ kind: 'iris', x: 120, y: 540 }); sw = null; });
   document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
   document.fonts && document.fonts.ready.then(() => deck.go(+(location.hash.slice(1)) || 0, { instant: true }));

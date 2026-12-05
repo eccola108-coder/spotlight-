@@ -20,7 +20,7 @@ contains everything: fonts, GSAP, art and all 30 voice clips. It opens from File
 | 7 | **Listen and tap!** | 8 rounds: hear a word and tap the right picture. Stars fill up, Pom cheers or shakes his head. Shows the score at the end. |
 | 8 | **Well done!** | Celebration: falling food (physics), confetti, both characters cheer. *Well done! Thank you!* |
 
-Controls: ← → keys, the round buttons, or a swipe. The bottom-left buttons switch sound on/off and turn on the **pen**: draw or write on top of any slide (in red; the bin clears it). While the pen is on, taps draw instead of pressing things on the slide; the drawing is cleared when you change slides.
+Controls: ← → keys, the round buttons, or a swipe. Bottom-left: the **exercises** button (four squares) opens a menu of all 9 exercises (the current one is yellow; tap any to jump straight there), then sound on/off and the **pen**: draw or write on top of any slide (in red; the bin clears it). While the pen is on, taps draw instead of pressing things on the slide; the drawing is cleared when you change slides.
 To open a given slide directly, add its number to the URL, e.g. `index.html#5`.
 
 ## Motion & design notes
@@ -31,7 +31,6 @@ To open a given slide directly, add its number to the URL, e.g. `index.html#5`.
 - The characters are **Chef Kenta**, a Japanese sushi chef (white kappōgi coat, navy apron with a fish crest, twisted hachimaki headband), and **Pom the panda** in a gingham napkin bib. They are rigged: two-bone arms, springy ears (the chef's headband tails swing instead), mouth shapes that morph (MorphSVG), blinking, glances, a 2.5D head turn and squash & stretch.
   Held props follow the hand every frame and stay upright.
 - Pom's lines play at 1.12× speed with the pitch shifted up (a small, cute voice). The chef's play at 0.95× (a calmer, deeper voice). This gives two different voices from one Elliot recording.
-- The progress bar is a moving juice wave.
 
 ## Files
 - `index.html`, `deck.css`, `deck.js`: the lesson

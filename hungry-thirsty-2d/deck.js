@@ -49,12 +49,6 @@
     gsap.to('#bg .sunburst', { opacity: id === 'title' || id === 'finale' ? 1 : 0, duration: 1 });
   }
 
-  // juice-filled progress bar
-  const pwave = $('.progress .pwave'), pfill = $('.progress .pfill');
-  (() => { let d = 'M-60 10'; for (let i = 0; i < 14; i++) d += ' q15 -7 30 0 t30 0'; pwave.setAttribute('d', d + ' V40 H-60Z'); pwave.setAttribute('fill', '#FF9A3C');
-    gsap.to(pwave, { x: 60, duration: 1.4, repeat: -1, ease: 'none' }); })();
-  const clip = document.createElementNS(NS, 'clipPath'); clip.id = 'pclip'; const crect = document.createElementNS(NS, 'rect');
-  crect.setAttribute('height', 40); crect.setAttribute('y', -3); crect.setAttribute('width', 0); clip.appendChild(crect); $('.progress svg').prepend(clip); pfill.setAttribute('clip-path', 'url(#pclip)');
 
   const sndBtn = $('.h-sound');
   sndBtn.onclick = () => { Sfx.muted = !Sfx.muted; $('.on', sndBtn).style.display = Sfx.muted ? 'none' : ''; $('.off', sndBtn).style.display = Sfx.muted ? '' : 'none'; if (Sfx.muted) Voice.stop(); };
@@ -964,20 +958,49 @@
 
   /* ===================================================== deck */
   const N = S.length;
-  $('.progress .dots').innerHTML = S.map(() => '<i></i>').join('');
+  // exercise switcher (replaces the progress bar): a picture button per slide
+  const face = k => Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"');
+  const ic = (p, fill) => `<svg viewBox="-1 -1 26 26"><path d="${p}" fill="${fill}" stroke="#2A1E3B" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const JUMP = {
+    title: ['Start', ic('M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', '#FFC93C')],
+    feel: ['How do you feel?', face('panda')],
+    drinks: ['Drinks', Art2D.svg('orange-juice')],
+    food: ['Food', Art2D.svg('cake')],
+    table: ['Drinks or food?', ic('M3 4h18v16H3zM3 9h18M12 4v16M3 14.5h18', '#fff')],
+    dialogue: ['Dialogue', face('chef')],
+    practice: ['Your turn!', ic('M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', '#7CCBFF')],
+    quiz: ['Listen and tap!', ic('M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z', '#FF9A3C')],
+    finale: ['Well done!', ic('M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3z', '#FFC93C')]
+  };
+  const jwrap = $('.jump-wrap'), jgrid = $('.jgrid');
+  jgrid.innerHTML = S.map((s, i) => { const [t, icon] = JUMP[s.id] || [s.id, '']; return `<button data-i="${i}"><span class="ji">${icon}</span><span><span class="n">${i + 1}</span>${t}</span></button>`; }).join('');
+  const menu = open => {
+    if (open === jwrap.classList.contains('show')) return;
+    $('.h-menu').classList.toggle('on', open);
+    if (open) {
+      $$('button', jgrid).forEach((b, j) => b.classList.toggle('on', j === deck.i));
+      jwrap.classList.add('show'); jwrap.removeAttribute('aria-hidden');
+      gsap.fromTo(jwrap, { opacity: 0 }, { opacity: 1, duration: .2 });
+      gsap.fromTo('.jump', { scale: .6, rotation: -3 }, { scale: 1, rotation: 0, duration: .5, ease: 'back.out(1.8)' });
+      gsap.from($$('button', jgrid), { y: 40, opacity: 0, duration: .35, stagger: .03, ease: 'back.out(2)' });
+    } else gsap.to(jwrap, { opacity: 0, duration: .18, onComplete: () => { jwrap.classList.remove('show'); jwrap.setAttribute('aria-hidden', 'true'); } });
+  };
+  $('.h-menu').onclick = () => { Sfx.click(); menu(!jwrap.classList.contains('show')); };
+  $('.j-close').onclick = () => menu(false);
+  jwrap.addEventListener('pointerdown', e => { if (e.target === jwrap) menu(false); });
+  $$('button', jgrid).forEach(b => b.onclick = () => { Sfx.pop(); menu(false); deck.go(+b.dataset.i); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   const deck = new Deck({
     stage, slides: S, onChange(i, s) {
       theme(s.id);
-      gsap.to(crect, { attr: { width: (i + 1) / N * 420 }, duration: 1, ease: 'power3.inOut' });
       inkClear();
       $('.h-prev').disabled = i === 0; $('.h-next').disabled = i === N - 1;
-      $$('.progress .dots i').forEach((d, j) => gsap.to(d, { opacity: j <= i ? .7 : .25, scale: j === i ? 1.6 : 1, backgroundColor: j <= i ? '#fff' : '#2A1E3B', duration: .4 }));
     }
   });
   window.deck = deck;
   // swipe between slides (only when not dragging tokens / not on buttons)
   let sw = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer,.jump-wrap')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   stage.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 120 && Math.abs(dy) < 90 && performance.now() - sw.t < 600) dx < 0 ? deck.next() : deck.prev({ kind: 'iris', x: 120, y: 540 }); sw = null; });
   document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
   document.fonts && document.fonts.ready.then(() => deck.go(+(location.hash.slice(1)) || 0, { instant: true }));
