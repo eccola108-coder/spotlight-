@@ -106,10 +106,19 @@
     </div>
   </section>
 
+  <canvas class="ink-layer" width="3840" height="2160"></canvas>
+
   <!-- HUD -->
   <div class="hud tools">
     <button class="round h-sound" aria-label="Sound on/off"><svg viewBox="0 0 24 24"><path class="on" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/><path class="off" d="M4 9v6h4l5 4V5L8 9zm11 1.4L16.4 9 18 10.6 19.6 9 21 10.4 19.4 12l1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z" fill="currentColor" style="display:none"/></svg></button>
-    <button class="round h-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.5H6.5V10H4zm10 0h6v6h-2.5V6.5H14zM4 14h2.5v3.5H10V20H4zm13.5 0H20v6h-6v-2.5h3.5z" fill="currentColor"/></svg></button>
+    <button class="round h-pen" aria-label="Pen: draw on the slide"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></button>
+    <div class="pen-bar">
+      <button class="pc on" style="--pc:#FF3B5C" data-c="#FF3B5C" aria-label="Red"></button>
+      <button class="pc" style="--pc:#2F80ED" data-c="#2F80ED" aria-label="Blue"></button>
+      <button class="pc" style="--pc:#1FAE74" data-c="#1FAE74" aria-label="Green"></button>
+      <button class="pc" style="--pc:#2A1E3B" data-c="#2A1E3B" aria-label="Black"></button>
+      <button class="round p-clear" aria-label="Clear drawing"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg></button>
+    </div>
   </div>
   <div class="progress"><svg viewBox="0 0 420 34" preserveAspectRatio="none"><g class="pfill"><path class="pwave"/></g></svg><div class="dots"></div></div>
   <div class="hud nav">

@@ -74,6 +74,16 @@ svg { overflow: visible; }
 .round svg { width: 44px; height: 44px; }
 .round.go svg { width: 54px; height: 54px; }
 .round[disabled] { opacity: .35; pointer-events: none; }
+/* pen: draw on top of any slide */
+.ink-layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 590; pointer-events: none; touch-action: none; }
+.ink-layer.on { pointer-events: auto; cursor: crosshair; }
+.round.h-pen.on { background: var(--sun); }
+.pen-bar { display: none; align-items: center; gap: 12px; padding: 10px 14px; background: var(--paper); border: 5px solid var(--ink); border-radius: 999px; box-shadow: var(--lip-sm); }
+.pen-bar.show { display: flex; }
+.pen-bar .pc { width: 54px; height: 54px; border-radius: 50%; background: var(--pc); border: 4px solid var(--ink); transition: scale .15s; }
+.pen-bar .pc.on { scale: 1.18; box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--ink); }
+.pen-bar .round { width: 64px; height: 64px; border-width: 4px; }
+.pen-bar .round svg { width: 32px; height: 32px; }
 .progress { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: 420px; height: 30px; border-radius: 999px; border: 5px solid var(--ink); background: var(--paper); overflow: hidden; z-index: 600; box-shadow: var(--lip-sm); }
 .progress svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .progress .dots { position: absolute; inset: 0; display: flex; justify-content: space-around; align-items: center; padding: 0 10px; }
@@ -298,10 +308,19 @@ svg { overflow: visible; }
     </div>
   </section>
 
+  <canvas class="ink-layer" width="3840" height="2160"></canvas>
+
   <!-- HUD -->
   <div class="hud tools">
     <button class="round h-sound" aria-label="Sound on/off"><svg viewBox="0 0 24 24"><path class="on" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/><path class="off" d="M4 9v6h4l5 4V5L8 9zm11 1.4L16.4 9 18 10.6 19.6 9 21 10.4 19.4 12l1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z" fill="currentColor" style="display:none"/></svg></button>
-    <button class="round h-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.5H6.5V10H4zm10 0h6v6h-2.5V6.5H14zM4 14h2.5v3.5H10V20H4zm13.5 0H20v6h-6v-2.5h3.5z" fill="currentColor"/></svg></button>
+    <button class="round h-pen" aria-label="Pen: draw on the slide"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></button>
+    <div class="pen-bar">
+      <button class="pc on" style="--pc:#FF3B5C" data-c="#FF3B5C" aria-label="Red"></button>
+      <button class="pc" style="--pc:#2F80ED" data-c="#2F80ED" aria-label="Blue"></button>
+      <button class="pc" style="--pc:#1FAE74" data-c="#1FAE74" aria-label="Green"></button>
+      <button class="pc" style="--pc:#2A1E3B" data-c="#2A1E3B" aria-label="Black"></button>
+      <button class="round p-clear" aria-label="Clear drawing"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg></button>
+    </div>
   </div>
   <div class="progress"><svg viewBox="0 0 420 34" preserveAspectRatio="none"><g class="pfill"><path class="pwave"/></g></svg><div class="dots"></div></div>
   <div class="hud nav">
@@ -1758,7 +1777,33 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
 
   const sndBtn = $('.h-sound');
   sndBtn.onclick = () => { Sfx.muted = !Sfx.muted; $('.on', sndBtn).style.display = Sfx.muted ? 'none' : ''; $('.off', sndBtn).style.display = Sfx.muted ? '' : 'none'; if (Sfx.muted) Voice.stop(); };
-  $('.h-full').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => { }); else if (document.exitFullscreen) document.exitFullscreen().catch(() => { }); };
+  // pen: the teacher can draw / write on top of any slide; cleared when the slide changes
+  const ink = $('.ink-layer'), ictx = ink.getContext('2d');
+  ictx.scale(2, 2); ictx.lineCap = 'round'; ictx.lineJoin = 'round';
+  const pen = { on: false, c: '#FF3B5C', last: null };
+  const inkClear = () => ictx.clearRect(0, 0, 1920, 1080);
+  const setPen = on => {
+    pen.on = on; ink.classList.toggle('on', on); $('.h-pen').classList.toggle('on', on);
+    const bar = $('.pen-bar'); bar.classList.toggle('show', on);
+    if (on) gsap.from(bar, { x: -40, opacity: 0, scale: .8, duration: .35, ease: 'back.out(2)' });
+  };
+  $('.h-pen').onclick = () => { Sfx.click && Sfx.click(); setPen(!pen.on); };
+  $$('.pen-bar .pc').forEach(b => b.onclick = () => { pen.c = b.dataset.c; $$('.pen-bar .pc').forEach(x => x.classList.toggle('on', x === b)); });
+  $('.p-clear').onclick = () => { Sfx.swoosh(); gsap.to(ink, { opacity: 0, duration: .25, onComplete: () => { inkClear(); gsap.set(ink, { opacity: 1 }); } }); };
+  ink.addEventListener('pointerdown', e => {
+    if (!pen.on) return; e.preventDefault(); ink.setPointerCapture(e.pointerId);
+    const p = Stage2D.toStage(e.clientX, e.clientY); pen.last = p; pen.mid = p;
+    ictx.fillStyle = pen.c; ictx.beginPath(); ictx.arc(p.x, p.y, 5, 0, 7); ictx.fill();
+  });
+  ink.addEventListener('pointermove', e => {
+    if (!pen.on || !pen.last) return;
+    const p = Stage2D.toStage(e.clientX, e.clientY), m = { x: (p.x + pen.last.x) / 2, y: (p.y + pen.last.y) / 2 };
+    ictx.strokeStyle = pen.c; ictx.lineWidth = 10;
+    ictx.beginPath(); ictx.moveTo(pen.mid.x, pen.mid.y); ictx.quadraticCurveTo(pen.last.x, pen.last.y, m.x, m.y); ictx.stroke();
+    pen.last = p; pen.mid = m;
+  });
+  const penUp = () => { pen.last = null; };
+  ink.addEventListener('pointerup', penUp); ink.addEventListener('pointercancel', penUp);
   $('.h-prev').onclick = () => { Sfx.click(); deck.prev({ kind: 'iris', x: 1800, y: 990 }); };
   $('.h-next').onclick = () => { Sfx.click(); deck.next(); };
 
@@ -2643,6 +2688,7 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
     stage, slides: S, onChange(i, s) {
       theme(s.id);
       gsap.to(crect, { attr: { width: (i + 1) / N * 420 }, duration: 1, ease: 'power3.inOut' });
+      inkClear();
       $('.h-prev').disabled = i === 0; $('.h-next').disabled = i === N - 1;
       $$('.progress .dots i').forEach((d, j) => gsap.to(d, { opacity: j <= i ? .7 : .25, scale: j === i ? 1.6 : 1, backgroundColor: j <= i ? '#fff' : '#2A1E3B', duration: .4 }));
     }
@@ -2650,7 +2696,7 @@ window.CLIPS = Object.assign(window.CLIPS || {}, (function () {
   window.deck = deck;
   // swipe between slides (only when not dragging tokens / not on buttons)
   let sw = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   stage.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 120 && Math.abs(dy) < 90 && performance.now() - sw.t < 600) dx < 0 ? deck.next() : deck.prev({ kind: 'iris', x: 120, y: 540 }); sw = null; });
   document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
   document.fonts && document.fonts.ready.then(() => deck.go(+(location.hash.slice(1)) || 0, { instant: true }));

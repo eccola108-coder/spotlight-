@@ -58,7 +58,33 @@
 
   const sndBtn = $('.h-sound');
   sndBtn.onclick = () => { Sfx.muted = !Sfx.muted; $('.on', sndBtn).style.display = Sfx.muted ? 'none' : ''; $('.off', sndBtn).style.display = Sfx.muted ? '' : 'none'; if (Sfx.muted) Voice.stop(); };
-  $('.h-full').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => { }); else if (document.exitFullscreen) document.exitFullscreen().catch(() => { }); };
+  // pen: the teacher can draw / write on top of any slide; cleared when the slide changes
+  const ink = $('.ink-layer'), ictx = ink.getContext('2d');
+  ictx.scale(2, 2); ictx.lineCap = 'round'; ictx.lineJoin = 'round';
+  const pen = { on: false, c: '#FF3B5C', last: null };
+  const inkClear = () => ictx.clearRect(0, 0, 1920, 1080);
+  const setPen = on => {
+    pen.on = on; ink.classList.toggle('on', on); $('.h-pen').classList.toggle('on', on);
+    const bar = $('.pen-bar'); bar.classList.toggle('show', on);
+    if (on) gsap.from(bar, { x: -40, opacity: 0, scale: .8, duration: .35, ease: 'back.out(2)' });
+  };
+  $('.h-pen').onclick = () => { Sfx.click && Sfx.click(); setPen(!pen.on); };
+  $$('.pen-bar .pc').forEach(b => b.onclick = () => { pen.c = b.dataset.c; $$('.pen-bar .pc').forEach(x => x.classList.toggle('on', x === b)); });
+  $('.p-clear').onclick = () => { Sfx.swoosh(); gsap.to(ink, { opacity: 0, duration: .25, onComplete: () => { inkClear(); gsap.set(ink, { opacity: 1 }); } }); };
+  ink.addEventListener('pointerdown', e => {
+    if (!pen.on) return; e.preventDefault(); ink.setPointerCapture(e.pointerId);
+    const p = Stage2D.toStage(e.clientX, e.clientY); pen.last = p; pen.mid = p;
+    ictx.fillStyle = pen.c; ictx.beginPath(); ictx.arc(p.x, p.y, 5, 0, 7); ictx.fill();
+  });
+  ink.addEventListener('pointermove', e => {
+    if (!pen.on || !pen.last) return;
+    const p = Stage2D.toStage(e.clientX, e.clientY), m = { x: (p.x + pen.last.x) / 2, y: (p.y + pen.last.y) / 2 };
+    ictx.strokeStyle = pen.c; ictx.lineWidth = 10;
+    ictx.beginPath(); ictx.moveTo(pen.mid.x, pen.mid.y); ictx.quadraticCurveTo(pen.last.x, pen.last.y, m.x, m.y); ictx.stroke();
+    pen.last = p; pen.mid = m;
+  });
+  const penUp = () => { pen.last = null; };
+  ink.addEventListener('pointerup', penUp); ink.addEventListener('pointercancel', penUp);
   $('.h-prev').onclick = () => { Sfx.click(); deck.prev({ kind: 'iris', x: 1800, y: 990 }); };
   $('.h-next').onclick = () => { Sfx.click(); deck.next(); };
 
@@ -943,6 +969,7 @@
     stage, slides: S, onChange(i, s) {
       theme(s.id);
       gsap.to(crect, { attr: { width: (i + 1) / N * 420 }, duration: 1, ease: 'power3.inOut' });
+      inkClear();
       $('.h-prev').disabled = i === 0; $('.h-next').disabled = i === N - 1;
       $$('.progress .dots i').forEach((d, j) => gsap.to(d, { opacity: j <= i ? .7 : .25, scale: j === i ? 1.6 : 1, backgroundColor: j <= i ? '#fff' : '#2A1E3B', duration: .4 }));
     }
@@ -950,7 +977,7 @@
   window.deck = deck;
   // swipe between slides (only when not dragging tokens / not on buttons)
   let sw = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.token,button,.card,.feel,.line,.char,.ink-layer')) return; sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   stage.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 120 && Math.abs(dy) < 90 && performance.now() - sw.t < 600) dx < 0 ? deck.next() : deck.prev({ kind: 'iris', x: 120, y: 540 }); sw = null; });
   document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
   document.fonts && document.fonts.ready.then(() => deck.go(+(location.hash.slice(1)) || 0, { instant: true }));
