@@ -635,7 +635,7 @@
     s6.panda = placeChar($('.cast', S6), 'panda', 560, 466, .9);
     const slot = $('.slot', S6);
     slot.innerHTML = `<div class="reel r1"><div class="strip"></div></div><div class="reel r2"><div class="strip"></div></div>`;
-    $('.p-spin', S6).onclick = () => spin();
+    $('.p-new', S6).onclick = () => { if (!s6.busy) { Sfx.swoosh(); startBuilder(); } };
     $('.p-listen', S6).onclick = () => listenBuilt();
   })();
   const FEEL_CELL = f => `<div class="cellr">${Art2D.svg(f === 'hungry' ? 'plate' : 'empty-glass')}<span class="big" style="color:${f === 'hungry' ? 'var(--orange)' : 'var(--sky)'}">${f}</span></div>`;
@@ -645,57 +645,7 @@
     const q = 'q-' + c.ask, a = c.ask === c.feel ? 'a-yes' : (c.feel === 'thirsty' ? 'a-not-hungry' : 'a-not-thirsty');
     return [['a', 'chef', q], ['b', 'panda', a], ['a', 'chef', 'here-' + c.item]];
   }
-  function renderScript(c, animate = true) {
-    const box = $('.p-script', S6);
-    const L = scriptFor(c);
-    box.innerHTML = L.map(([cl, k, id], i) => {
-      let t = Voice.text(id).replace(/(hungry|thirsty)/, m => `<span class="item">${m}</span>`);
-      if (i === 2) t = t.replace(label(c.item), `<span class="item">${label(c.item)}</span>`);
-      return (i ? '' : `<div class="p-head">Example</div>`) + `<div class="line ${cl}" data-i="${i}"><span class="av">${Art2D.characterSVG(k).replace('viewBox="0 -30 400 640"', 'viewBox="70 40 260 260"')}</span><span class="dash">${cl.toUpperCase()}:</span><span>${t}</span></div>`;
-    }).join('');
-    $$('.line', box).forEach((l, i) => l.onclick = () => s6.mode === 'example' && playLine(i));
-    if (animate) gsap.from($$('.line', box), { x: 120, opacity: 0, rotation: 2, duration: .55, stagger: .12, ease: 'back.out(2)' });
-  }
   function buildReel(strip, cells, finalIdx) { strip.innerHTML = cells.join(''); return -finalIdx * 230; }
-  async function spin() {
-    if (s6.busy) return; s6.busy = true; Sfx.unlock();
-    s6.mode = 'example'; setListen(true);
-    clearBubbles($('.bubbles', S6));
-    drop(s6.chef, 'r'); drop(s6.panda, 'l');
-    [s6.chef, s6.panda].forEach((r, i) => { r.pose('rest', .3); r.mood('surprised'); r.turn(.9); r.look && r.look(1, -.3); gsap.delayedCall(.3 + i * .2, () => r.hop(30)); });
-    const feel = Math.random() < .5 ? 'hungry' : 'thirsty';
-    const pool = feel === 'thirsty' ? DRINKS : FOOD;
-    let item = pick(pool); if (s6.combo && s6.combo.item === item) item = pick(pool.filter(x => x !== item));
-    const ask = Math.random() < .6 ? (feel === 'hungry' ? 'thirsty' : 'hungry') : feel; // mostly the textbook "No, I'm not" pattern
-    s6.combo = { feel, item, ask };
-    const s1 = $('.r1 .strip', S6), s2 = $('.r2 .strip', S6);
-    const f1 = []; for (let i = 0; i < 13; i++) f1.push(i % 2 ? 'hungry' : 'thirsty'); f1.push(feel);
-    const f2 = []; for (let i = 0; i < 19; i++) f2.push(ALL[i % 8]); f2.push(item);
-    const y1 = buildReel(s1, f1.map(FEEL_CELL), f1.length - 1), y2 = buildReel(s2, f2.map(ITEM_CELL), f2.length - 1);
-    gsap.set([s1, s2], { y: 0 });
-    Sfx.drum();
-    let last = 0;
-    const tick = () => { const y = Math.floor(gsap.getProperty(s2, 'y') / 230); if (y !== last) { last = y; Sfx.tick(); } };
-    gsap.ticker.add(tick);
-    gsap.fromTo($('.slot', S6), { rotation: 0 }, { rotation: 1.2, duration: .08, yoyo: true, repeat: 9 });
-    await Promise.all([
-      gsap.to(s1, { y: y1, duration: 1.7, ease: 'back.out(.8)' }),
-      gsap.to(s2, { y: y2, duration: 2.4, ease: 'back.out(.7)' })
-    ]);
-    gsap.ticker.remove(tick);
-    Sfx.ding();
-    [$('.r1', S6), $('.r2', S6)].forEach(r => { const rc = Stage2D.rectOf(r); Burst.at(S6, rc.cx, rc.cy, 'stars', { n: 10 }); });
-    const cells = [$$('.r1 .cellr', S6).pop(), $$('.r2 .cellr', S6).pop()];
-    gsap.fromTo(cells, { scale: 1 }, { scale: 1.12, duration: .2, yoyo: true, repeat: 1 });
-    cells.forEach(c => Art2D.idle($('.k-item', c)));
-    renderScript(s6.combo);
-    // character previews the feeling
-    s6.panda.mood(feel); s6.panda.pose(feel === 'hungry' ? 'hungry' : 'fan', .5);
-    if (feel === 'hungry') { s6.panda.rumble(); Sfx.rumble(); }
-    s6.chef.mood('happy'); s6.chef.turn(.7); s6.panda.turn(-.6);
-    s6.busy = false;
-    gsap.delayedCall(1.1, () => s6.active && performCombo());
-  }
   async function playStep(i) {
     const c = s6.combo, L = scriptFor(c), lay = $('.bubbles', S6), { chef, panda } = s6;
     $$('.p-script .line', S6).forEach((l, j) => l.classList.toggle('on', j === i));
@@ -731,7 +681,6 @@
     for (let i = 0; i < 3 && s6.active; i++) { await playStep(i); await sleep(.3); }
     $$('.p-script .line', S6).forEach(l => l.classList.remove('on'));
     s6.busy = false;
-    if (s6.mode === 'example' && s6.active) { await sleep(.6); s6.active && startBuilder(); }
   }
 
   /* ---- builder: the pupil chooses every line; it can be voiced only when all three are chosen ---- */
@@ -819,7 +768,6 @@
   }
   function listenBuilt() {
     if (s6.busy) return;
-    if (s6.mode !== 'build') return performCombo();
     const b = s6.b;
     if (!(b.ask && b.ans && b.item)) { // not finished yet: no voice, just point at the empty line
       Sfx.buzz();
@@ -829,13 +777,6 @@
     }
     s6.pulse && s6.pulse.kill(); gsap.set($('.p-listen', S6), { scale: 1 });
     performCombo();
-  }
-  async function playLine(i) {
-    if (s6.busy || !s6.combo) return; s6.busy = true; Sfx.unlock();
-    clearBubbles($('.bubbles', S6));
-    await playStep(i);
-    $$('.p-script .line', S6).forEach(l => l.classList.remove('on'));
-    s6.busy = false;
   }
   async function eatUp(rig, side, layer) {
     const h = rig['held_' + side]; if (!h) return;
@@ -867,11 +808,7 @@
       gsap.from($('.h-slide', el), { y: -160, opacity: 0, duration: .7, ease: 'back.out(2)' });
       gsap.from($('.slot', el), { scale: 0, rotation: -12, duration: .9, ease: 'elastic.out(1,.6)', delay: .3 });
       gsap.from($('.p-script', el), { y: 300, opacity: 0, duration: .8, ease: 'back.out(1.6)', delay: .5 });
-      if (!s6.combo) { s6.combo = { feel: 'thirsty', ask: 'hungry', item: 'lemonade' }; }
-      $('.r1 .strip', el).innerHTML = FEEL_CELL(s6.combo.feel); $('.r2 .strip', el).innerHTML = ITEM_CELL(s6.combo.item);
-      gsap.set($$('.reel .strip', el), { y: 0 });
-      renderScript(s6.combo, false);
-      gsap.delayedCall(1.2, () => s6.active && spin());
+      startBuilder(); // no example here: the example is the Dialogue slide; pupils build their own
     },
     leave(el) { s6.active = false; Voice.stop(); s6.pulse && s6.pulse.kill(); this.loops.forEach(t => t.kill()); [s6.chef, s6.panda].forEach(r => { r.stopIdle(); drop(r, 'l'); drop(r, 'r'); }); clearBubbles($('.bubbles', el)); s6.busy = false; }
   });
