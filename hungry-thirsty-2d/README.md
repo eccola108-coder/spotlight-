@@ -20,7 +20,7 @@ contains everything: fonts, GSAP, art and all 30 voice clips. It opens from File
 | 7 | **Listen and tap!** | 8 rounds: hear a word and tap the right picture. Stars fill up, Pom cheers or shakes his head. Shows the score at the end. |
 | 8 | **Well done!** | Celebration: falling food (physics), confetti, both characters cheer. *Well done! Thank you!* |
 
-Controls: ← → keys, the round buttons, or a swipe. The bottom-left buttons switch sound on/off and turn on the **pen**: draw or write on top of any slide (red, blue, green or black; the bin clears it). While the pen is on, taps draw instead of pressing things on the slide; the drawing is cleared when you change slides.
+Controls: ← → keys, the round buttons, or a swipe. The bottom-left buttons switch sound on/off and turn on the **pen**: draw or write on top of any slide (in red; the bin clears it). While the pen is on, taps draw instead of pressing things on the slide; the drawing is cleared when you change slides.
 To open a given slide directly, add its number to the URL, e.g. `index.html#5`.
 
 ## Motion & design notes
