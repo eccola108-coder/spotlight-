@@ -133,6 +133,7 @@ chubby-person svg{width:100%;height:auto;display:block;overflow:visible}
 <div id="dot"></div>
 
 <script src="person.js"></script>
+<script src="audio/voice.js"></script>
 <script>
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -386,7 +387,7 @@ async function pick2(s, i, c) {
   const it = ITEMS[i], st = ST[i]; if (st.step !== 1) return; const boy = $('.boy', s), cash = $('.cashier', s);
   if (c.textContent !== it.say) { st.miss2 = true; sfx.wrong(); shake(c); hint(s, HINT2); cash.setMood('think'); $('.tag', s).animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) scale(1.1)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 700 }); setTimeout(() => cash.setMood('calm'), 1300); return; }
   st.step = 2; $(".hint", s).classList.remove("show"); sfx.right(); $$('.chip', s).forEach(x => x !== c && x.classList.add('fade'));
-  await chipToGap(c, $('.g2', s), it.say); cash.talk(1.6); await pay(s, i);
+  await chipToGap(c, $('.g2', s), it.say); playVoice(it.key, cash, 1.6); await pay(s, i);
   st.solved = true; $('#next').classList.add('pulse');
 }
 /* pay: price on the till, coins fly to the cashier, ka-ching, product into the basket */
@@ -404,6 +405,22 @@ async function pay(s, i) {
   boy.setMood('happy'); boy.cheer(); cash.wave(); confetti(780, 400, 90); sfx.win();
 }
 
+/* Elliot voice (ElevenLabs clips in audio/voice.js) with analyser lip sync; falls back to procedural talk */
+const vbuf = {}; let vsrc = null;
+async function playVoice(key, who, fallback = 1.8) {
+  const a = ac(), uri = window.VOICE && VOICE[key];
+  if (!a || !uri) { who.talk(fallback); return; }
+  try {
+    if (!vbuf[key]) { const bin = atob(uri.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      vbuf[key] = await new Promise((ok, no) => a.decodeAudioData(u.buffer, ok, no)); }
+    stopVoice(); const src = a.createBufferSource(), an = a.createAnalyser(), g = a.createGain(); an.fftSize = 512; g.gain.value = 1;
+    src.buffer = vbuf[key]; src.connect(g).connect(an).connect(a.destination); vsrc = src; src.start();
+    const d = new Uint8Array(an.fftSize); let on = true; src.onended = () => { on = false; who.setAudioLevel(0); if (vsrc === src) vsrc = null; };
+    (function lip() { if (!on) return; an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); who.setAudioLevel(Math.min(1, m / 50)); requestAnimationFrame(lip); })();
+  } catch (e) { who.talk(fallback); }
+}
+function stopVoice() { if (vsrc) { try { vsrc.stop(); } catch (e) {} vsrc = null; } }
+
 /* example slide plays by itself */
 async function playExample(s) {
   const it = ITEMS[0], boy = $('.boy', s), cash = $('.cashier', s), g1 = $('.g1', s), g2 = $('.g2', s), run = ++exRun, alive = () => run === exRun && slides[cur] === s;
@@ -412,7 +429,7 @@ async function playExample(s) {
   bought.delete('tomatoes'); layoutScene(s, it); $('.chips', s).innerHTML = '';
   boy.lookAt(.9, -.3); cash.lookAt(-.9, .1);
   await wait(900); if (!alive()) return; boy.talk(1.6); boy.point(1.6); await wait(500); g1.textContent = 'kilo'; g1.classList.add('done', 'given'); squish(g1); sfx.tap();
-  await wait(1300); if (!alive()) return; cash.nod(); cash.talk(1.8); $('.bub.b', s).classList.remove('dim'); await wait(600);
+  await wait(1300); if (!alive()) return; cash.nod(); playVoice('tomatoes', cash); $('.bub.b', s).classList.remove('dim'); await wait(600);
   g2.textContent = 'two pounds twenty-five'; g2.classList.add('done', 'given'); squish(g2); sfx.tap();
   await wait(900); if (!alive()) return; await pay(s, 0); $('#next').classList.add('pulse');
 }
@@ -420,7 +437,7 @@ let exRun = 0;
 
 /* ───────── deck ───────── */
 let cur = 0;
-function go(i) { i = clamp(i, 0, slides.length - 1); const prev = cur; cur = i;
+function go(i) { i = clamp(i, 0, slides.length - 1); const prev = cur; cur = i; stopVoice();
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
   $$('chubby-person').forEach(p => p.live = !!p.closest('.slide.on'));
   $('#count').textContent = i === 0 ? 'Start' : i === 1 ? 'e.g.' : i === slides.length - 1 ? 'Finish' : `${i - 1} / 3`;
