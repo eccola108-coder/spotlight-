@@ -1,9 +1,9 @@
-# At the shop (Spotlight Modular Test 3B, ex. 4)
+# At the shop (Spotlight Modular Tests 3B + 3A, ex. 4)
 
 An iPad game for "Look, read and complete": a boy buys food in a Пятёрочка shop.
 **Open `At_the_shop_offline.html`**: it is one file that works offline (fonts, the rig, the voice and the code are inlined).
 
-Slides: cover → e.g. (tomatoes, plays by itself) → Coke → milk → bread → receipt with points (3 per gap, first try, max 18) and Play again.
+Slides: cover → e.g. (tomatoes, plays by itself) → Coke → milk → bread (Test 3B) → chocolate → biscuits → jam (Test 3A) → receipt (total £8.31) with points (3 per gap, first try, max 36) and Play again.
 Open any slide with `?s=3`.
 
 ## Files (reusable)
@@ -23,3 +23,6 @@ Voice: Elliot – Light & Professional (`8gNL8wXI7PQOc82yBLOg`), model eleven_mu
 | `coke` | Here you are. That's eighty-five pence. |
 | `milk` | Here you are. That's one pound. |
 | `bread` | Here you are. That's seventy pence. |
+| `chocolate` | Here you are. That's one pound twenty. |
+| `biscuits` | Here you are. That's one pound ten. |
+| `jam` | Here you are. That's one pound twenty-one. |

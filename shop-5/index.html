@@ -17,7 +17,7 @@
 </style>
 <style>
 :root{--ink:#2B2140;--ink2:#5B4E73;--cream:#FFF9EE;--paper:#FFFFFF;--red:#E5323B;--green:#2FA54F;--green2:#1E7A39;--sun:#FFC93C;--blue:#3D7BE0;
-  --c-kilo:#FFB4A8;--c-bottle:#A9CBFF;--c-carton:#BDEBC8;--c-loaf:#FFD79A;--c-price:#DCCFFF;
+  --c-kilo:#FFB4A8;--c-bottle:#A9CBFF;--c-carton:#BDEBC8;--c-loaf:#FFD79A;--c-bar:#E8C9B0;--c-packet:#FFC4DF;--c-jar:#B9EDEA;--c-price:#DCCFFF;
   --e-back:cubic-bezier(.34,1.56,.64,1);--e-out:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#1E2B3F;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -69,7 +69,7 @@ chubby-person svg{width:100%;height:auto;display:block;overflow:visible}
 .chip:active{box-shadow:0 3px 0 var(--ink)}
 .chip.lift{z-index:30;box-shadow:0 18px 24px rgba(43,33,64,.35);transition:none}
 .chip.fade{opacity:0;pointer-events:none}
-.chip[data-w="kilo"]{background:var(--c-kilo)}.chip[data-w="bottle"]{background:var(--c-bottle)}.chip[data-w="carton"]{background:var(--c-carton)}.chip[data-w="loaf"]{background:var(--c-loaf)}
+.chip[data-w="kilo"]{background:var(--c-kilo)}.chip[data-w="bottle"]{background:var(--c-bottle)}.chip[data-w="carton"]{background:var(--c-carton)}.chip[data-w="loaf"]{background:var(--c-loaf)}.chip[data-w="bar"]{background:var(--c-bar)}.chip[data-w="packet"]{background:var(--c-packet)}.chip[data-w="jar"]{background:var(--c-jar)}
 .chip.price{background:var(--c-price)}
 .hint{position:absolute;left:58%;top:770px;transform:translateX(-50%) scale(.6);opacity:0;z-index:15;background:#fff;border:4px solid var(--red);color:var(--red);
   font:800 30px/1.1 'Nunito';padding:14px 24px;border-radius:22px;white-space:nowrap;transition:opacity .25s,transform .35s var(--e-back);pointer-events:none}
@@ -86,15 +86,15 @@ chubby-person svg{width:100%;height:auto;display:block;overflow:visible}
 .btn svg{width:38px;height:38px}
 
 /* final */
-.receipt{position:absolute;left:70px;top:40px;width:820px;height:820px;background:#fff;border:5px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 14px 0 rgba(43,33,64,.25);padding:40px 46px;z-index:5}
+.receipt{position:absolute;left:70px;top:30px;width:820px;height:830px;background:#fff;border:5px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 14px 0 rgba(43,33,64,.25);padding:30px 46px;z-index:5}
 .receipt::after{content:'';position:absolute;left:-5px;right:-5px;bottom:-26px;height:26px;background:linear-gradient(-45deg,transparent 13px,#fff 0) 0 0/26px 26px,linear-gradient(45deg,transparent 13px,#fff 0) 0 0/26px 26px}
 .rh{text-align:center;font:900 44px/1 'Nunito';color:var(--red)}
-.rs{text-align:center;font:800 22px/1 'Nunito';color:var(--ink2);margin:10px 0 18px;letter-spacing:.2em}
-.rl{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:18px;padding:12px 0;border-bottom:3px dashed #D8D0E6;font:600 34px/1.1 'Fredoka'}
-.rl svg{width:90px;height:76px}
-.rl small{display:block;font:600 26px/1.2 'Fredoka';color:var(--green2)}
-.rl b{font:700 36px/1 'Fredoka'}
-.rt{display:flex;justify-content:space-between;font:700 46px/1 'Fredoka';padding-top:20px}
+.rs{text-align:center;font:800 22px/1 'Nunito';color:var(--ink2);margin:8px 0 8px;letter-spacing:.2em}
+.rl{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:16px;padding:5px 0;border-bottom:3px dashed #D8D0E6;font:600 29px/1.1 'Fredoka'}
+.rl svg{width:70px;height:52px}
+.rl small{display:block;font:600 21px/1.2 'Fredoka';color:var(--green2)}
+.rl b{font:700 30px/1 'Fredoka'}
+.rt{display:flex;justify-content:space-between;font:700 42px/1 'Fredoka';padding-top:14px}
 .pts{position:absolute;right:70px;top:60px;z-index:5;text-align:center;background:#fff;border:5px solid var(--ink);border-radius:36px;box-shadow:0 10px 0 var(--ink);padding:24px 36px}
 .pts .n{font:700 92px/1 'Fredoka'}.pts .ru{font-size:26px}
 .stars{display:flex;gap:10px;justify-content:center;margin-top:8px}.stars svg{width:64px;height:64px}
@@ -184,6 +184,28 @@ const ART = {
     <path d="M24 108C14 62 70 24 160 24C250 24 306 62 296 108C290 140 250 150 160 150C70 150 30 140 24 108Z" fill="#E3A04F" ${S}/>
     <path d="M44 92C52 60 100 40 160 40C222 40 270 60 278 92" stroke="#F7C77C" stroke-width="14" fill="none" stroke-linecap="round" opacity=".7"/>
     ${[90, 140, 190, 240].map(x => `<path d="M${x - 20} 56C${x - 6} 74 ${x + 8} 92 ${x + 18} 104" stroke="#B5702C" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}</svg>`,
+  chocolate: `<svg viewBox="0 0 300 150"><ellipse cx="150" cy="140" rx="140" ry="9" fill="${INK}" opacity=".12"/>
+    <rect x="178" y="30" width="112" height="96" rx="6" fill="#6B3A22" ${S}/>
+    ${[0, 1].map(r => [0, 1, 2].map(c => `<rect x="${188 + c * 32}" y="${40 + r * 40}" width="26" height="34" rx="4" fill="#80492D" stroke="#4E2814" stroke-width="3"/>`).join('')).join('')}
+    <path d="M168 26L196 34L184 60L200 84L184 108L198 132L168 132Z" fill="#E6E9F0" ${S}/>
+    <rect x="10" y="22" width="166" height="112" rx="8" fill="#7A3FA8" ${S}/><path d="M10 52H176M10 104H176" stroke="#5B2A86" stroke-width="6"/>
+    <text x="93" y="86" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="#fff">choco</text></svg>`,
+  biscuits: `<svg viewBox="0 0 260 200"><ellipse cx="130" cy="192" rx="120" ry="8" fill="${INK}" opacity=".12"/>
+    ${[52, 96, 140, 184].map((x, k) => `<g transform="translate(${x + 12} ${44 - (k % 2) * 8})"><circle r="26" fill="#E9B26A" ${S}/><circle r="16" fill="none" stroke="#C98A3E" stroke-width="4"/><circle cx="-6" cy="-4" r="2.5" fill="#B0702C"/><circle cx="6" cy="5" r="2.5" fill="#B0702C"/></g>`).join('')}
+    <path d="M20 56H240V176C240 184 234 188 226 188H34C26 188 20 184 20 176Z" fill="#F08A3C" ${S}/>
+    <path d="M20 56L44 40H216L240 56" fill="#F7B26E" ${S}/>
+    <path d="M20 82H240" stroke="#D4672A" stroke-width="6"/><path d="M28 70L60 186M70 70L102 186" stroke="#fff" stroke-width="8" opacity=".35"/>
+    <rect x="72" y="108" width="140" height="50" rx="10" fill="#fff" ${S}/><text x="142" y="142" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="25" fill="#D4672A">BISCUITS</text></svg>`,
+  jam: `<svg viewBox="0 0 200 240"><ellipse cx="100" cy="232" rx="86" ry="8" fill="${INK}" opacity=".12"/>
+    <path d="M30 70C24 70 20 76 20 84V206C20 220 30 228 44 228H156C170 228 180 220 180 206V84C180 76 176 70 170 70Z" fill="#C2203F" ${S}/>
+    <path d="M34 92V200" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+    <rect x="40" y="120" width="120" height="74" rx="10" fill="#FFF6E6" ${S}/>
+    <path d="M78 148c0-12 22-12 22-2c0-10 22-10 22 2c0 14-22 26-22 26s-22-12-22-26Z" fill="#E5323B" stroke="${INK}" stroke-width="4"/><path d="M92 136l8-8l8 8" stroke="#3BB57C" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="26" y="50" width="148" height="26" rx="6" fill="#fff" ${S}/>
+    <path d="M14 22H186L178 54H22Z" fill="#fff" ${S}/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(c => [0, 1].map(r => (c + r) % 2 ? '' : `<rect x="${24 + c * 19.5}" y="${26 + r * 13}" width="19.5" height="13" fill="#E5323B"/>`).join('')).join('')}
+    <path d="M14 22H186L178 54H22Z" fill="none" ${S}/>
+    <text x="100" y="114" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="22" fill="#fff" opacity=".9">jam</text></svg>`,
   coin: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFC93C" ${S}/><circle cx="30" cy="30" r="18" fill="none" stroke="#E0A020" stroke-width="4"/><text x="30" y="40" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="#9A6A10">£</text></svg>`,
   basket: `<svg viewBox="0 0 170 150"><path d="M40 60C40 10 130 10 130 60" fill="none" stroke="#C9252E" stroke-width="10" stroke-linecap="round"/>
     <g class="inbasket"></g>
@@ -224,13 +246,17 @@ const COUNTER = `<svg viewBox="0 0 1130 210" style="width:1130px;height:210px;di
 
 /* ───────── data (book order) ───────── */
 const ITEMS = [
-  { key: 'tomatoes', art: 'tomatoes', w: 'kilo', of: 'tomatoes', price: '£2.25', say: 'two pounds twenty-five', ex: true, pw: 300, py: 0 },
+  { key: 'tomatoes', art: 'tomatoes', w: 'kilo', of: 'tomatoes', price: '£2.25', say: 'two pounds twenty-five', ex: true, pw: 270, py: 0 },
   { key: 'coke', art: 'coke', w: 'bottle', of: 'Coke', price: '85p', say: 'eighty-five pence', opts: ['eighty-five pounds', 'eighty-five pence', 'fifty-eight pence'], pw: 112, py: 0 },
   { key: 'milk', art: 'milk', w: 'carton', of: 'milk', price: '£1', say: 'one pound', opts: ['one pound', 'one penny', 'ten pounds'], pw: 170, py: 0 },
-  { key: 'bread', art: 'bread', w: 'loaf', of: 'bread', price: '70p', say: 'seventy pence', opts: ['seventeen pence', 'seventy pounds', 'seventy pence'], pw: 300, py: 0 },
+  { key: 'bread', art: 'bread', w: 'loaf', of: 'bread', price: '70p', say: 'seventy pence', opts: ['seventeen pence', 'seventy pounds', 'seventy pence'], pw: 260, py: 0 },
+  { key: 'chocolate', art: 'chocolate', w: 'bar', of: 'chocolate', price: '£1.20', say: 'one pound twenty', opts: ['one pound twelve', 'one pound twenty', 'twenty pounds'], words: ['bar', 'packet', 'jar', 'carton'], pw: 250, py: 0 },
+  { key: 'biscuits', art: 'biscuits', w: 'packet', of: 'biscuits', price: '£1.10', say: 'one pound ten', opts: ['one pound ten', 'eleven pence', 'ten pounds'], words: ['loaf', 'bar', 'packet', 'jar'], pw: 250, py: 0 },
+  { key: 'jam', art: 'jam', w: 'jar', of: 'jam', price: '£1.21', say: 'one pound twenty-one', opts: ['one pound twelve', 'twenty-one pence', 'one pound twenty-one'], words: ['bottle', 'bar', 'packet', 'jar'], pw: 175, py: 0 },
 ];
 const WORDS = ['kilo', 'bottle', 'carton', 'loaf'];
-const HINT1 = { coke: 'Посмотри на картинку: в чём кола?', milk: 'Посмотри на картинку: в чём молоко?', bread: 'Хлеб — это целая буханка' };
+const HINT1 = { coke: 'Посмотри на картинку: в чём кола?', milk: 'Посмотри на картинку: в чём молоко?', bread: 'Хлеб — это целая буханка', chocolate: 'Шоколад — это плитка', biscuits: 'Печенье лежит в пачке', jam: 'Джем — в стеклянной банке' };
+const HINT2B = 'Читай ценник: сначала фунты, потом пенсы';
 const HINT2 = 'Посмотри на ценник: p — pence, £ — pounds';
 
 /* ───────── slides ───────── */
@@ -273,7 +299,7 @@ const scenes = ITEMS.map((it, i) => {
     <chubby-person who="cashier" class="cashier"></chubby-person>
     <div class="counter">${COUNTER}</div>
     <div class="reg">${REG}</div>
-    <div class="prod" style="left:${760 - it.pw / 2}px;width:${it.pw}px">${ART[it.art]}</div>
+    <div class="prod" style="left:${720 - it.pw / 2}px;width:${it.pw}px">${ART[it.art]}</div>
     <div class="tag" style="width:180px">${priceTag(it.price)}</div>
     <chubby-person who="boy" class="boy"></chubby-person>
     <div class="basket">${ART.basket}</div>
@@ -287,9 +313,9 @@ const scenes = ITEMS.map((it, i) => {
 const fin = slide(`<div class="scene">${shopBG()}</div>
   <div class="receipt"><div class="rh">Пятёрочка</div><div class="rs">— — RECEIPT — —</div>
     ${ITEMS.map(it => `<div class="rl"><span>${ART[it.art]}</span><span>a ${it.w} of ${it.of}<small>That’s ${it.say}.</small></span><b>${it.price}</b></div>`).join('')}
-    <div class="rt"><span>TOTAL</span><span>£4.80</span></div>
+    <div class="rt"><span>TOTAL</span><span>£${ITEMS.reduce((t, it) => t + (it.price.endsWith('p') ? parseInt(it.price) / 100 : parseFloat(it.price.slice(1))), 0).toFixed(2)}</span></div>
     <p class="en" style="font:600 30px/1.2 'Playpen Sans';color:var(--ink2);margin-top:18px;text-align:center">Thank you! Goodbye!</p></div>
-  <div class="pts"><div class="ru">Баллы</div><div class="n en"><span id="sn">0</span> / 18</div><div class="stars" id="stars"></div>
+  <div class="pts"><div class="ru">Баллы</div><div class="n en"><span id="sn">0</span> / ${(ITEMS.length - 1) * 6}</div><div class="stars" id="stars"></div>
     <button class="btn" id="again" style="font-size:32px;padding:18px 30px;margin-top:22px">↺ Play again</button></div>
   <chubby-person who="cashier" style="left:1240px;top:430px;width:320px;z-index:4" id="p-fc"></chubby-person>
   <div class="counter" style="left:960px;width:640px;overflow:hidden">${COUNTER}</div>
@@ -322,14 +348,17 @@ const bought = new Set();
 function points() { return ITEMS.reduce((n, it, i) => n + (it.ex || !ST[i].solved ? 0 : (ST[i].miss1 ? 0 : 3) + (ST[i].miss2 ? 0 : 3)), 0); }
 
 function layoutScene(s, it) {
-  const p = $('.prod', s), t = $('.tag', s), h = { tomatoes: 250 * it.pw / 300, coke: 290 * it.pw / 120, milk: 270 * it.pw / 190, bread: 170 * it.pw / 320 }[it.key];
-  p.style.top = (692 - h) + 'px'; t.style.left = (760 + it.pw / 2 + 6) + 'px'; t.style.top = (692 - h * .75) + 'px';
+  const p = $('.prod', s), t = $('.tag', s), h = { tomatoes: 250 * it.pw / 300, coke: 290 * it.pw / 120, milk: 270 * it.pw / 190, bread: 170 * it.pw / 320, chocolate: 150 * it.pw / 300, biscuits: 200 * it.pw / 260, jam: 240 * it.pw / 200 }[it.key];
+  p.style.top = (692 - h) + 'px'; t.style.left = (720 + it.pw / 2 + 6) + 'px'; t.style.top = (692 - h * .75) + 'px';
   fillBasket(s);
 }
 function fillBasket(s) { const g = $('.inbasket', s); g.innerHTML = '';
   const mini = { tomatoes: '<circle cx="0" cy="0" r="18" fill="#F0453E" stroke="#2B2140" stroke-width="4"/>', coke: '<rect x="-9" y="-46" width="18" height="56" rx="6" fill="#4A1F14" stroke="#2B2140" stroke-width="4"/><rect x="-9" y="-22" width="18" height="12" fill="#E5323B"/>',
-    milk: '<rect x="-16" y="-40" width="32" height="50" fill="#fff" stroke="#2B2140" stroke-width="4"/><rect x="-16" y="-26" width="32" height="10" fill="#3D7BE0"/>', bread: '<ellipse cx="0" cy="-6" rx="34" ry="18" fill="#E3A04F" stroke="#2B2140" stroke-width="4"/>' };
-  const pos = { tomatoes: [50, 52], coke: [80, 52], milk: [108, 54], bread: [128, 60] };
+    milk: '<rect x="-16" y="-40" width="32" height="50" fill="#fff" stroke="#2B2140" stroke-width="4"/><rect x="-16" y="-26" width="32" height="10" fill="#3D7BE0"/>', bread: '<ellipse cx="0" cy="-6" rx="34" ry="18" fill="#E3A04F" stroke="#2B2140" stroke-width="4"/>',
+    chocolate: '<rect x="-28" y="-14" width="56" height="22" rx="4" fill="#7A3FA8" stroke="#2B2140" stroke-width="4" transform="rotate(-14)"/>',
+    biscuits: '<rect x="-20" y="-36" width="40" height="44" rx="4" fill="#F08A3C" stroke="#2B2140" stroke-width="4"/><rect x="-12" y="-20" width="24" height="10" fill="#fff"/>',
+    jam: '<rect x="-15" y="-38" width="30" height="44" rx="6" fill="#C2203F" stroke="#2B2140" stroke-width="4"/><rect x="-17" y="-44" width="34" height="10" rx="2" fill="#fff" stroke="#2B2140" stroke-width="3"/>' };
+  const pos = { tomatoes: [50, 52], coke: [80, 52], milk: [108, 54], bread: [128, 60], chocolate: [44, 60], biscuits: [140, 52], jam: [66, 56] };
   bought.forEach(k => g.insertAdjacentHTML('beforeend', `<g transform="translate(${pos[k][0]} ${pos[k][1]})">${mini[k]}</g>`)); }
 
 function setChips(s, list, cls, onPick) { const box = $('.chips', s); box.innerHTML = '';
@@ -369,7 +398,7 @@ function startTask(s, i) {
   layoutScene(s, it); boy.setMood('calm'); cash.setMood('calm');
   boy.lookAt(.9, -.3); cash.lookAt(-.9, .1);
   g1.classList.add('act');
-  setChips(s, WORDS, '', c => pick1(s, i, c));
+  setChips(s, it.words || WORDS, '', c => pick1(s, i, c));
   bA.animate([{ transform: 'translateY(-40px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 200, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
   setTimeout(() => boy.talk(1.4), 500);
 }
@@ -385,7 +414,7 @@ async function pick1(s, i, c) {
 }
 async function pick2(s, i, c) {
   const it = ITEMS[i], st = ST[i]; if (st.step !== 1) return; const boy = $('.boy', s), cash = $('.cashier', s);
-  if (c.textContent !== it.say) { st.miss2 = true; sfx.wrong(); shake(c); hint(s, HINT2); cash.setMood('think'); $('.tag', s).animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) scale(1.1)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 700 }); setTimeout(() => cash.setMood('calm'), 1300); return; }
+  if (c.textContent !== it.say) { st.miss2 = true; sfx.wrong(); shake(c); hint(s, it.price.includes('.') ? HINT2B : HINT2); cash.setMood('think'); $('.tag', s).animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) scale(1.1)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 700 }); setTimeout(() => cash.setMood('calm'), 1300); return; }
   st.step = 2; $(".hint", s).classList.remove("show"); sfx.right(); $$('.chip', s).forEach(x => x !== c && x.classList.add('fade'));
   await chipToGap(c, $('.g2', s), it.say); playVoice(it.key, cash, 1.6); await pay(s, i);
   st.solved = true; $('#next').classList.add('pulse');
@@ -440,7 +469,7 @@ let cur = 0;
 function go(i) { i = clamp(i, 0, slides.length - 1); const prev = cur; cur = i; stopVoice();
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
   $$('chubby-person').forEach(p => p.live = !!p.closest('.slide.on'));
-  $('#count').textContent = i === 0 ? 'Start' : i === 1 ? 'e.g.' : i === slides.length - 1 ? 'Finish' : `${i - 1} / 3`;
+  $('#count').textContent = i === 0 ? 'Start' : i === 1 ? 'e.g.' : i === slides.length - 1 ? 'Finish' : `${i - 1} / ${ITEMS.length - 1}`;
   $('#prog i').style.width = (i / (slides.length - 1) * 100) + '%';
   $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1; $('#next').classList.remove('pulse');
   inkClear(); if (prev !== i) sfx.whoosh();
@@ -468,7 +497,7 @@ async function coverEnter() {
   b.lookAt(null); b.wave(); b.talk(1);
 }
 function finEnter() {
-  const n = points(); $('#sn').textContent = n; const st = n >= 15 ? 3 : n >= 9 ? 2 : n > 0 ? 1 : 0;
+  const n = points(); $('#sn').textContent = n; const mx = (ITEMS.length - 1) * 6, st = n >= mx * .8 ? 3 : n >= mx * .5 ? 2 : n > 0 ? 1 : 0;
   $('#stars').innerHTML = [0, 1, 2].map(k => `<svg viewBox="-50 -50 100 100"><path d="M0 -44L13 -14L46 -12L20 9L29 42L0 24L-29 42L-20 9L-46 -12L-13 -14Z" fill="${k < st ? '#FFC93C' : '#E6E0EF'}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></svg>`).join('');
   $$('#stars svg').forEach((s, k) => s.animate([{ transform: 'scale(0) rotate(-180deg)' }, { transform: 'scale(1.3)', offset: .7 }, { transform: 'none' }], { duration: 700, delay: 500 + k * 200, fill: 'backwards' }));
   $$('.receipt .rl').forEach((r, k) => r.animate([{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 200 + k * 160, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }));
