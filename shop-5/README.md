@@ -1,6 +1,6 @@
 # At the shop (Spotlight Modular Tests 3B + 3A, ex. 4)
 
-An iPad game for "Look, read and complete": a boy buys food in a Пятёрочка shop.
+An iPad game for "Look, read and complete": a boy buys food in a Пятёрочка shop; the cashier is a man with a beard (voiced by Elliot).
 **Open `At_the_shop_offline.html`**: it is one file that works offline (fonts, the rig, the voice and the code are inlined).
 
 Slides: cover → e.g. (tomatoes, plays by itself) → Coke → milk → bread (Test 3B) → chocolate → biscuits → jam (Test 3A) → receipt (total £8.31) with points (3 per gap, first try, max 36) and Play again.

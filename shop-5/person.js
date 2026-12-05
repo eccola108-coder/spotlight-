@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   <chubby-person who="boy|cashier">  ·  reusable 2D SVG kid/adult rig (same engine family as <chubby-dodo>)
+   <chubby-person who="boy|cashier">  ·  reusable 2D SVG kid/adult rig (cashier = a man with a beard) (same engine family as <chubby-dodo>)
    API: setMood(calm|happy|think|sad|surprised)  lookAt(x,y|null)  talk(sec)  setAudioLevel(v)
         wave() nod() shake() hop() walk(sec) point() give() reach() cheer() emit(type,n)
    Every part is a nested <g> with a fixed pivot (viewBox 0 0 400 620). Springs everywhere;
@@ -17,8 +17,8 @@
   const LOOKS = {
     boy: { skin: '#FFD9BF', skinLight: '#FFEBDD', skinDark: '#EDB08F', hair: '#7A4A2B', hairLight: '#A86E45', top: '#3D7BE0', topLight: '#7FB0FF', topDark: '#2B5BB0',
       pants: '#46527E', shoe: '#E5484D', shoeSole: '#FFFFFF', blush: '#FF8F8F', brow: '#5A341C' },
-    cashier: { skin: '#FFDCC6', skinLight: '#FFEEE2', skinDark: '#EFB596', hair: '#C2582F', hairLight: '#E6844F', top: '#2FA54F', topLight: '#7FD68F', topDark: '#1E7A39',
-      pants: '#3A3F5C', shoe: '#3A2B5C', shoeSole: '#FFFFFF', blush: '#FF8FA0', brow: '#8E3A1C' },
+    cashier: { skin: '#FFDCC6', skinLight: '#FFEEE2', skinDark: '#EFB596', hair: '#5A3A24', hairLight: '#86603F', top: '#2FA54F', topLight: '#7FD68F', topDark: '#1E7A39',
+      pants: '#3A3F5C', shoe: '#3A2B5C', shoeSole: '#FFFFFF', blush: '#FF9F8F', brow: '#3E2616' },
   };
   const MOODS = {
     calm:      { eye: 'open',  mouth: 0,   smile: .5, brow: 0,   browY: 0,   tilt: 0,  blush: .5, eyeScale: 1,    arm: 0,  breath: .3 },
@@ -59,9 +59,15 @@
         <circle cx="118" cy="460" r="21" fill="${L.skin}" stroke="${L.skinDark}" stroke-width="4"/></g></g>`;
       const eye = cls => `<g class="${cls}"><g class="eo"><ellipse rx="17" ry="22" fill="#2B2140"/><g class="pu"><circle cx="-5" cy="-8" r="6.5" fill="#fff"/><circle cx="6" cy="7" r="3" fill="#fff" opacity=".9"/></g></g>
         <path class="eh" d="M-18 6Q0 -16 18 6" fill="none" stroke="#2B2140" stroke-width="7" stroke-linecap="round" opacity="0"/></g>`;
-      const hairBack = who === 'cashier' ? `<path d="M68 200C56 100 120 46 200 46C280 46 346 100 332 200C336 262 322 300 300 318L100 318C78 300 64 262 68 200Z" fill="${L.hair}"/>` : '';
+      const hairBack = '';
+      /* the cashier is a man: short hair and sideburns under the cap, a short beard and a moustache */
+      const beard = who === 'cashier'
+        ? `<path d="M90 206C92 270 140 316 200 316C260 316 308 270 310 206C298 248 272 276 240 284Q200 296 160 284C128 276 102 248 90 206Z" fill="${L.hair}"/>
+           <path d="M150 300Q200 314 250 300" stroke="${L.hairLight}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+           <path d="M168 248Q184 232 200 241Q216 232 232 248Q216 253 200 247Q184 253 168 248Z" fill="${L.hair}"/>` : '';
       const hairFront = who === 'cashier'
-        ? `<path d="M76 176C74 96 136 56 200 56C266 56 328 96 324 176C304 128 262 104 200 110C150 106 108 126 76 176Z" fill="${L.hair}"/><path d="M120 92C150 74 190 68 222 72" stroke="${L.hairLight}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/>
+        ? `<path d="M78 170C76 104 132 70 200 70C268 70 324 104 322 170C314 150 304 136 294 128C258 116 142 116 106 128C96 136 86 150 78 170Z" fill="${L.hair}"/>
+           <path d="M80 150C82 176 88 196 98 212L106 190C102 176 100 160 100 146Z" fill="${L.hair}"/><path d="M320 150C318 176 312 196 302 212L294 190C298 176 300 160 300 146Z" fill="${L.hair}"/>
            <g class="cap"><path d="M86 120C96 60 150 34 200 34C252 34 304 60 314 120C270 102 236 96 200 96C164 96 130 102 86 120Z" fill="${L.top}" stroke="${L.topDark}" stroke-width="4"/>
            <path d="M96 116C150 134 250 134 304 116C292 146 108 146 96 116Z" fill="${L.topDark}"/><circle cx="200" cy="66" r="15" fill="#E5323B" stroke="#fff" stroke-width="4"/></g>`
         : `<path d="M74 176C66 92 128 50 200 52C276 54 336 94 326 176C312 142 290 124 262 120C250 142 222 148 196 138C170 152 132 152 110 134C96 148 84 162 74 176Z" fill="${L.hair}"/>
@@ -82,9 +88,10 @@
               <path d="${HEAD}" fill="url(#${p}h)" stroke="${L.skinDark}" stroke-width="4"/>
               <ellipse class="ck" cx="124" cy="236" rx="24" ry="14" fill="${L.blush}"/><ellipse class="ck" cx="276" cy="236" rx="24" ry="14" fill="${L.blush}"/>
               ${eye('eyeL')}${eye('eyeR')}
-              <path class="browL" d="M-18 2Q0 -8 18 2" fill="none" stroke="${L.brow}" stroke-width="8" stroke-linecap="round"/>
-              <path class="browR" d="M-18 2Q0 -8 18 2" fill="none" stroke="${L.brow}" stroke-width="8" stroke-linecap="round"/>
+              <path class="browL" d="M-18 2Q0 -8 18 2" fill="none" stroke="${L.brow}" stroke-width="${who === 'cashier' ? 11 : 8}" stroke-linecap="round"/>
+              <path class="browR" d="M-18 2Q0 -8 18 2" fill="none" stroke="${L.brow}" stroke-width="${who === 'cashier' ? 11 : 8}" stroke-linecap="round"/>
               <ellipse cx="200" cy="226" rx="10" ry="7" fill="${L.skinDark}"/><ellipse cx="197" cy="223" rx="4" ry="2.5" fill="#fff" opacity=".6"/>
+              ${beard}
               <path class="mouth" fill="#7A2E3A" stroke="#5A1E2A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
               <ellipse class="tongue" cx="200" cy="262" rx="11" ry="1" fill="#FF7E8E"/>
               ${hairFront}
