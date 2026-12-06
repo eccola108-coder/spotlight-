@@ -105,6 +105,26 @@ button.mrow{cursor:pointer}
 .mrow .l{width:56px;font-weight:700}
 .mrow .l b{padding:0 2px}
 
+/* H: listening */
+.ph .task{font-size:34px;line-height:1.3;margin:14px 0 18px 22px}
+.ph .task span:last-child{max-width:1300px}
+.ph .mgrid{gap:110px}
+.ph .mrow .q{width:250px}
+.ph #R .mrow{height:56px}
+.ph .wdn{left:auto;right:330px;bottom:60px}
+.player{display:flex;align-items:center;gap:18px;margin-top:26px;width:560px}
+.pbtn{flex:none;width:84px;height:84px;border-radius:50%;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.pbtn.small{width:64px;height:64px}
+.pbtn svg{width:36px;height:36px;fill:currentColor}
+.pbtn.small svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.pbtn.on{border-color:var(--pen);color:var(--pen)}
+.ptrack{flex:1;height:44px;display:flex;align-items:center;cursor:pointer;position:relative}
+.ptrack::before{content:"";position:absolute;left:0;right:0;height:8px;border-radius:4px;background:var(--edge)}
+.pfill{position:relative;height:8px;border-radius:4px;background:var(--pen);width:0}
+.pknob{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--pen);margin-left:-12px;left:0}
+.ptime{font-size:24px;font-weight:500;color:var(--soft);min-width:84px;font-variant-numeric:tabular-nums}
+
 /* G: email cloze */
 .pg2 .sheet{padding:34px 60px}
 .pg2 h1{font-size:46px}
@@ -393,12 +413,12 @@ const loopsSvg='<svg class="loops" viewBox="0 0 1600 900" aria-hidden="true"></s
 
 /* ---------- Task F: Match the questions to the responses (as in the sample) ---------- */
 function pageMatch(cfg){
-  const el=document.createElement('section');el.className='page pf';
+  const el=document.createElement('section');el.className='page pf '+(cfg.cls||'');
   const pts=cfg.pts||1,n=cfg.items.length;
   el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
     `<div class="mgrid"><div class="mcol" id="L">
        <div class="mrow"><span class="eg">e.g.</span><span class="q">${cfg.eg[0]}</span><span class="mgap egg">${cfg.eg[1]}</span></div>
-       ${cfg.items.map(([q],i)=>`<button class="mrow" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="q">${q}</span><span class="mgap"><span class="a">\u00a0</span></span><span class="mark"></span></button>`).join('')}
+       ${cfg.items.map(([q],i)=>`<button class="mrow" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="q">${q}</span><span class="mgap"><span class="a">\u00a0</span></span><span class="mark"></span></button>`).join('')}${cfg.extra||''}
      </div><div class="mcol" id="R">${cfg.right.map(([l,w])=>`<button class="mrow" data-l="${l}"><span class="l"><b>${l}</b></span><span>${w}</span></button>`).join('')}</div></div>`,n,pts)+loopsSvg;
   const svg=$('.loops',el);
   const st=rowTask(el,n,()=>{svg.innerHTML='';$$('.mgap .a',el).forEach(a=>{a.textContent='\u00a0';a.classList.remove('on')});
@@ -446,6 +466,25 @@ function pageCloze(cfg){
       setTimeout(()=>{p.style.opacity='0';if(!done.has(i))m.className='mark'},850);setTimeout(()=>{p.remove();busy=false},1250)}
   });
   return {el,reset,solved:()=>done.size===n};
+}
+
+/* ---------- audio player (Listening) ---------- */
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+const playerHtml=src=>`<div class="player" data-src="${src}"><button class="pbtn" data-a="play" aria-label="Play">${PLAY}</button><button class="pbtn small" data-a="back" aria-label="Back 5 seconds"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button><div class="ptrack"><div class="pfill"></div><div class="pknob"></div></div><span class="ptime">0:00</span></div>`;
+const AUDIOS=[];
+function initPlayer(pl){
+  const au=new Audio(pl.dataset.src);au.preload='metadata';AUDIOS.push(au);
+  const btn=$('[data-a="play"]',pl),fill=$('.pfill',pl),knob=$('.pknob',pl),tr=$('.ptrack',pl),tm=$('.ptime',pl);
+  const fmt=t=>{t=Math.max(0,t|0);return `${t/60|0}:${String(t%60).padStart(2,'0')}`};
+  const upd=()=>{const d=au.duration||0,f=d?au.currentTime/d:0;fill.style.width=knob.style.left=(f*100)+'%';tm.textContent=fmt(au.currentTime)};
+  au.addEventListener('timeupdate',upd);au.addEventListener('loadedmetadata',upd);
+  const ui=()=>{const on=!au.paused;btn.innerHTML=on?PAUSE:PLAY;btn.classList.toggle('on',on)};
+  au.addEventListener('play',ui);au.addEventListener('pause',ui);au.addEventListener('ended',ui);
+  btn.addEventListener('click',()=>{if(au.paused){const r=au.play();if(r&&r.catch)r.catch(()=>{})}else au.pause()});
+  $('[data-a="back"]',pl).addEventListener('click',()=>{au.currentTime=Math.max(0,au.currentTime-5);upd()});
+  const seek=e=>{const r=tr.getBoundingClientRect();if(au.duration){au.currentTime=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*au.duration;upd()}};
+  tr.addEventListener('pointerdown',e=>{seek(e);tr.setPointerCapture(e.pointerId)});
+  tr.addEventListener('pointermove',e=>{if(tr.hasPointerCapture(e.pointerId))seek(e)});
 }
 
 /* ---------- the test: add new tasks here ---------- */
@@ -499,6 +538,10 @@ const PAGES=[
       ['in','At the weekend, I do some sports. On Saturday morning, I play football with the school team and in the afternoon I go shopping. I always go to the cinema {} friends on Saturday night. On Sunday, I relax at home and read a book or {} I go cycling.'],
       ['in','Tell me what you like doing in your next email.'],['','Love,'],['','Carrie']],
     items:[[['at','on','in'],2],[['that','it','them'],0],[['come','comes','coming'],0],[['by','with','for'],1],[['always','never','sometimes'],2]]}),
+  pageMatch({h1:'Listening',cls:'ph',letter:'H',task:'Listen to Kenneth talking to a new friend about his free-time activities. What does he usually do each day? Match the activities to the days (46-50). There are two extra that you do not need.',first:46,pts:2,
+    eg:['Monday','C'],extra:playerHtml('test4.mp3'),
+    items:[['Tuesday','%%46%%'],['Wednesday','%%47%%'],['Thursday','%%48%%'],['Friday','%%49%%'],['Saturday','%%50%%']],
+    right:[['A','goes cycling'],['B','goes to the cinema'],['C','watches TV'],['D','goes swimming'],['E','plays football'],['F','reads'],['G','goes shopping'],['H','plays basketball']]}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
@@ -510,9 +553,11 @@ let cur=0;
 function solved(){$('#next').classList.toggle('pulse',PAGES[cur].solved()&&cur<PAGES.length-1)}
 function show(n){
   PAGES.forEach((p,i)=>{p.el.classList.toggle('off',i!==n);p.el.classList.toggle('back',i<n)});
+  AUDIOS.forEach(a=>a.pause());
   cur=n;$('#pg').textContent=`${n+1} / ${PAGES.length}`;
   $('#prev').disabled=n===0;$('#next').disabled=n===PAGES.length-1;solved();
 }
+$$('.player').forEach(initPlayer);
 $('#prev').addEventListener('click',()=>cur>0&&show(cur-1));
 $('#next').addEventListener('click',()=>cur<PAGES.length-1&&show(cur+1));
 $('#again').addEventListener('click',()=>{PAGES[cur].reset();solved()});
