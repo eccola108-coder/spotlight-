@@ -125,6 +125,11 @@ button.mrow{cursor:pointer}
 .pknob{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--pen);margin-left:-12px;left:0}
 .ptime{font-size:24px;font-weight:500;color:var(--soft);min-width:84px;font-variant-numeric:tabular-nums}
 
+/* F, variant B: narrower questions, two-line question */
+.pfb .mrow{font-size:32px}
+.pfb .mrow .q{width:600px;line-height:1.2}
+.pfb .mrow:has(br){height:96px}
+
 /* G: email cloze */
 .pg2 .sheet{padding:34px 60px}
 .pg2 h1{font-size:46px}
@@ -507,6 +512,30 @@ const PAGES=[
       'My favourite thriller is [on*|at] TV tonight.',
       'Sue always helps her parents [over|around*] the house.',
       'The leader teaches us how to [build*|tie] fires.']}),
+  pageGaps({h1:'Grammar',letter:'D',task:'Put the verbs in brackets into the correct <i>Present Simple</i> form.',first:21,split:5,pts:2,
+    eg:['Bob ','goes','go',' to the cinema on Sundays.'],
+    items:[['',['Does he like','Do he like','Does he likes'],'he/like',' watching TV?'],
+      ['She',['washes','washs','wash'],'wash',' her hair three times a week.'],
+      ['He',["doesn’t play","don’t play","doesn’t plays"],'not/play',' football very often.'],
+      ['Harriet',['studies','studys','study'],'study',' a lot at the weekend.'],
+      ['What time',['do they come','does they come','they come'],'they/come',' home from school?'],
+      ['How often',['do you visit','does you visit','you visit'],'you/visit',' your grandparents?'],
+      ['Tom and Kim',['like','likes','is like'],'like',' cycling in the countryside.'],
+      ['My little brother often',['cries','crys','cry'],'cry',' at night.'],
+      ['',['Does Katherine sleep','Do Katherine sleep','Does Katherine sleeps'],'Katherine/sleep',' a lot?'],
+      ['My dad buys old model aeroplanes and',['fixes','fixs','fix'],'fix',' them.']]}),
+  pageUnderline({h1:'',cls:'big',letter:'E',task:'Underline the correct word.',first:31,split:3,pts:2,
+    eg:'I usually watch TV [before*|then] I go to bed.',
+    items:['I get up [then|when*] my alarm clock rings.',
+      'She gets dressed [when|before*] she has her breakfast.',
+      'I always have a glass of milk [before*|and] I go to bed.',
+      'On Sundays we have lunch and [after that*|when] we go cycling.',
+      'He leaves work [and|when*] he finishes cleaning up.']}),
+  pageMatch({h1:'Everyday English',cls:'pfb',letter:'F',task:'Match the questions to the responses.',first:36,pts:2,
+    eg:['How are you?','D'],
+    items:[['Are you free tonight?','F'],['Shall we say nine at my place?','E'],['Would you like to come to the concert<br>with us tomorrow?','B'],
+      ['How about going to the theatre?','C'],['I’m afraid I can’t come tonight.','A']],
+    right:[['A','Ok, we’ll do it some other time.'],['B','Yes, I’d love to.'],['C','Sounds great! What time?'],['D','Fine, and you?'],['E','Sure, see you later.'],['F','I think so, why?']]}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
