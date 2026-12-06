@@ -101,6 +101,28 @@ button.row{cursor:pointer}
 .egs .opt svg path{stroke:var(--ink);stroke-width:3}
 .opt.bad{color:var(--bad);text-decoration:line-through 4px}
 .opt.fixed{cursor:default}
+/* D: gaps with a pop-up choice */
+.pd h1{font-size:50px}
+.pd .task{margin:10px 0 14px 22px;font-size:40px}
+.pd .marks{bottom:18px}
+.pd .egs{margin-bottom:12px}
+.pd .sen{font-size:30px}
+.big .sen{font-size:38px}
+.big .sen .mark{font-size:38px}
+.big .scol{gap:16px}
+.big .sen .n{width:66px}
+.big .egs{margin-bottom:30px}
+.pd .scol{gap:2px}
+.gp{display:inline-block;vertical-align:baseline;min-width:210px;height:1.25em;margin:0 6px;padding:0 8px;border:0;border-bottom:4px dotted var(--ink);background:none;border-radius:8px 8px 0 0;cursor:pointer;text-align:center;line-height:1.2;transition:background .2s}
+.gp.act{background:var(--act)}
+.gp.done{cursor:default;min-width:0}
+.gp .a{font-family:var(--hand);font-weight:600;color:var(--pen);clip-path:inset(-20px 100% -30px -10px)}
+.gp .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .6s ease-out}
+.pop{position:absolute;z-index:5;display:flex;gap:12px;padding:12px;border-radius:22px;background:var(--sheet);box-shadow:0 0 0 3px var(--ink),0 12px 30px rgba(0,0,0,.18);opacity:0;transform:translateY(-8px) scale(.96);pointer-events:none;transition:opacity .18s,transform .18s}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop button{height:70px;padding:0 22px 4px;border-radius:16px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 4px 0 var(--edge);font-size:32px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pop button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.pop button.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:.55;pointer-events:none}
 .sfx{position:absolute;left:70px;right:420px;bottom:62px;display:flex;justify-content:center;gap:24px}
 .sf{min-width:170px;height:92px;padding:0 26px 6px;border-radius:46px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);font-family:var(--serif);font-style:italic;font-size:50px;cursor:pointer}
 .sf:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
@@ -151,8 +173,8 @@ const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450)};
 const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
-const marksBox=(id,k)=>`<div class="marks" aria-label="Marks"><span class="par">(</span><div class="mk"><span>Marks:</span><span class="ln" data-mk></span><span>${k}x1</span><span class="den">${k}</span></div><span class="par">)</span></div>`;
-const sheet=(head,body,k)=>`<div class="sheet">${head}${body}<p class="wdn">Well done!</p>${marksBox('',k)}</div>`;
+const marksBox=(id,k,pts=1)=>`<div class="marks" aria-label="Marks"><span class="par">(</span><div class="mk"><span>Marks:</span><span class="ln" data-mk></span><span>${k}x${pts}</span><span class="den">${k*pts}</span></div><span class="par">)</span></div>`;
+const sheet=(head,body,k,pts=1)=>`<div class="sheet">${head}${body}<p class="wdn">Well done!</p>${marksBox('',k,pts)}</div>`;
 
 /* ---------- shared row logic: active row, marks, nextOpen ---------- */
 function rowTask(el,count,onReset){
@@ -231,16 +253,16 @@ function pageSuffix(cfg){
 /* ---------- Task C: Underline the correct word ---------- */
 const UL='<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M2 6 C 25 3, 50 8, 75 4.5 S 95 5, 98 3.5"/></svg>';
 function pageUnderline(cfg){
-  const el=document.createElement('section');el.className='page pc';
+  const el=document.createElement('section');el.className='page pc '+(cfg.cls||'');
   const html=(t,i,eg)=>t.replace(/\[([^\]]+)\]([.?,!]?)/,(_,g,pn)=>'<span class="nw">'+g.split('|').map(o=>{const ok=o.endsWith('*'),w=ok?o.slice(0,-1):o;
       return `<button class="opt${eg&&ok?' ok fixed':''}" ${eg?'tabindex="-1"':`data-i="${i}" data-ok="${ok?1:0}"`}>${w}${UL}</button>`}).join('/')+pn+'</span>');
   const item=(t,i)=>`<div class="sen" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="tx">${html(t,i)}</span><span class="mark"></span></div>`;
   const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
   el.innerHTML=sheet(`${cfg.h1?`<h1>${cfg.h1}</h1>`:''}<p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
     `<div class="sen egs"><span class="n">e.g.</span><span class="tx">${html(cfg.eg,-1,true)}</span></div>
-     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>`,cfg.items.length);
+     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>`,cfg.items.length,cfg.pts||1);
   const n=cfg.items.length;let done=new Set(),missed=new Set();
-  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length)};
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*(cfg.pts||1))};
   const reset=()=>{done=new Set();missed=new Set();$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
     $$('.opt[data-i]',el).forEach(o=>o.className='opt');$$('.sen[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''})};
   el.addEventListener('click',e=>{
@@ -250,6 +272,49 @@ function pageUnderline(cfg){
       if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
     else{missed.add(i);o.classList.add('bad');shake(sen);m.className='mark bad on';m.textContent='✗';
       setTimeout(()=>{o.classList.remove('bad');if(!done.has(i))m.className='mark'},900)}
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
+/* ---------- Task D: put the verbs into the correct form (tap the gap, choose) ---------- */
+function pageGaps(cfg){
+  const el=document.createElement('section');el.className='page pd';
+  const pts=cfg.pts||1,n=cfg.items.length;
+  const item=([pre,opts,verb,post],i)=>`<div class="sen" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="tx">${pre}<button class="gp" data-i="${i}"><span class="a"></span></button><b>(${verb})</b>${post}</span><span class="mark"></span></div>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  const [ep,ea,ev,eo]=cfg.eg;
+  el.innerHTML=sheet(`${cfg.h1?`<h1>${cfg.h1}</h1>`:''}<p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="sen egs"><span class="n">e.g.</span><span class="tx">${ep}<i style="font-family:var(--serif)">${ea}</i> <b>(${ev})</b>${eo}</span></div>
+     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>
+     <div class="pop"></div>`,n,pts);
+  const sh=$('.sheet',el),pop=$('.pop',el);
+  let done=new Set(),missed=new Set(),open=-1;
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*pts)};
+  const close=()=>{open=-1;pop.classList.remove('on');$$('.gp',el).forEach(g=>g.classList.remove('act'))};
+  const openAt=i=>{
+    close();open=i;const g=$(`.gp[data-i="${i}"]`,el);g.classList.add('act');
+    const right=cfg.items[i][1][0];let opts=shuffle(cfg.items[i][1]);for(let t=0;t<5&&opts[0]===right;t++)opts=shuffle(cfg.items[i][1]);
+    pop.innerHTML=opts.map(o=>`<button data-ok="${o===right?1:0}">${o}</button>`).join('');
+    const sr=sh.getBoundingClientRect(),k=sr.width/sh.offsetWidth,gr=g.getBoundingClientRect();
+    const x=(gr.left-sr.left)/k,y=(gr.bottom-sr.top)/k,w=pop.offsetWidth,h=pop.offsetHeight;
+    pop.style.left=Math.max(16,Math.min(x+(gr.width/k)/2-w/2,sh.offsetWidth-w-16))+'px';
+    pop.style.top=(y+h+24>sh.offsetHeight?(gr.top-sr.top)/k-h-14:y+14)+'px';
+    pop.classList.add('on');
+  };
+  const reset=()=>{close();done=new Set();missed=new Set();$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.gp',el).forEach(g=>{g.className='gp';$('.a',g).className='a';$('.a',g).textContent=''});$$('.sen[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''})};
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('.pop button');
+    if(b){const i=open,sen=$(`.sen[data-i="${i}"]`,el),m=$('.mark',sen);
+      if(b.dataset.ok==='1'){const g=$(`.gp[data-i="${i}"]`,el),a=$('.a',g);close();a.textContent=cfg.items[i][1][0];g.classList.add('done');void a.offsetWidth;a.classList.add('on');
+        done.add(i);m.className='mark ok on';m.textContent='✓';score();
+        if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+      else{missed.add(i);b.classList.add('bad');shake(sen);m.className='mark bad on';m.textContent='✗';setTimeout(()=>{if(!done.has(i))m.className='mark'},900)}
+      return}
+    if(e.target.closest('.pop'))return;
+    const s2=e.target.closest('.sen[data-i]');
+    if(s2&&!done.has(+s2.dataset.i)){const i=+s2.dataset.i;if(open!==i)openAt(i);return}
+    close();
   });
   return {el,reset,solved:()=>done.size===n};
 }
@@ -274,6 +339,25 @@ const PAGES=[
       'I always help my parents [around*|over] the house.',
       'My favourite comedy is [on*|at] TV today.',
       'The leader teaches us how to [build*|tie] fires.']}),
+  pageGaps({h1:'Grammar',letter:'D',task:'Put the verbs in brackets into the correct <i>Present Simple</i> form.',first:21,split:5,pts:2,
+    eg:['Michael ','studies','study',' every afternoon.'],
+    items:[['Mr Bradley',['teaches','teachs','teach'],'teach',' Biology at the Community School.'],
+      ['She',['catches','catchs','catch'],'catch',' the No.&nbsp;16 bus every morning.'],
+      ['What time',['do you have','does you have','you have'],'you/have',' lunch?'],
+      ['My sister',["doesn’t eat","don’t eat","doesn’t eats"],'not/eat',' breakfast every day.'],
+      ['What time',['does he leave','do he leave','does he leaves'],'he/leave',' for school on Mondays?'],
+      ['Jack and Frank',['meet','meets','meetes'],'meet',' once a week.'],
+      ['Mrs McCarthy',['works','work','workes'],'work',' in a computer factory.'],
+      ['',['Does Margaret go','Do Margaret go','Does Margaret goes'],'Margaret/go',' to the cinema on Saturdays?'],
+      ['',['Do your parents go','Does your parents go','Do your parents goes'],'your parents/go',' out on Friday night?'],
+      ['Jane',['takes','take','taking'],'take',' the train at 8 o’clock every morning.']]}),
+  pageUnderline({h1:'',cls:'big',letter:'E',task:'Underline the correct word.',first:31,split:3,pts:2,
+    eg:'I usually watch TV [before*|then] I go to bed.',
+    items:['I have my breakfast [before*|when] I brush my teeth.',
+      'I get up [then|when*] my alarm clock rings.',
+      'On Saturdays we have lunch and [then*|before] we go shopping.',
+      'He watches a film on TV; [after that*|and] he goes to bed.',
+      'They always leave out food for the cat [before*|and] they leave the house.']}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
