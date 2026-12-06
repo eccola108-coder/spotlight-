@@ -79,6 +79,63 @@ button.row{cursor:pointer}
 .line .a{font-family:var(--hand);font-weight:600;font-size:42px;line-height:1;color:var(--pen);margin-bottom:-2px;clip-path:inset(-20px 100% -30px -10px)}
 .line .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .7s ease-out}
 .egrow .ans{font-family:var(--serif);font-style:italic;font-weight:400}
+/* F: match */
+.loops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.loops path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.loops path.ok{stroke:var(--ok)}
+.loops path.bad{stroke:var(--bad);transition:opacity .4s}
+.loops path.eg{stroke:var(--soft);stroke-width:4}
+.pf .sheet{padding:46px 56px}
+.pf .task{margin-bottom:26px}
+.pf .wdn{right:auto;left:110px;bottom:60px}
+.mgrid{display:flex;gap:34px}
+.mcol{display:flex;flex-direction:column}
+.mrow{display:flex;align-items:center;height:70px;font-size:34px;white-space:nowrap;border:0;background:none;padding:0 10px 0 14px;margin-left:-14px;border-radius:14px;text-align:left;color:var(--ink);transition:background .25s}
+button.mrow{cursor:pointer}
+.mrow.act{background:var(--act)}
+.mrow .n{width:62px;font-weight:700}
+.mrow .q{width:676px}
+.mgap{margin-left:8px}
+.mrow .eg{width:62px;font-family:var(--serif);font-style:italic}
+.mgap{display:inline-flex;align-items:flex-end;justify-content:center;width:100px;height:46px;border-bottom:5px dotted var(--ink)}
+.mgap .a{font-family:var(--hand);font-weight:600;font-size:38px;line-height:1;margin-bottom:4px;color:var(--pen);opacity:0;transform:scale(.4)}
+.mgap .a.on{opacity:1;transform:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.mgap.egg{border-color:transparent;align-items:center;font-family:var(--serif);font-style:italic}
+.mrow .mark{width:44px;margin-left:10px;font-size:34px}
+.mrow .l{width:56px;font-weight:700}
+.mrow .l b{padding:0 2px}
+
+/* G: email cloze */
+.pg2 .sheet{padding:34px 60px}
+.pg2 h1{font-size:46px}
+.pg2 .task{font-size:36px;margin:8px 0 14px 22px}
+.pg2 .task i{font-family:var(--serif)}
+.mail{border-radius:18px;box-shadow:0 0 0 3px var(--ink);overflow:hidden}
+.mbar{height:40px;background:var(--edge);display:flex;align-items:center;gap:10px;padding:0 16px}
+.mbar i{width:15px;height:15px;border-radius:50%;background:var(--soft);opacity:.7}
+.mtext{padding:12px 26px 14px;font-size:27px;line-height:1.42}
+.mtext p{margin:0}
+.mtext .in{text-indent:2.2em}
+.cg{display:inline-block;min-width:110px;height:1.2em;margin:0 4px;padding:0 6px;border:0;border-bottom:4px dotted var(--ink);background:none;font:inherit;cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0;transition:background .25s}
+.cg b{font-weight:700;margin-right:6px}
+.cg .a{font-family:var(--hand);font-weight:600;color:var(--pen);clip-path:inset(-20px 100% -30px -10px)}
+.cg .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .6s ease-out}
+.cg.flash{background:var(--act)}
+.gnum{font-weight:700}
+.ogrid{display:flex;margin-top:12px}
+.ocol{display:flex;flex-direction:column}
+.odiv{width:3px;align-self:stretch;background:var(--ink);margin:4px 24px 0 4px;border-radius:2px}
+.orow{display:flex;align-items:baseline;height:44px;font-size:28px;border-radius:12px;padding:0 8px 0 12px;margin-left:-12px;transition:background .25s}
+.orow.flash{background:var(--act)}
+.orow .n{width:54px;font-weight:700}
+.pg2 .wdn{right:130px;bottom:116px}
+.pg2 .marks{transform:scale(.8);transform-origin:100% 100%;right:44px;bottom:30px}
+.orow .eg{font-family:var(--serif);font-style:italic;font-weight:400}
+.op{display:inline-flex;align-items:baseline;width:150px;border:0;background:none;font:inherit;color:var(--ink);padding:0;cursor:pointer;text-align:left}
+.op b{display:inline-block;width:40px;text-align:center;margin-right:8px}
+.op.wide{width:180px}
+.orow .mark{width:30px;margin-left:0;font-size:30px}
+
 /* C: underline */
 .sgrid{display:flex;align-items:flex-start;margin-top:4px}
 .scol{width:676px;display:flex;flex-direction:column;gap:6px}
@@ -319,6 +376,78 @@ function pageGaps(cfg){
   return {el,reset,solved:()=>done.size===n};
 }
 
+/* ---------- hand-drawn loop around an element (page coordinates) ---------- */
+const NS='http://www.w3.org/2000/svg';
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function pbox(page,el){const s=page.getBoundingClientRect(),k=s.width/1600,r=el.getBoundingClientRect();return{x:(r.left-s.left)/k,y:(r.top-s.top)/k,w:r.width/k,h:r.height/k}}
+function loop(page,svg,el,cls){
+  const b=pbox(page,el),cx=b.x+b.w/2,cy=b.y+b.h/2+2,rx=Math.max(b.w,b.h)/2+6,ry=b.h/2+3;
+  const seed=Math.random()*6,n=44,start=-2.0,sweep=Math.PI*2*1.1;let d='';
+  for(let i=0;i<=n;i++){const t=i/n,a=start+sweep*t,wob=1+.035*Math.sin(t*8+seed)+(t>.88?.07*(t-.88)/.12:0);
+    d+=(i?' L':'M')+(cx+Math.cos(a)*rx*wob).toFixed(1)+' '+(cy+Math.sin(a)*ry*wob).toFixed(1)}
+  const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',cls);svg.appendChild(p);
+  if(!reduce){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .45s ease-out, opacity .4s';p.style.strokeDashoffset=0}
+  return p;
+}
+const loopsSvg='<svg class="loops" viewBox="0 0 1600 900" aria-hidden="true"></svg>';
+
+/* ---------- Task F: Match the questions to the responses (as in the sample) ---------- */
+function pageMatch(cfg){
+  const el=document.createElement('section');el.className='page pf';
+  const pts=cfg.pts||1,n=cfg.items.length;
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="mgrid"><div class="mcol" id="L">
+       <div class="mrow"><span class="eg">e.g.</span><span class="q">${cfg.eg[0]}</span><span class="mgap egg">${cfg.eg[1]}</span></div>
+       ${cfg.items.map(([q],i)=>`<button class="mrow" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="q">${q}</span><span class="mgap"><span class="a">\u00a0</span></span><span class="mark"></span></button>`).join('')}
+     </div><div class="mcol" id="R">${cfg.right.map(([l,w])=>`<button class="mrow" data-l="${l}"><span class="l"><b>${l}</b></span><span>${w}</span></button>`).join('')}</div></div>`,n,pts)+loopsSvg;
+  const svg=$('.loops',el);
+  const st=rowTask(el,n,()=>{svg.innerHTML='';$$('.mgap .a',el).forEach(a=>{a.textContent='\u00a0';a.classList.remove('on')});
+    requestAnimationFrame(()=>loop(el,svg,$(`[data-l="${cfg.eg[1]}"] .l b`,el),'eg'))});
+  $$('.mrow[data-i]',el).forEach(r=>r.classList.add('row'));
+  st.score=()=>{$('[data-mk]',el).textContent=String([...st.done].filter(i=>!st.missed.has(i)).length*pts)};
+  const used=()=>[...st.done].map(i=>cfg.items[i][1]);
+  $('#R',el).addEventListener('click',e=>{
+    const r=e.target.closest('.mrow[data-l]');if(!r||st.busy||st.act<0)return;const l=r.dataset.l;
+    if(l===cfg.eg[1]||used().includes(l)){shake(r);return}
+    const i=st.act,row=st.row(i);
+    if(cfg.items[i][1]===l){loop(el,svg,$('.l b',r),'ok');const a=$('.mgap .a',row);a.textContent=l;a.classList.add('on');st.finish(i)}
+    else{const p=loop(el,svg,$('.l b',r),'bad');st.miss(i);setTimeout(()=>{p.style.opacity='0'},850);setTimeout(()=>p.remove(),1250)}
+  });
+  return {el,reset:st.reset,solved:st.isSolved};
+}
+
+/* ---------- Task G: Read the email and choose A, B or C ---------- */
+function pageCloze(cfg){
+  const el=document.createElement('section');el.className='page pg2';
+  const pts=cfg.pts||1,n=cfg.items.length,K=['A','B','C'];
+  let gi=0;
+  const text=cfg.text.map(([cls,t])=>`<p class="${cls}">${t.replace(/\{eg\}/,`<i><span style="font-family:var(--serif)">e.g.</span> ${cfg.eg[0][cfg.eg[1]]}</i>`).replace(/\{\}/g,()=>{const i=gi++;return `<span class="gnum">${i+cfg.first})</span><button class="cg" data-i="${i}"><span class="a"></span></button>`})}</p>`).join('');
+  const orow=(opts,i)=>`<div class="orow" data-i="${i}"><span class="n">${i+cfg.first}</span>${opts.map((o,k)=>`<button class="op${i>=cfg.split?' wide':''}" data-i="${i}" data-k="${k}"><b>${K[k]}</b>${o}</button>`).join('')}<span class="mark"></span></div>`;
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="mail"><div class="mbar"><i></i><i></i><i></i></div><div class="mtext">${text}</div></div>
+     <div class="orow egrow2" style="margin-top:12px"><span class="n eg">e.g.</span>${cfg.eg[0].map((o,k)=>`<span class="op" data-eg="${k}"><b>${K[k]}</b>${o}</span>`).join('')}</div>
+     <div class="ogrid" style="margin-top:0"><div class="ocol">${cfg.items.slice(0,cfg.split).map(([o],i)=>orow(o,i)).join('')}</div><div class="odiv"></div><div class="ocol">${cfg.items.slice(cfg.split).map(([o],j)=>orow(o,j+cfg.split)).join('')}</div></div>`,n,pts)+loopsSvg;
+  const svg=$('.loops',el);
+  let done=new Set(),missed=new Set(),busy=false;
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*pts)};
+  const reset=()=>{svg.innerHTML='';done=new Set();missed=new Set();busy=false;$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.cg .a',el).forEach(a=>{a.textContent='';a.className='a'});$$('.orow[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''});
+    requestAnimationFrame(()=>loop(el,svg,$(`[data-eg="${cfg.eg[1]}"] b`,el),'eg'))};
+  const flash=x=>{x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)};
+  el.addEventListener('click',e=>{
+    const g=e.target.closest('.cg');
+    if(g){const i=+g.dataset.i;if(!done.has(i)){flash($(`.orow[data-i="${i}"]`,el));flash(g)}return}
+    const o=e.target.closest('.op[data-i]');if(!o||busy)return;
+    const i=+o.dataset.i,k=+o.dataset.k;if(done.has(i))return;
+    const row=$(`.orow[data-i="${i}"]`,el),m=$('.mark',row);
+    if(k===cfg.items[i][1]){loop(el,svg,$('b',o),'ok');const a=$(`.cg[data-i="${i}"] .a`,el);a.textContent=cfg.items[i][0][k];void a.offsetWidth;a.classList.add('on');
+      done.add(i);m.className='mark ok on';m.textContent='✓';score();if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+    else{busy=true;missed.add(i);const p=loop(el,svg,$('b',o),'bad');shake(row);m.className='mark bad on';m.textContent='✗';
+      setTimeout(()=>{p.style.opacity='0';if(!done.has(i))m.className='mark'},850);setTimeout(()=>{p.remove();busy=false},1250)}
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
 /* ---------- the test: add new tasks here ---------- */
 const PAGES=[
   pageLetters({h1:'Vocabulary',letter:'A',task:'Complete the types of TV programmes.',first:1,split:3,
@@ -358,6 +487,18 @@ const PAGES=[
       'On Saturdays we have lunch and [then*|before] we go shopping.',
       'He watches a film on TV; [after that*|and] he goes to bed.',
       'They always leave out food for the cat [before*|and] they leave the house.']}),
+  pageMatch({h1:'Everyday English',letter:'F',task:'Match the questions to the responses.',first:36,pts:2,
+    eg:['How are you?','D'],
+    items:[['When would you like to meet?','C'],['How about going to the cinema?','A'],['Would you like to come to dinner tonight?','F'],
+      ['Are you free tomorrow?','B'],['Shall we say 8 o’clock at my place?','E']],
+    right:[['A','Sounds great!'],['B','No, I’m afraid not.'],['C','How about next Thursday?'],['D','Fine, and you?'],['E','Sure. See you later, then.'],['F','I’m afraid I’m busy tonight.']]}),
+  pageCloze({h1:'Reading',letter:'G',task:'Read the email and choose the best word <i>A</i>, <i>B</i> or <i>C</i> for each space.',first:41,split:3,pts:2,
+    eg:[['you','your','our'],1],
+    text:[['','Sam,'],
+      ['in','Hi! Thanks for {eg} email. I hope you are well. I want to tell you about my hobbies and interests. During the week, I do my homework {} the evenings and after {} I watch TV. I like watching sitcoms and reality shows but I don’t really like talk shows. Sometimes my friends {} around and we watch a DVD.'],
+      ['in','At the weekend, I do some sports. On Saturday morning, I play football with the school team and in the afternoon I go shopping. I always go to the cinema {} friends on Saturday night. On Sunday, I relax at home and read a book or {} I go cycling.'],
+      ['in','Tell me what you like doing in your next email.'],['','Love,'],['','Carrie']],
+    items:[[['at','on','in'],2],[['that','it','them'],0],[['come','comes','coming'],0],[['by','with','for'],1],[['always','never','sometimes'],2]]}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
@@ -398,6 +539,7 @@ addEventListener('pointerout',e=>{if(!e.relatedTarget)dot.classList.remove('show
 addEventListener('blur',()=>dot.classList.remove('show'));
 
 PAGES.forEach(p=>p.reset());show(0);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>PAGES.forEach(p=>p.reset()));
 })();
 </script>
 </body>
