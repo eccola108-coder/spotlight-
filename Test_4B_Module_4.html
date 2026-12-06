@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test 4B (Module 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Playpen+Sans:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F1EDE5;--sheet:#FFFFFF;--ink:#1E1E24;--soft:#8A8794;--edge:#E2DCD0;
+  --ok:#22995A;--bad:#E0322B;--pen:#2F6FDB;--act:rgba(242,182,48,.2);--cur:#F2B630;
+  --text:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --hand:"Playpen Sans","Chalkboard SE","Comic Sans MS",cursive;
+  --serif:Georgia,"Times New Roman",serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#17161B;--sheet:#24232A;--ink:#F1EFEA;--soft:#8F8C99;--edge:#34323C;--ok:#45C982;--bad:#FF5A50;--pen:#8DB8FF;--act:rgba(242,182,48,.16);color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#17161B;--sheet:#24232A;--ink:#F1EFEA;--soft:#8F8C99;--edge:#34323C;--ok:#45C982;--bad:#FF5A50;--pen:#8DB8FF;--act:rgba(242,182,48,.16);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#viewport{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%);transform-origin:50% 50%}
+
+.page{position:absolute;inset:0;transition:opacity .35s,transform .35s}
+.page.off{opacity:0;pointer-events:none;transform:translateX(40px)}
+.page.off.back{transform:translateX(-40px)}
+.sheet{position:absolute;inset:34px;background:var(--sheet);border-radius:24px;box-shadow:0 0 0 2px var(--edge),8px 8px 0 var(--edge);padding:46px 70px}
+h1{font-size:56px;font-weight:700;line-height:1.1;margin:0}
+.task{display:flex;gap:58px;font-size:46px;font-weight:700;margin:22px 0 30px 22px}
+.task i{font-family:var(--serif);font-weight:400}
+.grid{display:flex;align-items:flex-start}
+.col{display:flex;flex-direction:column}
+.div{width:3px;align-self:stretch;background:var(--ink);margin:4px 44px 0 30px;border-radius:2px}
+.row{display:flex;align-items:baseline;height:70px;font-size:46px;font-weight:500;white-space:nowrap;border:0;background:none;padding:0 12px 0 14px;margin-left:-14px;border-radius:14px;text-align:left;color:var(--ink);transition:background .25s}
+button.row{cursor:pointer}
+.row.act{background:var(--act)}
+.n{width:66px;font-weight:700}
+.eg{font-family:var(--serif);font-style:italic;font-weight:400;width:110px}
+.egrow{margin-left:8px;margin-bottom:14px}
+.mark{width:50px;margin-left:12px;font-size:40px;font-weight:700;line-height:1;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.mark.on{opacity:1;transform:none}
+.mark.ok{color:var(--ok)}
+.mark.bad{color:var(--bad)}
+
+/* A: letters */
+.wd2{display:inline-flex;align-items:flex-end;height:58px}
+.c{display:inline-flex;align-items:flex-end;justify-content:center;width:40px;height:58px;line-height:1}
+.c.g{font-weight:500}
+.c.gap{position:relative}
+.c.gap::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:4px;border-radius:2px;background:var(--ink);transition:background .2s}
+.c.gap.cur::after{background:var(--cur);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.c .a{font-family:var(--hand);font-weight:600;font-size:44px;color:var(--pen);margin-bottom:6px;opacity:0;transform:scale(.4)}
+.c .a.on{opacity:1;transform:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.c.sp{width:30px}
+.egrow .c{font-family:var(--serif);font-style:italic;font-weight:400}
+.egrow .c .a{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink);opacity:1;transform:none}
+.egrow .c.gap::after{height:2px;background:var(--ink)}
+
+.pool{position:absolute;left:70px;right:420px;bottom:64px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;min-height:84px}
+.tile{width:80px;height:84px;border-radius:18px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);font-size:48px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0 0 6px;transition:opacity .25s,transform .25s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.tile.gone{opacity:0;transform:scale(.5);pointer-events:none}
+
+/* B: suffixes */
+.w{width:190px}
+.dash{width:56px}
+.line{display:inline-flex;align-items:flex-end;width:300px;height:58px;border-bottom:5px dotted var(--ink);padding-left:10px}
+.line .a{font-family:var(--hand);font-weight:600;font-size:42px;line-height:1;color:var(--pen);margin-bottom:-2px;clip-path:inset(-20px 100% -30px -10px)}
+.line .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .7s ease-out}
+.egrow .ans{font-family:var(--serif);font-style:italic;font-weight:400}
+/* F: match */
+.loops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.loops path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.loops path.ok{stroke:var(--ok)}
+.loops path.bad{stroke:var(--bad);transition:opacity .4s}
+.loops path.eg{stroke:var(--soft);stroke-width:4}
+.pf .sheet{padding:46px 56px}
+.pf .task{margin-bottom:26px}
+.pf .wdn{right:auto;left:110px;bottom:60px}
+.mgrid{display:flex;gap:34px}
+.mcol{display:flex;flex-direction:column}
+.mrow{display:flex;align-items:center;height:70px;font-size:34px;white-space:nowrap;border:0;background:none;padding:0 10px 0 14px;margin-left:-14px;border-radius:14px;text-align:left;color:var(--ink);transition:background .25s}
+button.mrow{cursor:pointer}
+.mrow.act{background:var(--act)}
+.mrow .n{width:62px;font-weight:700}
+.mrow .q{width:676px}
+.mgap{margin-left:8px}
+.mrow .eg{width:62px;font-family:var(--serif);font-style:italic}
+.mgap{display:inline-flex;align-items:flex-end;justify-content:center;width:100px;height:46px;border-bottom:5px dotted var(--ink)}
+.mgap .a{font-family:var(--hand);font-weight:600;font-size:38px;line-height:1;margin-bottom:4px;color:var(--pen);opacity:0;transform:scale(.4)}
+.mgap .a.on{opacity:1;transform:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.mgap.egg{border-color:transparent;align-items:center;font-family:var(--serif);font-style:italic}
+.mrow .mark{width:44px;margin-left:10px;font-size:34px}
+.mrow .l{width:56px;font-weight:700}
+.mrow .l b{padding:0 2px}
+
+/* H: listening */
+.ph .task{font-size:34px;line-height:1.3;margin:14px 0 18px 22px}
+.ph .task span:last-child{max-width:1300px}
+.ph .mgrid{gap:110px}
+.ph .mrow .q{width:250px}
+.ph #R .mrow{height:56px}
+.ph .wdn{left:auto;right:330px;bottom:60px}
+.player{display:flex;align-items:center;gap:18px;margin-top:26px;width:560px}
+.pbtn{flex:none;width:84px;height:84px;border-radius:50%;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.pbtn.small{width:64px;height:64px}
+.pbtn svg{width:36px;height:36px;fill:currentColor}
+.pbtn.small svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.pbtn.on{border-color:var(--pen);color:var(--pen)}
+.ptrack{flex:1;height:44px;display:flex;align-items:center;cursor:pointer;position:relative}
+.ptrack::before{content:"";position:absolute;left:0;right:0;height:8px;border-radius:4px;background:var(--edge)}
+.pfill{position:relative;height:8px;border-radius:4px;background:var(--pen);width:0}
+.pknob{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--pen);margin-left:-12px;left:0}
+.ptime{font-size:24px;font-weight:500;color:var(--soft);min-width:84px;font-variant-numeric:tabular-nums}
+
+/* G: email cloze */
+.pg2 .sheet{padding:34px 60px}
+.pg2 h1{font-size:46px}
+.pg2 .task{font-size:36px;margin:8px 0 14px 22px}
+.pg2 .task i{font-family:var(--serif)}
+.mail{border-radius:18px;box-shadow:0 0 0 3px var(--ink);overflow:hidden}
+.mbar{height:40px;background:var(--edge);display:flex;align-items:center;gap:10px;padding:0 16px}
+.mbar i{width:15px;height:15px;border-radius:50%;background:var(--soft);opacity:.7}
+.mtext{padding:12px 26px 14px;font-size:27px;line-height:1.42}
+.mtext p{margin:0}
+.mtext .in{text-indent:2.2em}
+.cg{display:inline-block;min-width:110px;height:1.2em;margin:0 4px;padding:0 6px;border:0;border-bottom:4px dotted var(--ink);background:none;font:inherit;cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0;transition:background .25s}
+.cg b{font-weight:700;margin-right:6px}
+.cg .a{font-family:var(--hand);font-weight:600;color:var(--pen);clip-path:inset(-20px 100% -30px -10px)}
+.cg .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .6s ease-out}
+.cg.flash{background:var(--act)}
+.gnum{font-weight:700}
+.ogrid{display:flex;margin-top:12px}
+.ocol{display:flex;flex-direction:column}
+.odiv{width:3px;align-self:stretch;background:var(--ink);margin:4px 24px 0 4px;border-radius:2px}
+.orow{display:flex;align-items:baseline;height:44px;font-size:28px;border-radius:12px;padding:0 8px 0 12px;margin-left:-12px;transition:background .25s}
+.orow.flash{background:var(--act)}
+.orow .n{width:54px;font-weight:700}
+.pg2 .wdn{right:130px;bottom:116px}
+.pg2 .marks{transform:scale(.8);transform-origin:100% 100%;right:44px;bottom:30px}
+.orow .eg{font-family:var(--serif);font-style:italic;font-weight:400}
+.op{display:inline-flex;align-items:baseline;width:150px;border:0;background:none;font:inherit;color:var(--ink);padding:0;cursor:pointer;text-align:left}
+.op b{display:inline-block;width:40px;text-align:center;margin-right:8px}
+.op.wide{width:180px}
+.orow .mark{width:30px;margin-left:0;font-size:30px}
+
+/* C: underline */
+.sgrid{display:flex;align-items:flex-start;margin-top:4px}
+.scol{width:676px;display:flex;flex-direction:column;gap:6px}
+.nw{white-space:nowrap}
+.sdiv{width:3px;align-self:stretch;background:var(--ink);margin:4px 26px 0 8px;border-radius:2px}
+.pc .task{margin-top:6px}
+.pc .wdn{right:auto;left:110px;bottom:56px}
+.sen{display:flex;font-size:32px;line-height:1.36;font-weight:400}
+.sen .n{width:54px;flex:none;font-weight:700}
+.sen .tx{flex:1}
+.sen .mark{width:36px;flex:none;margin-left:4px;font-size:32px;line-height:1.36}
+.egs{margin:0 0 20px 8px;font-size:36px}
+.egs .n{width:96px;font-family:var(--serif);font-style:italic}
+.opt{position:relative;display:inline-block;font:inherit;font-weight:700;border:0;background:none;padding:0 2px;margin:0 -2px;border-radius:8px;cursor:pointer;color:var(--ink);line-height:1.2;transition:background .2s,color .2s}
+.opt:active{background:var(--act)}
+.opt svg{position:absolute;left:-4px;right:-4px;bottom:-9px;width:calc(100% + 8px);height:14px;overflow:visible;pointer-events:none}
+.opt svg{opacity:0;clip-path:inset(-10px 100% -10px -10px)}
+.opt.ok svg{opacity:1;clip-path:inset(-10px -10px -10px -10px);transition:clip-path .45s ease-out}
+.opt svg path{fill:none;stroke:var(--pen);stroke-width:4.5;stroke-linecap:round}
+.egs .opt svg path{stroke:var(--ink);stroke-width:3}
+.opt.bad{color:var(--bad);text-decoration:line-through 4px}
+.opt.fixed{cursor:default}
+/* D: gaps with a pop-up choice */
+.pd h1{font-size:50px}
+.pd .task{margin:10px 0 14px 22px;font-size:40px}
+.pd .marks{bottom:18px}
+.pd .egs{margin-bottom:12px}
+.pd .sen{font-size:30px}
+.big .sen{font-size:38px}
+.big .sen .mark{font-size:38px}
+.big .scol{gap:16px}
+.big .sen .n{width:66px}
+.big .egs{margin-bottom:30px}
+.pd .scol{gap:2px}
+.gp{display:inline-block;vertical-align:baseline;min-width:210px;height:1.25em;margin:0 6px;padding:0 8px;border:0;border-bottom:4px dotted var(--ink);background:none;border-radius:8px 8px 0 0;cursor:pointer;text-align:center;line-height:1.2;transition:background .2s}
+.gp.act{background:var(--act)}
+.gp.done{cursor:default;min-width:0}
+.gp .a{font-family:var(--hand);font-weight:600;color:var(--pen);clip-path:inset(-20px 100% -30px -10px)}
+.gp .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .6s ease-out}
+.pop{position:absolute;z-index:5;display:flex;gap:12px;padding:12px;border-radius:22px;background:var(--sheet);box-shadow:0 0 0 3px var(--ink),0 12px 30px rgba(0,0,0,.18);opacity:0;transform:translateY(-8px) scale(.96);pointer-events:none;transition:opacity .18s,transform .18s}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop button{height:70px;padding:0 22px 4px;border-radius:16px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 4px 0 var(--edge);font-size:32px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pop button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.pop button.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:.55;pointer-events:none}
+.sfx{position:absolute;left:70px;right:420px;bottom:62px;display:flex;justify-content:center;gap:24px}
+.sf{min-width:170px;height:92px;padding:0 26px 6px;border-radius:46px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);font-family:var(--serif);font-style:italic;font-size:50px;cursor:pointer}
+.sf:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+
+.marks{position:absolute;right:56px;bottom:40px;display:flex;align-items:center;gap:6px;font-size:28px;font-weight:500}
+.par{font-size:118px;font-weight:300;line-height:1;transform:translateY(-6px)}
+.mk{display:grid;grid-template-columns:auto 56px;grid-template-rows:auto auto;column-gap:14px;row-gap:6px;align-items:end}
+.ln{border-bottom:3px solid var(--ink);height:40px;text-align:center;font-family:var(--hand);font-weight:600;font-size:36px;line-height:40px;color:var(--pen)}
+.den{grid-column:2;text-align:center}
+.wdn{position:absolute;right:86px;bottom:170px;margin:0;font-family:var(--hand);font-weight:600;font-size:48px;color:var(--ok);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.wdn.on{opacity:1;transform:none}
+
+.tools{position:absolute;top:60px;right:72px;display:flex;gap:14px;z-index:2;align-items:center}
+.pg{font-size:26px;font-weight:700;color:var(--soft);margin-right:6px;min-width:56px;text-align:right}
+.tool{width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:var(--sheet);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:opacity .2s}
+.tool svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tool:active{transform:scale(.94)}
+.tool:disabled{opacity:.25;cursor:default}
+.tool.pulse{border-color:var(--ok);color:var(--ok);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,153,90,.5)}70%{box-shadow:0 0 0 16px rgba(34,153,90,0)}100%{box-shadow:0 0 0 0 rgba(34,153,90,0)}}
+:focus{outline:none}
+:focus-visible{outline:4px solid #F2B630;outline-offset:3px}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+.shake{animation:shake .4s}
+
+#pen-dot{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#E8202A;box-shadow:0 0 0 5px rgba(232,32,42,.22),0 0 16px rgba(232,32,42,.65);pointer-events:none;z-index:60;opacity:0;transition:opacity .2s}
+#pen-dot.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <div id="pages"></div>
+  <div class="tools">
+    <span class="pg" id="pg"></span>
+    <button class="tool" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="tool" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="tool" id="again" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    <button class="tool" id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div></div>
+<div id="pen-dot"></div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450)};
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+const marksBox=(id,k,pts=1)=>`<div class="marks" aria-label="Marks"><span class="par">(</span><div class="mk"><span>Marks:</span><span class="ln" data-mk></span><span>${k}x${pts}</span><span class="den">${k*pts}</span></div><span class="par">)</span></div>`;
+const sheet=(head,body,k,pts=1)=>`<div class="sheet">${head}${body}<p class="wdn">Well done!</p>${marksBox('',k,pts)}</div>`;
+
+/* ---------- shared row logic: active row, marks, nextOpen ---------- */
+function rowTask(el,count,onReset){
+  const st={act:0,done:new Set(),missed:new Set(),busy:false};
+  const rows=()=>$$('.row[data-i]',el);
+  st.row=i=>$(`.row[data-i="${i}"]`,el);
+  st.paint=()=>{rows().forEach(r=>r.classList.toggle('act',+r.dataset.i===st.act));onPaint&&onPaint()};
+  let onPaint=null;st.onPaint=f=>onPaint=f;
+  st.next=()=>{for(let k=1;k<=count;k++){const i=(st.act+k)%count;if(!st.done.has(i))return i}return -1};
+  st.score=()=>{$('[data-mk]',el).textContent=String(st.done.size-[...st.missed].filter(i=>st.done.has(i)).length)};
+  st.finish=i=>{st.done.add(i);const m=$('.mark',st.row(i));m.className='mark ok on';m.textContent='✓';st.score();st.act=st.next();st.paint();if(st.done.size===count){$('.wdn',el).classList.add('on');solved()}};
+  st.miss=(i,el2)=>{st.missed.add(i);st.busy=true;shake(st.row(i));if(el2)shake(el2);const m=$('.mark',st.row(i));m.className='mark bad on';m.textContent='✗';setTimeout(()=>{m.classList.remove('on')},750);setTimeout(()=>{st.busy=false},800)};
+  st.reset=()=>{st.act=0;st.done=new Set();st.missed=new Set();st.busy=false;$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');rows().forEach(r=>{const m=$('.mark',r);m.className='mark';m.textContent=''});onReset();st.paint()};
+  el.addEventListener('click',e=>{const r=e.target.closest('.row[data-i]');if(!r||st.busy)return;const i=+r.dataset.i;if(st.done.has(i))return;st.act=i;st.paint()});
+  st.isSolved=()=>st.done.size===count;
+  return st;
+}
+
+/* ---------- Task A: Complete the types of TV programmes ---------- */
+function pageLetters(cfg){
+  const el=document.createElement('section');el.className='page';
+  const cells=(word,pat,eg)=>{let h='',gi=0;for(let k=0;k<pat.length;k++){const p=pat[k],w=word[k];
+    if(p===' ')h+='<span class="c sp"></span>';
+    else if(p==='_')h+=`<span class="c gap" data-g="${gi++}"><span class="a">${eg?w:' '}</span></span>`;
+    else h+=`<span class="c g">${w}</span>`}return h};
+  const item=([w,p],i)=>`<button class="row" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="wd2">${cells(w,p)}</span><span class="mark"></span></button>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="row egrow"><span class="n eg">e.g.</span><span class="wd2">${cells(cfg.eg[0],cfg.eg[1],true)}</span></div>
+     <div class="grid"><div class="col">${L.map(item).join('')}</div><div class="div"></div><div class="col">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>
+     <div class="pool"></div>`,cfg.items.length);
+  const miss=i=>{const [w,p]=cfg.items[i];return [...p].map((c,k)=>c==='_'?w[k]:null).filter(Boolean)};
+  const pos={};
+  const st=rowTask(el,cfg.items.length,()=>{cfg.items.forEach((_,i)=>{pos[i]=0;$$('.c.gap .a',st.row(i)).forEach(a=>{a.textContent=' ';a.classList.remove('on')})})});
+  const pool=$('.pool',el);
+  st.onPaint(()=>{
+    $$('.c.gap',el).forEach(g=>g.classList.remove('cur'));
+    if(st.act<0){pool.innerHTML='';return}
+    const m=miss(st.act),left=m.slice(pos[st.act]);
+    const cur=$(`.c.gap[data-g="${pos[st.act]}"]`,st.row(st.act));if(cur)cur.classList.add('cur');
+    let s=shuffle(left);for(let t=0;t<8&&left.length>1&&s.join('')===left.join('');t++)s=shuffle(left);
+    pool.innerHTML=s.map(ch=>`<button class="tile">${ch}</button>`).join('');
+  });
+  pool.addEventListener('click',e=>{
+    const t=e.target.closest('.tile');if(!t||st.busy||st.act<0)return;
+    const i=st.act,m=miss(i),want=m[pos[i]];
+    if(t.textContent===want){
+      const g=$(`.c.gap[data-g="${pos[i]}"]`,st.row(i)),a=$('.a',g);
+      a.textContent=want;a.classList.add('on');g.classList.remove('cur');t.classList.add('gone');setTimeout(()=>t.remove(),260);pos[i]++;
+      if(pos[i]===m.length){setTimeout(()=>st.finish(i),250)}
+      else $(`.c.gap[data-g="${pos[i]}"]`,st.row(i)).classList.add('cur');
+    }else st.miss(i,t);
+  });
+  return {el,reset:st.reset,solved:st.isSolved};
+}
+
+/* ---------- Task B: Form adjectives ---------- */
+function pageSuffix(cfg){
+  const el=document.createElement('section');el.className='page';
+  const item=([w],i)=>`<button class="row" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="w">${w}</span><span class="dash">–</span><span class="line"><span class="a"></span></span><span class="mark"></span></button>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="row egrow"><span class="n eg">e.g.</span><span class="w">${cfg.eg[0]}</span><span class="dash">–</span><span class="ans">${cfg.eg[1]}</span></div>
+     <div class="grid"><div class="col">${L.map(item).join('')}</div><div class="div"></div><div class="col">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>
+     <div class="sfx">${cfg.suffixes.map(s=>`<button class="sf" data-s="${s}">-${s}</button>`).join('')}</div>`,cfg.items.length);
+  const st=rowTask(el,cfg.items.length,()=>{$$('.line .a',el).forEach(a=>{a.textContent='';a.classList.remove('on')})});
+  $('.sfx',el).addEventListener('click',e=>{
+    const b=e.target.closest('.sf');if(!b||st.busy||st.act<0)return;
+    const i=st.act,[,ans,suf]=cfg.items[i];
+    if(b.dataset.s===suf){const a=$('.line .a',st.row(i));a.textContent=ans;void a.offsetWidth;a.classList.add('on');setTimeout(()=>st.finish(i),500)}
+    else st.miss(i,b);
+  });
+  return {el,reset:st.reset,solved:st.isSolved};
+}
+
+/* ---------- Task C: Underline the correct word ---------- */
+const UL='<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M2 6 C 25 3, 50 8, 75 4.5 S 95 5, 98 3.5"/></svg>';
+function pageUnderline(cfg){
+  const el=document.createElement('section');el.className='page pc '+(cfg.cls||'');
+  const html=(t,i,eg)=>t.replace(/\[([^\]]+)\]([.?,!]?)/,(_,g,pn)=>'<span class="nw">'+g.split('|').map(o=>{const ok=o.endsWith('*'),w=ok?o.slice(0,-1):o;
+      return `<button class="opt${eg&&ok?' ok fixed':''}" ${eg?'tabindex="-1"':`data-i="${i}" data-ok="${ok?1:0}"`}>${w}${UL}</button>`}).join('/')+pn+'</span>');
+  const item=(t,i)=>`<div class="sen" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="tx">${html(t,i)}</span><span class="mark"></span></div>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  el.innerHTML=sheet(`${cfg.h1?`<h1>${cfg.h1}</h1>`:''}<p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="sen egs"><span class="n">e.g.</span><span class="tx">${html(cfg.eg,-1,true)}</span></div>
+     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>`,cfg.items.length,cfg.pts||1);
+  const n=cfg.items.length;let done=new Set(),missed=new Set();
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*(cfg.pts||1))};
+  const reset=()=>{done=new Set();missed=new Set();$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.opt[data-i]',el).forEach(o=>o.className='opt');$$('.sen[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''})};
+  el.addEventListener('click',e=>{
+    const o=e.target.closest('.opt[data-i]');if(!o)return;const i=+o.dataset.i;if(done.has(i)||o.classList.contains('bad'))return;
+    const sen=o.closest('.sen'),m=$('.mark',sen);
+    if(o.dataset.ok==='1'){o.classList.add('ok','fixed');$$('.opt',sen).forEach(x=>x.classList.add('fixed'));done.add(i);m.className='mark ok on';m.textContent='✓';score();
+      if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+    else{missed.add(i);o.classList.add('bad');shake(sen);m.className='mark bad on';m.textContent='✗';
+      setTimeout(()=>{o.classList.remove('bad');if(!done.has(i))m.className='mark'},900)}
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
+/* ---------- Task D: put the verbs into the correct form (tap the gap, choose) ---------- */
+function pageGaps(cfg){
+  const el=document.createElement('section');el.className='page pd';
+  const pts=cfg.pts||1,n=cfg.items.length;
+  const item=([pre,opts,verb,post],i)=>`<div class="sen" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="tx">${pre}<button class="gp" data-i="${i}"><span class="a"></span></button><b>(${verb})</b>${post}</span><span class="mark"></span></div>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  const [ep,ea,ev,eo]=cfg.eg;
+  el.innerHTML=sheet(`${cfg.h1?`<h1>${cfg.h1}</h1>`:''}<p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="sen egs"><span class="n">e.g.</span><span class="tx">${ep}<i style="font-family:var(--serif)">${ea}</i> <b>(${ev})</b>${eo}</span></div>
+     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>
+     <div class="pop"></div>`,n,pts);
+  const sh=$('.sheet',el),pop=$('.pop',el);
+  let done=new Set(),missed=new Set(),open=-1;
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*pts)};
+  const close=()=>{open=-1;pop.classList.remove('on');$$('.gp',el).forEach(g=>g.classList.remove('act'))};
+  const openAt=i=>{
+    close();open=i;const g=$(`.gp[data-i="${i}"]`,el);g.classList.add('act');
+    const right=cfg.items[i][1][0];let opts=shuffle(cfg.items[i][1]);for(let t=0;t<5&&opts[0]===right;t++)opts=shuffle(cfg.items[i][1]);
+    pop.innerHTML=opts.map(o=>`<button data-ok="${o===right?1:0}">${o}</button>`).join('');
+    const sr=sh.getBoundingClientRect(),k=sr.width/sh.offsetWidth,gr=g.getBoundingClientRect();
+    const x=(gr.left-sr.left)/k,y=(gr.bottom-sr.top)/k,w=pop.offsetWidth,h=pop.offsetHeight;
+    pop.style.left=Math.max(16,Math.min(x+(gr.width/k)/2-w/2,sh.offsetWidth-w-16))+'px';
+    pop.style.top=(y+h+24>sh.offsetHeight?(gr.top-sr.top)/k-h-14:y+14)+'px';
+    pop.classList.add('on');
+  };
+  const reset=()=>{close();done=new Set();missed=new Set();$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.gp',el).forEach(g=>{g.className='gp';$('.a',g).className='a';$('.a',g).textContent=''});$$('.sen[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''})};
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('.pop button');
+    if(b){const i=open,sen=$(`.sen[data-i="${i}"]`,el),m=$('.mark',sen);
+      if(b.dataset.ok==='1'){const g=$(`.gp[data-i="${i}"]`,el),a=$('.a',g);close();a.textContent=cfg.items[i][1][0];g.classList.add('done');void a.offsetWidth;a.classList.add('on');
+        done.add(i);m.className='mark ok on';m.textContent='✓';score();
+        if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+      else{missed.add(i);b.classList.add('bad');shake(sen);m.className='mark bad on';m.textContent='✗';setTimeout(()=>{if(!done.has(i))m.className='mark'},900)}
+      return}
+    if(e.target.closest('.pop'))return;
+    const s2=e.target.closest('.sen[data-i]');
+    if(s2&&!done.has(+s2.dataset.i)){const i=+s2.dataset.i;if(open!==i)openAt(i);return}
+    close();
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
+/* ---------- hand-drawn loop around an element (page coordinates) ---------- */
+const NS='http://www.w3.org/2000/svg';
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function pbox(page,el){const s=page.getBoundingClientRect(),k=s.width/1600,r=el.getBoundingClientRect();return{x:(r.left-s.left)/k,y:(r.top-s.top)/k,w:r.width/k,h:r.height/k}}
+function loop(page,svg,el,cls){
+  const b=pbox(page,el),cx=b.x+b.w/2,cy=b.y+b.h/2+2,rx=Math.max(b.w,b.h)/2+6,ry=b.h/2+3;
+  const seed=Math.random()*6,n=44,start=-2.0,sweep=Math.PI*2*1.1;let d='';
+  for(let i=0;i<=n;i++){const t=i/n,a=start+sweep*t,wob=1+.035*Math.sin(t*8+seed)+(t>.88?.07*(t-.88)/.12:0);
+    d+=(i?' L':'M')+(cx+Math.cos(a)*rx*wob).toFixed(1)+' '+(cy+Math.sin(a)*ry*wob).toFixed(1)}
+  const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',cls);svg.appendChild(p);
+  if(!reduce){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .45s ease-out, opacity .4s';p.style.strokeDashoffset=0}
+  return p;
+}
+const loopsSvg='<svg class="loops" viewBox="0 0 1600 900" aria-hidden="true"></svg>';
+
+/* ---------- Task F: Match the questions to the responses (as in the sample) ---------- */
+function pageMatch(cfg){
+  const el=document.createElement('section');el.className='page pf '+(cfg.cls||'');
+  const pts=cfg.pts||1,n=cfg.items.length;
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="mgrid"><div class="mcol" id="L">
+       <div class="mrow"><span class="eg">e.g.</span><span class="q">${cfg.eg[0]}</span><span class="mgap egg">${cfg.eg[1]}</span></div>
+       ${cfg.items.map(([q],i)=>`<button class="mrow" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="q">${q}</span><span class="mgap"><span class="a">\u00a0</span></span><span class="mark"></span></button>`).join('')}${cfg.extra||''}
+     </div><div class="mcol" id="R">${cfg.right.map(([l,w])=>`<button class="mrow" data-l="${l}"><span class="l"><b>${l}</b></span><span>${w}</span></button>`).join('')}</div></div>`,n,pts)+loopsSvg;
+  const svg=$('.loops',el);
+  const st=rowTask(el,n,()=>{svg.innerHTML='';$$('.mgap .a',el).forEach(a=>{a.textContent='\u00a0';a.classList.remove('on')});
+    requestAnimationFrame(()=>loop(el,svg,$(`[data-l="${cfg.eg[1]}"] .l b`,el),'eg'))});
+  $$('.mrow[data-i]',el).forEach(r=>r.classList.add('row'));
+  st.score=()=>{$('[data-mk]',el).textContent=String([...st.done].filter(i=>!st.missed.has(i)).length*pts)};
+  const used=()=>[...st.done].map(i=>cfg.items[i][1]);
+  $('#R',el).addEventListener('click',e=>{
+    const r=e.target.closest('.mrow[data-l]');if(!r||st.busy||st.act<0)return;const l=r.dataset.l;
+    if(l===cfg.eg[1]||used().includes(l)){shake(r);return}
+    const i=st.act,row=st.row(i);
+    if(cfg.items[i][1]===l){loop(el,svg,$('.l b',r),'ok');const a=$('.mgap .a',row);a.textContent=l;a.classList.add('on');st.finish(i)}
+    else{const p=loop(el,svg,$('.l b',r),'bad');st.miss(i);setTimeout(()=>{p.style.opacity='0'},850);setTimeout(()=>p.remove(),1250)}
+  });
+  return {el,reset:st.reset,solved:st.isSolved};
+}
+
+/* ---------- Task G: Read the email and choose A, B or C ---------- */
+function pageCloze(cfg){
+  const el=document.createElement('section');el.className='page pg2';
+  const pts=cfg.pts||1,n=cfg.items.length,K=['A','B','C'];
+  let gi=0;
+  const text=cfg.text.map(([cls,t])=>`<p class="${cls}">${t.replace(/\{eg\}/,`<i><span style="font-family:var(--serif)">e.g.</span> ${cfg.eg[0][cfg.eg[1]]}</i>`).replace(/\{\}/g,()=>{const i=gi++;return `<span class="gnum">${i+cfg.first})</span><button class="cg" data-i="${i}"><span class="a"></span></button>`})}</p>`).join('');
+  const orow=(opts,i)=>`<div class="orow" data-i="${i}"><span class="n">${i+cfg.first}</span>${opts.map((o,k)=>`<button class="op${i>=cfg.split?' wide':''}" data-i="${i}" data-k="${k}"><b>${K[k]}</b>${o}</button>`).join('')}<span class="mark"></span></div>`;
+  el.innerHTML=sheet(`<h1>${cfg.h1}</h1><p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="mail"><div class="mbar"><i></i><i></i><i></i></div><div class="mtext">${text}</div></div>
+     <div class="orow egrow2" style="margin-top:12px"><span class="n eg">e.g.</span>${cfg.eg[0].map((o,k)=>`<span class="op" data-eg="${k}"><b>${K[k]}</b>${o}</span>`).join('')}</div>
+     <div class="ogrid" style="margin-top:0"><div class="ocol">${cfg.items.slice(0,cfg.split).map(([o],i)=>orow(o,i)).join('')}</div><div class="odiv"></div><div class="ocol">${cfg.items.slice(cfg.split).map(([o],j)=>orow(o,j+cfg.split)).join('')}</div></div>`,n,pts)+loopsSvg;
+  const svg=$('.loops',el);
+  let done=new Set(),missed=new Set(),busy=false;
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length*pts)};
+  const reset=()=>{svg.innerHTML='';done=new Set();missed=new Set();busy=false;$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.cg .a',el).forEach(a=>{a.textContent='';a.className='a'});$$('.orow[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''});
+    requestAnimationFrame(()=>loop(el,svg,$(`[data-eg="${cfg.eg[1]}"] b`,el),'eg'))};
+  const flash=x=>{x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),900)};
+  el.addEventListener('click',e=>{
+    const g=e.target.closest('.cg');
+    if(g){const i=+g.dataset.i;if(!done.has(i)){flash($(`.orow[data-i="${i}"]`,el));flash(g)}return}
+    const o=e.target.closest('.op[data-i]');if(!o||busy)return;
+    const i=+o.dataset.i,k=+o.dataset.k;if(done.has(i))return;
+    const row=$(`.orow[data-i="${i}"]`,el),m=$('.mark',row);
+    if(k===cfg.items[i][1]){loop(el,svg,$('b',o),'ok');const a=$(`.cg[data-i="${i}"] .a`,el);a.textContent=cfg.items[i][0][k];void a.offsetWidth;a.classList.add('on');
+      done.add(i);m.className='mark ok on';m.textContent='✓';score();if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+    else{busy=true;missed.add(i);const p=loop(el,svg,$('b',o),'bad');shake(row);m.className='mark bad on';m.textContent='✗';
+      setTimeout(()=>{p.style.opacity='0';if(!done.has(i))m.className='mark'},850);setTimeout(()=>{p.remove();busy=false},1250)}
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
+/* ---------- audio player (Listening) ---------- */
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+const playerHtml=src=>`<div class="player" data-src="${src}"><button class="pbtn" data-a="play" aria-label="Play">${PLAY}</button><button class="pbtn small" data-a="back" aria-label="Back 5 seconds"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button><div class="ptrack"><div class="pfill"></div><div class="pknob"></div></div><span class="ptime">0:00</span></div>`;
+const AUDIOS=[];
+function initPlayer(pl){
+  const au=new Audio(pl.dataset.src);au.preload='metadata';AUDIOS.push(au);
+  const btn=$('[data-a="play"]',pl),fill=$('.pfill',pl),knob=$('.pknob',pl),tr=$('.ptrack',pl),tm=$('.ptime',pl);
+  const fmt=t=>{t=Math.max(0,t|0);return `${t/60|0}:${String(t%60).padStart(2,'0')}`};
+  const upd=()=>{const d=au.duration||0,f=d?au.currentTime/d:0;fill.style.width=knob.style.left=(f*100)+'%';tm.textContent=fmt(au.currentTime)};
+  au.addEventListener('timeupdate',upd);au.addEventListener('loadedmetadata',upd);
+  const ui=()=>{const on=!au.paused;btn.innerHTML=on?PAUSE:PLAY;btn.classList.toggle('on',on)};
+  au.addEventListener('play',ui);au.addEventListener('pause',ui);au.addEventListener('ended',ui);
+  btn.addEventListener('click',()=>{if(au.paused){const r=au.play();if(r&&r.catch)r.catch(()=>{})}else au.pause()});
+  $('[data-a="back"]',pl).addEventListener('click',()=>{au.currentTime=Math.max(0,au.currentTime-5);upd()});
+  const seek=e=>{const r=tr.getBoundingClientRect();if(au.duration){au.currentTime=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*au.duration;upd()}};
+  tr.addEventListener('pointerdown',e=>{seek(e);tr.setPointerCapture(e.pointerId)});
+  tr.addEventListener('pointermove',e=>{if(tr.hasPointerCapture(e.pointerId))seek(e)});
+}
+
+/* ---------- the test: add new tasks here ---------- */
+const PAGES=[
+  pageLetters({h1:'Vocabulary',letter:'A',task:'Complete the types of TV programmes.',first:1,split:3,
+    eg:['drama','d___a'],
+    items:[['talk show','t___ _h__'],['music show','m_s__ s___'],['comedy','c____y'],['news','_e__'],['sports','_p___s']]}),
+  pageSuffix({h1:'Vocabulary',letter:'B',task:'Form adjectives using <i>-ful</i>, <i>-ing</i>, <i>-able</i> or <i>-ic</i>.',first:6,split:3,
+    eg:['interest','interesting'],suffixes:['ful','ing','able','ic'],
+    items:[['disgust','disgusting','ing'],['excite','exciting','ing'],['fantasy','fantastic','ic'],['enjoy','enjoyable','able'],['wonder','wonderful','ful']]}),
+  pageUnderline({h1:'',letter:'C',task:'Underline the correct word.',first:11,split:5,
+    eg:'I think hamburgers are [delicious*|boring].',
+    items:['Kelly and Susan often [go*|do] camping at weekends.',
+      'Police officers usually wear [suits|uniforms*].',
+      'Some school children sleep in a [dungeon|dormitory*].',
+      'You should always [brush*|wash] your teeth in the morning.',
+      'I help my little sister to [put|get*] dressed every morning.',
+      'What about a rock [concert*|music]?',
+      'Pop music is not really my [programme|thing*].',
+      'My favourite thriller is [on*|at] TV tonight.',
+      'Sue always helps her parents [over|around*] the house.',
+      'The leader teaches us how to [build*|tie] fires.']}),
+];
+
+const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
+function fit(){const s=Math.min(vp.clientWidth/1600,vp.clientHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+vp.addEventListener('scroll',()=>{vp.scrollLeft=0;vp.scrollTop=0});
+PAGES.forEach(p=>{p.el.classList.add('off');host.appendChild(p.el)});
+let cur=0;
+function solved(){$('#next').classList.toggle('pulse',PAGES[cur].solved()&&cur<PAGES.length-1)}
+function show(n){
+  PAGES.forEach((p,i)=>{p.el.classList.toggle('off',i!==n);p.el.classList.toggle('back',i<n)});
+  AUDIOS.forEach(a=>a.pause());
+  cur=n;$('#pg').textContent=`${n+1} / ${PAGES.length}`;
+  $('#prev').disabled=n===0;$('#next').disabled=n===PAGES.length-1;solved();
+}
+$$('.player').forEach(initPlayer);
+$('#prev').addEventListener('click',()=>cur>0&&show(cur-1));
+$('#next').addEventListener('click',()=>cur<PAGES.length-1&&show(cur+1));
+$('#again').addEventListener('click',()=>{PAGES[cur].reset();solved()});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+
+const root=document.documentElement;
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){
+  $('#fs').hidden=false;
+  $('#fs').addEventListener('click',()=>{
+    try{
+      const inFs=document.fullscreenElement||document.webkitFullscreenElement;
+      const fn=inFs?(document.exitFullscreen||document.webkitExitFullscreen):(root.requestFullscreen||root.webkitRequestFullscreen);
+      const r=fn.call(inFs?document:root);if(r&&r.catch)r.catch(()=>{});
+    }catch(err){}
+  });
+}
+
+/* red pointer dot for Apple Pencil (and mouse) */
+const dot=$('#pen-dot');
+const moveDot=e=>{if(e.pointerType==='touch')return;dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;dot.classList.add('show')};
+addEventListener('pointermove',moveDot,{passive:true});
+addEventListener('pointerdown',moveDot,{passive:true});
+addEventListener('pointerout',e=>{if(!e.relatedTarget)dot.classList.remove('show')});
+addEventListener('blur',()=>dot.classList.remove('show'));
+
+PAGES.forEach(p=>p.reset());show(0);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>PAGES.forEach(p=>p.reset()));
+})();
+</script>
+</body>
+</html>
