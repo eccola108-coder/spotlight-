@@ -79,6 +79,28 @@ button.row{cursor:pointer}
 .line .a{font-family:var(--hand);font-weight:600;font-size:42px;line-height:1;color:var(--pen);margin-bottom:-2px;clip-path:inset(-20px 100% -30px -10px)}
 .line .a.on{clip-path:inset(-20px -10px -30px -10px);transition:clip-path .7s ease-out}
 .egrow .ans{font-family:var(--serif);font-style:italic;font-weight:400}
+/* C: underline */
+.sgrid{display:flex;align-items:flex-start;margin-top:4px}
+.scol{width:676px;display:flex;flex-direction:column;gap:6px}
+.nw{white-space:nowrap}
+.sdiv{width:3px;align-self:stretch;background:var(--ink);margin:4px 26px 0 8px;border-radius:2px}
+.pc .task{margin-top:6px}
+.pc .wdn{right:auto;left:110px;bottom:56px}
+.sen{display:flex;font-size:32px;line-height:1.36;font-weight:400}
+.sen .n{width:54px;flex:none;font-weight:700}
+.sen .tx{flex:1}
+.sen .mark{width:36px;flex:none;margin-left:4px;font-size:32px;line-height:1.36}
+.egs{margin:0 0 20px 8px;font-size:36px}
+.egs .n{width:96px;font-family:var(--serif);font-style:italic}
+.opt{position:relative;display:inline-block;font:inherit;font-weight:700;border:0;background:none;padding:0 2px;margin:0 -2px;border-radius:8px;cursor:pointer;color:var(--ink);line-height:1.2;transition:background .2s,color .2s}
+.opt:active{background:var(--act)}
+.opt svg{position:absolute;left:-4px;right:-4px;bottom:-9px;width:calc(100% + 8px);height:14px;overflow:visible;pointer-events:none}
+.opt svg{opacity:0;clip-path:inset(-10px 100% -10px -10px)}
+.opt.ok svg{opacity:1;clip-path:inset(-10px -10px -10px -10px);transition:clip-path .45s ease-out}
+.opt svg path{fill:none;stroke:var(--pen);stroke-width:4.5;stroke-linecap:round}
+.egs .opt svg path{stroke:var(--ink);stroke-width:3}
+.opt.bad{color:var(--bad);text-decoration:line-through 4px}
+.opt.fixed{cursor:default}
 .sfx{position:absolute;left:70px;right:420px;bottom:62px;display:flex;justify-content:center;gap:24px}
 .sf{min-width:170px;height:92px;padding:0 26px 6px;border-radius:46px;border:3px solid var(--ink);background:var(--sheet);box-shadow:0 5px 0 var(--edge);font-family:var(--serif);font-style:italic;font-size:50px;cursor:pointer}
 .sf:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
@@ -88,7 +110,7 @@ button.row{cursor:pointer}
 .mk{display:grid;grid-template-columns:auto 56px;grid-template-rows:auto auto;column-gap:14px;row-gap:6px;align-items:end}
 .ln{border-bottom:3px solid var(--ink);height:40px;text-align:center;font-family:var(--hand);font-weight:600;font-size:36px;line-height:40px;color:var(--pen)}
 .den{grid-column:2;text-align:center}
-.wdn{position:absolute;right:86px;bottom:170px;margin:0;font-family:var(--hand);font-weight:600;font-size:48px;color:var(--ok);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.wdn{position:absolute;right:86px;bottom:170px;margin:0;font-family:var(--hand);font-weight:600;font-size:48px;color:var(--ok);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .4s,transform .4s}
 .wdn.on{opacity:1;transform:none}
 
 .tools{position:absolute;top:60px;right:72px;display:flex;gap:14px;z-index:2;align-items:center}
@@ -206,6 +228,32 @@ function pageSuffix(cfg){
   return {el,reset:st.reset,solved:st.isSolved};
 }
 
+/* ---------- Task C: Underline the correct word ---------- */
+const UL='<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M2 6 C 25 3, 50 8, 75 4.5 S 95 5, 98 3.5"/></svg>';
+function pageUnderline(cfg){
+  const el=document.createElement('section');el.className='page pc';
+  const html=(t,i,eg)=>t.replace(/\[([^\]]+)\]([.?,!]?)/,(_,g,pn)=>'<span class="nw">'+g.split('|').map(o=>{const ok=o.endsWith('*'),w=ok?o.slice(0,-1):o;
+      return `<button class="opt${eg&&ok?' ok fixed':''}" ${eg?'tabindex="-1"':`data-i="${i}" data-ok="${ok?1:0}"`}>${w}${UL}</button>`}).join('/')+pn+'</span>');
+  const item=(t,i)=>`<div class="sen" data-i="${i}"><span class="n">${i+cfg.first}</span><span class="tx">${html(t,i)}</span><span class="mark"></span></div>`;
+  const L=cfg.items.slice(0,cfg.split),R=cfg.items.slice(cfg.split);
+  el.innerHTML=sheet(`${cfg.h1?`<h1>${cfg.h1}</h1>`:''}<p class="task"><span>${cfg.letter}</span><span>${cfg.task}</span></p>`,
+    `<div class="sen egs"><span class="n">e.g.</span><span class="tx">${html(cfg.eg,-1,true)}</span></div>
+     <div class="sgrid"><div class="scol">${L.map(item).join('')}</div><div class="sdiv"></div><div class="scol">${R.map((x,j)=>item(x,j+cfg.split)).join('')}</div></div>`,cfg.items.length);
+  const n=cfg.items.length;let done=new Set(),missed=new Set();
+  const score=()=>{$('[data-mk]',el).textContent=String([...done].filter(i=>!missed.has(i)).length)};
+  const reset=()=>{done=new Set();missed=new Set();$('[data-mk]',el).textContent='';$('.wdn',el).classList.remove('on');
+    $$('.opt[data-i]',el).forEach(o=>o.className='opt');$$('.sen[data-i] .mark',el).forEach(m=>{m.className='mark';m.textContent=''})};
+  el.addEventListener('click',e=>{
+    const o=e.target.closest('.opt[data-i]');if(!o)return;const i=+o.dataset.i;if(done.has(i)||o.classList.contains('bad'))return;
+    const sen=o.closest('.sen'),m=$('.mark',sen);
+    if(o.dataset.ok==='1'){o.classList.add('ok','fixed');$$('.opt',sen).forEach(x=>x.classList.add('fixed'));done.add(i);m.className='mark ok on';m.textContent='✓';score();
+      if(done.size===n){$('.wdn',el).classList.add('on');solved()}}
+    else{missed.add(i);o.classList.add('bad');shake(sen);m.className='mark bad on';m.textContent='✗';
+      setTimeout(()=>{o.classList.remove('bad');if(!done.has(i))m.className='mark'},900)}
+  });
+  return {el,reset,solved:()=>done.size===n};
+}
+
 /* ---------- the test: add new tasks here ---------- */
 const PAGES=[
   pageLetters({h1:'Vocabulary',letter:'A',task:'Complete the types of TV programmes.',first:1,split:3,
@@ -214,6 +262,18 @@ const PAGES=[
   pageSuffix({h1:'Vocabulary',letter:'B',task:'Form adjectives using <i>-ful</i>, <i>-ing</i>, <i>-able</i> or <i>-ic</i>.',first:6,split:3,
     eg:['disgust','disgusting'],suffixes:['ful','ing','able','ic'],
     items:[['wonder','wonderful','ful'],['enjoy','enjoyable','able'],['interest','interesting','ing'],['fantasy','fantastic','ic'],['excite','exciting','ing']]}),
+  pageUnderline({h1:'',letter:'C',task:'Underline the correct word.',first:11,split:4,
+    eg:'I think hamburgers are [delicious*|boring].',
+    items:['It is very important to [wash|brush*] your teeth twice a day.',
+      'We have to wear a school [suit|uniform*] at my school.',
+      'My uncle grows tomatoes in a [greenhouse*|dormitory].',
+      'I help my little brother to get [clothed|dressed*] every morning.',
+      'They often [go*|do] camping at weekends.',
+      'Rock music is not really my [thing*|programme].',
+      'What about a pop [music|concert*]?',
+      'I always help my parents [around*|over] the house.',
+      'My favourite comedy is [on*|at] TV today.',
+      'The leader teaches us how to [build*|tie] fires.']}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
