@@ -158,7 +158,7 @@ button.mrow{cursor:pointer}
 .orow .eg{font-family:var(--serif);font-style:italic;font-weight:400}
 .op{display:inline-flex;align-items:baseline;width:150px;border:0;background:none;font:inherit;color:var(--ink);padding:0;cursor:pointer;text-align:left}
 .op b{display:inline-block;width:40px;text-align:center;margin-right:8px}
-.op.wide{width:180px}
+.op.wide{width:188px}
 .orow .mark{width:30px;margin-left:0;font-size:30px}
 
 /* C: underline */
@@ -536,6 +536,13 @@ const PAGES=[
     items:[['Are you free tonight?','F'],['Shall we say nine at my place?','E'],['Would you like to come to the concert<br>with us tomorrow?','B'],
       ['How about going to the theatre?','C'],['I’m afraid I can’t come tonight.','A']],
     right:[['A','Ok, we’ll do it some other time.'],['B','Yes, I’d love to.'],['C','Sounds great! What time?'],['D','Fine, and you?'],['E','Sure, see you later.'],['F','I think so, why?']]}),
+  pageCloze({h1:'Reading',letter:'G',task:'Read the email and choose the best word <i>A</i>, <i>B</i> or <i>C</i> for each space.',first:41,split:3,pts:2,
+    eg:[['you','your','our'],1],
+    text:[['','Sam,'],
+      ['in','Hi. Thanks for {eg} email. I hope you are well. I want to tell you about my hobbies and interests. During the week, I {} my homework in the evenings and {} that I watch TV. I like watching sitcoms and reality shows but I don’t really like talk shows. Sometimes my friends come around and we watch a DVD.'],
+      ['in','{} the weekend, I do some sports. On Saturday morning, I play football with the school team and in the afternoon I go shopping. I always go {} the cinema with friends on Saturday night and then on Sunday I relax at home and read a book or {} I go cycling.'],
+      ['','Tell me what you like doing in your next email.'],['','Love,'],['','Carrie']],
+    items:[[['make','do','study'],1],[['after','then','when'],0],[['In','At','For'],1],[['at','in','to'],2],[['sometimes','never','always'],0]]}),
 ];
 
 const stage=$('#stage'),vp=$('#viewport'),host=$('#pages');
