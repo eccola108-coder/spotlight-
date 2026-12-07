@@ -17,10 +17,10 @@ const NONE = '✕';
 const ITEMS = [
   { key: 'wake', ru: 'просыпаться', pre: 'wake', post: '', ok: 'up', opts: ['on', 'up', 'to', 'in'], time: '7:00', em: '🌅', hint: 'просыпаться = wake <b>up</b> (вверх — встаём!)' },
   { key: 'music', ru: 'слушать музыку', pre: 'listen', post: 'music', ok: 'to', opts: ['at', 'on', 'to', NONE], time: '7:30', em: '🎧', hint: 'слушать что-то = listen <b>to</b> …' },
-  { key: 'tv', ru: 'смотреть по телевизору', pre: 'watch', post: 'TV', ok: 'on', opts: ['in', 'on', 'at', 'to'], time: '8:00', em: '📺', hint: 'по телевизору = <b>on</b> TV' },
+  { key: 'tv', ru: 'смотреть по телевизору', pre: 'watch', post: 'TV', ok: 'on', also: [NONE], alt: 'а без предлога тоже верно: <b>watch TV</b> 👍', fin: 'watch TV', opts: ['in', 'on', 'at', NONE], time: '8:00', em: '📺', hint: 'по телевизору = <b>on</b> TV' },
   { key: 'jeans', ru: 'надевать джинсы', pre: 'put', post: 'jeans', ok: 'on', opts: ['up', 'in', 'on', 'to'], time: '9:00', em: '👖', hint: 'надеть одежду = put <b>on</b>' },
   { key: 'club', ru: 'отправляться в клуб', pre: 'go', post: 'the club', ok: 'to', opts: ['to', 'in', 'at', 'on'], time: '11:00', em: '🪩', hint: 'идти куда-то = go <b>to</b> …' },
-  { key: 'tent', ru: 'устанавливать палатку', pre: 'put', post: 'a tent', ok: 'up', opts: ['on', NONE, 'in', 'up'], time: '17:00', em: '⛺', hint: 'поставить палатку = put <b>up</b> (поднять вверх!)' },
+  { key: 'tent', ru: 'устанавливать палатку', pre: 'put', post: 'a tent', ok: 'up', alt: 'можно сказать и <b>set up a tent</b> 👍', fin: 'set up a tent', opts: ['on', NONE, 'in', 'up'], time: '17:00', em: '⛺', hint: 'поставить палатку = put <b>up</b> (поднять вверх!)' },
   { key: 'football', ru: 'играть в футбол', pre: 'play', post: 'football', ok: NONE, opts: ['in', 'at', NONE, 'on'], time: '18:00', em: '⚽', hint: 'Ловушка! play football — <b>без предлога</b>' },
   { key: 'bed', ru: 'ложиться спать', pre: 'go', post: 'bed', ok: 'to', opts: ['in', 'to', 'on', 'at'], time: '22:00', em: '🌙', hint: 'ложиться спать = go <b>to</b> bed' }
 ];
@@ -79,7 +79,9 @@ function glowNext() { const n = $('.reveal .controls .navigate-right'); n && n.c
 const center = el => { const r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }; };
 
 /* ---------------- build the slides ---------------- */
-const finalSec = $('.s-final'), st = ITEMS.map(() => ({ ok: false, miss: false }));
+const finalSec = $('.s-final'), st = ITEMS.map(() => ({ ok: false, miss: false, pick: null }));
+const good = (d, o) => o === d.ok || (d.also || []).includes(o);
+const phrase = (d, o) => `${d.pre} ${o === NONE ? '' : o + ' '}${d.post}`.trim();
 const add = (cls, cam, html) => { const s = document.createElement('section'); s.className = cls; s.dataset.scene = 'camp'; s.dataset.cam = cam; s.innerHTML = html; finalSec.parentNode.insertBefore(s, finalSec); return s; };
 const line = () => `<div class="tline">${ITEMS.map((d, k) => `<span class="tk" data-k="${k}"><i>${d.em}</i>${d.time}</span>`).join('')}</div>`;
 ITEMS.forEach((d, i) => {
@@ -87,17 +89,17 @@ ITEMS.forEach((d, i) => {
     <div class="note"><div class="ru"><span class="clock">🕒 ${d.time}</span>${d.ru}</div>
       <div class="en">${d.pre} <span class="gap"><b></b></span>${d.post ? ' ' + d.post : ''}</div>
       <div class="balloons">${d.opts.map((o, k) => `<button class="bl" data-o="${o}" style="--c:${BCOL[(i + k) % 6]};--d:${(k * .37).toFixed(2)}s"><span class="bb">${o === NONE ? '✕<small>без предлога</small>' : o}</span></button>`).join('')}</div>
-      <div class="res">✅ <b>${d.pre} ${d.ok === NONE ? '' : d.ok + ' '}${d.post}</b> — ${d.ru}</div></div></div><div class="toast"><span></span></div>`);
+      <div class="res">✅ <b></b> — ${d.ru}<div class="alt"></div></div></div></div><div class="toast"><span></span></div>`);
   s.dataset.i = i; $$('.tk', s).forEach(t => { const k = +t.dataset.k; t.classList.toggle('now', k === i); t.classList.toggle('past', k < i); });
 });
 
 /* ---------------- pop the right balloon: it flies into the gap ---------------- */
-function fillGap(sec, d, animate) { const gap = $('.gap', sec); if (d.ok === NONE) { gap.classList.add('none'); $('b', gap).textContent = '—'; } else { gap.classList.remove('none'); $('b', gap).textContent = d.ok; } gap.classList.add('full');
+function fillGap(sec, d, animate) { const gap = $('.gap', sec), o = st[+sec.dataset.i].pick || d.ok; $('.res b', sec).textContent = phrase(d, o); $('.res .alt', sec).innerHTML = d.alt && o === d.ok ? d.alt : (o !== d.ok ? 'тоже можно: <b>' + phrase(d, d.ok) + '</b> 👍' : ''); if (o === NONE) { gap.classList.add('none'); $('b', gap).textContent = '—'; } else { gap.classList.remove('none'); $('b', gap).textContent = o; } gap.classList.add('full');
   $$('.bl', sec).forEach(b => b.classList.add('gone')); $('.res', sec).classList.add('show');
   if (animate && gsap) gsap.fromTo(gap, { scale: 1.5 }, { scale: 1, duration: .55, ease: 'back.out(3)' }); }
 $$('.s-p').forEach(sec => { const i = +sec.dataset.i, d = ITEMS[i];
   $$('.bl', sec).forEach(b => b.addEventListener('click', () => { if (st[i].ok || b.classList.contains('gone')) return;
-    if (b.dataset.o === d.ok) { st[i].ok = true; SFX.pick(); const gap = $('.gap', sec), r1 = b.getBoundingClientRect(), r2 = gap.getBoundingClientRect(), k = Reveal.getScale ? Reveal.getScale() : 1;
+    if (good(d, b.dataset.o)) { st[i].ok = true; st[i].pick = b.dataset.o; SFX.pick(); const gap = $('.gap', sec), r1 = b.getBoundingClientRect(), r2 = gap.getBoundingClientRect(), k = Reveal.getScale ? Reveal.getScale() : 1;
       b.classList.add('flying');
       const done = () => { SFX.pop(); SFX.right(); fillGap(sec, d, true); boom(Object.assign({ particleCount: 70, spread: 80, startVelocity: 30 }, { origin: center(gap) }));
         wait(() => S() && S().react(i), 300); wait(() => boom({ particleCount: 90, spread: 100, origin: { x: .74, y: .45 } }), 1100); glowNext(); };
@@ -114,7 +116,7 @@ function enterP(sec) { const i = +sec.dataset.i, d = ITEMS[i];
 /* ---------------- final ---------------- */
 const score = () => st.filter(s => s.ok && !s.miss).length;
 function enterFinal(sec) { $('.sn', sec).textContent = score();
-  $('.ans', sec).innerHTML = ITEMS.map(d => `<div class="ac"><em>${d.em}</em><span class="r">${d.ru}</span><span class="e">${d.pre} ${d.ok === NONE ? '<s>—</s> ' : '<b>' + d.ok + '</b> '}${d.post}</span></div>`).join('');
+  $('.ans', sec).innerHTML = ITEMS.map(d => `<div class="ac"><em>${d.em}</em><span class="r">${d.ru}</span><span class="e">${d.pre} ${d.ok === NONE ? '<s>—</s> ' : '<b>' + d.ok + '</b> '}${d.post}${d.fin ? '<small> / ' + d.fin + '</small>' : ''}</span></div>`).join('');
   gsap && gsap.from($$('.ac', sec), { x: -30, opacity: 0, stagger: .08, duration: .4, delay: .3 });
   wait(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .74, y: .35 } }); }, 1600); }
 
@@ -131,7 +133,7 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
 $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
-$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; }); Reveal.slide(1); });
+$('.again').addEventListener('click', () => { st.forEach(s => { s.ok = s.miss = false; s.pick = null; }); Reveal.slide(1); });
 window.__deck = { Reveal, world, st, ITEMS };
 
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
