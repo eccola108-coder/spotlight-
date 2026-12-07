@@ -159,6 +159,35 @@ img{-webkit-user-drag:none;user-select:none}
 .fkey span{height:60px;border-radius:18px;background:var(--ok);color:#fff;display:grid;place-items:center;font:600 32px/1 'Fredoka',sans-serif}
 .slide.on .fkey span{animation:pop .4s both}
 
+/* ---------- Ex. 3: teacher asks ---------- */
+.qs .tg{position:absolute;left:70px;top:44px;display:flex;gap:14px;align-items:center}
+.qs .tg .tag svg{width:34px;height:34px;margin-right:10px}
+.qcard{position:absolute;left:70px;top:140px;width:1010px;min-height:230px;background:#fff;border-radius:44px;border:7px solid var(--coral);box-shadow:10px 12px 0 rgba(30,42,79,.10);display:flex;align-items:center;gap:30px;padding:26px 40px}
+.qcard .ico{width:150px;height:150px;flex:none;border-radius:36px;background:var(--paper);display:grid;place-items:center}
+.qcard .ico svg{width:110px;height:110px}
+.qcard .qt{font:600 60px/1.18 'Fredoka',sans-serif;color:var(--blue)}
+.slide.on .qcard{animation:pop .55s both}
+.slide.on .qcard .ico svg{animation:bob 3s ease-in-out infinite}
+.qbtns{position:absolute;left:70px;top:420px;display:flex;gap:24px}
+.qb{height:96px;padding:0 40px;border-radius:48px;font:800 38px/1 'Nunito',sans-serif;display:flex;align-items:center;gap:14px;transition:transform .12s,opacity .3s}
+.qb svg{width:40px;height:40px}
+.qb.h{background:var(--yellow);box-shadow:0 8px 0 #D9A21F;color:var(--ink)}
+.qb.a{background:var(--ok);box-shadow:0 8px 0 #137A3F;color:#fff}
+.qb:active{transform:translateY(5px)}
+.qb.used{opacity:.45}
+.qhint{position:absolute;left:70px;top:540px;width:1010px;padding:22px 34px;border-radius:30px;background:#FFF6D6;border:4px dashed #E8BE3A;font:500 35px/1.32 'Fredoka',sans-serif;color:#5A4A1A;opacity:0;transform:translateY(20px) scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.qhint mark{background:#FFD84D;color:var(--ink);border-radius:8px;padding:0 6px}
+.qhint .src{display:block;font:800 22px/1 'Nunito',sans-serif;color:#A8892C;margin-bottom:8px;letter-spacing:.5px}
+.qs.showh .qhint{opacity:1;transform:none}
+.qans{position:absolute;left:70px;top:740px;width:1010px;min-height:100px;padding:18px 34px;border-radius:30px;background:var(--ok-soft);border:5px solid var(--ok);font:600 42px/1.24 'Fredoka',sans-serif;color:#0F5E33;opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.qans b{color:var(--red)}
+.qs.ans .qans{opacity:1;transform:none}
+.qs.ans .jm img{animation:hop .8s}
+.tl{margin-top:52px;display:flex;align-items:center;gap:16px;font:600 40px/1 'Fredoka',sans-serif}
+.tl .bar{flex:1;height:30px;border-radius:15px;background:linear-gradient(90deg,var(--blue),var(--coral));position:relative}
+.tl .bar span{position:absolute;left:50%;top:-50px;transform:translateX(-50%);white-space:nowrap;font-size:34px;color:var(--ink)}
+.qs .num{background:var(--coral)}
+
 /* ---------- fx, ink ---------- */
 .cf{position:absolute;width:16px;height:24px;border-radius:4px;z-index:35;pointer-events:none}
 .ink{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:40}
@@ -227,6 +256,10 @@ const JIMG=`<img src="${JAMES}" alt="James" draggable="false">`;
 
 /* ---- flat icons (drawn) ---- */
 const IC={
+ clock:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#fff" stroke="#2F6FD0" stroke-width="6"/><path d="M32 16v16l11 7" stroke="#1E2A4F" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="3.5" fill="#EF7B62"/></svg>',
+ bros:'<svg viewBox="0 0 64 64"><circle cx="20" cy="26" r="12" fill="#F6CDB2"/><path d="M8 26c0-10 6-14 12-14s12 4 12 12c-4-3-8-5-12-5s-8 3-12 7z" fill="#D9A441"/><path d="M4 60c1-12 7-18 16-18s15 6 16 18z" fill="#10B981"/><circle cx="44" cy="24" r="12" fill="#F6CDB2"/><path d="M32 24c0-10 6-14 12-14s12 4 12 12c-4-3-8-5-12-5s-8 3-12 7z" fill="#E3B45C"/><path d="M28 60c1-12 7-18 16-18s15 6 16 18z" fill="#7FB0F0"/><path d="M29 6l4 6M35 6l-4 6" stroke="#D7263D" stroke-width="3" stroke-linecap="round"/></svg>',
+ smile:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#FFC93C"/><circle cx="23" cy="27" r="4" fill="#1E2A4F"/><circle cx="41" cy="27" r="4" fill="#1E2A4F"/><path d="M19 38q13 13 26 0" stroke="#1E2A4F" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+ teach:'<svg viewBox="0 0 64 64"><circle cx="24" cy="20" r="11" fill="#fff"/><path d="M6 60c1-14 8-22 18-22s17 8 18 22z" fill="#fff"/><rect x="36" y="8" width="24" height="18" rx="4" fill="#FFC93C"/><path d="M42 26l-4 7 9-7" fill="#FFC93C"/></svg>',
  phone:'<svg viewBox="0 0 64 64"><rect x="18" y="4" width="28" height="56" rx="6" fill="#1E2A4F"/><rect x="21" y="10" width="22" height="40" rx="2" fill="#7CC4FF"/><circle cx="32" cy="55" r="2.5" fill="#fff"/></svg>',
  pad:'<svg viewBox="0 0 64 64"><path d="M14 20h36c7 0 11 6 11 16 0 9-3 14-8 14-4 0-6-4-9-8H20c-3 4-5 8-9 8-5 0-8-5-8-14 0-10 4-16 11-16z" fill="#2F6FD0"/><path d="M17 31h10M22 26v10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="28" r="3" fill="#FFC93C"/><circle cx="50" cy="34" r="3" fill="#EF7B62"/></svg>',
  tv:'<svg viewBox="0 0 64 64"><rect x="6" y="16" width="52" height="36" rx="6" fill="#EF7B62"/><rect x="11" y="21" width="42" height="26" rx="3" fill="#FFE7B0"/><path d="M24 4l8 12 8-12" stroke="#1E2A4F" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="20" y="54" width="24" height="5" rx="2" fill="#1E2A4F"/></svg>',
@@ -306,6 +339,35 @@ const fin=el(`<section class="slide fin">
   <div class="fkey">${TASKS.map((t,i)=>`<span style="animation-delay:${.3+i*.12}s">${i+1} ${LET[t.ok]}</span>`).join('')}</div>
   <div class="jm2">${JIMG}</div>
 </section>`);
+/* Ex. 3 (teacher's book, p. 41): the teacher asks, the pupils answer */
+const QS=[
+ {ico:'clock', q:'How many hours does James spend at school?', tl:1,
+  a:'He spend<b>s</b> about 7 hours at school every day.'},
+ {ico:'coin', q:'How does he spend his pocket money?', src:'Do you get any pocket money?',
+  h:'I spend it on <mark>my mobile phone, books and the cinema</mark>.', a:'He spend<b>s</b> it on his mobile phone, books and the cinema.'},
+ {ico:'music', q:'What kind of music does James like?', src:'How do you spend your free time?',
+  h:'My favourites are <mark>McFly, Avril Lavigne, Beyoncé and One Direction</mark>.', a:'He like<b>s</b> McFly, Avril Lavigne, Beyoncé and One Direction.'},
+ {ico:'tv', q:'What TV programme does he watch?', src:'How do you spend your free time?',
+  h:'<mark>Eastenders</mark> is the best <mark>soap opera</mark>.', a:'He watch<b>es</b> the soap opera Eastenders.'},
+ {ico:'bros', q:'Does James get along with his brothers?', src:'Do you get along with your family?',
+  h:'<mark>Most of the time</mark>, but I <mark>often argue</mark> with my brothers.', a:'Most of the time, but they often argue about the Playstation.'},
+ {ico:'smile', q:'What does James think about being a teenager?', src:'What do you like/dislike about being a teenager?',
+  h:'It is <mark>nice</mark> being a teenager.', a:'He think<b>s</b> it’s nice.'}
+];
+const ICO_BULB='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#fff" stroke="#1E2A4F" stroke-width="2" stroke-linejoin="round"/></svg>';
+const ICO_EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></svg>';
+const qsl=QS.map((d,i)=>el(`<section class="slide qs">
+  <div class="tg"><span class="tag">${IC.teach}Ex. 3 · Teacher asks</span></div>
+  <div class="qcard"><div class="ico">${IC[d.ico]}</div><div class="qt">${esc(d.q)}</div></div>
+  <div class="qbtns"><button class="qb h">${ICO_BULB}Подсказка</button><button class="qb a">${ICO_EYE}Ответ</button></div>
+  <div class="qhint">${d.tl?'<span class="src">WHEN DOES SCHOOL START/FINISH?</span><div class="tl">8:30<div class="bar"><span>6 h 45 min ≈ 7 hours</span></div>3:15</div>'
+     :`<span class="src">${esc(d.src.toUpperCase())}</span>${d.h}`}</div>
+  <div class="qans">${d.a}</div>
+  <div class="num">${i+1}</div>
+  <div class="jm">${JIMG}</div>
+</section>`));
+qsl.forEach(s=>{ $('.qb.h',s).addEventListener('click',()=>{ ac(); SND.tap(); s.classList.toggle('showh'); $('.qb.h',s).classList.add('used'); });
+  $('.qb.a',s).addEventListener('click',()=>{ ac(); if(!s.classList.contains('ans')){ SND.right(); s.classList.add('ans'); $('.qb.a',s).classList.add('used'); if(s.classList.contains('on')) $('#next').classList.add('pulse'); } else { SND.tap(); s.classList.remove('ans'); } }); });
 const slides=$$('.slide');
 
 /* ---- scale ---- */
@@ -403,6 +465,7 @@ tasks.forEach((t,i)=>{
 });
 function r2(g){ return {w:parseFloat(g.style.width),h:parseFloat(g.style.height)}; }
 function resetAll(){
+  qsl.forEach(s=>{ s.classList.remove('showh','ans'); $$('.qb',s).forEach(b=>b.classList.remove('used')); });
   tasks.forEach((t,i)=>{ first[i]=true; solved[i]=false; t.classList.remove('solved'); const g=$('.gap',t); g.className='gap'; g.textContent='';
     $$('.opt',t).forEach(o=>o.className='opt nodrag-swipe'); $('.hint',t).classList.remove('show'); });
   markKeys();
@@ -414,11 +477,11 @@ $('.house').addEventListener('click',()=>{ SND.tap(); $$('.house .w').forEach(w=
 /* ---- navigation ---- */
 function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); if(i!==cur) SND.whoosh(); cur=i;
   slides.forEach((s,k)=>{ s.classList.toggle('on',k===i); s.classList.toggle('past',k<i); });
-  const ti=tasks.indexOf(slides[i]);
-  $('#count').textContent=i===0?'Start':slides[i]===fin?'Finish':ti>=0?`${ti+1} / ${tasks.length}`:'James';
+  const ti=tasks.indexOf(slides[i]), qi=qsl.indexOf(slides[i]);
+  $('#count').textContent=i===0?'Start':slides[i]===fin?'Ex. 2 ✓':ti>=0?`${ti+1} / ${tasks.length}`:qi>=0?`Q ${qi+1} / ${qsl.length}`:'James';
   $('#prog i').style.width=(i/(slides.length-1)*100)+'%';
   $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
-  $('#next').classList.toggle('pulse',ti>=0&&solved[ti]);
+  $('#next').classList.toggle('pulse',(ti>=0&&solved[ti])||(qi>=0&&slides[i].classList.contains('ans'))||slides[i]===fin);
   if(slides[i]===fin){ $('.sn',fin).textContent=score(); setTimeout(()=>{ if(slides[cur]===fin){ confetti(640,300,120); SND.win(); } },450); }
   clearInk(); }
 $('#prev').addEventListener('click',()=>go(cur-1));
