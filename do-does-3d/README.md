@@ -98,3 +98,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Translate It! (Translator's Corner, ex. 10a)
 `gs.html` + `gs-app.js` + `gs-scenes.js`: a neon TV game show. The presenter announces a Russian phrase, the pupil builds the English phrase from word tiles (with traps: bored/boring, excited/exciting, new/news, lessons/homework). Every right answer brings a little 3D scene to life on the turntable (alarm clock, homework with A+, shower, sweeping broom, UFO, boring film with Zzz, campfire, piggy bank, ringing phone, newspaper with fireworks) and the scoreboard counts up. Offline: `Translate_It_3D_offline.html`.
+
+## A Day at Summer Camp (Translator's Corner, ex. 10b — prepositions)
+`pp.html` + `pp-app.js` + `pp-scenes.js`: one day of Leo at a summer camp, from sunrise to the stars (the sky, sun and light change on every slide). Pop the balloon with the right preposition (up / to / on / at / in / ✕ no preposition) and it flies into the gap; wrong balloons burst with a hint. Gags: alarm clock and wake up, headphones and dancing, cartoons on TV, jeans swap, walking into the CLUB, the tent pops up, a goal with the puppy, going to bed with Zzz. Offline: `Prepositions_Camp_3D_offline.html`.
