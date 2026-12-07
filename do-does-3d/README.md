@@ -101,3 +101,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## A Day at Summer Camp (Translator's Corner, ex. 10b — prepositions)
 `pp.html` + `pp-app.js` + `pp-scenes.js`: one day of Leo at a summer camp, from sunrise to the stars (the sky, sun and light change on every slide). Pop the balloon with the right preposition (up / to / on / at / in / ✕ no preposition) and it flies into the gap; wrong balloons burst with a hint. Gags: alarm clock and wake up, headphones and dancing, cartoons on TV, jeans swap, walking into the CLUB, the tent pops up, a goal with the puppy, going to bed with Zzz. Offline: `Prepositions_Camp_3D_offline.html`.
+
+## The Magic Mirror (reflexive pronouns, ex. 12)
+`mr.html` + `mr-app.js` + `mr-scenes.js`: a theatre stage with a real 3D mirror (three.js Reflector). Put in myself, yourself etc.: tap one of eight mirror-shard buttons; a wrong shard cracks and a hint shows who does the action. 12 little scenes: Max teaches himself the guitar, Jack talks to his reflection, juice, a disco party, Mary talks about herself, chairs pop up, coins rain into a chest, Tom cuts his own hair, a house builds itself brick by brick, letters fly into the mailbox, the kids repair a robot, the Queen herself brings a letter. Offline: `Reflexive_Mirror_3D_offline.html`.
