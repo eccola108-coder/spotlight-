@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Do you like it? — Do / Does &amp; question tags</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='40' fill='%23F4B860' stroke='%233B2A3F' stroke-width='5'/%3E%3Ccircle cx='38' cy='50' r='5' fill='%233B2A3F'/%3E%3Ccircle cx='62' cy='50' r='5' fill='%233B2A3F'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#2E2340;--line:#3B2A3F;--muted:#6E6283;--do:#2F7BEA;--do-soft:#DCEBFF;--does:#F07A12;--does-soft:#FFE7CF;
+ --plus:#1E9E55;--minus:#E0413F;--card:#FFFFFF;
+ --font:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold","Varela Round",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#1E1830;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--font);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+#deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;border-radius:0}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.slide.active{visibility:visible}
+.slide__bg{position:absolute;inset:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;opacity:.55}
+[data-theme=sun] .slide__bg{background:linear-gradient(160deg,#FFF7DC 0%,#FFE2A6 100%)}
+[data-theme=sun] .blob{background:radial-gradient(circle at 35% 35%,#FFD27A,#FFB85A00 70%)}
+[data-theme=mint] .slide__bg{background:linear-gradient(160deg,#EFFFF6 0%,#C9F1DC 100%)}
+[data-theme=mint] .blob{background:radial-gradient(circle at 35% 35%,#9BE6BD,#9BE6BD00 70%)}
+[data-theme=lilac] .slide__bg{background:linear-gradient(160deg,#F7F1FF 0%,#DDCCFA 100%)}
+[data-theme=lilac] .blob{background:radial-gradient(circle at 35% 35%,#C2A6F5,#C2A6F500 70%)}
+[data-theme=sky] .slide__bg{background:linear-gradient(160deg,#EEF7FF 0%,#C6E2FF 100%)}
+[data-theme=sky] .blob{background:radial-gradient(circle at 35% 35%,#9CCBFF,#9CCBFF00 70%)}
+[data-theme=peach] .slide__bg{background:linear-gradient(160deg,#FFF3EC 0%,#FFD3BE 100%)}
+[data-theme=peach] .blob{background:radial-gradient(circle at 35% 35%,#FFB194,#FFB19400 70%)}
+[data-theme=night] .slide__bg{background:linear-gradient(160deg,#2B2452 0%,#17142E 100%)}
+[data-theme=night] .blob{background:radial-gradient(circle at 35% 35%,#5B4AA8,#5B4AA800 70%)}
+[data-theme=candy] .slide__bg{background:linear-gradient(160deg,#FFF0F6 0%,#FFCFE2 100%)}
+[data-theme=candy] .blob{background:radial-gradient(circle at 35% 35%,#FF9EC4,#FF9EC400 70%)}
+[data-theme=fresh] .slide__bg{background:linear-gradient(160deg,#F2FFE9 0%,#D3F3B8 100%)}
+[data-theme=fresh] .blob{background:radial-gradient(circle at 35% 35%,#A9E27A,#A9E27A00 70%)}
+[data-theme=finale] .slide__bg{background:linear-gradient(160deg,#FFF6D6 0%,#FFD6E6 55%,#D9E4FF 100%)}
+[data-theme=finale] .blob{background:radial-gradient(circle at 35% 35%,#FFC56E,#FFC56E00 70%)}
+[data-theme=night]{color:#F3EEFF}
+
+/* ---------- type ---------- */
+.kicker{position:absolute;font-size:26px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+[data-theme=night] .kicker{color:#B9AEE0}
+.title{position:absolute;font-size:96px;line-height:1.02;font-weight:900;letter-spacing:-.01em}
+.title em{font-style:normal;color:var(--does)}
+.title.sm{font-size:70px}
+.w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;will-change:transform}
+.sub{position:absolute;font-size:34px;font-weight:700;color:var(--muted);line-height:1.3}
+
+/* ---------- chrome ---------- */
+#chrome-top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;z-index:40;pointer-events:none}
+#brand{font-weight:900;font-size:22px;letter-spacing:.04em;color:var(--ink);opacity:.75;display:flex;gap:10px;align-items:center}
+#brand svg{width:34px;height:34px}
+#dots{display:flex;gap:9px;pointer-events:auto}
+#dots button{width:14px;height:14px;border-radius:50%;background:rgba(46,35,64,.18);transition:background .3s,transform .3s}
+#dots button.on{background:var(--does);transform:scale(1.35)}
+#nav{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:40}
+#nav button{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(40,20,60,.16);display:grid;place-items:center}
+#nav button svg{width:26px;height:26px}
+#nav button:active{transform:scale(.92)}
+#count{font-weight:900;font-size:22px;min-width:70px;text-align:center;color:var(--ink);background:rgba(255,255,255,.75);border-radius:30px;padding:8px 14px}
+.dark-chrome #brand,.dark-chrome #count{color:#fff}
+.dark-chrome #count{background:rgba(255,255,255,.12)}
+.dark-chrome #dots button{background:rgba(255,255,255,.25)}
+
+/* ---------- mascot ---------- */
+#mascot{position:absolute;left:0;top:0;z-index:30;cursor:pointer;transition:transform 1s cubic-bezier(.6,0,.2,1)}
+#mascot svg{display:block;width:100%;height:100%;overflow:visible}
+#bubble{position:absolute;z-index:31;max-width:420px;background:#fff;border:4px solid var(--line);border-radius:28px;padding:14px 22px;font-size:28px;font-weight:800;line-height:1.25;box-shadow:0 10px 24px rgba(40,20,60,.18);opacity:0;transform:scale(.6);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+#bubble.show{opacity:1;transform:none}
+#bubble::after{content:"";position:absolute;right:34px;bottom:-20px;width:26px;height:26px;background:#fff;border-right:4px solid var(--line);border-bottom:4px solid var(--line);transform:rotate(45deg) skew(8deg,8deg)}
+#bubble b{color:var(--does)}
+
+/* characters in illustrations */
+.ham .eye{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+.ham .hb{animation:bob 3.2s ease-in-out infinite;transform-box:view-box}
+.ham.b2 .eye{animation-delay:-2.1s}.ham.b2 .hb{animation-delay:-1.4s}
+@keyframes blink{0%,94%,100%{transform:none}96.5%{transform:scaleY(.1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#mascot .eye{transform-box:fill-box;transform-origin:center}
+#mascot .armR,#mascot .armL,#mascot .hb{transform-box:view-box}
+
+/* ---------- cards & pieces ---------- */
+.card,.opt,.why,.ans .a,.reveal,.say{color:var(--ink)}
+.card{position:absolute;background:var(--card);border:5px solid var(--line);border-radius:40px;box-shadow:0 14px 0 rgba(59,42,63,.12)}
+.art{position:absolute}
+.art svg{display:block;width:100%;height:100%;overflow:visible}
+.pill{display:inline-block;border-radius:22px;padding:2px 22px 6px;font-weight:900}
+.pill.do{background:var(--do-soft);color:var(--do)}
+.pill.does{background:var(--does-soft);color:var(--does)}
+.chips{display:flex;gap:12px;flex-wrap:wrap}
+.chip{font-size:34px;font-weight:800;padding:6px 20px;border-radius:40px;background:#fff;border:3px solid currentColor}
+
+/* rule slide */
+.rule{width:600px;height:400px;top:190px;padding:34px 40px}
+.rule .big{font-size:120px;font-weight:900;line-height:1}
+.rule .ex{font-size:32px;font-weight:700;margin-top:26px;line-height:1.35}
+.rule .ex b{font-weight:900}
+#sjump{position:absolute;left:120px;top:640px;width:1180px;height:130px;font-size:48px;font-weight:800}
+#sjump .l1,#sjump .l2{position:absolute;top:44px;white-space:nowrap}
+#sjump .l1{left:0}#sjump .l2{left:600px}
+#sjump .s{color:var(--does);display:inline-block}
+#sjump .l1 .s.gone{color:#C4B9D3;text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:var(--minus)}
+#sjump svg{position:absolute;left:0;top:0;width:1180px;height:130px;overflow:visible;pointer-events:none}
+
+/* tags slide */
+.tagrow{position:absolute;left:110px;width:1220px;height:150px;display:flex;align-items:center;gap:22px;font-size:54px;font-weight:800;white-space:nowrap}
+.sign{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:52px;font-weight:900;border:4px solid var(--line);flex:none;line-height:1}
+.sign.p{background:var(--plus)}.sign.m{background:var(--minus)}
+.u-m{color:var(--minus);text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.u-p{color:var(--plus);text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.tag{background:#fff;border:4px solid var(--line);border-radius:26px;padding:4px 22px 10px}
+.arrow{font-size:52px;color:var(--muted)}
+.rulebar{position:absolute;left:110px;top:640px;font-size:40px;font-weight:800;display:flex;gap:24px;align-items:center}
+.rulebar .box{background:#fff;border:4px solid var(--line);border-radius:30px;padding:12px 28px;display:flex;gap:14px;align-items:center}
+.rulebar .sign{width:54px;height:54px;font-size:40px}
+
+/* dialogue */
+.dlg{position:absolute;left:820px;width:700px;font-size:46px;font-weight:800;line-height:1.25}
+.say{position:relative;border:5px solid var(--line);border-radius:36px;padding:22px 30px 26px;background:#fff;box-shadow:0 10px 0 rgba(59,42,63,.12)}
+.say .who{font-size:26px;font-weight:900;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:4px}
+.say.a{background:#E6F0FF}.say.b{background:#E8F8EE;margin-top:34px;margin-left:80px}
+.spk{position:absolute;right:16px;top:14px;width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center}
+.spk svg{width:26px;height:26px}
+
+/* question slide */
+.qno{position:absolute;left:760px;top:120px;width:96px;height:96px;border-radius:50%;background:var(--does);color:#fff;font-size:58px;font-weight:900;display:grid;place-items:center;border:5px solid var(--line);box-shadow:0 8px 0 rgba(59,42,63,.15)}
+.qkick{position:absolute;left:880px;top:146px;font-size:28px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sent{position:absolute;left:760px;top:250px;width:780px;font-size:56px;font-weight:800;line-height:1.38}
+.gap{display:inline-block;min-width:150px;text-align:center;border-bottom:6px dashed #A79BBB;color:transparent;border-radius:6px;padding:0 10px;transition:background .3s}
+.gap.wide{min-width:200px}
+.gap.filled{color:#fff;background:var(--plus);border-bottom-color:transparent;border-radius:18px}
+.gap.bad{animation:wig .45s}
+@keyframes wig{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.opts{position:absolute;left:760px;top:520px;display:flex;gap:20px}
+.opt{font-size:48px;font-weight:900;min-width:150px;padding:12px 30px 16px;border-radius:30px;background:#fff;border:5px solid var(--line);box-shadow:0 8px 0 var(--line);transition:transform .12s,box-shadow .12s,background .2s,opacity .3s}
+.opt:active{transform:translateY(6px);box-shadow:0 2px 0 var(--line)}
+.opt.no{background:#FFE1DC;color:var(--minus);animation:wig .45s}
+.opt.yes{background:var(--plus);color:#fff}
+.opt.dim{opacity:.35;pointer-events:none}
+.why{position:absolute;left:760px;top:520px;font-size:38px;font-weight:800;background:#fff;border:4px solid var(--line);border-radius:30px;padding:10px 26px 14px;opacity:0;pointer-events:none}
+.why b{color:var(--does)}
+.ans{position:absolute;left:760px;top:625px;display:flex;flex-direction:column;gap:12px;opacity:0}
+.ans .a{font-size:32px;font-weight:800;background:#E8F8EE;border:4px solid var(--line);border-radius:28px;padding:8px 26px 12px;display:inline-flex;gap:14px;align-items:center;width:max-content}
+.ans .a b{color:var(--plus)}
+.ans .a.neg b{color:var(--minus)}
+.ans .a .k{font-size:24px;font-weight:900;color:var(--muted);letter-spacing:.08em}
+.show{opacity:1!important;pointer-events:auto}
+.reveal{position:absolute;right:40px;top:96px;font-size:24px;font-weight:900;padding:10px 20px;border-radius:24px;background:rgba(255,255,255,.8);border:3px solid var(--line);display:flex;gap:8px;align-items:center}
+.reveal svg{width:26px;height:26px}
+.qcard{left:70px;top:130px;width:640px;height:620px}
+.likehate{position:absolute;display:flex;gap:14px}
+.likehate span{width:76px;height:76px;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;background:#fff}
+.likehate svg{width:44px;height:44px}
+
+/* final */
+.fin{position:absolute;left:110px;top:220px;width:1000px;display:flex;flex-direction:column;gap:14px}
+.fin .r{font-size:38px;font-weight:800;background:#fff;border:4px solid var(--line);border-radius:26px;padding:8px 24px 12px;display:flex;gap:16px;align-items:center}
+.fin .r .n{width:48px;height:48px;border-radius:50%;background:var(--does);color:#fff;display:grid;place-items:center;font-size:30px;flex:none}
+.fin .r .g{color:#fff;background:var(--plus);border-radius:14px;padding:0 12px 4px}
+.score{position:absolute;left:1150px;top:190px;width:380px;text-align:center}
+.score .big{font-size:130px;font-weight:900;line-height:1}
+.score .lbl{font-size:30px;font-weight:800;color:var(--muted)}
+.again{margin-top:24px;font-size:34px;font-weight:900;padding:12px 34px 16px;border-radius:30px;background:var(--does);color:#fff;border:5px solid var(--line);box-shadow:0 8px 0 var(--line)}
+#confetti{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:35}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 0 · Title -->
+<section class="slide" data-theme="sun" data-transition="zoom" data-m="1240,800,520" data-hi="Hi! I'm <b>Hammy</b>. Do you like games?">
+ <div class="slide__bg"><div class="blob" style="left:-120px;top:-100px;width:520px;height:520px"></div><div class="blob" style="right:-160px;bottom:-200px;width:720px;height:720px"></div></div>
+ <div class="kicker" style="left:110px;top:170px" data-in="up">Spotlight · likes &amp; dislikes</div>
+ <h1 class="title" style="left:104px;top:230px;width:900px" data-in="chars" data-d=".15">Do you <em>like</em> it?</h1>
+ <div class="sub" style="left:110px;top:470px;width:780px" data-in="up" data-d=".9"><span class="pill do">Do</span> / <span class="pill does">Does</span> questions<br>and question tags</div>
+ <div class="art" style="left:110px;top:650px;width:560px;height:120px" data-in="up" data-d="1.3"><svg viewBox="0 0 560 120" id="titleProps"></svg></div>
+</section>
+
+<!-- 1 · Do or Does rule -->
+<section class="slide" data-theme="mint" data-transition="iris" data-origin="50,50" data-m="1450,880,250" data-hi="The <b>-s</b> jumps to <b>does</b>!">
+ <div class="slide__bg"><div class="blob" style="left:900px;top:-200px;width:600px;height:600px"></div><div class="blob" style="left:-200px;bottom:-260px;width:600px;height:600px"></div></div>
+ <h2 class="title sm" style="left:110px;top:80px" data-in="chars">Do or <em>Does</em>?</h2>
+ <div class="card rule" style="left:110px" data-in="left" data-d=".4">
+  <div class="big" style="color:var(--do)">Do</div>
+  <div class="chips" style="color:var(--do);margin-top:18px"><span class="chip">I</span><span class="chip">you</span><span class="chip">we</span><span class="chip">they</span></div>
+  <div class="ex"><b style="color:var(--do)">Do</b> your parents like going to the cinema?</div>
+ </div>
+ <div class="card rule" style="left:770px" data-in="right" data-d=".6">
+  <div class="big" style="color:var(--does)">Does</div>
+  <div class="chips" style="color:var(--does);margin-top:18px"><span class="chip">he</span><span class="chip">she</span><span class="chip">it</span></div>
+  <div class="ex"><b style="color:var(--does)">Does</b> your dad like watching thrillers?</div>
+ </div>
+ <div id="sjump" data-in="up" data-d="1.1">
+  <div class="l1">He like<span class="s" id="s1">s</span> pizza.</div>
+  <div class="l2"><span style="color:var(--does)">Doe<span class="s" id="s2">s</span></span> he like pizza?</div>
+  <svg><path id="sArrow" d="" fill="none" stroke="#F07A12" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 0"/><path id="sHead" d="" fill="none" stroke="#F07A12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></svg>
+ </div>
+</section>
+
+<!-- 2 · Question tags rule -->
+<section class="slide" data-theme="lilac" data-transition="wipe" data-m="1440,880,250" data-hi="Minus → plus.<br>Plus → minus!">
+ <div class="slide__bg"><div class="blob" style="left:1000px;top:-180px;width:640px;height:640px"></div><div class="blob" style="left:-220px;top:500px;width:560px;height:560px"></div></div>
+ <h2 class="title sm" style="left:110px;top:80px" data-in="chars">Question <em>tags</em></h2>
+ <div class="tagrow" style="top:220px" data-in="left" data-d=".4">
+  <span class="sign m">−</span><span>You <span class="u-m">don't</span> like pizza,</span><span class="arrow">➜</span><span class="tag"><span style="color:var(--plus)">do</span> you?</span><span class="sign p">+</span>
+ </div>
+ <div class="tagrow" style="top:410px" data-in="left" data-d=".8">
+  <span class="sign p">+</span><span>Your brother <span class="u-p">enjoys</span> basketball,</span><span class="arrow">➜</span><span class="tag"><span style="color:var(--minus)">doesn't</span> he?</span><span class="sign m">−</span>
+ </div>
+ <div class="rulebar" data-in="up" data-d="1.3">
+  <div class="box"><span class="sign m">−</span> ➜ <span class="sign p">+</span></div>
+  <div class="box"><span class="sign p">+</span> ➜ <span class="sign m">−</span></div>
+ </div>
+</section>
+
+<!-- 3 · Example -->
+<section class="slide" data-theme="sky" data-transition="shutter" data-m="1470,880,230" data-hi="Tap 🔊 to listen!">
+ <div class="slide__bg"><div class="blob" style="left:-150px;top:-150px;width:600px;height:600px"></div><div class="blob" style="left:1100px;top:520px;width:600px;height:600px"></div></div>
+ <h2 class="title sm" style="left:110px;top:80px" data-in="chars">Look at the <em>example</em></h2>
+ <div class="card qcard" style="top:200px;height:580px" data-in="pop" data-d=".3"><div class="art" id="art-ex" style="left:10px;top:10px;width:610px;height:550px"></div></div>
+ <div class="dlg" style="top:250px">
+  <div class="say a" data-in="left" data-d=".7"><span class="who">A</span><span class="t">Do you like playing tennis?</span><button class="spk" data-speak="Do you like playing tennis?"></button></div>
+  <div class="say b" data-in="right" data-d="1.2"><span class="who">B</span><span class="t"><span style="color:var(--plus)">Yes, I do.</span> / <span style="color:var(--minus)">No, I don't.</span></span><button class="spk" data-speak="Yes, I do. No, I don't."></button></div>
+ </div>
+</section>
+
+<!-- 4..8 · questions (built by script) -->
+<template id="qtpl">
+<section class="slide qslide">
+ <div class="slide__bg"><div class="blob" style="left:-160px;top:-180px;width:560px;height:560px"></div><div class="blob" style="left:1080px;top:480px;width:640px;height:640px"></div></div>
+ <div class="card qcard" data-in="pop" data-d=".1"><div class="art" style="left:10px;top:10px;width:610px;height:590px"></div></div>
+ <div class="qno" data-in="pop" data-d=".3"></div>
+ <div class="qkick" data-in="up" data-d=".4">Complete the question</div>
+ <button class="reveal" title="Show the answer"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2A3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Answer</button>
+ <div class="sent" data-in="up" data-d=".5"></div>
+ <div class="opts" data-in="up" data-d=".8"></div>
+ <div class="why"></div>
+ <div class="ans"></div>
+</section>
+</template>
+
+<!-- 9 · finale -->
+<section class="slide" id="final" data-theme="finale" data-transition="iris" data-origin="78,70" data-m="1330,860,330" data-hi="Great job! 🎉">
+ <div class="slide__bg"><div class="blob" style="left:-150px;top:-150px;width:600px;height:600px"></div><div class="blob" style="left:1050px;top:-200px;width:700px;height:700px"></div></div>
+ <h2 class="title sm" style="left:110px;top:80px" data-in="chars">All the <em>answers</em></h2>
+ <div class="fin"></div>
+ <div class="score" data-in="pop" data-d="1.2"><div class="big" id="scoreN">0/5</div><div class="lbl">first try</div><button class="again" id="again">Play again</button></div>
+</section>
+
+<canvas id="confetti" width="1600" height="900"></canvas>
+<div id="chrome-top"><div id="brand"></div><div id="dots"></div></div>
+<div id="nav"><button id="prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2A3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="count">1/10</div><button id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2A3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="bubble"></div>
+<div id="mascot" title="Tap me!"></div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   Art: chubby hamster family (one rig, palettes + accessories)
+   ========================================================= */
+const L = '#3B2A3F';
+let GID = 0;
+const PAL = {
+  hammy:  {fur:'#F6BC62', hi:'#FFE2A8', dark:'#DD8E3A', belly:'#FFF3DE'},
+  dad:    {fur:'#C98A56', hi:'#E8B98A', dark:'#9A6036', belly:'#F6E1C8'},
+  mum:    {fur:'#F2CF9A', hi:'#FFF0D4', dark:'#D4A266', belly:'#FFF8EC'},
+  friend: {fur:'#D8C3B8', hi:'#F5E9E2', dark:'#AD9283', belly:'#FFF7F2'},
+  bro:    {fur:'#E9A25B', hi:'#FFD29E', dark:'#BE7330', belly:'#FFF0DC'},
+  kid:    {fur:'#B8B1D6', hi:'#E4DFF8', dark:'#8A82B5', belly:'#F7F5FF'},
+};
+const MOUTH = {
+  smile: `<path d="M86 134 Q93 142 100 134 Q107 142 114 134" fill="none" stroke="${L}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  joy:   `<path d="M85 134 Q100 162 115 134 Q100 140 85 134Z" fill="#7A2E3B" stroke="${L}" stroke-width="3.6" stroke-linejoin="round"/><path d="M93 148 Q100 142 107 148 Q100 155 93 148Z" fill="#FF8FA3"/>`,
+  oh:    `<ellipse cx="100" cy="143" rx="7" ry="9" fill="#7A2E3B" stroke="${L}" stroke-width="3.4"/>`,
+  sad:   `<path d="M88 146 Q100 135 112 146" fill="none" stroke="${L}" stroke-width="3.6" stroke-linecap="round"/>`,
+  meh:   `<path d="M89 141 Q100 137 112 142" fill="none" stroke="${L}" stroke-width="3.6" stroke-linecap="round"/>`,
+};
+const ACC = {
+  mustache:`<path d="M100 131 C92 126 80 127 75 138 C84 135 92 140 100 134 C108 140 116 135 125 138 C120 127 108 126 100 131Z" fill="#5A3A28" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/>`,
+  glasses:`<g fill="rgba(255,255,255,.18)" stroke="${L}" stroke-width="3.6"><circle cx="72" cy="111" r="17"/><circle cx="128" cy="111" r="17"/><path d="M89 109 Q100 103 111 109" fill="none"/></g>`,
+  tie:`<path d="M93 178 L107 178 L103 186 L111 208 L100 216 L89 208 L97 186Z" fill="#3E7BE0" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>`,
+  bow:`<g transform="translate(150 50) rotate(18)" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"><path d="M0 0 L-24 -14 L-22 14Z" fill="#FF7FA8"/><path d="M0 0 L24 -14 L22 14Z" fill="#FF7FA8"/><circle r="7" fill="#FF5C8E"/></g>`,
+  cap:`<g stroke="${L}" stroke-width="4" stroke-linejoin="round"><path d="M44 78 Q48 30 100 28 Q152 30 156 78 Q100 64 44 78Z" fill="#3E7BE0"/><path d="M150 74 Q178 70 192 82 Q172 92 148 86Z" fill="#2B5DB8"/><circle cx="100" cy="30" r="6" fill="#FFCD3C"/></g><path d="M70 50 Q84 38 100 38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>`,
+  flower:`<g transform="translate(48 50)" stroke="${L}" stroke-width="2.6"><circle cx="0" cy="-11" r="8" fill="#FF9EC4"/><circle cx="10" cy="-3" r="8" fill="#FF9EC4"/><circle cx="6" cy="9" r="8" fill="#FF9EC4"/><circle cx="-6" cy="9" r="8" fill="#FF9EC4"/><circle cx="-10" cy="-3" r="8" fill="#FF9EC4"/><circle r="6" fill="#FFD84A"/></g>`,
+  lashes:`<path d="M60 104 l-7 -5 M84 104 l7 -5 M116 104 l-7 -5 M140 104 l7 -5" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`,
+};
+function hamster(name, opt = {}) {
+  const p = PAL[name] || PAL.hammy, id = 'g' + (GID++);
+  const mood = opt.mood || 'smile', acc = opt.acc || [];
+  const fill = `url(#${id}f)`;
+  const pre = acc.filter(a => a === 'flower').map(a => ACC[a]).join('');
+  const post = acc.filter(a => a !== 'flower' && a !== 'tie').map(a => ACC[a]).join('');
+  const tie = acc.includes('tie') ? ACC.tie : '';
+  return `<defs>
+    <radialGradient id="${id}f" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="${p.hi}"/><stop offset=".55" stop-color="${p.fur}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
+    <radialGradient id="${id}b" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${p.belly}"/></radialGradient>
+  </defs>
+  <ellipse cx="100" cy="214" rx="64" ry="8" fill="#2B1B3A" opacity=".13"/>
+  <g class="hb">
+    <g class="ears" stroke="${L}" stroke-width="5">
+      <circle cx="48" cy="66" r="24" fill="${fill}"/><circle cx="48" cy="66" r="12" fill="#F7A8B8" stroke="none"/>
+      <circle cx="152" cy="66" r="24" fill="${fill}"/><circle cx="152" cy="66" r="12" fill="#F7A8B8" stroke="none"/>
+    </g>
+    ${pre}
+    <g stroke="${L}" stroke-width="5" fill="${p.dark}"><ellipse cx="70" cy="203" rx="21" ry="11"/><ellipse cx="130" cy="203" rx="21" ry="11"/></g>
+    <ellipse cx="100" cy="128" rx="80" ry="78" fill="${fill}" stroke="${L}" stroke-width="5"/>
+    <ellipse cx="100" cy="158" rx="52" ry="42" fill="url(#${id}b)"/>
+    <path d="M58 76 Q74 58 96 56" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+    <path d="M92 53 Q98 40 103 52 Q108 42 113 54" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${tie}
+    <g class="eye"><ellipse cx="72" cy="112" rx="9.5" ry="12" fill="${L}"/><circle cx="75.5" cy="107" r="3.8" fill="#fff"/></g>
+    <g class="eye"><ellipse cx="128" cy="112" rx="9.5" ry="12" fill="${L}"/><circle cx="131.5" cy="107" r="3.8" fill="#fff"/></g>
+    <ellipse cx="52" cy="137" rx="14" ry="8.5" fill="#FF7E98" opacity=".5"/><ellipse cx="148" cy="137" rx="14" ry="8.5" fill="#FF7E98" opacity=".5"/>
+    <g class="mouth">${MOUTH[mood]}</g>
+    <path d="M94 124 Q100 120 106 124 Q100 132 94 124Z" fill="#F37C97" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/>
+    ${post}
+    <g class="armL"><ellipse cx="48" cy="162" rx="13" ry="18" transform="rotate(28 48 162)" fill="${p.dark}" stroke="${L}" stroke-width="4.5"/></g>
+    <g class="armR"><ellipse cx="152" cy="162" rx="13" ry="18" transform="rotate(-28 152 162)" fill="${p.dark}" stroke="${L}" stroke-width="4.5"/></g>
+  </g>`;
+}
+function hamSVG(name, opt = {}) {
+  return `<svg class="ham ${opt.b2 ? 'b2' : ''}" viewBox="0 0 200 222">${hamster(name, opt)}</svg>`;
+}
+function put(svgStr, x, y, w, h) { // place inner svg at x,y in parent coordinates
+  return svgStr.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+}
+
+/* ---- objects, all in the same outline + gradient + highlight style ---- */
+function tv(kind) {
+  const id = 'o' + (GID++);
+  const thr = kind === 'thriller';
+  const body = thr ? ['#B79BEA', '#7B5BC6'] : ['#7EDBC8', '#2FA592'];
+  const screen = thr
+    ? `<rect x="34" y="62" width="192" height="122" rx="14" fill="url(#${id}s)"/>
+       <circle cx="190" cy="88" r="15" fill="#FFF3B0"/><circle cx="196" cy="84" r="13" fill="#2A2D66"/>
+       <path d="M60 184 L60 128 L84 104 L108 128 L108 184Z" fill="#0F1233"/><path d="M76 108 L76 96 L84 96 L84 112" fill="#0F1233"/>
+       <rect x="78" y="132" width="12" height="14" rx="2" fill="#FFD84A"/>
+       <path d="M120 184 Q130 150 160 156 Q196 150 208 184Z" fill="#0F1233"/>
+       <ellipse cx="156" cy="168" rx="5" ry="3.5" fill="#FFE14A"/><ellipse cx="172" cy="168" rx="5" ry="3.5" fill="#FFE14A"/>
+       <path d="M140 80 l4 -4 l4 4 M152 72 l3 -3 l3 3" fill="none" stroke="#5A5A9A" stroke-width="2.5" stroke-linecap="round"/>`
+    : `<rect x="34" y="62" width="192" height="122" rx="14" fill="url(#${id}s)"/>
+       <circle cx="130" cy="124" r="38" fill="#FFD23F" stroke="${L}" stroke-width="4"/>
+       <path d="M112 116 q6 -8 12 0 M136 116 q6 -8 12 0" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round"/>
+       <path d="M110 130 Q130 158 150 130Z" fill="#7A2E3B" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
+       <text x="52" y="96" font-family="var(--font)" font-weight="900" font-size="22" fill="#E0413F" transform="rotate(-12 60 90)">HA HA</text>
+       <text x="166" y="176" font-family="var(--font)" font-weight="900" font-size="20" fill="#2F7BEA" transform="rotate(10 180 170)">HA!</text>`;
+  return `<svg viewBox="0 0 260 240"><defs>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body[0]}"/><stop offset="1" stop-color="${body[1]}"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${thr ? '#3A3F8F' : '#FFF6C9'}"/><stop offset="1" stop-color="${thr ? '#171A45' : '#FFD98A'}"/></linearGradient></defs>
+    <g stroke="${L}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M110 44 L80 10 M150 44 L182 12" fill="none"/><circle cx="80" cy="10" r="6" fill="#FF8FA3"/><circle cx="182" cy="12" r="6" fill="#FF8FA3"/>
+      <path d="M60 206 L46 232 M200 206 L214 232" fill="none"/>
+      <rect x="12" y="42" width="236" height="168" rx="30" fill="url(#${id}b)"/>
+      <rect x="30" y="58" width="200" height="130" rx="18" fill="#1D1830"/>
+    </g>
+    ${screen}
+    <rect x="30" y="58" width="200" height="130" rx="18" fill="none" stroke="${L}" stroke-width="5"/>
+    <path d="M44 74 Q46 66 56 66 L96 66" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+    <circle cx="232" cy="200" r="0"/>
+  </svg>`;
+}
+function pizza() {
+  const id = 'o' + (GID++);
+  let pep = '';
+  [[88, 84], [150, 92], [118, 130], [76, 150], [160, 156], [120, 182]].forEach(([x, y]) => {
+    pep += `<circle cx="${x}" cy="${y}" r="15" fill="#D8483A" stroke="${L}" stroke-width="3"/><circle cx="${x - 5}" cy="${y - 5}" r="4" fill="#fff" opacity=".45"/>`;
+  });
+  return `<svg viewBox="0 0 240 240"><defs><radialGradient id="${id}c" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFE68A"/><stop offset="1" stop-color="#FFC23D"/></radialGradient></defs>
+    <circle cx="120" cy="128" r="104" fill="#E9A45A" stroke="${L}" stroke-width="5"/>
+    <circle cx="120" cy="128" r="86" fill="url(#${id}c)" stroke="${L}" stroke-width="3.5"/>
+    <g stroke="#D99A2B" stroke-width="3" opacity=".8"><path d="M120 42 L120 214 M34 128 L206 128 M60 68 L180 188 M180 68 L60 188"/></g>
+    ${pep}
+    <path d="M98 108 q8 -10 16 0 q-8 6 -16 0Z M140 120 q8 -10 16 0 q-8 6 -16 0Z" fill="#4BB463" stroke="${L}" stroke-width="2.4"/>
+    <path d="M54 92 Q70 56 110 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  </svg>`;
+}
+function popcorn() {
+  const id = 'o' + (GID++);
+  let puffs = '';
+  [[62, 60], [92, 46], [124, 44], [154, 58], [76, 34], [110, 24], [140, 32], [50, 76], [168, 76]].forEach(([x, y]) => {
+    puffs += `<circle cx="${x}" cy="${y}" r="20" fill="#FFF6DA" stroke="${L}" stroke-width="3.5"/>`;
+  });
+  return `<svg viewBox="0 0 220 240"><defs><clipPath id="${id}k"><path d="M36 78 L184 78 L166 228 L54 228Z"/></clipPath></defs>
+    ${puffs}
+    <g clip-path="url(#${id}k)"><rect x="0" y="70" width="220" height="170" fill="#fff"/>
+    ${[0, 1, 2, 3].map(i => `<path d="M${30 + i * 44} 70 L${50 + i * 44} 70 L${62 + i * 36} 240 L${44 + i * 36} 240Z" fill="#E8453C"/>`).join('')}</g>
+    <path d="M36 78 L184 78 L166 228 L54 228Z" fill="none" stroke="${L}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="28" y="70" width="164" height="20" rx="10" fill="#E8453C" stroke="${L}" stroke-width="5"/>
+    <path d="M52 104 L62 200" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  </svg>`;
+}
+function ticket() {
+  return `<svg viewBox="0 0 200 110"><g transform="rotate(-10 100 55)">
+    <path d="M12 20 H188 V42 A13 13 0 0 0 188 68 V90 H12 V68 A13 13 0 0 0 12 42Z" fill="#FFC94A" stroke="${L}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M140 24 V86" stroke="${L}" stroke-width="3" stroke-dasharray="6 6"/>
+    <text x="30" y="64" font-family="var(--font)" font-weight="900" font-size="26" fill="${L}">CINEMA</text>
+    <path d="M155 44 l8 10 l8 -10" fill="none" stroke="#E8453C" stroke-width="4" stroke-linecap="round"/>
+  </g></svg>`;
+}
+function hoop() {
+  let net = '';
+  for (let i = 0; i < 6; i++) net += `<path d="M${74 + i * 14} 132 L${84 + i * 9} 196"/>`;
+  return `<svg viewBox="0 0 220 260">
+    <rect x="100" y="150" width="16" height="110" fill="#9AA3B8" stroke="${L}" stroke-width="4"/>
+    <rect x="30" y="20" width="160" height="112" rx="14" fill="#fff" stroke="${L}" stroke-width="5"/>
+    <rect x="80" y="56" width="60" height="44" rx="4" fill="none" stroke="#E8453C" stroke-width="5"/>
+    <g stroke="${L}" stroke-width="3" fill="none">${net}<path d="M78 160 Q110 170 142 160 M84 186 Q110 194 136 186"/></g>
+    <ellipse cx="110" cy="132" rx="42" ry="9" fill="none" stroke="#F07A12" stroke-width="7"/>
+    <path d="M44 36 L90 36" stroke="#DDE3F0" stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+function ball() {
+  const id = 'o' + (GID++);
+  return `<svg viewBox="0 0 120 120"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFB26B"/><stop offset="1" stop-color="#E06A18"/></radialGradient></defs>
+    <circle cx="60" cy="60" r="52" fill="url(#${id})" stroke="${L}" stroke-width="5"/>
+    <g fill="none" stroke="${L}" stroke-width="4"><path d="M8 60 H112 M60 8 V112"/><path d="M24 22 Q48 60 24 98 M96 22 Q72 60 96 98"/></g>
+    <path d="M30 34 Q38 22 52 18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/></svg>`;
+}
+function racket() {
+  let s = '';
+  for (let i = -3; i <= 3; i++) s += `<path d="M${70 + i * 12} 14 V126 M14 ${70 + i * 12} H126"/>`;
+  return `<svg viewBox="0 0 140 250"><defs><clipPath id="rk${GID}"><ellipse cx="70" cy="70" rx="48" ry="58"/></clipPath></defs>
+    <rect x="60" y="130" width="20" height="110" rx="9" fill="#2F7BEA" stroke="${L}" stroke-width="5"/>
+    <g clip-path="url(#rk${GID++})" stroke="#9BA6C6" stroke-width="2.5">${s}</g>
+    <ellipse cx="70" cy="70" rx="54" ry="64" fill="none" stroke="${L}" stroke-width="14"/>
+    <ellipse cx="70" cy="70" rx="54" ry="64" fill="none" stroke="#E8453C" stroke-width="7"/></svg>`;
+}
+function tball() {
+  return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#D9F24A" stroke="${L}" stroke-width="4"/><path d="M10 16 Q30 30 10 46 M50 14 Q30 30 50 46" fill="none" stroke="#fff" stroke-width="3.5"/></svg>`;
+}
+const HEART = `<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF5C7A" stroke="${L}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const CROSS = `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#E0413F" stroke-width="4" stroke-linecap="round"/></svg>`;
+const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFD84A"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>`;
+
+/* scene for each card: an SVG 600x580 with characters and objects */
+function scene(parts) { return `<svg viewBox="0 0 610 590">${parts.join('')}</svg>`; }
+const ART = {
+  ex: () => scene([put(racket(), 220, 40, 120, 214), put(tball(), 340, 60, 56, 56),
+    put(hamSVG('kid', {mood: 'joy'}), 30, 260, 270, 300), put(hamSVG('hammy', {mood: 'smile', b2: 1}), 310, 260, 270, 300)]),
+  dad: () => scene([put(tv('thriller'), 290, 40, 300, 277), put(hamSVG('dad', {acc: ['glasses', 'mustache', 'tie'], mood: 'oh'}), 20, 220, 320, 355)]),
+  you: () => scene([put(pizza(), 300, 60, 280, 280), put(hamSVG('kid', {mood: 'sad'}), 30, 230, 310, 344)]),
+  parents: () => scene([put(popcorn(), 390, 20, 190, 207), put(ticket(), 400, 230, 190, 105),
+    put(hamSVG('dad', {acc: ['glasses', 'mustache'], mood: 'joy'}), 10, 250, 270, 300), put(hamSVG('mum', {acc: ['flower', 'lashes'], mood: 'smile', b2: 1}), 210, 290, 240, 266)]),
+  friend: () => scene([put(tv('sitcom'), 290, 40, 300, 277), put(hamSVG('friend', {acc: ['bow', 'lashes'], mood: 'joy'}), 20, 220, 320, 355)]),
+  bro: () => scene([put(hoop(), 350, 20, 220, 260), put(ball(), 260, 200, 110, 110), put(hamSVG('bro', {acc: ['cap'], mood: 'joy'}), 20, 230, 310, 344)]),
+};
+
+/* =========================================================
+   Questions
+   ========================================================= */
+const Q = [
+  {n: 2, art: 'dad', lh: 1, theme: 'night', tr: 'iris', o: '25,50', pre: '', gap: 'Does', post: ' your dad like or hate watching thrillers?', opts: ['Do', 'Does'],
+    why: 'your dad = <b>he</b> → <b>Does</b>', ans: [['He <b>likes</b> watching thrillers.', 'or'], ['He <b>hates</b> watching thrillers.', 'neg']]},
+  {n: 3, art: 'you', theme: 'peach', tr: 'wipe', pre: 'You don’t like pizza, ', gap: 'do', post: ' you?', opts: ['do', 'does', 'don’t', 'doesn’t'],
+    why: '<b>don’t</b> (−) → tag <b>do</b> (+)', ans: [['<b>Yes, I do.</b>', ''], ['<b>No, I don’t.</b>', 'neg']]},
+  {n: 4, art: 'parents', theme: 'candy', tr: 'shutter', pre: '', gap: 'Do', post: ' your parents like going to the cinema?', opts: ['Do', 'Does'],
+    why: 'your parents = <b>they</b> → <b>Do</b>', ans: [['<b>Yes, they do.</b>', ''], ['<b>No, they don’t.</b>', 'neg']]},
+  {n: 5, art: 'friend', lh: 1, theme: 'sky', tr: 'zoom', pre: '', gap: 'Does', post: ' your friend like or hate watching sitcoms?', opts: ['Do', 'Does'],
+    why: 'your friend = <b>he / she</b> → <b>Does</b>', ans: [['She <b>likes</b> watching sitcoms.', 'or'], ['He <b>hates</b> watching sitcoms.', 'neg']]},
+  {n: 6, art: 'bro', theme: 'fresh', tr: 'iris', o: '30,60', pre: 'Your brother enjoys playing basketball, ', gap: 'doesn’t', post: ' he?', opts: ['do', 'does', 'don’t', 'doesn’t'],
+    why: '<b>enjoys</b> (+) → tag <b>doesn’t</b> (−)', ans: [['<b>Yes, he does.</b>', ''], ['<b>No, he doesn’t.</b>', 'neg']]},
+];
+const state = Q.map(() => ({done: false, first: null}));
+
+const deck = document.getElementById('deck');
+const tpl = document.getElementById('qtpl');
+const finalSlide = document.getElementById('final');
+Q.forEach((q, i) => {
+  const s = tpl.content.firstElementChild.cloneNode(true);
+  s.dataset.theme = q.theme; s.dataset.transition = q.tr; if (q.o) s.dataset.origin = q.o;
+  s.dataset.m = '1495,885,200';
+  s.dataset.hi = q.opts.length === 2 ? 'Do or Does? 🤔' : 'Look: plus or minus?';
+  s.dataset.q = i;
+  s.querySelector('.art').innerHTML = ART[q.art]();
+  if (q.lh) s.querySelector('.card').insertAdjacentHTML('beforeend', `<div class="likehate" style="left:44px;top:36px"><span>${HEART}</span><span>${CROSS}</span></div>`);
+  s.querySelector('.qno').textContent = q.n;
+  const full = (q.pre + q.gap + q.post).replace(/^./, c => c.toUpperCase());
+  s.querySelector('.sent').innerHTML = `${q.pre}<span class="gap ${q.gap.length > 3 ? 'wide' : ''}">${q.gap}</span>${q.post}`;
+  s.querySelector('.opts').innerHTML = q.opts.map(o => `<button class="opt" data-v="${o}">${o}</button>`).join('');
+  s.querySelector('.why').innerHTML = q.why;
+  s.querySelector('.ans').innerHTML = q.ans.map(([t, k], j) =>
+    `<div class="a ${k === 'neg' ? 'neg' : ''}">${j ? '<span class="k">OR</span>' : ''}${t}</div>`).join('');
+  s.dataset.full = full;
+  deck.insertBefore(s, finalSlide);
+});
+
+/* =========================================================
+   Kinetic type: split titles into words → chars (no clipping masks)
+   ========================================================= */
+function splitChars(el) {
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'w';
+          [...part].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; w.appendChild(s); });
+          frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+  };
+  walk(el);
+}
+document.querySelectorAll('[data-in=chars]').forEach(splitChars);
+
+const SPRING = 'cubic-bezier(.34,1.56,.64,1)', SMOOTH = 'cubic-bezier(.2,.8,.2,1)';
+const KF = {
+  up:   [{transform: 'translateY(50px)', opacity: 0}, {transform: 'none', opacity: 1}],
+  left: [{transform: 'translateX(-90px)', opacity: 0}, {transform: 'none', opacity: 1}],
+  right:[{transform: 'translateX(90px)', opacity: 0}, {transform: 'none', opacity: 1}],
+  pop:  [{transform: 'scale(.4)', opacity: 0}, {transform: 'none', opacity: 1}],
+  fade: [{opacity: 0}, {opacity: 1}],
+};
+function entrances(slide) {
+  slide.querySelectorAll('[data-in]').forEach(el => {
+    const t = el.dataset.in, d = (+el.dataset.d || 0) * 1000 + 250, dur = +el.dataset.dur || 750;
+    if (t === 'chars') {
+      el.querySelectorAll('.ch').forEach((c, i) => c.animate(
+        [{transform: 'translateY(.55em) rotate(10deg) scale(.5)', opacity: 0}, {transform: 'none', opacity: 1}],
+        {duration: 800, delay: d + i * 38, easing: SPRING, fill: 'backwards'}));
+    } else {
+      el.animate(KF[t], {duration: dur, delay: d, easing: t === 'pop' ? SPRING : SMOOTH, fill: 'backwards'});
+    }
+  });
+}
+
+/* =========================================================
+   Mascot (rigged: body bob, eyes blink, arms, mouth moods)
+   ========================================================= */
+const M = {
+  el: document.getElementById('mascot'),
+  bubble: document.getElementById('bubble'),
+  x: 0, y: 0, h: 0,
+  init() {
+    this.el.innerHTML = `<svg viewBox="0 0 200 222">${hamster('hammy', {mood: 'smile'})}</svg>`;
+    this.svg = this.el.firstElementChild;
+    this.hb = this.svg.querySelector('.hb'); this.mouth = this.svg.querySelector('.mouth');
+    this.armR = this.svg.querySelector('.armR'); this.armL = this.svg.querySelector('.armL');
+    this.eyes = this.svg.querySelectorAll('.eye');
+    this.armR.style.transformOrigin = '140px 150px'; this.armL.style.transformOrigin = '60px 150px';
+    this.hb.style.transformOrigin = '100px 210px';
+    this.breathe = this.hb.animate([{transform: 'scale(1,1)'}, {transform: 'scale(1.025,.975)'}, {transform: 'scale(1,1)'}],
+      {duration: 2600, iterations: Infinity, easing: 'ease-in-out'});
+    const blink = () => { this.eyes.forEach(e => e.animate([{transform: 'none'}, {transform: 'scaleY(.1)'}, {transform: 'none'}], {duration: 180})); setTimeout(blink, 2600 + Math.random() * 3000); };
+    setTimeout(blink, 1800);
+    this.el.addEventListener('pointerup', e => { e.stopPropagation(); this.tap(); });
+  },
+  place(x, y, h) { // x = centre, y = feet
+    const w = h * 200 / 222;
+    this.x = x; this.y = y; this.h = h;
+    this.el.style.width = w + 'px'; this.el.style.height = h + 'px';
+    this.el.style.transform = `translate(${x - w / 2}px, ${y - h}px)`;
+  },
+  mood(m, ms) {
+    this.mouth.innerHTML = MOUTH[m];
+    clearTimeout(this._mt);
+    if (ms) this._mt = setTimeout(() => this.mouth.innerHTML = MOUTH.smile, ms);
+  },
+  hop() { this.svg.animate([{transform: 'none'}, {transform: 'translateY(-18%) scale(.96,1.05)', offset: .4}, {transform: 'translateY(2%) scale(1.08,.92)', offset: .8}, {transform: 'none'}], {duration: 650, easing: 'ease-out'}); },
+  shake() { this.svg.animate([{transform: 'none'}, {transform: 'rotate(-7deg)'}, {transform: 'rotate(7deg)'}, {transform: 'rotate(-5deg)'}, {transform: 'rotate(4deg)'}, {transform: 'none'}], {duration: 650}); },
+  wave() { this.armR.animate([{transform: 'none'}, {transform: 'rotate(-110deg)', offset: .25}, {transform: 'rotate(-80deg)', offset: .45}, {transform: 'rotate(-115deg)', offset: .65}, {transform: 'rotate(-85deg)', offset: .8}, {transform: 'none'}], {duration: 1300, easing: 'ease-in-out'}); },
+  cheer() { [this.armR, this.armL].forEach((a, i) => a.animate([{transform: 'none'}, {transform: `rotate(${i ? 100 : -100}deg)`, offset: .3}, {transform: `rotate(${i ? 100 : -100}deg)`, offset: .7}, {transform: 'none'}], {duration: 900, easing: 'ease-in-out'})); },
+  say(html, ms = 3200) {
+    const b = this.bubble; b.innerHTML = html;
+    const w = this.h * 200 / 222;
+    b.style.right = (1600 - (this.x + w * 0.2)) + 'px';
+    b.style.bottom = (900 - (this.y - this.h * 0.82)) + 'px';
+    b.style.left = 'auto'; b.style.top = 'auto';
+    b.classList.add('show');
+    clearTimeout(this._bt); this._bt = setTimeout(() => b.classList.remove('show'), ms);
+  },
+  tap() {
+    Sfx.pop();
+    const lines = ['I like <b>pizza</b>!', 'Do <b>you</b> like hamsters?', 'He lik<b>es</b> → Do<b>es</b> he like?', 'I don’t like thrillers! 🙈'];
+    this.mood('joy', 1400); this.hop(); this.wave();
+    this.say(lines[(this._i = ((this._i || 0) + 1) % lines.length)], 2600);
+  },
+};
+
+/* =========================================================
+   Sound: tiny Web Audio synth + speech
+   ========================================================= */
+const Sfx = {
+  ctx: null,
+  ac() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  tone(f, t0, dur, type = 'sine', vol = .18) {
+    const c = this.ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
+  },
+  correct() { this.tone(660, 0, .18); this.tone(880, .12, .22); this.tone(1320, .24, .3, 'triangle', .12); },
+  wrong() { this.tone(220, 0, .22, 'square', .07); this.tone(180, .14, .26, 'square', .07); },
+  pop() { this.tone(520, 0, .1, 'triangle', .14); },
+  whoosh() { this.tone(300, 0, .25, 'sine', .05); },
+  speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .88;
+    const v = speechSynthesis.getVoices().find(v => /en-GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  },
+};
+
+/* =========================================================
+   Deck engine: scaling, transitions, navigation
+   ========================================================= */
+const slides = [...document.querySelectorAll('.slide')];
+const N = slides.length;
+let cur = -1, anim = null;
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  deck.style.transform = `translate(${(innerWidth - 1600 * s) / 2}px, ${(innerHeight - 900 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+const TR = {
+  iris: (s, dir) => { const [x, y] = (s.dataset.origin || '50,50').split(','); return [{clipPath: `circle(0% at ${x}% ${y}%)`}, {clipPath: `circle(130% at ${x}% ${y}%)`}]; },
+  wipe: (s, dir) => [{clipPath: dir > 0 ? 'inset(0 0 0 100% round 60px)' : 'inset(0 100% 0 0 round 60px)'}, {clipPath: 'inset(0 0 0 0 round 0px)'}],
+  shutter: () => [{clipPath: 'inset(50% 0 50% 0)'}, {clipPath: 'inset(0 0 0 0)'}],
+  zoom: () => [{transform: 'scale(1.18)', opacity: 0}, {transform: 'none', opacity: 1}],
+};
+const dots = document.getElementById('dots');
+slides.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Slide ' + (i + 1)); b.onclick = () => go(i); dots.appendChild(b); });
+document.getElementById('brand').innerHTML = `<svg viewBox="0 0 200 222">${hamster('hammy', {mood: 'smile'})}</svg>Do / Does`;
+
+function go(i, force) {
+  if (i < 0 || i >= N || (i === cur && !force)) return;
+  if (anim) anim.finish();
+  const from = slides[cur], to = slides[i], dir = i > cur ? 1 : -1;
+  slides.forEach(s => { s.style.zIndex = ''; });
+  if (from) from.style.zIndex = 1;
+  to.style.zIndex = 2; to.classList.add('active');
+  const kind = to.dataset.transition || 'zoom';
+  if (from) {
+    anim = to.animate(TR[kind](to, dir), {duration: 900, easing: 'cubic-bezier(.7,0,.2,1)'});
+    const f = from;
+    anim.onfinish = () => { f.classList.remove('active'); f.style.zIndex = ''; anim = null; };
+    Sfx.whoosh();
+  }
+  cur = i;
+  entrances(to);
+  const [mx, my, mh] = (to.dataset.m || '1460,880,240').split(',').map(Number);
+  M.place(mx, my, mh);
+  M.bubble.classList.remove('show');
+  clearTimeout(M._hiT);
+  if (to.dataset.hi) M._hiT = setTimeout(() => { M.say(to.dataset.hi, 3400); M.wave(); }, 1300);
+  document.getElementById('count').textContent = `${i + 1}/${N}`;
+  [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+  deck.classList.toggle('dark-chrome', to.dataset.theme === 'night');
+  if (Scenes[i]) Scenes[i](to);
+  if (to.id === 'final') finale();
+}
+const Scenes = {};
+
+/* slide 1: the -s jumps from likes to Does (arrow drawn between the two letters) */
+Scenes[1] = slide => {
+  const box = document.getElementById('sjump');
+  const s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+  s1.classList.remove('gone');
+  const path = document.getElementById('sArrow'), head = document.getElementById('sHead');
+  path.setAttribute('d', ''); head.setAttribute('d', ''); head.style.opacity = 0;
+  setTimeout(() => {
+    const sc = deck.getBoundingClientRect().width / 1600, b = box.getBoundingClientRect();
+    const r1 = s1.getBoundingClientRect(), r2 = s2.getBoundingClientRect();
+    const x1 = (r1.left + r1.width / 2 - b.left) / sc, y1 = (r1.top - b.top) / sc - 4;
+    const x2 = (r2.left + r2.width / 2 - b.left) / sc, y2 = (r2.top - b.top) / sc - 4;
+    const d = `M${x1} ${y1} C${x1 + 60} ${y1 - 80}, ${x2 - 60} ${y2 - 80}, ${x2} ${y2}`;
+    path.setAttribute('d', d);
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+    path.animate([{strokeDashoffset: len}, {strokeDashoffset: 0}], {duration: 900, easing: 'ease-in-out', fill: 'forwards'});
+    head.setAttribute('d', `M${x2 - 16} ${y2 - 18} L${x2} ${y2} L${x2 + 18} ${y2 - 14}`);
+    head.animate([{opacity: 0}, {opacity: 1}], {duration: 200, delay: 850, fill: 'forwards'});
+    setTimeout(() => { s1.classList.add('gone'); s2.animate([{transform: 'scale(1)'}, {transform: 'scale(1.7) translateY(-6px)'}, {transform: 'scale(1)'}], {duration: 500, easing: SPRING}); Sfx.pop(); }, 950);
+  }, 2100);
+};
+
+/* question slides */
+slides.forEach(s => {
+  if (s.dataset.q === undefined) return;
+  const qi = +s.dataset.q, q = Q[qi];
+  const gap = s.querySelector('.gap'), opts = s.querySelector('.opts'), why = s.querySelector('.why'), ans = s.querySelector('.ans');
+  const solve = (byPupil) => {
+    if (state[qi].done) return;
+    state[qi].done = true;
+    if (state[qi].first === null) state[qi].first = false;
+    gap.classList.add('filled');
+    gap.animate([{transform: 'scale(.4)'}, {transform: 'scale(1.15)'}, {transform: 'none'}], {duration: 600, easing: SPRING});
+    opts.querySelectorAll('.opt').forEach(b => { if (b.dataset.v === q.gap) b.classList.add('yes'); else b.classList.add('dim'); });
+    setTimeout(() => {
+      opts.animate([{opacity: 1}, {opacity: 0}], {duration: 250, fill: 'forwards'});
+      opts.style.pointerEvents = 'none';
+      why.classList.add('show'); why.animate(KF.pop, {duration: 600, easing: SPRING});
+      ans.classList.add('show');
+      ans.querySelectorAll('.a').forEach((a, j) => a.animate(KF.left, {duration: 600, delay: 250 + j * 300, easing: SMOOTH, fill: 'backwards'}));
+    }, 700);
+    Sfx.correct(); M.mood('joy', 1800); M.hop(); M.cheer();
+    M.say(byPupil ? (['Yes! 🎉', 'Super!', 'Well done!', 'Brilliant!'][qi % 4]) : q.why, 2600);
+    setTimeout(() => Sfx.speak(s.dataset.full), 900);
+  };
+  opts.addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || state[qi].done) return;
+    if (b.dataset.v === q.gap) { if (state[qi].first === null) state[qi].first = true; solve(true); }
+    else {
+      if (state[qi].first === null) state[qi].first = false;
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+      gap.classList.remove('bad'); void gap.offsetWidth; gap.classList.add('bad');
+      Sfx.wrong(); M.mood('sad', 1400); M.shake();
+      M.say(q.opts.length === 2 ? 'Hmm… who is it? <b>he</b> or <b>they</b>?' : 'Hmm… plus or minus?', 2400);
+    }
+  });
+  s.querySelector('.reveal').addEventListener('click', () => solve(false));
+  s._reset = () => {
+    state[qi] = {done: false, first: null};
+    gap.classList.remove('filled', 'bad'); why.classList.remove('show'); ans.classList.remove('show');
+    opts.getAnimations().forEach(a => a.cancel()); opts.style.pointerEvents = '';
+    opts.querySelectorAll('.opt').forEach(b => b.className = 'opt');
+  };
+});
+document.getElementById('art-ex').innerHTML = ART.ex();
+document.querySelectorAll('[data-speak]').forEach(b => { b.innerHTML = SPK; b.addEventListener('click', () => { Sfx.speak(b.dataset.speak); M.mood('oh', 1200); }); });
+
+/* finale: answers list, score, confetti */
+function finale() {
+  const fin = finalSlide.querySelector('.fin');
+  fin.innerHTML = Q.map(q => {
+    return `<div class="r"><span class="n">${q.n}</span><span>${q.pre}<span class="g">${q.gap}</span>${q.post}</span></div>`;
+  }).join('');
+  fin.querySelectorAll('.r').forEach((r, i) => r.animate(KF.left, {duration: 650, delay: 500 + i * 160, easing: SMOOTH, fill: 'backwards'}));
+  const sc = state.filter(s => s.first === true).length;
+  document.getElementById('scoreN').textContent = `${sc}/5`;
+  setTimeout(() => { confetti(); Sfx.correct(); M.mood('joy', 2500); M.hop(); M.cheer(); }, 1300);
+}
+document.getElementById('again').addEventListener('click', e => {
+  e.stopPropagation();
+  slides.forEach(s => s._reset && s._reset());
+  go(0);
+});
+
+const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+function confetti() {
+  const cols = ['#F07A12', '#2F7BEA', '#1E9E55', '#FF5C8E', '#FFD23F', '#8B5CF6'];
+  const P = Array.from({length: 160}, () => ({x: 800 + (Math.random() - .5) * 300, y: 520, vx: (Math.random() - .5) * 22, vy: -12 - Math.random() * 16,
+    r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 10 + Math.random() * 10, h: 6 + Math.random() * 8, c: cols[Math.random() * cols.length | 0]}));
+  const t0 = performance.now();
+  const step = t => {
+    cx.clearRect(0, 0, 1600, 900);
+    P.forEach(p => { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+    if (t - t0 < 4200) requestAnimationFrame(step); else cx.clearRect(0, 0, 1600, 900);
+  };
+  requestAnimationFrame(step);
+}
+
+/* title props */
+document.getElementById('titleProps').innerHTML =
+  put(racket(), 0, 0, 62, 110) + put(tball(), 56, 60, 44, 44) + put(pizza(), 130, 4, 108, 108) +
+  put(popcorn(), 270, 0, 100, 110) + put(ball(), 400, 14, 96, 96);
+
+/* =========================================================
+   Input: keys, buttons, swipe; no zoom / rubber-band
+   ========================================================= */
+document.getElementById('next').onclick = e => { e.stopPropagation(); go(cur + 1); };
+document.getElementById('prev').onclick = e => { e.stopPropagation(); go(cur - 1); };
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (/^[1-9]$/.test(e.key)) go(+e.key - 1);
+  else if (e.key === '0') go(9);
+});
+let sx = null, sy = null;
+addEventListener('pointerdown', e => { if (!e.isPrimary) return; sx = e.clientX; sy = e.clientY; Sfx.ac(); });
+addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest('button')) go(cur + (dx < 0 ? 1 : -1));
+});
+['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(t => addEventListener(t, e => e.preventDefault()));
+document.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+M.init();
+go(0);
+</script>
+</body>
+</html>
