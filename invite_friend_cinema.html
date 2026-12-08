@@ -412,6 +412,8 @@ const an_=w=>/^[aeiou]/.test(w)?'an':'a';
 const FILM=[['comedy','comedy','comedies','Odeon'],['thriller','magni','thrillers','Rex'],['drama','drama','dramas','Odeon'],['science fiction film','scifi','science fiction films','Rex'],
   ['cartoon','cartoon','cartoons','Odeon'],['horror film','thriller','horror films','Rex'],['action film','action','action films','Odeon'],['adventure film','adventure','adventure films','Rex']]
  .map(([n,k,pl,c])=>({n,k,pl,c,inf:`see ${an_(n)} ${n} at the ${c}`,ing:`seeing ${an_(n)} ${n} at the ${c}`,np:`${an_(n)} ${n} at the ${c}`,ev:`a new ${n} on at the ${c}`}));
+const CP=[['Why don’t we','go to the cinema','?','Why don’t we …?'],['Would you like to','go to the cinema','?','Would you like to …?'],['Do you want to','go to the cinema','?','Do you want to …?'],
+ ['How about','going to the cinema','?','How about going …?'],['What about','the cinema','?','What about …?'],['Let’s','go to the cinema','!','Let’s …!']];
 const PAT=[{t:'There’s {ev}. Care to join me?',lb:'There’s … Care to join me?'},{t:'There’s {ev}. Would you like to join me?',lb:'There’s … Would you like to join me?'},
  {t:'Why don’t we {inf}?',lb:'Why don’t we …?'},{t:'Would you like to {inf}?',lb:'Would you like to …?'},{t:'Do you want to {inf}?',lb:'Do you want to …?'},
  {t:'How about {ing}?',lb:'How about …ing?'},{t:'What about {np}?',lb:'What about …?'},{t:'Let’s {inf}!',lb:'Let’s …!'}];
@@ -424,8 +426,8 @@ const LOG=[];let FRIEND=null,PICK=false;
   let st,V,P,likes,refN,busy=false;
   $('#prow').innerHTML=FR.map((a,i)=>`<button class="btn" data-i="${i}"><span class="av">${avatar(a)}</span>${a.n}</button>`).join('');
   $('#prow').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;SFX.tap();begin(FR[+b.dataset.i])};
-  const DOT=['open','invite','meet','snack'],DOTOF={fr:-1,open:0,open2:0,invite:1,again:1,meet:2,snack:3,done:4};
-  const RU={open:'Поздоровайся и спроси, свободен ли друг',open2:'Друг занят. Предложи другой день!',invite:'Какой фильм? Выбери фильм и фразу-приглашение',
+  const DOT=['open','cinema','invite','meet','snack'],DOTOF={fr:-1,open:0,open2:0,cinema:1,invite:2,again:2,meet:3,snack:4,done:5};
+  const RU={cinema:'Пригласи друга в кино',open:'Поздоровайся и спроси, свободен ли друг',open2:'Друг занят. Предложи другой день!',invite:'Что посмотрим? Выбери фильм и фразу',
     again:'Друг отказался. Предложи другой фильм!',meet:'Договорись, где и во сколько встретиться',snack:'Друг предлагает. Ответь!'};
   function sticker(k){stkI.src=STK[k];stk.classList.remove('pop');void stk.offsetWidth;stk.classList.add('pop')}
   function opts(s){switch(s){
@@ -453,7 +455,10 @@ const LOG=[];let FRIEND=null,PICK=false;
       `<div class="trow"><em>🎬</em>${no}${a?`${ic(a.k)}<span class="v">${a.n}</span>`:`<span>${no?'':'what film?'}</span>`}</div>`+
       r('📍',P.place,'where?')+r('⏰',P.time,'what time?')+(P.ok?`<div class="trow"><em>🍿</em>${ic(P.ok.k)}<span class="v">${P.ok.w}</span></div>`:r('🍿','','snack?'))}
   function render(){
-    if(st==='invite'||st==='again'){txt.innerHTML=inviteHTML();
+    if(st==='cinema'){const c=V.cp!=null?CP[V.cp]:null;
+      txt.innerHTML=c?F('cp','inv',c[0])+' '+F('cp','act',c[1])+' '+P.day+F('cp','inv',c[2]):SLT('cp')+' <span class="fill k-act">… the cinema</span> '+P.day+'?';
+      chips.innerHTML=`<div class="crow big" data-s="cp">${CP.map((c,i)=>`<button class="btn${V.cp===i?' sel':''}" data-v="${i}">${c[3]}</button>`).join('')}</div>`}
+    else if(st==='invite'||st==='again'){txt.innerHTML=inviteHTML();
       chips.innerHTML=`<div class="crow grid" data-s="act">${FILM.map((a,i)=>`<button class="btn${P.refused.includes(i)?' x':''}${V.act===i?' sel':''}" data-v="${i}">${ic(a.k)}<span>${a.n.replace(/ film$/,'')}<small>the ${a.c}</small></span></button>`).join('')}</div>`+
         `<div class="crow pats" data-s="pat">${PAT.map((p,i)=>`<button class="btn${V.pat===i?' sel':''}" data-v="${i}">${p.lb}</button>`).join('')}</div>`}
     else{const fr=frame();
@@ -477,7 +482,9 @@ const LOG=[];let FRIEND=null,PICK=false;
   function snackOffers(first){return SNACK.filter(s=>!P.tried.includes(s)).map(s=>O(first?`${M('inv','How about')} ${s.s}?`:`OK. ${M('inv','What about')} ${s.s.replace(/ for dinner$/,'')} then?`,s.st,()=>{P.sn=s;P.tried.push(s);st='snack'},'inv'))}
   /* what the friend can answer after my line; auto() = what the friend says by himself */
   function friendTurn(cur,v){const n=FRIEND.n;
-    if(cur==='open'||cur==='open2'){const yes=()=>{st='invite'},no=()=>{SFX.no();st='open2'};
+    if(cur==='cinema'){const go=()=>{st='invite'};
+      return{o:[O(`${M('yes','That’s a great idea!')} What’s on?`,'p1a',go),O(`${M('yes','Cool!')} What film?`,'p1a',go),O('Maybe. What’s on?','p2a',go,'inv'),O('I don’t know … What film?','p2a',go,'inv')],auto:o=>pick1(o.slice(0,3))}}
+    if(cur==='open'||cur==='open2'){const yes=()=>{st='cinema'},no=()=>{SFX.no();st='open2'};
       const o=[O(`${M('yes','I think so.')} Why?`,'p2a',yes),O('Yes, I am. Why?','p2a',yes,'yes'),O(M('no','I don’t think so.'),'p2b',no),O(`${M('no','I’m afraid I can’t.')} I’ve got a lot of homework.`,'p2b',no)];
       return{o,auto:()=>cur==='open'&&Math.random()<.35?o[2+Math.floor(Math.random()*2)]:o[Math.floor(Math.random()*2)]}}
     if(cur==='invite'||cur==='again'){const a=FILM[v.act];
