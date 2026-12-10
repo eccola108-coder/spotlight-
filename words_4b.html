@@ -368,7 +368,7 @@ function quizSlide(t){
   return {el:s,name:t.name+': TV quiz', enter(){ pulse(s.dataset.done); }, reset(){ delete s.dataset.done; deal(); }};
 }
 
-TOPICS.forEach(t=>{ S.push(learnSlide(t)); S.push(t.id==='op'?sortSlide(t):memorySlide(t)); S.push(quizSlide(t)); });
+TOPICS.forEach(t=>{ S.push(learnSlide(t)); if(t.id==='op') S.push(sortSlide(t)); S.push(quizSlide(t)); });
 
 /* ---------------- final ---------------- */
 const fin=el(`<section class="slide fin"><div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="stars">${STAR}<b class="sn">0</b>&nbsp;/ ${ALL.length}</span><button class="again">Play again</button></div>
