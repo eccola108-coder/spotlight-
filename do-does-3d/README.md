@@ -104,3 +104,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## The Magic Mirror (reflexive pronouns, ex. 12)
 `mr.html` + `mr-app.js` + `mr-scenes.js`: a theatre stage with a real 3D mirror (three.js Reflector). Put in myself, yourself etc.: tap one of eight mirror-shard buttons; a wrong shard cracks and a hint shows who does the action. 12 little scenes: Max teaches himself the guitar, Jack talks to his reflection, juice, a disco party, Mary talks about herself, chairs pop up, coins rain into a chest, Tom cuts his own hair, a house builds itself brick by brick, letters fly into the mailbox, the kids repair a robot, the Queen herself brings a letter. Offline: `Reflexive_Mirror_3D_offline.html`.
+
+## Sheep or Ship? (Spotlight 6, ex. 5 p. 42 — sounds /iː/ and /ɪ/)
+`sh.html` + `sh-app.js` + `sh-scenes.js`: a sunny harbour with a fluffy sheep (long /iː/) on the pier and a little ship (short /ɪ/) on the sea. Rule slide with beef, beat, kit, bit and animated long/short bars; the teacher says each word and the pupil sends it to the sheep or onto the ship (heat, seek, leave, feet / hit, sick, live, fit); minimal pairs with transcriptions; no recorded voice. Offline: `Sheep_or_Ship_3D_offline.html`.
