@@ -183,6 +183,28 @@ button:focus-visible{outline:4px solid var(--do);outline-offset:4px}
 .bin:active{transform:scale(.98)}
 .sh{position:absolute;left:330px;width:940px;top:438px;text-align:center;font:500 30px/1.2 'Playpen Sans','Nunito',sans-serif;color:var(--badc)}
 .sh.good{color:var(--good)}
+
+/* spell it: build the word from letters */
+.spc{position:absolute;left:50%;transform:translateX(-50%);top:128px;height:204px;padding:0 46px;border-radius:40px;background:var(--panel);box-shadow:var(--shadow);border-bottom:10px solid var(--c);display:flex;align-items:center;gap:34px;white-space:nowrap}
+.spc .em{font-size:130px;line-height:1}
+.spc .ru{font:800 44px/1.15 'Nunito',sans-serif}
+.snd{margin-top:12px;height:64px;padding:0 24px;border-radius:32px;background:var(--c);color:#fff;font:600 30px/1 'Fredoka',sans-serif;box-shadow:0 6px 0 var(--cd)}
+.snd:active{transform:translateY(4px);box-shadow:0 2px 0 var(--cd)}
+.sph{position:absolute;left:0;right:0;top:350px;text-align:center;font:500 30px/1.2 'Playpen Sans','Nunito',sans-serif;color:var(--badc);min-height:40px}
+.sph.good{color:var(--good)}
+.slots{position:absolute;left:30px;right:30px;top:408px;display:flex;justify-content:center;gap:10px}
+.sl{width:var(--sw);height:calc(var(--sw) * 1.15);border-radius:18px;border:4px dashed var(--line);background:var(--panel);display:grid;place-items:center;font:600 calc(var(--sw) * .62)/1 'Fredoka',sans-serif;color:var(--c);transition:background .2s}
+.sl.f{border-style:solid;border-color:var(--c)}
+.sl.cur{border-style:solid;animation:blink 1s infinite}
+.slots.ok .sl{background:var(--good);border-color:var(--good);color:#fff;animation:none}
+.slots .gap{width:calc(var(--sw) * .45);flex:none}
+.tiles{position:absolute;left:60px;right:60px;top:580px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.tl{width:var(--tw);height:var(--tw);border-radius:22px;background:#FFF4CC;box-shadow:0 7px 0 #E0C068;font:600 calc(var(--tw) * .58)/1 'Fredoka',sans-serif;color:#22284A}
+.tl:active{transform:translateY(4px);box-shadow:0 3px 0 #E0C068}
+.tl.used{visibility:hidden}
+.tl.shake{animation:shake .45s}
+.tl.help{background:#FFD84D;animation:hlp 1s infinite}
+@keyframes hlp{50%{transform:scale(1.1)}}
 /* final */
 .fin .fh{position:absolute;left:60px;right:60px;top:26px;height:100px;display:flex;align-items:center;gap:26px}
 .fin h2{font:700 70px/1 'Fredoka',sans-serif;color:var(--good);white-space:nowrap}
@@ -368,8 +390,48 @@ function quizSlide(t){
   return {el:s,name:t.name+': TV quiz', enter(){ pulse(s.dataset.done); }, reset(){ delete s.dataset.done; deal(); }};
 }
 
-TOPICS.forEach(t=>{ S.push(learnSlide(t)); if(t.id==='op') S.push(sortSlide(t)); S.push(quizSlide(t)); });
+TOPICS.forEach(t=>{ S.push(learnSlide(t)); if(t.id==='op') S.push(sortSlide(t)); S.push(quizSlide(t)); S.push(spellSlide(t)); });
 
+
+/* ---------------- Spell it! build the word from letter tiles ---------------- */
+function spellOf(w){ return w.en.replace(/\s*\(.*?\)/g,'').split(' / ')[0].trim(); }
+function spellSlide(t){
+  const s=el(`<section class="slide spell t-${t.id}">${top(t,'Spell it!','Собери слово из букв','<div class="dots"></div>')}
+    <div class="spc"><span class="em"></span><div><div class="ru"></div><button class="snd">🔊 Listen</button></div></div>
+    <div class="sph hand"></div><div class="slots"></div><div class="tiles"></div></section>`);
+  const card=$('.spc',s), hint=$('.sph',s), SL=$('.slots',s), TL=$('.tiles',s), dots=$('.dots',s);
+  let order=[], k=0, pos=0, miss=0, word='', busy=false; const first={};
+  const slots=()=>$$('.sl',SL);
+  function paint(){ dots.innerHTML=order.map((w,i)=>`<i class="${i<k?(first[w.en]?'ok':'miss'):''}${i===k?' cur':''}"></i>`).join(''); }
+  function show(){ const w=order[k]; word=spellOf(w); pos=0; miss=0; busy=false; first[w.en]=true;
+    $('.em',card).textContent=w.e; $('.ru',card).textContent=w.ru; $('.snd',card).style.display=AUDIO[w.en]?'':'none';
+    const ch=[...word], n=ch.length, sw=Math.min(104,Math.floor(1460/n)-12);
+    SL.className='slots'; SL.style.setProperty('--sw',sw+'px');
+    SL.innerHTML=ch.map(c=>c===' '?'<i class="gap"></i>':'<b class="sl"></b>').join('');
+    const L=ch.filter(c=>c!==' '); let sh=shuffle(L); for(let tries=0;tries<10&&L.length>1&&sh.join('')===L.join('');tries++) sh=shuffle(L);
+    const tw=Math.min(110,Math.floor(1440/Math.min(sh.length,10))-16); TL.style.setProperty('--tw',tw+'px');
+    TL.innerHTML=sh.map(c=>`<button class="tl" data-c="${c}">${c}</button>`).join('');
+    $$('.tl',TL).forEach(b=>b.addEventListener('click',()=>tap(b)));
+    hint.className='sph hand'; hint.textContent=''; mark(); paint(); }
+  function mark(){ slots().forEach((x,i)=>x.classList.toggle('cur',i===pos)); }
+  const need=()=>word.replace(/ /g,'')[pos];
+  function tap(b){ if(busy||b.classList.contains('used')) return; const w=order[k];
+    if(b.dataset.c!==need()){ SFX.wrong(); again(b,'shake'); miss++; first[w.en]=false; hint.className='sph hand';
+      hint.textContent=miss>=2?'Подсказка: нужная буква мигает ✨':`Не «${b.dataset.c}». Какая буква дальше?`;
+      if(miss>=2){ const h=$$('.tl:not(.used)',TL).find(x=>x.dataset.c===need()); if(h) h.classList.add('help'); } return; }
+    $$('.tl.help',TL).forEach(x=>x.classList.remove('help')); miss=0;
+    b.classList.add('used'); const sl=slots()[pos]; sl.textContent=b.dataset.c; sl.classList.add('f'); pos++; mark(); tone(600+pos*40,.07,{type:'triangle',vol:.1}); hint.textContent='';
+    if(pos<slots().length) return;
+    busy=true; SL.classList.add('ok'); SFX.right(); say(w.en); hint.className='sph hand good'; hint.textContent=`✓ ${w.en} — ${w.ru}`;
+    boom({particleCount:50,spread:70,startVelocity:26,origin:centerVP(SL)});
+    setTimeout(()=>{ k++; if(k<order.length) return show();
+      paint(); TL.innerHTML=''; $('.em',card).textContent='🏆'; $('.ru',card).textContent='All words!'; $('.snd',card).style.display='none';
+      hint.textContent=`⭐ ${order.filter(x=>first[x.en]).length} / ${order.length} без ошибок`; SFX.win(); boom({particleCount:160,spread:110,origin:{x:.5,y:.4}}); pulse(true); s.dataset.done=1; },1600); }
+  $('.snd',card).addEventListener('click',()=>{ const w=order[k]; if(w) say(w.en); });
+  function deal(){ order=shuffle(t.words); k=0; show(); }
+  deal();
+  return {el:s,name:t.name+': spell', enter(){ pulse(s.dataset.done); }, reset(){ delete s.dataset.done; deal(); }};
+}
 /* ---------------- final ---------------- */
 const fin=el(`<section class="slide fin"><div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="stars">${STAR}<b class="sn">0</b>&nbsp;/ ${ALL.length}</span><button class="again">Play again</button></div>
   <div class="wl">${ALL.map((w,i)=>`<div class="t-${w.t}" style="animation-delay:${i*.03}s"><span class="em">${w.e}</span><span><b>${esc(w.en)}</b><small>${esc(w.ru)}</small></span></div>`).join('')}</div></section>`);
