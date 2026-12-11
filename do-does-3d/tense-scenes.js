@@ -300,3 +300,6 @@ export const TENSE_SCENES = {
       react(base) { base(); zt.pop(true); sfx('sigh'); later(() => say(tom.head, 'Zzz… shhh!', 2.4, { dy: .3, k: 1.3 }), 900); } });
   })
 };
+
+/* shared with the zoo deck (zoo-scenes.js) */
+export { bubbles, bursts, signSprite, canvasPlane };
