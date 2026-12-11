@@ -20,9 +20,9 @@ const T = [
   { n: '2', thing: 'jacket', ru: 'дедушкин', who: 'grandpa', name: 'Grandpa', emo: '🧥' },
   { n: '3', thing: 'T-shirt', ru: 'Ларри', who: 'larry', name: 'Larry', emo: '👕' },
   { n: '4', thing: 'doll', ru: 'Лулу', who: 'lulu', name: 'Lulu', emo: '🪆' },
-  { n: '5', thing: 'ruler', ru: 'Розы', who: 'rosa', name: 'Rosa', emo: '📏' }
+  { n: '5', thing: 'ruler', ru: 'Розы', who: 'rosa', name: 'Rose', emo: '📏' }
 ];
-const NAME = { mum: 'Mum', grandpa: 'Grandpa', maya: 'Maya', larry: 'Larry', lulu: 'Lulu', rosa: 'Rosa' };
+const NAME = { mum: 'Mum', grandpa: 'Grandpa', maya: 'Maya', larry: 'Larry', lulu: 'Lulu', rosa: 'Rose' };
 const RUN = { mum: 'мама', grandpa: 'дедушка', maya: 'Майя', larry: 'Ларри', lulu: 'Лулу', rosa: 'Роза' };
 const BG = { mum: '#7dd3fc', grandpa: '#fde68a', maya: '#d8b4fe', larry: '#86efac', lulu: '#fde047', rosa: '#fca5a5' };
 const FORMS = [[0, 1, 2], [2, 0, 1], [1, 2, 0], [0, 2, 1], [2, 1, 0], [1, 0, 2]];

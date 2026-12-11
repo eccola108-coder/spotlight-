@@ -242,7 +242,7 @@ export const WH_SCENES = {
       /* the app: task i (0 = the example), done = which things are already returned */
       task(i, done) { reset(); cur = i; done.forEach((d, j) => { if (d && j !== i) give(j, OWNER[j], true); });
         if (done[i]) { give(i, OWNER[i], true); where = 'group'; shot('group'); later(() => P[OWNER[i]].act('wave'), 500); } else later(() => grab(i), 400); },
-      intro() { PEOPLE.forEach((k, j) => later(() => { say(k, ({ mum: 'Mum', grandpa: 'Grandpa', maya: 'Maya', larry: 'Larry', lulu: 'Lulu', rosa: 'Rosa' })[k], 2.0, '#fef9c3'); P[k].act('wave'); }, 300 + j * 650)); },
+      intro() { PEOPLE.forEach((k, j) => later(() => { say(k, ({ mum: 'Mum', grandpa: 'Grandpa', maya: 'Maya', larry: 'Larry', lulu: 'Lulu', rosa: 'Rose' })[k], 2.0, '#fef9c3'); P[k].act('wave'); }, 300 + j * 650)); },
       who(k, ok) { const c = P[k]; if (where !== 'group') { where = 'group'; shot('group'); } if (ok) { say(k, "That's mine!", 2.0, '#dcfce7'); c.act('wave'); } else { say(k, "No, it isn't mine!", 2.0, '#fee2e2'); c.act('shake'); } },
       buzz() { const g = G(); sfx('buzz'); g && g.to(claw.position, { x: '+=.04', duration: .06, yoyo: true, repeat: 5 }); },
       right(i, then) { const k = OWNER[i]; give(i, k, false, () => { GAG[i](); later(() => then && then(), 2600); }); },
