@@ -51,6 +51,21 @@ const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.
 
 window.__sfx = n => SFX[n] && SFX[n]();
 
+/* ---------------- voice: the device's own British voice (works offline on iPad); Baby Bear speaks higher, Papa lower ---------------- */
+const TTS = window.speechSynthesis; let VOICE = null, voiceOn = true;
+const PREF = ['Daniel', 'Arthur', 'Kate', 'Serena', 'Martha', 'Stephanie', 'Oliver', 'Google UK English Female', 'Google UK English Male'];
+function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); if (!vs.length) return;
+  const gb = vs.filter(v => /en[-_]GB/i.test(v.lang)); VOICE = PREF.map(n => gb.find(v => v.name.includes(n))).find(Boolean) || gb.find(v => v.localService) || gb[0] || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+const STYLE = { narrator: { pitch: 1.0, rate: .88 }, bear: { pitch: 1.9, rate: 1.0 }, mama: { pitch: 1.35, rate: .95 }, papa: { pitch: .55, rate: .85 } };
+function speak(text, who = 'narrator', now = false) { if (!TTS || !voiceOn) return; const u = new SpeechSynthesisUtterance(text.replace(/[‘’]/g, "'").replace(/…/g, '...').replace(/5 minutes/g, 'five minutes'));
+  if (!VOICE) pickVoice(); if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'en-GB'; const s = STYLE[who] || STYLE.narrator; u.pitch = s.pitch; u.rate = s.rate; if (now) TTS.cancel(); TTS.speak(u); }
+window.__voice = (t, who) => speak(t, who);
+const vbtn = document.createElement('button'); vbtn.id = 'vbtn'; vbtn.textContent = '🔊'; document.body.appendChild(vbtn);
+vbtn.addEventListener('click', () => { voiceOn = !voiceOn; vbtn.textContent = voiceOn ? '🔊' : '🔇'; if (!voiceOn) TTS && TTS.cancel(); else speak('Hello!', 'bear'); });
+// iPad: speech must be unlocked by a first tap
+document.addEventListener('pointerdown', () => { if (TTS && !window.__ttsOk) { window.__ttsOk = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } }, { capture: true, once: true });
+
 let world = null;
 try { world = new World($('#gl'), PR_SCENES); } catch (e) { console.warn('WebGL unavailable', e); document.body.classList.add('no3d'); }
 const S = () => world && world.cur;
@@ -78,19 +93,19 @@ function fillSlot(k, key, animate) { const sl = $$('.pslot', task)[k]; sl.classL
 $$('.cd', task).forEach(b => b.addEventListener('click', () => { if (step >= 4 || b.classList.contains('used') || task._busy) return;
   if (b.dataset.k === ORDER[step]) { const k = step; step++; task._busy = true; SFX.right(); const r1 = b.getBoundingClientRect(), sl = $$('.pslot', task)[k], r2 = sl.getBoundingClientRect(), sc = Reveal.getScale();
     gsap ? gsap.to(b, { x: (r2.left - r1.left) / sc, y: (r2.top - r1.top) / sc, scale: .45, opacity: .2, duration: .5, ease: 'power2.in', onComplete: () => { gsap.set(b, { clearProps: 'transform,opacity' }); fillSlot(k, b.dataset.k, true); } }) : fillSlot(k, b.dataset.k);
-    boom({ particleCount: 40, spread: 60, origin: center(sl) }); S() && S().step(k); wait(() => { task._busy = false; }, 900);
+    boom({ particleCount: 40, spread: 60, origin: center(sl) }); speak(CARDS[b.dataset.k].t, 'narrator', true); S() && S().step(k); wait(() => { task._busy = false; }, 900);
     if (step === 4) wait(() => { $('.done', task).classList.add('show'); SFX.win(); boom({ particleCount: 160, spread: 110, origin: { x: .74, y: .4 } }); glowNext(); }, 3600); }
   else { miss++; SFX.wrong(); again(b, 'no'); S() && S().wrong(); toast(task, HINT[step]); } }));
-function enterTask() { if (step) { for (let k = 0; k < step; k++) fillSlot(k, ORDER[k], false); S() && S().restore(step); if (step === 4) $('.done', task).classList.add('show'); return; }
+function enterTask() { if (!step) wait(() => speak('Read and put the pictures in the correct order.', 'narrator', true), 900); if (step) { for (let k = 0; k < step; k++) fillSlot(k, ORDER[k], false); S() && S().restore(step); if (step === 4) $('.done', task).classList.add('show'); return; }
   gsap && gsap.fromTo($$('.cd', task), { y: 40, opacity: 0, rotation: () => rnd(-6, 6) }, { y: 0, opacity: 1, rotation: 0, duration: .5, stagger: .1, ease: 'back.out(2)', delay: .4, clearProps: 'transform,opacity' }); }
 const rnd = (a, b) => a + Math.random() * (b - a);
 /* ---------------- reading with sequence words ---------------- */
-$$('.sq', read).forEach(b => b.addEventListener('click', () => { b.classList.add('on'); SFX.pick(); if ($$('.sq.on', read).length === 4) glowNext(); }));
-function enterRead() { $$('.sq', read).forEach(b => b.classList.remove('on')); gsap && gsap.from($$('.sq', read), { x: -40, opacity: 0, stagger: .15, duration: .45, delay: .3, clearProps: 'transform,opacity' }); }
+$$('.sq', read).forEach(b => b.addEventListener('click', () => { b.classList.add('on'); SFX.pick(); speak(b.innerText.replace(/^\d+\s*/, ''), 'narrator', true); if ($$('.sq.on', read).length === 4) glowNext(); }));
+function enterRead() { wait(() => speak('How to make porridge. Read the recipe.', 'narrator', true), 800); $$('.sq', read).forEach(b => b.classList.remove('on')); gsap && gsap.from($$('.sq', read), { x: -40, opacity: 0, stagger: .15, duration: .45, delay: .3, clearProps: 'transform,opacity' }); }
 
 function enterFinal(sec) { $('.sn', sec).textContent = Math.max(0, 4 - miss); wait(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .74, y: .35 } }); }, 1300); }
 function onSlide(sec) {
-  stopAll(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
+  stopAll(); TTS && TTS.cancel(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
   if (world) world.show(sec.dataset.scene, sec.dataset.cam);
   if (sec === task) enterTask(); if (sec === read) enterRead(); if (sec.classList.contains('s-final')) enterFinal(sec);
 }
@@ -99,9 +114,9 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   onSlide(Reveal.getCurrentSlide()); Reveal.on('slidechanged', e => onSlide(e.currentSlide));
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
-$('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
+$('.start').addEventListener('click', () => { SFX.tap(); speak('How to make porridge!', 'bear'); Reveal.next(); });
 $('.again').addEventListener('click', () => { step = 0; miss = 0; $$('.pslot', task).forEach(s => { s.classList.remove('full'); $('span', s).innerHTML = ''; }); $$('.cd', task).forEach(c => c.classList.remove('used')); $('.done', task).classList.remove('show'); Reveal.slide(1); });
 window.__deck = { Reveal, world, ORDER, get step() { return step; } };
 
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
-const { clear: clearInk } = initInk({ skip: 'button,.controls', world });
+const { clear: clearInk } = initInk({ skip: 'button,#vbtn,.controls', world });
