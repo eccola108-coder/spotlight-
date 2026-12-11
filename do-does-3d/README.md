@@ -119,5 +119,5 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## What's for pudding? — Spotlight on the UK (Spotlight 4, Module 3, p. 53, ex. 1–2)
 `What_for_Pudding_3D_offline.html` (sources: `pd-scenes.js`, `pd-app.js`, `pd.html`). A cosy British family dinner on a snowy December evening.
-Ex. 1: the book text (listen by sentence, RU toggle) + "a dessert / b dinner" — the cloche lifts to reveal the puddings. Then the 7 ingredients from the text.
+Ex. 1: the book text — tap a sentence to open it large (read first, then 🔊 Listen with word-by-word highlight; RU toggle). Recorded voice: Kokoro, 50% bf_emma + 50% af_heart, embedded offline (sentences, ingredients, pudding names); device voice only as a fallback. + "a dessert / b dinner" — the cloche lifts to reveal the puddings. Then the 7 ingredients from the text.
 Ex. 2: for A bread pudding, B jam tart, C lemon meringue, drop at least two ingredients into Mum's mixer (cheese, onion, fish and sausage are funny traps), then "Bake it!" — the bowl flies into the oven and the pudding comes out. Final slide: answer key + "What's your favourite pudding?".
