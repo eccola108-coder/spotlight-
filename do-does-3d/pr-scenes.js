@@ -72,13 +72,13 @@ export const PR_SCENES = {
     box(sc, 2.2, .06, 1.1, std('#ffffff', { map: tcloth, roughness: .9 }), [TB.x, .78, TB.z], [0, 0, 0], .02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(sc, .08, .76, .08, std('#7c4a22'), [TB.x + sx * .95, .38, TB.z + sz * .45]);
     const bowlGeo = r => new THREE.LatheGeometry(L2([[0, 0], [r * .55, 0], [r * .8, r * .15], [r, r * .55], [r * .95, r * .6]]), 28);
     const bowlM = phy('#dc2626', { roughness: .3, clearcoat: 1, side: THREE.DoubleSide });
-    [[.24, -.65], [.19, 0], [.14, .6]].forEach(([r, dx]) => { const b = group(sc, [TB.x + dx, .81, TB.z + .1]); add(b, bowlGeo(r), bowlM, [0, 0, 0]); add(b, new THREE.CircleGeometry(r * .85, 24), std('#f5e6c8'), [0, r * .5, 0], [-Math.PI / 2, 0, 0], null, false); });
+    [[.24, -.7], [.19, -.1], [.14, .42]].forEach(([r, dx]) => { const b = group(sc, [TB.x + dx, .81, TB.z - .22]); add(b, bowlGeo(r), bowlM, [0, 0, 0]); add(b, new THREE.CircleGeometry(r * .85, 24), std('#f5e6c8'), [0, r * .5, 0], [-Math.PI / 2, 0, 0], null, false); });
     for (const [dx, s] of [[-.65, 1.2], [0, 1], [.6, .8]]) { const ch = group(sc, [TB.x + dx, 0, TB.z - .8]); ch.scale.setScalar(s); box(ch, .44, .05, .42, std('#a16207'), [0, .45, 0], [0, 0, 0], .02); box(ch, .44, .5, .05, std('#a16207'), [0, .72, -.19], [0, 0, 0], .02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(ch, .04, .45, .04, std('#7c4a22'), [sx * .18, .22, sz * .17]); }
     // rug + a jar of honey on the table
     add(sc, new THREE.CircleGeometry(1.3, 40), std('#ffffff', { map: tex(256, 256, (x) => { ['#b91c1c', '#f59e0b', '#15803d', '#f59e0b', '#b91c1c'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(128, 128, 128 - i * 24, 0, 7); x.fill(); }); }) }), [.2, .005, .8], [-Math.PI / 2, 0, 0]).castShadow = false;
-    const honey = group(sc, [TB.x + .95, .81, TB.z + .2]); add(honey, new THREE.CylinderGeometry(.1, .09, .2, 18), phy('#f59e0b', { transparent: true, opacity: .85, roughness: .1, clearcoat: 1 }), [0, .1, 0]); add(honey, new THREE.CylinderGeometry(.11, .11, .04, 18), std('#ef4444'), [0, .21, 0]);
+    const honey = group(sc, [TB.x + .95, .81, TB.z - .22]); add(honey, new THREE.CylinderGeometry(.1, .09, .2, 18), phy('#f59e0b', { transparent: true, opacity: .85, roughness: .1, clearcoat: 1 }), [0, .1, 0]); add(honey, new THREE.CylinderGeometry(.11, .11, .04, 18), std('#ef4444'), [0, .21, 0]);
     add(honey, new THREE.PlaneGeometry(.12, .08), std('#ffffff', { map: textTex(['HONEY'], { w: 256, h: 128, bg: '#fef3c7', ink: '#92400e', font: 'bold 60px sans-serif', frame: null }) }), [0, .1, .1], [0, 0, 0], null, false);
-    const sugar = group(sc, [TB.x - .95, .81, TB.z + .25]); add(sugar, new THREE.CylinderGeometry(.08, .08, .14, 18), phy('#ffffff', { roughness: .2, clearcoat: 1 }), [0, .07, 0]); add(sugar, new THREE.SphereGeometry(.08, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), phy('#93c5fd'), [0, .14, 0]);
+    const sugar = group(sc, [TB.x - .9, .81, TB.z + .28]); add(sugar, new THREE.CylinderGeometry(.08, .08, .14, 18), phy('#ffffff', { roughness: .2, clearcoat: 1 }), [0, .07, 0]); add(sugar, new THREE.SphereGeometry(.08, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), phy('#93c5fd'), [0, .14, 0]);
     mergeStatic(sc);
 
     /* ---- light ---- */
@@ -94,7 +94,9 @@ export const PR_SCENES = {
     const pot = group(sc, [0, 0, 0]); const potM = phy('#64748b', { metalness: .8, roughness: .25, side: THREE.DoubleSide, map: tex(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#93c5fd'); g.addColorStop(.6, '#64748b'); g.addColorStop(1, '#f472b6'); x.fillStyle = g; x.fillRect(0, 0, w, h); }) });
     add(pot, new THREE.LatheGeometry(L2([[0, 0], [.27, 0], [.3, .03], [.3, .32], [.32, .34]]), 32), potM, [0, 0, 0]); for (const s of [-1, 1]) add(pot, new THREE.TorusGeometry(.05, .015, 6, 12, Math.PI), std('#111827'), [s * .33, .26, 0], [0, 0, s * -Math.PI / 2]);
     const fillM = new THREE.MeshStandardMaterial({ color: '#7dd3fc', roughness: .2, transparent: true, opacity: .85 }); const fillD = add(pot, new THREE.CircleGeometry(.29, 32), fillM, [0, .02, 0], [-Math.PI / 2, 0, 0], null, false);
-    const spoon = group(pot, [0, .05, 0]); const sp = group(spoon, [.16, 0, 0], [0, 0, -.45]); add(sp, new THREE.CylinderGeometry(.015, .02, .6, 8), std('#a16207'), [0, .3, 0]); add(sp, new THREE.SphereGeometry(.05, 12, 8), std('#a16207'), [0, 0, 0], [0, 0, 0], [1, .5, 1.3]); spoon.visible = false;
+    const spoonOld = group(pot, [0, .05, 0]); const sp = group(spoonOld, [.16, 0, 0], [0, 0, -.45]); spoonOld.visible = false;
+    const spoon = new THREE.Group(); sc.add(spoon); { const st = add(spoon, new THREE.CylinderGeometry(.018, .022, 1, 8), std('#a16207'), [0, .5, 0]); st.userData.keep = true; } const spBowl = add(sc, new THREE.SphereGeometry(.05, 12, 8), std('#a16207'), [0, 0, 0], [0, 0, 0], [1.3, .5, 1]); spBowl.visible = false;
+    const stool = group(sc, [0, 0, 0]); box(stool, .5, .06, .45, std('#a16207'), [0, .39, 0], [0, 0, 0], .02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(stool, .05, .38, .05, std('#7c4a22'), [sx * .19, .19, sz * .17]); keepAll(stool); add(sp, new THREE.CylinderGeometry(.015, .02, .6, 8), std('#a16207'), [0, .3, 0]); add(sp, new THREE.SphereGeometry(.05, 12, 8), std('#a16207'), [0, 0, 0], [0, 0, 0], [1, .5, 1.3]); spoon.visible = false;
     keepAll(pot); const POT = V(ST.x - .2, .9, ST.z + .05); pot.position.copy(POT);
     const flames = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const f = add(sc, new THREE.ConeGeometry(.05, .16, 8), emis(i % 2 ? '#f97316' : '#facc15', 2.5), [POT.x + Math.cos(a) * .2, .95, POT.z + Math.sin(a) * .2], [0, 0, 0], null, false); f.visible = false; flames.push(f); }
     const oats = group(sc, [0, 0, 0]); { const bag = std('#c8a165', { roughness: 1 }); add(oats, new THREE.SphereGeometry(.16, 16, 12), bag, [0, 0, 0], [1, 1.3, .8]); add(oats, new THREE.CylinderGeometry(.05, .1, .1, 12), bag, [0, .22, 0]);
@@ -125,6 +127,7 @@ export const PR_SCENES = {
     function reset() { clearLater(); burst.clear(); PROPS.forEach(p => { kill(p.position); kill(p.rotation); if (p.parent !== sc) sc.attach(p); p.visible = false; p.rotation.set(0, 0, 0); p.scale.setScalar(1); });
       drops.concat(steam).forEach(d => { kill(d.position); d.visible = false; }); [baby, mama, papa].forEach(b => { kill(b.root.position); kill(b.root.rotation); b.arms.forEach((a, i) => { kill(a.rotation); a.rotation.set(0, 0, (i ? 1 : -1) * .25); }); b.root.visible = false; });
       fillD.position.y = .02; fillM.color.copy(C.water); fillM.opacity = 0; flames.forEach(f => f.visible = false); fireL.intensity = 0; spoon.visible = false; steamOn = stirOn = false; cookStep = 0; drawClock(0); sfill.visible = false; }
+    const arms0 = () => { baby.arms.forEach((a, i) => { a.quaternion.identity(); a.rotation.set(0, 0, (i ? 1 : -1) * .25); }); stool.visible = false; };
     const place = (b, x, z, ry) => { b.root.visible = true; b.root.position.set(x, 0, z); b.root.rotation.set(0, ry, 0); };
     // the four steps; instant = jump straight to the end state (when the teacher comes back to the slide)
     const STEPS = [
@@ -139,31 +142,35 @@ export const PR_SCENES = {
           g.to(salt.position, { y: 1.42, duration: .1, yoyo: true, repeat: 7 }); stream(V(POT.x + .17, 1.4, POT.z + .1), V(POT.x + .05, 1.1, POT.z + .05), '#ffffff', 8, 90, .35, 0); }, 1600);
         later(() => { g.to(salt.position, { y: 2.6, duration: .5, onComplete: () => salt.visible = false }); say(baby, 'A little salt!', 2.2); }, 3000); },
       instant => { const g = G(); flames.forEach(f => f.visible = true); fireL.intensity = 3; spoon.visible = true; stirOn = true; steamOn = true; if (instant || !g) { fillM.color.copy(C.cooked); drawClock(5); return; }
-        sfx('fire'); timer.visible = true; timer.position.set(POT.x + .75, 1.7, POT.z + .4); g.from(timer.scale, { x: .01, y: .01, z: .01, duration: .4, ease: 'back.out(3)' });
+        sfx('fire'); timer.visible = true; timer.position.set(POT.x - .15, 1.95, POT.z - .1); timer.rotation.y = -.6; g.from(timer.scale, { x: .01, y: .01, z: .01, duration: .4, ease: 'back.out(3)' });
         const m = { v: 0 }; g.to(m, { v: 5, duration: 3.4, ease: 'none', onUpdate: () => drawClock(m.v), onComplete: () => { sfx('ding'); burst(W(timer), '#fde047', 14, { ring: true, spread: .3 }); } }); g.to(fillM.color, { r: C.cooked.r, g: C.cooked.g, b: C.cooked.b, duration: 3.4 });
         baby.arms[1].rotation.x = -1.0; say(baby, 'Stir, stir, stir!', 2.4); later(() => say(baby, '5 minutes!', 2.0), 3500); },
-      instant => { const g = G(); flames.forEach(f => f.visible = false); fireL.intensity = 0; stirOn = false; spoon.visible = false; steamOn = true; sbowl.visible = true; sbowl.position.set(TB.x + .85, .81, TB.z + .15); sfill.visible = true;
+      instant => { const g = G(); flames.forEach(f => f.visible = false); fireL.intensity = 0; stirOn = false; spoon.visible = false; steamOn = true; sbowl.visible = true; sbowl.position.set(TB.x + .78, .81, TB.z + .25); sfill.visible = true;
         place(mama, TB.x + .05, TB.z - .9, 0); place(papa, TB.x - .7, TB.z - .9, .15); if (instant || !g) return;
-        g.from(sfill.scale, { x: .01, y: .01, z: .01, duration: .5 }); dipper.visible = true; dipper.position.set(TB.x + .85, 1.3, TB.z + .15); g.to(dipper.rotation, { z: .3, duration: .3, yoyo: true, repeat: 5 });
-        later(() => { sfx('pour'); stream(V(TB.x + .85, 1.27, TB.z + .15), V(TB.x + .85, .92, TB.z + .15), '#f59e0b', 14, 80, .9, 0); }, 300);
+        g.from(sfill.scale, { x: .01, y: .01, z: .01, duration: .5 }); dipper.visible = true; dipper.position.set(TB.x + .78, 1.3, TB.z + .25); g.to(dipper.rotation, { z: .3, duration: .3, yoyo: true, repeat: 5 });
+        later(() => { sfx('pour'); stream(V(TB.x + .78, 1.27, TB.z + .25), V(TB.x + .78, .92, TB.z + .25), '#f59e0b', 14, 80, .9, 0); }, 300);
         later(() => { dipper.visible = false; spoon2.visible = true; baby.arms[1].add(spoon2); spoon2.position.set(0, -.36, .05); g.fromTo(baby.arms[1].rotation, { x: -.6 }, { x: -2.2, duration: .35, yoyo: true, repeat: 3 }); sfx('yum'); }, 1500);
         later(() => { say(baby, 'Yummy!', 2.4); burst(W(baby.head).add(V(0, .2, .2)), ['#f472b6', '#fb7185'], 18, { ring: true, spread: .35 }); mama.say(1); papa.say(1); }, 3000);
         later(() => { say(papa, 'It’s yummy!', 2.2, '#fef3c7'); }, 4200); }
     ];
-    const cams = { cover: { pos: V(.6, 2.0, 5.2), tgt: V(.6, 1.2, -1.4), fov: 44, shift: .16 }, cook: { pos: V(.2, 1.9, 3.4), tgt: V(-.6, 1.15, -1.8), fov: 42, shift: .24 },
+    const cams = { cover: { pos: V(.6, 2.0, 5.2), tgt: V(.6, 1.2, -1.4), fov: 44, shift: .16 }, cook: { pos: V(-3.1, 2.15, 1.7), tgt: V(-.85, 1.2, -1.9), fov: 42, shift: .3 },
       eat: { pos: V(2.6, 1.8, 3.6), tgt: V(2.1, 1.05, -.6), fov: 44, shift: .24 }, read: { pos: V(.6, 2.0, 4.6), tgt: V(.6, 1.2, -1.2), fov: 44, shift: .24 }, final: { pos: V(1.4, 1.9, 4.0), tgt: V(1.4, 1.1, -.8), fov: 44, shift: .28 } };
     const CAMSTEP = ['cook', 'cook', 'cook', 'eat'];
     function camTo(k) { const C2 = cams[k], g = G(), v = world.view; if (!g) { v.pos.copy(C2.pos); v.tgt.copy(C2.tgt); return; } g.to(v.pos, { x: C2.pos.x, y: C2.pos.y, z: C2.pos.z, duration: 1.4, ease: 'power2.inOut', overwrite: true }); g.to(v.tgt, { x: C2.tgt.x, y: C2.tgt.y, z: C2.tgt.z, duration: 1.4, ease: 'power2.inOut', overwrite: true }); }
     return { scene: sc, exposure: .9, bloom: { strength: .25, radius: .5, threshold: 1.5 }, grade: { vig: .35, tint: '#fff7ed', sat: 1.12 }, cams,
-      mode(m) { reset(); cur = m; place(baby, POT.x + .55, POT.z + .75, -.5);
-        if (m === 'cover' || m === 'final' || m === 'read') { place(mama, TB.x - .2, TB.z - .85, 0); place(papa, TB.x - .85, TB.z - .85, .15); place(baby, TB.x + .55, TB.z - .7, -.2); if (m !== 'cover') { fillM.opacity = .9; fillD.position.y = .25; fillM.color.copy(C.cooked); sbowl.visible = true; sbowl.position.set(TB.x + .35, .81, TB.z + .35); sfill.visible = true; steamOn = true; } }
+      mode(m) { reset(); cur = m; place(baby, POT.x + .35, POT.z + .62, -1.5); baby.root.position.y = .42; stool.visible = true; stool.position.set(POT.x + .35, 0, POT.z + .62);
+        if (m === 'cover' || m === 'final' || m === 'read') { arms0(); place(mama, TB.x - .2, TB.z - .85, 0); place(papa, TB.x - .85, TB.z - .85, .15); place(baby, TB.x + .55, TB.z - .7, -.2); if (m !== 'cover') { fillM.opacity = .9; fillD.position.y = .25; fillM.color.copy(C.cooked); sbowl.visible = true; sbowl.position.set(TB.x + .78, .81, TB.z + .25); sfill.visible = true; steamOn = true; } }
         if (m === 'final') later(() => { say(baby, 'Try it at home!', 2.6); for (let i = 0; i < 5; i++) later(() => burst(V(TB.x + rnd(-1, 1), rnd(1.8, 2.6), -1), ['#f472b6', '#fde047', '#86efac'], 18, { ring: true, spread: .5 }), i * 400); }, 1200); },
-      step(k, instant) { cookStep = k + 1; if (k === 3) { place(baby, TB.x + 1.35, TB.z + .05, -1.0); } camTo(CAMSTEP[k]); STEPS[k](instant); },
-      restore(n) { for (let k = 0; k < n; k++) STEPS[k](true); if (n >= 4) place(baby, TB.x + 1.35, TB.z + .05, -1.0); camTo(n >= 4 ? 'eat' : 'cook'); },
+      step(k, instant) { cookStep = k + 1; if (k === 3) { place(baby, TB.x + 1.35, TB.z + .05, -1.0); arms0(); } camTo(CAMSTEP[k]); STEPS[k](instant); },
+      restore(n) { for (let k = 0; k < n; k++) STEPS[k](true); if (n >= 4) { place(baby, TB.x + 1.35, TB.z + .05, -1.0); arms0(); } camTo(n >= 4 ? 'eat' : 'cook'); },
       wrong() { const g = G(); g && g.fromTo(baby.head.rotation, { y: -.4 }, { y: .4, duration: .14, yoyo: true, repeat: 5, onComplete: () => baby.head.rotation.y = 0 }); say(baby, 'Hmm… not yet!', 1.8, '#fee2e2'); },
       update(dt, t) { [baby, mama, papa].forEach(b => b.root.visible && b.update(dt)); flames.forEach((f, i) => { if (f.visible) f.scale.y = 1 + .3 * Math.sin(t * 14 + i); });
-        if (stirOn) { spoon.rotation.y += dt * 4; baby.arms[1].rotation.z = .25 + Math.sin(t * 4) * .3; }
-        if (steamOn) steam.forEach((s, i) => { const k = (t * .35 + i / steam.length) % 1, at = cookStep >= 4 || cur === 'read' || cur === 'final' ? V(TB.x + .35, .95, TB.z + .35) : V(POT.x, 1.25, POT.z); s.visible = true; s.position.set(at.x + Math.sin(i * 2 + k * 3) * .1, at.y + k * .7, at.z); s.scale.setScalar(.15 + k * .35); s.material.opacity = .5 * (1 - k); }); }
+        if (stirOn) { const a = t * 3.2, S2 = V(POT.x + Math.cos(a) * .12, POT.y + .2, POT.z + Math.sin(a) * .12), arm = baby.arms[1];
+          arm.parent.updateMatrixWorld(true); const sh = arm.parent.localToWorld(arm.position.clone()), P = S2.clone().add(V(0, .42, 0)).lerp(sh, .25), dl = arm.parent.worldToLocal(P.clone()).sub(arm.position).normalize();
+          arm.quaternion.setFromUnitVectors(V(0, -1, 0), dl); arm.updateMatrixWorld(true); const paw = arm.localToWorld(V(0, -.34, 0)), d = S2.clone().sub(paw), L = d.length();
+          spoon.visible = true; spoon.position.copy(paw); spoon.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); spoon.scale.set(1, L, 1); spBowl.visible = true; spBowl.position.copy(S2); }
+        else { spoon.visible = false; spBowl.visible = false; }
+        if (steamOn) steam.forEach((s, i) => { const k = (t * .35 + i / steam.length) % 1, at = cookStep >= 4 || cur === 'read' || cur === 'final' ? V(TB.x + .78, .95, TB.z + .25) : V(POT.x, 1.25, POT.z); s.visible = true; s.position.set(at.x + Math.sin(i * 2 + k * 3) * .1, at.y + k * .7, at.z); s.scale.setScalar(.15 + k * .35); s.material.opacity = .5 * (1 - k); }); }
     };
   }
 };
