@@ -90,6 +90,7 @@ export const POSES = {
 };
 
 /* ------------------------------------------------------------------ */
+export const RIG_OPTS = { fingers: false };   // decks may opt in to separate fingers
 export function createCharacter(cfg = {}) {
   const c = Object.assign({ name: 'kid', girl: false, skin: '#f3c6a3', hair: '#5a3a28', hairStyle: 'short', eyes: '#6b4226',
     top: '#3b82f6', topMap: null, bottom: '#334155', shoes: '#ef4444', outfit: 'tee', legs: 'pants', scale: 1, acc: [] }, cfg);
@@ -141,6 +142,8 @@ export function createCharacter(cfg = {}) {
     if (longSleeve) M(CYL(.049, .049, .03), c.outfit === 'pajamas' ? white : top, B['elbow' + s], [0, -.15, 0]);
     M(SPH(.05), skin, B['hand' + s], [0, -.03, 0], [1, 1.12, .78]);
     M(CAP(.017, .03), skin, B['hand' + s], [x * -.03, -.02, .025], null, [.5, 0, x * -.4]);
+    if (RIG_OPTS.fingers) [.024, .03, .028, .02].forEach((l, i) => { const r = .0105, fx = x * (-.026 + i * .0175);
+      M(CAP(r, l), skin, B['hand' + s], [fx, -.075 - (l / 2 + r) * .8, .004], null, [-.22, 0, x * (i - 1.5) * .07]); });
     M(CAP(.072, .14), c.outfit === 'pajamas' ? top : (bareLegs ? bottom : bottom), B['thigh' + s], [0, -.11, 0]);
     if (c.legs === 'shorts' || c.outfit === 'dress') M(CAP(.054, .13), skin, B['knee' + s], [0, -.1, 0]);
     else M(CAP(.058, .14), c.outfit === 'pajamas' ? top : bottom, B['knee' + s], [0, -.1, 0]);

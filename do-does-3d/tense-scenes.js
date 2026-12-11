@@ -16,6 +16,8 @@ import { SCENES, H } from './scenes.js';
 import { MATCH_SCENES } from './match-scenes.js';
 import { MAY2_SCENES } from './may2-scenes.js';
 import { CAST } from './cast.js';
+import { RIG_OPTS } from './rig.js';
+RIG_OPTS.fingers = true;
 
 const { V, G, tex, std, phy, emis, add, box, group, kid, GLOW } = H;
 const sfx = n => window.__sfx && window.__sfx(n);
@@ -206,7 +208,7 @@ export const TENSE_SCENES = {
       mode(m) { mode = m === 'bikes' ? 'bikes' : m === 'walk' ? 'walk' : mode; say.clear(); kill(jim.root.position); w.set(false); week.visible = false;
         if (mode === 'walk') { jim.root.position.set(6.6, 0, 3.4); jim.root.rotation.y = -Math.PI / 2; mia.lookAt(jim.head); jim.lookAt(null); }
         else { jim.root.position.set(4.3, 0, 2.2); jim.root.rotation.y = .9; jim.lookAt(mia.head); mia.lookAt(jim.head); }
-        mia.setPose('sit'); mia.root.position.set(2.85, .5 - .52 + .08, 2.3); mia.root.rotation.y = 0;
+        mia.setPose({ thighL: [-1.52, .08, .04], thighR: [-1.52, -.08, -.04], kneeL: [1.5, 0, 0], kneeR: [1.5, 0, 0], footL: [.05, 0, 0], footR: [.05, 0, 0], armL: [-.12, 0, .34], elbowL: [-.3, 0, 0], handL: [-.5, 0, 0], armR: [-.12, 0, -.34], elbowR: [-.3, 0, 0], handR: [-.5, 0, 0] }); mia.root.position.set(2.85, .5 - .52 + .08, 2.3); mia.root.rotation.y = 0;
         bikes.forEach(b => b.visible = mode === 'bikes'); rack.visible = lock.visible = mode === 'bikes'; },
       update(dt) { w.step(dt); if (week.visible) { const h = jim.head.getWorldPosition(V(0, 0, 0)); week.position.set(h.x, h.y + .85, h.z); } },
       react(base) {
