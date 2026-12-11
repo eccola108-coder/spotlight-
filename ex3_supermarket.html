@@ -187,7 +187,7 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.fl
 
 /* ---------------- sounds (WebAudio tones) ---------------- */
 let AC=null, master=null;
-function ac(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); master=AC.createGain(); master.gain.value=.9; master.connect(AC.destination); }
+function ac(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); master=AC.createGain(); master.gain.value=.3; master.connect(AC.destination); }
   if(AC.state==='suspended') AC.resume(); return AC; }
 function tone(f,dur,o={}){ const c=ac(); if(!c) return; const t=c.currentTime+(o.at||0); const osc=c.createOscillator(), v=c.createGain();
   osc.type=o.type||'sine'; osc.frequency.setValueAtTime(f,t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
