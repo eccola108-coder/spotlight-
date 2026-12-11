@@ -16,8 +16,6 @@ import { SCENES, H } from './scenes.js';
 import { MATCH_SCENES } from './match-scenes.js';
 import { MAY2_SCENES } from './may2-scenes.js';
 import { CAST } from './cast.js';
-import { RIG_OPTS } from './rig.js';
-RIG_OPTS.fingers = true;
 
 const { V, G, tex, std, phy, emis, add, box, group, kid, GLOW } = H;
 const sfx = n => window.__sfx && window.__sfx(n);
