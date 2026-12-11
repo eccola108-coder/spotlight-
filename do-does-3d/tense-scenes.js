@@ -290,12 +290,12 @@ export const TENSE_SCENES = {
 
   /* ---------- 7 Where are the children? Are they sleeping? ---------- */
   sleep: wrap(SCENES.bed, (S) => {
-    const sc = S.scene, tom = kid(sc, 'tom', [-.05, .13, -.55], 0, 'lie'); tom.root.rotation.set(0, 0, Math.PI / 2); tom.sleep(true); tom.state.lockNeck = true; tom.bones.neck.rotation.set(0, -.2, .1);
-    const bag = add(sc, new THREE.CapsuleGeometry(.2, .75, 8, 20), phy('#16a34a', { roughness: .8, sheen: .8 }), [-.45, .16, -.55], [0, 0, Math.PI / 2], [.62, 1, 1]); bag.userData.keep = true;
-    add(sc, new THREE.BoxGeometry(.32, .08, .42), phy('#ffffff', { roughness: .9 }), [-1.12, .06, -.55], [0, 0, 0]);
+    const sc = S.scene, tom = kid(sc, 'tom', [0, 0, 0], 0, 'lie'); tom.root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(-1, 0, 0), V(0, 1, 0))); tom.root.position.set(.2, .33, -.55); tom.sleep(true); tom.state.lockNeck = true; tom.bones.neck.rotation.set(0, -.2, .1);
+    const bag = add(sc, new THREE.CapsuleGeometry(.25, .5, 8, 20), phy('#16a34a', { roughness: .8, sheen: .8 }), [-.2, .25, -.55], [0, 0, Math.PI / 2], [1, 1, 1.18]); bag.userData.keep = true;
+    add(sc, new THREE.BoxGeometry(.42, .06, .5), phy('#ffffff', { roughness: .9 }), [-1.05, .04, -.55], [0, 0, 0]);
     const say = bubbles(sc), zt = signSprite(sc, .5, .5, 128, (x) => { x.fillStyle = '#e0e7ff'; x.font = 'bold 110px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('z', 64, 64); });
-    S.cams.task = { pos: V(.1, 2.0, 2.1), tgt: V(-1.7, .6, -1.4), fov: 44, shift: .17 };
-    chain(S, { mode() { say.clear(); zt.visible = false; }, update(dt, t) { tom.update(dt, t); bag.scale.x = .62 + .03 * Math.sin(t * 1.5);
+    S.cams.task = { pos: V(.9, 2.7, 3.4), tgt: V(-.9, .4, -1.0), fov: 46, shift: .17 };
+    chain(S, { mode() { say.clear(); zt.visible = false; }, update(dt, t) { tom.update(dt, t); bag.scale.x = 1 + .04 * Math.sin(t * 1.5);
         if (zt.visible) { const f = (t * .35) % 1; zt.position.set(-1.0 + f * .3, .5 + f * .9, -.55); zt.material.opacity = Math.sin(f * Math.PI); } },
       react(base) { base(); zt.pop(true); sfx('sigh'); later(() => say(tom.head, 'Zzz… shhh!', 2.4, { dy: .3, k: 1.3 }), 900); } });
   })
