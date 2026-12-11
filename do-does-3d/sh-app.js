@@ -16,6 +16,7 @@ document.body.innerHTML = document.body.innerHTML.replaceAll('%STAR%', STAR);
 const LEFT = [['heat', 1], ['hit', 0], ['seek', 1], ['sick', 0]], RIGHT = [['leave', 1], ['live', 0], ['feet', 1], ['fit', 0]];
 const ALL = [...LEFT, ...RIGHT];
 const TR = { heat: 'hiːt', hit: 'hɪt', seek: 'siːk', sick: 'sɪk', leave: 'liːv', live: 'lɪv', feet: 'fiːt', fit: 'fɪt' };
+const RU = { heat: 'жара, тепло', hit: 'ударять', seek: 'искать', sick: 'больной', leave: 'уходить, уезжать', live: 'жить', feet: 'ступни, ноги', fit: 'подходить (по размеру)' };
 const PAIRS = [['heat', '🔥', 'hit', '⚾'], ['seek', '🔍', 'sick', '🤒'], ['leave', '🚪', 'live', '🏠'], ['feet', '🦶', 'fit', '💪']];
 const spell = w => w.replace(/(ee|ea|i)/, m => `<u class="${m === 'i' ? 's' : 'l'}">${m}</u>`);
 /* ---------------- sounds (WebAudio synth) ---------------- */
@@ -87,8 +88,8 @@ const table = add('s-table', 'game', `<div class="sea wide" data-prevent-swipe><
     <div class="bin short" data-s="0"><div class="bt">🚢 <b>/ɪ/</b> <small>ship · краткий</small></div><div class="got"></div></div></div>
   <div class="hint2">Перетащи слово к овечке или на кораблик (или нажми слово, потом корзину)</div></div><div class="toast"><span></span></div>`);
 const pairs = add('s-pairs', 'pairs', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">🔁</span> Listen again and repeat</div>
-  <div class="pairs">${PAIRS.map(([a, ea, b, eb]) => `<div class="prow"><button class="pc long" data-w="${a}"><em>${ea}</em><b>${spell(a)}</b><span class="tr">[${TR[a]}]</span></button><span class="vs">–</span>
-    <button class="pc short" data-w="${b}"><em>${eb}</em><b>${spell(b)}</b><span class="tr">[${TR[b]}]</span></button></div>`).join('')}</div></div>`);
+  <div class="pairs">${PAIRS.map(([a, ea, b, eb]) => `<div class="prow"><button class="pc long" data-w="${a}"><em>${ea}</em><b>${spell(a)}</b><span class="tr">[${TR[a]}]<small>${RU[a]}</small></span></button><span class="vs">–</span>
+    <button class="pc short" data-w="${b}"><em>${eb}</em><b>${spell(b)}</b><span class="tr">[${TR[b]}]<small>${RU[b]}</small></span></button></div>`).join('')}</div></div>`);
 const sents = add('s-sent', 'final', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">▶</span> Read and say</div>
   <button class="sn1" data-say="He leaves for work early because he lives far away.">He <u class="l">l<i>ea</i>ves</u> for work early because he <u class="s">l<i>i</i>ves</u> far away.</button>
   <button class="sn1" data-say="Fit those shoes on to your feet."><u class="s">F<i>i</i>t</u> those shoes on to your <u class="l">f<i>ee</i>t</u>.</button>
@@ -102,7 +103,7 @@ const res = {}; let score = 0, sel = null;
 function drop(card, s) { const w = card.dataset.w, d = ALL.find(x => x[0] === w); res[w] = res[w] || { miss: false }; if (res[w].done) return;
   const bin = $(`.bin[data-s="${s}"]`, table);
   if (s === d[1]) { res[w].done = true; if (!res[w].miss) score++; card.classList.add('gone'); card.classList.remove('sel'); sel = null;
-    const it = document.createElement('span'); it.innerHTML = spell(w); $('.got', bin).appendChild(it); gsap && gsap.from(it, { scale: 0, duration: .45, ease: 'back.out(3)' });
+    const it = document.createElement('span'); it.innerHTML = `${spell(w)}<small>${RU[w]}</small>`; $('.got', bin).appendChild(it); gsap && gsap.from(it, { scale: 0, duration: .45, ease: 'back.out(3)' });
     SFX.right(); speak(w, .7); again(bin, 'yes'); boom({ particleCount: 30, spread: 60, origin: center(bin) }); S() && S().react(w, !!s);
     if (ALL.every(([x]) => res[x] && res[x].done)) wait(() => { SFX.win(); boom({ particleCount: 160, spread: 110, origin: { x: .74, y: .4 } }); glowNext(); }, 1600); }
   else { res[w].miss = true; SFX.wrong(); again(card, 'no'); again(bin, 'nope'); S() && S().wrong(!!s);

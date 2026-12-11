@@ -26,8 +26,9 @@ function bursts(sc, n = 80) {
       else g.to(s.position, { x: at.x + rnd(-sp, sp), y: at.y + rnd(.05, o.up ?? .6), z: at.z + rnd(-sp, sp) * .5, duration: d, ease: 'power2.out' });
       g.to(s.material, { opacity: 0, duration: d, ease: 'power2.in', onComplete: () => { s.visible = false; } }); } };
   fn.clear = () => P.forEach(s => { kill(s.position); kill(s.material); s.visible = false; }); return fn; }
-const cardTex = (w, col) => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; rr(x, 8, 8, 496, 240, 40); x.fill(); x.lineWidth = 14; x.strokeStyle = col; rr(x, 8, 8, 496, 240, 40); x.stroke();
-  x.fillStyle = '#1e293b'; x.font = '900 140px "Baloo 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(w, 256, 136); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const RU = { heat: 'жара', hit: 'ударять', seek: 'искать', sick: 'больной', leave: 'уходить', live: 'жить', feet: 'ступни', fit: 'подходить' };
+const cardTex = (w, col) => { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; rr(x, 8, 8, 496, 304, 40); x.fill(); x.lineWidth = 14; x.strokeStyle = col; rr(x, 8, 8, 496, 304, 40); x.stroke();
+  x.fillStyle = '#1e293b'; x.font = '900 140px "Baloo 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(w, 256, 125); x.fillStyle = '#64748b'; x.font = '800 62px Nunito, sans-serif'; x.fillText(RU[w] || '', 256, 250); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 export const SH_SCENES = {
   harbour(world) {
@@ -78,7 +79,7 @@ export const SH_SCENES = {
     const smoke = Array.from({ length: 8 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: '#e5e7eb', transparent: true, opacity: 0, depthWrite: false })); s.visible = false; sc.add(s); return s; });
 
     /* ---- word cards ---- */
-    const cards = []; const mkCard = (w, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.8, .4), new THREE.MeshBasicMaterial({ map: cardTex(w, col), transparent: true, side: THREE.DoubleSide, toneMapped: false })); m.visible = false; sc.add(m); cards.push(m); return m; };
+    const cards = []; const mkCard = (w, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshBasicMaterial({ map: cardTex(w, col), transparent: true, side: THREE.DoubleSide, toneMapped: false })); m.visible = false; sc.add(m); cards.push(m); return m; };
     const sheepPile = [], shipPile = [];
     const burst = bursts(sc), bBaa = bubble('Beeeeee! /iː/', '#fdf2f8'), bToot = bubble('Toot! /ɪ/', '#e0f2fe'), bNo = bubble('?!', '#fee2e2'); sc.add(bBaa, bToot, bNo);
     const pop = (s, at, d = 1.6) => { const g = G(); s.position.copy(at); s.visible = true; if (!g) { s.scale.set(s.userData.sx, s.userData.sy, 1); return; } kill(s.scale); s.scale.set(.01, .01, 1); g.to(s.scale, { x: s.userData.sx, y: s.userData.sy, duration: .3, ease: 'back.out(2)' }); later(() => g.to(s.scale, { x: .01, y: .01, duration: .2, onComplete: () => s.visible = false }), d * 1000); };
@@ -87,10 +88,10 @@ export const SH_SCENES = {
       sheepPile.length = 0; shipPile.length = 0; [bBaa, bToot, bNo].forEach(s => s.visible = false); kill(sb.position); sb.position.y = .55; kill(sheep.position); sheep.position.y = .6; kill(sheep.rotation); sheep.rotation.set(0, -.5, 0); kill(ship.position); ship.position.set(3.4, 0, -2.6); }
     function send(word, toSheep) { const g = G(), c = mkCard(word, toSheep ? '#ec4899' : '#0ea5e9'); c.visible = true; c.position.set(1.6, 2.4, 1.2); c.scale.setScalar(.01);
       g && g.to(c.scale, { x: 1, y: 1, z: 1, duration: .35, ease: 'back.out(2)' });
-      if (toSheep) { const k = sheepPile.length; sheepPile.push(c); const to = V(1.55 + (k % 2) * .9, 2.25 + Math.floor(k / 2) * .45, -.2);
+      if (toSheep) { const k = sheepPile.length; sheepPile.push(c); const to = V(1.55 + (k % 2) * .9, 2.25 + Math.floor(k / 2) * .56, -.2);
         g && g.to(c.position, { x: to.x, y: to.y, z: to.z, duration: .8, delay: .35, ease: 'power2.inOut' });
         later(() => { sfx('baa'); kill(sheep.position); sheep.position.y = .6; g && g.to(sheep.position, { y: .9, duration: .2, yoyo: true, repeat: 3, ease: 'power2.out' }); legs.forEach((l, i) => g && g.fromTo(l.rotation, { x: i % 2 ? .4 : -.4 }, { x: 0, duration: .4, yoyo: true, repeat: 1 })); g && g.fromTo(mouth.scale, { y: .2 }, { y: 1.2, duration: .8, yoyo: true, repeat: 1 }); pop(bBaa, W(head).add(V(-.1, .35, 0)), 1.8); burst(W(sb), ['#f9a8d4', '#ffffff', '#fde047'], 18, { ring: true, spread: .6 }); }, 1000); }
-      else { const k = shipPile.length; shipPile.push(c); const loc = V(.2 + (k % 2) * .8, .95 + Math.floor(k / 2) * .45, .62); c.rotation.y = 0;
+      else { const k = shipPile.length; shipPile.push(c); const loc = V(.2 + (k % 2) * .85, .95 + Math.floor(k / 2) * .56, .62); c.rotation.y = 0;
         later(() => { ship.add(c); c.position.copy(ship.worldToLocal(c.position.clone())); c.rotation.set(0, 0, 0); g && g.to(c.position, { x: loc.x, y: loc.y, z: loc.z, duration: .8, ease: 'power2.inOut' }); }, 350);
         later(() => { sfx('toot'); g && g.to(ship.position, { y: -.12, duration: .15, yoyo: true, repeat: 3 }); pop(bToot, W(ship).add(V(-.6, 2.4, .2)), 1.6); smoke.forEach((s, i) => later(() => { s.visible = true; s.position.copy(W(ship)).add(V(-.75, 2.0, 0)); s.material.opacity = .8; s.scale.setScalar(.3); g && g.to(s.position, { y: '+=1.4', x: '-=.6', duration: 1.4 }); g && g.to(s.scale, { x: 1, y: 1, duration: 1.4 }); g && g.to(s.material, { opacity: 0, duration: 1.4, onComplete: () => s.visible = false }); }, i * 120)); }, 1200); } }
     function oops(toSheep) { const g = G(); sfx('wrong'); if (toSheep) { g && g.fromTo(sheep.rotation, { y: -.8 }, { y: -.2, duration: .12, yoyo: true, repeat: 5, onComplete: () => sheep.rotation.y = -.5 }); pop(bNo, W(head).add(V(0, .35, 0)), 1.0); }
