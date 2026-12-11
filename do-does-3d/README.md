@@ -107,3 +107,6 @@ and each kid is **rigidly skinned** — all parts of one material become one `Sk
 
 ## Sheep or Ship? (Spotlight 6, ex. 5 p. 42 — sounds /iː/ and /ɪ/)
 `sh.html` + `sh-app.js` + `sh-scenes.js`: a sunny harbour with a fluffy sheep (long /iː/) on the pier and a little ship (short /ɪ/) on the sea. Rule slide with beef, beat, kit, bit and animated long/short bars; the teacher says each word and the pupil sends it to the sheep or onto the ship (heat, seek, leave, feet / hit, sick, live, fit); minimal pairs with transcriptions; no recorded voice. Offline: `Sheep_or_Ship_3D_offline.html`.
+
+## How to make porridge (Students' Book, ex. 3)
+`pr.html` + `pr-app.js` + `pr-scenes.js`: the Three Bears' log-cabin kitchen. Baby Bear in a chef hat cooks porridge; the pupil taps the picture cards A–D in the right order (B, D, A, C) and each step plays in 3D (water and oats, milk and salt, the stove and a 5-minute timer with steam, honey and "Yummy!" at the table with three bowls). Then a reading slide with First / Then / After that / Finally. Offline: `Porridge_3D_offline.html`.
