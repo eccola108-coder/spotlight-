@@ -87,7 +87,7 @@ export const SH_SCENES = {
       sheepPile.length = 0; shipPile.length = 0; [bBaa, bToot, bNo].forEach(s => s.visible = false); kill(sb.position); sb.position.y = .55; kill(sheep.rotation); sheep.rotation.set(0, -.5, 0); kill(ship.position); ship.position.set(3.4, 0, -2.6); }
     function send(word, toSheep) { const g = G(), c = mkCard(word, toSheep ? '#ec4899' : '#0ea5e9'); c.visible = true; c.position.set(1.6, 2.4, 1.2); c.scale.setScalar(.01);
       g && g.to(c.scale, { x: 1, y: 1, z: 1, duration: .35, ease: 'back.out(2)' });
-      if (toSheep) { const k = sheepPile.length; sheepPile.push(c); const to = V(1.05 + (k % 2) * .9, 2.25 + Math.floor(k / 2) * .45, -.2);
+      if (toSheep) { const k = sheepPile.length; sheepPile.push(c); const to = V(1.55 + (k % 2) * .9, 2.25 + Math.floor(k / 2) * .45, -.2);
         g && g.to(c.position, { x: to.x, y: to.y, z: to.z, duration: .8, delay: .35, ease: 'power2.inOut' });
         later(() => { sfx('baa'); g && g.to(sb.position, { y: .85, duration: .2, yoyo: true, repeat: 3, ease: 'power2.out' }); g && g.fromTo(mouth.scale, { y: .2 }, { y: 1.2, duration: .8, yoyo: true, repeat: 1 }); pop(bBaa, W(head).add(V(-.1, .35, 0)), 1.8); burst(W(sb), ['#f9a8d4', '#ffffff', '#fde047'], 18, { ring: true, spread: .6 }); }, 1000); }
       else { const k = shipPile.length; shipPile.push(c); const loc = V(.2 + (k % 2) * .8, .95 + Math.floor(k / 2) * .45, .62); c.rotation.y = 0;
@@ -96,7 +96,7 @@ export const SH_SCENES = {
     function oops(toSheep) { const g = G(); sfx('wrong'); if (toSheep) { g && g.fromTo(sheep.rotation, { y: -.8 }, { y: -.2, duration: .12, yoyo: true, repeat: 5, onComplete: () => sheep.rotation.y = -.5 }); pop(bNo, W(head).add(V(0, .35, 0)), 1.0); }
       else { g && g.fromTo(ship.rotation, { z: -.06 }, { z: .06, duration: .15, yoyo: true, repeat: 5, onComplete: () => ship.rotation.z = 0 }); pop(bNo, W(ship).add(V(-.4, 2.3, 0)), 1.0); } }
     const cams = { cover: { pos: V(1.6, 2.2, 7.2), tgt: V(2.0, 1.2, -1.4), fov: 46, shift: .16 }, rule: { pos: V(2.2, 2.0, 6.2), tgt: V(2.2, 1.1, -1.4), fov: 46, shift: .24 },
-      game: { pos: V(2.2, 2.1, 6.6), tgt: V(2.1, 1.4, -1.2), fov: 46, shift: .24 }, pairs: { pos: V(2.2, 1.8, 5.4), tgt: V(2.4, 1.2, -2.4), fov: 44, shift: .24 }, final: { pos: V(2.0, 2.4, 7.6), tgt: V(2.2, 1.5, -1.4), fov: 46, shift: .3 } };
+      game: { pos: V(2.6, 2.1, 6.8), tgt: V(2.4, 1.5, -1.2), fov: 46, shift: .33 }, pairs: { pos: V(2.2, 1.8, 5.4), tgt: V(2.4, 1.2, -2.4), fov: 44, shift: .24 }, final: { pos: V(2.0, 2.4, 7.6), tgt: V(2.2, 1.5, -1.4), fov: 46, shift: .3 } };
     return { scene: sc, exposure: .78, bloom: { strength: .25, radius: .5, threshold: 1.6 }, grade: { vig: .3, tint: '#fffdf6', sat: 1.15 }, cams,
       mode(m) { reset(); if (m === 'final') { ['heat', 'seek', 'leave', 'feet'].forEach((w, i) => later(() => send(w, true), i * 250)); ['hit', 'sick', 'live', 'fit'].forEach((w, i) => later(() => send(w, false), 120 + i * 250)); later(() => { for (let i = 0; i < 6; i++) later(() => burst(V(rnd(-1, 4), rnd(2.5, 4), -2), ['#f472b6', '#fde047', '#67e8f9'], 20, { ring: true, spread: .7 }), i * 380); }, 2200); } },
       update(dt, t) { wt.offset.set(t * .01, t * .02); ship.position.y += (Math.sin(t * 1.4) * .05 - ship.position.y) * Math.min(1, dt * 3); ship.rotation.x = Math.sin(t * 1.1) * .025;

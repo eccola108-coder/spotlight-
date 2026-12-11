@@ -1,4 +1,5 @@
-/* Spotlight 6, ex. 5 p. 42 — sounds /iː/ and /ɪ/ — 3D "Sheep or Ship?" (no recorded voice: the teacher says the words). */
+/* Spotlight 6 (Vaulina), Pronunciation /iː/ – /ɪ/, ex. 5 p. 42 — "Sheep or Ship?".
+   Reading Rules → the table from the book (listen and tick) → listen again and repeat → the two sentences. */
 import Reveal from 'reveal';
 import { World } from './world.js';
 import { SH_SCENES } from './sh-scenes.js';
@@ -11,11 +12,12 @@ const gsap = window.gsap;
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#FFC531" stroke="#E0A010" stroke-width="1" stroke-linejoin="round"/></svg>';
 document.body.innerHTML = document.body.innerHTML.replaceAll('%STAR%', STAR);
 
-/* the words from the book (keys: /iː/ heat, seek, leave, feet; /ɪ/ hit, sick, live, fit) */
-const WORDS = [['heat', 1], ['sick', 0], ['feet', 1], ['live', 0], ['hit', 0], ['seek', 1], ['fit', 0], ['leave', 1]];
+/* the table exactly as in the book (1 = /iː/, 0 = /ɪ/) */
+const LEFT = [['heat', 1], ['hit', 0], ['seek', 1], ['sick', 0]], RIGHT = [['leave', 1], ['live', 0], ['feet', 1], ['fit', 0]];
+const ALL = [...LEFT, ...RIGHT];
 const TR = { heat: 'hiːt', hit: 'hɪt', seek: 'siːk', sick: 'sɪk', leave: 'liːv', live: 'lɪv', feet: 'fiːt', fit: 'fɪt' };
 const PAIRS = [['heat', '🔥', 'hit', '⚾'], ['seek', '🔍', 'sick', '🤒'], ['leave', '🚪', 'live', '🏠'], ['feet', '🦶', 'fit', '💪']];
-const spell = w => w.replace(/(ee|ea|i)/, '<u>$1</u>');
+const spell = w => w.replace(/(ee|ea|i)/, m => `<u class="${m === 'i' ? 's' : 'l'}">${m}</u>`);
 /* ---------------- sounds (WebAudio synth) ---------------- */
 const rndf = (p, q) => p + Math.random() * (q - p);
 let AC = null, master = null;
@@ -50,6 +52,17 @@ const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.
 
 window.__sfx = n => SFX[n] && SFX[n]();
 
+/* ---------------- voice: the device's British voice (offline on iPad) ---------------- */
+const TTS = window.speechSynthesis; let VOICE = null, voiceOn = true;
+const PREF = ['Daniel', 'Arthur', 'Kate', 'Serena', 'Martha', 'Stephanie', 'Oliver', 'Google UK English Female', 'Google UK English Male'];
+function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); if (!vs.length) return; const gb = vs.filter(v => /en[-_]GB/i.test(v.lang));
+  VOICE = PREF.map(n => gb.find(v => v.name.includes(n))).find(Boolean) || gb.find(v => v.localService) || gb[0] || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+function speak(text, rate = .8) { if (!TTS || !voiceOn) return; TTS.cancel(); const u = new SpeechSynthesisUtterance(text); if (!VOICE) pickVoice(); if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'en-GB'; u.rate = rate; TTS.speak(u); }
+const vbtn = document.createElement('button'); vbtn.id = 'vbtn'; vbtn.textContent = '🔊'; document.body.appendChild(vbtn);
+vbtn.addEventListener('click', () => { voiceOn = !voiceOn; vbtn.textContent = voiceOn ? '🔊' : '🔇'; if (!voiceOn) TTS && TTS.cancel(); });
+document.addEventListener('pointerdown', () => { if (TTS && !window.__ttsOk) { window.__ttsOk = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } }, { capture: true, once: true });
+
 let world = null;
 try { world = new World($('#gl'), SH_SCENES); } catch (e) { console.warn('WebGL unavailable', e); document.body.classList.add('no3d'); }
 const S = () => world && world.cur;
@@ -57,55 +70,51 @@ const TMR = [], wait = (f, ms) => TMR.push(setTimeout(f, ms)), stopAll = () => T
 const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 function toast(sec, html) { const t = $('.toast', sec); $('span', t).innerHTML = html; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3800); }
 function glowNext() { const n = $('.reveal .controls .navigate-right'); n && n.classList.add('glow'); }
+const center = el => { const r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }; };
+const sayBtn = w => `<button class="say" data-say="${w}" aria-label="listen">🔊</button>`;
 
 /* ---------------- slides ---------------- */
 const finalSec = $('.s-final');
 const add = (cls, cam, html) => { const s = document.createElement('section'); s.className = cls; s.dataset.scene = 'harbour'; s.dataset.cam = cam; s.innerHTML = html; finalSec.parentNode.insertBefore(s, finalSec); return s; };
-add('s-rule', 'rule', `<div class="sea" data-prevent-swipe><h2>Two sounds: /iː/ and /ɪ/</h2>
-  <div class="two">
-    <div class="col long"><div class="pic">🐑</div><div class="snd">/iː/ <small>sheep</small></div><div class="bar"><i></i></div><div class="tip">долгий: улыбнись и тяни «и-и-и»</div>
-      <div class="sp">пишется <b>ee</b>, <b>ea</b></div><div class="ex"><span>b<u>ee</u>f</span><span>b<u>ea</u>t</span></div></div>
-    <div class="col short"><div class="pic">🚢</div><div class="snd">/ɪ/ <small>ship</small></div><div class="bar"><i></i></div><div class="tip">краткий: коротко и расслабленно</div>
-      <div class="sp">пишется <b>i</b> + согласная</div><div class="ex"><span>k<u>i</u>t</span><span>b<u>i</u>t</span></div></div>
-  </div></div>`);
-const game = add('s-game', 'game', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">Listen & sort</span> Скажи слово — куда оно: к овечке или на корабль?</div>
-  <div class="dots">${WORDS.map(() => '<i></i>').join('')}</div>
-  <div class="word"><span></span></div>
-  <div class="choose"><button class="go long" data-s="1"><b>🐑</b><span>/iː/<small>sheep · долгий</small></span></button><button class="go short" data-s="0"><b>🚢</b><span>/ɪ/<small>ship · краткий</small></span></button></div>
-  <div class="cols"><div class="tl long"><h4>🐑 /iː/</h4><div class="list"></div></div><div class="tl short"><h4>🚢 /ɪ/</h4><div class="list"></div></div></div></div><div class="toast"><span></span></div>`);
-const pairs = add('s-pairs', 'pairs', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">Pairs</span> Прочитай пары — нажми на карточку 👆</div>
-  <div class="pairs">${PAIRS.map(([a, ea, b, eb]) => `<div class="pr"><button class="pc long" data-w="${a}"><em>${ea}</em><b>${spell(a)}</b><span class="tr">[${TR[a]}]</span><i class="bar"><i></i></i></button><span class="vs">↔</span>
-    <button class="pc short" data-w="${b}"><em>${eb}</em><b>${spell(b)}</b><span class="tr">[${TR[b]}]</span><i class="bar"><i></i></i></button></div>`).join('')}</div></div>`);
+add('s-rule', 'rule', `<div class="sea" data-prevent-swipe><div class="tag">Pronunciation <span>/iː/ – /ɪ/</span></div>
+  <div class="rrbox"><div class="rrh">Reading Rules</div>
+    <div class="rrl long"><b>ee, ea</b> – <span class="ipa">/iː/</span> ${['beef', 'beat'].map(w => `<span class="ex">${spell(w)}${sayBtn(w)}</span>`).join('')}<em>🐑 долгий: улыбнись и тяни</em></div>
+    <div class="rrl short"><b>i</b> – <span class="ipa">/ɪ/</span> ${['kit', 'bit'].map(w => `<span class="ex">${spell(w)}${sayBtn(w)}</span>`).join('')}<em>🚢 краткий: коротко</em></div></div>
+  <div class="bars"><div class="long"><span>/iː/</span><i></i></div><div class="short"><span>/ɪ/</span><i></i></div></div></div>`);
+const table = add('s-table', 'game', `<div class="sea wide" data-prevent-swipe><div class="hd"><span class="badge">5</span> Listen and tick (✓) 🎧</div>
+  <div class="tbl">${[LEFT, RIGHT].map(col => `<table><tr><th></th><th class="l">/iː/</th><th class="s">/ɪ/</th></tr>${col.map(([w]) => `<tr data-w="${w}"><td class="w">${sayBtn(w)}<span>${w}</span></td><td class="c" data-s="1"></td><td class="c" data-s="0"></td></tr>`).join('')}</table>`).join('')}</div>
+  <div class="hint2">Нажми 🔊, послушай и поставь галочку: 🐑 /iː/ или 🚢 /ɪ/</div></div><div class="toast"><span></span></div>`);
+const pairs = add('s-pairs', 'pairs', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">🔁</span> Listen again and repeat</div>
+  <div class="pairs">${PAIRS.map(([a, ea, b, eb]) => `<div class="prow"><button class="pc long" data-w="${a}"><em>${ea}</em><b>${spell(a)}</b><span class="tr">[${TR[a]}]</span></button><span class="vs">–</span>
+    <button class="pc short" data-w="${b}"><em>${eb}</em><b>${spell(b)}</b><span class="tr">[${TR[b]}]</span></button></div>`).join('')}</div></div>`);
+const sents = add('s-sent', 'final', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">▶</span> Read and say</div>
+  <button class="sn1" data-say="He leaves for work early because he lives far away.">He <u class="l">l<i>ea</i>ves</u> for work early because he <u class="s">l<i>i</i>ves</u> far away.</button>
+  <button class="sn1" data-say="Fit those shoes on to your feet."><u class="s">F<i>i</i>t</u> those shoes on to your <u class="l">f<i>ee</i>t</u>.</button>
+  <div class="legend"><span class="l">🐑 /iː/ leaves, feet</span><span class="s">🚢 /ɪ/ lives, fit</span></div></div>`);
 
-/* ---------------- the sorting game ---------------- */
-let gi = 0, score = 0, miss = false;
-const res = [];
-function showWord() { const w = WORDS[gi]; $$('.dots i', game).forEach((d, k) => { d.className = k < gi ? (res[k] ? 'ok' : 'bad') : k === gi ? 'now' : ''; });
-  if (!w) { $('.word span', game).innerHTML = '🎉 All done!'; $('.choose', game).classList.add('off'); glowNext(); return; }
-  $('.choose', game).classList.remove('off'); $('.word span', game).innerHTML = spell(w[0]); miss = false;
-  gsap && gsap.fromTo($('.word', game), { scale: .3, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: .55, ease: 'back.out(2.4)' }); }
-$$('.go', game).forEach(b => b.addEventListener('click', () => { const w = WORDS[gi]; if (!w || game._busy) return; const s = +b.dataset.s;
-  if (s === w[1]) { game._busy = true; res[gi] = !miss; if (!miss) score++; SFX.right(); again(b, 'hit');
-    const li = document.createElement('span'); li.innerHTML = spell(w[0]); $(`.tl.${s ? 'long' : 'short'} .list`, game).appendChild(li); gsap && gsap.from(li, { scale: 0, duration: .4, ease: 'back.out(3)' });
-    S() && S().react(w[0], !!s); boom({ particleCount: 50, spread: 70, origin: { x: .74, y: .5 } });
-    wait(() => { gi++; game._busy = false; showWord(); }, 1900); }
-  else { miss = true; SFX.wrong(); again(b, 'no'); S() && S().wrong(!!s);
-    toast(game, w[1] ? `<b>${w[0]}</b>: ${w[0].includes('ee') ? 'ee' : 'ea'} — это долгий /iː/ 🐑` : `<b>${w[0]}</b>: i + согласная — краткий /ɪ/ 🚢`); } }));
-function enterGame() { gi = 0; score = 0; res.length = 0; game._busy = false; $$('.list', game).forEach(l => l.innerHTML = ''); showWord(); }
+/* ---------------- listen buttons ---------------- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; speak(b.dataset.say, b.classList.contains('sn1') ? .85 : .7); again(b, 'ping'); });
 
-/* ---------------- pairs: flip to see the transcription ---------------- */
-$$('.pc', pairs).forEach(c => c.addEventListener('click', () => { c.classList.toggle('on'); SFX.pick(); if ($$('.pc.on', pairs).length === 8) glowNext(); }));
+/* ---------------- the table: tick the right column ---------------- */
+const res = {}; let score = 0;
+$$('.c', table).forEach(c => c.addEventListener('click', () => { const tr = c.closest('tr'), w = tr.dataset.w, d = ALL.find(x => x[0] === w); if (res[w] !== undefined && res[w].done) return;
+  const s = +c.dataset.s; res[w] = res[w] || { miss: false };
+  if (s === d[1]) { res[w].done = true; if (!res[w].miss) score++; c.classList.add('ok'); c.innerHTML = '✓'; tr.classList.add('done'); SFX.right(); speak(w, .7);
+    gsap && gsap.fromTo(c, { scale: 1.8 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); boom({ particleCount: 30, spread: 60, origin: center(c) }); S() && S().react(w, !!s);
+    if (ALL.every(([x]) => res[x] && res[x].done)) wait(() => { SFX.win(); boom({ particleCount: 160, spread: 110, origin: { x: .74, y: .4 } }); glowNext(); }, 1600); }
+  else { res[w].miss = true; SFX.wrong(); c.classList.add('no'); c.innerHTML = '✗'; setTimeout(() => { c.classList.remove('no'); c.innerHTML = ''; }, 900); S() && S().wrong(!!s);
+    toast(table, d[1] ? `<b>${w}</b>: ${w.includes('ee') ? 'ee' : 'ea'} → долгий /iː/ 🐑` : `<b>${w}</b>: i → краткий /ɪ/ 🚢`); } }));
+function enterTable() { $$('tr[data-w]', table).forEach(tr => { const w = tr.dataset.w; if (res[w] && res[w].done) return; tr.classList.remove('done'); $$('.c', tr).forEach(c => { c.classList.remove('ok', 'no'); c.innerHTML = ''; }); });
+  const done = ALL.filter(([w]) => res[w] && res[w].done); done.forEach(([w, s], i) => setTimeout(() => S() && S().react(w, !!s), 200 + i * 150)); }
+$$('.pc', pairs).forEach(c => c.addEventListener('click', () => { c.classList.add('on'); speak(c.dataset.w, .7); if ($$('.pc.on', pairs).length === 8) glowNext(); }));
 
-/* ---------------- final ---------------- */
-function enterFinal(sec) { $('.sn', sec).textContent = score;
-  wait(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .74, y: .35 } }); }, 1400); }
-
+function enterFinal(sec) { $('.sn', sec).textContent = score; wait(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .74, y: .35 } }); }, 1300); }
 function onSlide(sec) {
-  stopAll(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
+  stopAll(); TTS && TTS.cancel(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
   if (world) world.show(sec.dataset.scene, sec.dataset.cam);
-  if (sec === game) enterGame();
-  if (sec.classList.contains('s-rule')) { gsap && gsap.from($$('.col', sec), { y: 40, opacity: 0, stagger: .2, duration: .5, delay: .3, clearProps: 'transform,opacity' }); glowNext(); }
+  if (sec === table) enterTable();
   if (sec === pairs) $$('.pc', pairs).forEach(c => c.classList.remove('on'));
+  if (sec.classList.contains('s-rule') || sec === sents) glowNext();
   if (sec.classList.contains('s-final')) enterFinal(sec);
 }
 Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale: 4, center: false, hash: false, controls: true, controlsTutorial: false, controlsLayout: 'bottom-right',
@@ -114,8 +123,8 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
 $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
-$('.again').addEventListener('click', () => Reveal.slide(2));
-window.__deck = { Reveal, world, WORDS, get gi() { return gi; } };
+$('.again').addEventListener('click', () => { Object.keys(res).forEach(k => delete res[k]); score = 0; Reveal.slide(2); });
+window.__deck = { Reveal, world, ALL, res };
 
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
-const { clear: clearInk } = initInk({ skip: 'button,.controls', world });
+const { clear: clearInk } = initInk({ skip: 'button,td.c,#vbtn,.controls', world });
