@@ -45,8 +45,14 @@ const SFX = { thud: () => { for (let i = 0; i < 12; i++) tone(140 + Math.random(
   tap: () => tone(740, .09, { vol: .1 }), pick: () => tone(420, .14, { to: 780, vol: .12 }), drop: () => tone(880, .16, { to: 440, vol: .12 }),
   right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { at: i * .08, vol: .13 })), wrong: () => { tone(220, .22, { type: 'square', vol: .05 }); tone(175, .28, { type: 'square', vol: .05, at: .12 }); },
   msg: () => tone(660, .18, { to: 1320, vol: .1 }),
-  baa: () => { tone(520, 1.0, { to: 470, vol: .06, type: 'triangle' }); for (let i = 0; i < 9; i++) tone(500 + (i % 2) * 40, .1, { at: i * .1, vol: .015, type: 'triangle' }); },
-  toot: () => { tone(196, .22, { vol: .07, type: 'triangle' }); tone(247, .22, { vol: .05, type: 'triangle' }); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
+  baa: () => { const c = ac(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), f2 = c.createBiquadFilter(), v = c.createGain(), trem = c.createOscillator(), tg = c.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(540, t); o.frequency.linearRampToValueAtTime(500, t + .9); lfo.frequency.value = 6.5; lg.gain.value = 22; lfo.connect(lg); lg.connect(o.frequency);
+    f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 2.5; f2.type = 'lowpass'; f2.frequency.value = 2600; trem.frequency.value = 13; tg.gain.value = .25; trem.connect(tg); tg.connect(v.gain);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.55, t + .08); v.gain.setValueAtTime(.55, t + .6); v.gain.exponentialRampToValueAtTime(.001, t + 1.0);
+    o.connect(f); f.connect(f2); f2.connect(v); v.connect(master); [o, lfo, trem].forEach(x => { x.start(t); x.stop(t + 1.05); }); },
+  toot: () => { const c = ac(); if (!c) return; const t = c.currentTime, v = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 4;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.32, t + .06); v.gain.setValueAtTime(.32, t + .55); v.gain.exponentialRampToValueAtTime(.001, t + .85); f.connect(v); v.connect(master);
+    [116, 146, 174].forEach((fr, i) => { const o = c.createOscillator(); o.type = i ? 'sawtooth' : 'square'; o.frequency.setValueAtTime(fr * .97, t); o.frequency.linearRampToValueAtTime(fr, t + .08); o.connect(f); o.start(t); o.stop(t + .9); }); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
 document.addEventListener('pointerdown', () => ac(), { once: true, capture: true });
 window.__tone = tone;   // the puppy barks through the same audio context
 const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.particleCount = Math.round(o.particleCount * .5); window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
@@ -56,8 +62,10 @@ window.__sfx = n => SFX[n] && SFX[n]();
 /* ---------------- voice: the device's British voice (offline on iPad) ---------------- */
 const TTS = window.speechSynthesis; let VOICE = null, voiceOn = true;
 const PREF = ['Daniel', 'Arthur', 'Kate', 'Serena', 'Martha', 'Stephanie', 'Oliver', 'Google UK English Female', 'Google UK English Male'];
-function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); if (!vs.length) return; const gb = vs.filter(v => /en[-_]GB/i.test(v.lang));
-  VOICE = PREF.map(n => gb.find(v => v.name.includes(n))).find(Boolean) || gb.find(v => v.localService) || gb[0] || vs.find(v => /^en/i.test(v.lang)) || null; }
+function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); if (!vs.length) return;
+  const score = v => { const id = (v.name + ' ' + (v.voiceURI || '')).toLowerCase(); let s = 0; if (/en[-_]gb/i.test(v.lang)) s += 1000; else if (/^en/i.test(v.lang)) s += 100; else return -1;
+    if (id.includes('premium')) s += 300; if (id.includes('enhanced')) s += 200; if (id.includes('siri')) s += 150; const k = PREF.findIndex(n => id.includes(n.toLowerCase())); if (k >= 0) s += 50 - k; if (v.localService) s += 10; if (/compact|novelty|bells|bubbles|whisper|zarvox|trinoids|bad news|good news|albert|jester|organ|cellos/i.test(id)) s -= 900; return s; };
+  VOICE = vs.slice().sort((a, b) => score(b) - score(a))[0]; if (VOICE && score(VOICE) < 0) VOICE = null; window.__voiceName = VOICE && VOICE.name; }
 if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
 function speak(text, rate = .8) { if (!TTS || !voiceOn) return; TTS.cancel(); const u = new SpeechSynthesisUtterance(text); if (!VOICE) pickVoice(); if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'en-GB'; u.rate = rate; TTS.speak(u); }
 const vbtn = document.createElement('button'); vbtn.id = 'vbtn'; vbtn.textContent = '🔊'; document.body.appendChild(vbtn);
