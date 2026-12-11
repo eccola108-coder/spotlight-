@@ -1,0 +1,33 @@
+<style>
+.sink{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:20}
+#sclr{position:fixed;left:16px;bottom:16px;z-index:30;height:60px;padding:0 24px 0 18px;border-radius:30px;background:#fff;box-shadow:0 4px 0 #F1DFC9,0 6px 16px rgba(0,0,0,.12);display:none;align-items:center;gap:8px;font:800 24px/1 'Nunito',sans-serif;color:#E5232B}
+#sclr.show{display:flex}
+#sdot{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#FF2B2B;box-shadow:0 0 0 7px rgba(255,43,43,.22),0 0 22px rgba(255,43,43,.65);pointer-events:none;z-index:9999;opacity:0;transition:opacity .2s}
+#sdot.show{opacity:1}
+</style>
+<script>
+(function(){
+'use strict';
+/* Ручка на обложке и в «Итоге» */
+const stgs=Array.from(document.querySelectorAll('.pane .stg'));
+const clr=document.createElement('button'); clr.id='sclr'; clr.type='button'; clr.innerHTML='🗑 Стереть'; document.body.appendChild(clr);
+const dot=document.createElement('div'); dot.id='sdot'; document.body.appendChild(dot); let dotT=0;
+document.addEventListener('pointermove',e=>{ if(e.pointerType!=='pen') return; dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`; dot.classList.add('show'); clearTimeout(dotT); dotT=setTimeout(()=>dot.classList.remove('show'),3000); },{passive:true});
+const inks=stgs.map(stg=>{ const c=document.createElement('canvas'); c.className='sink'; c.width=3200; c.height=1800; stg.appendChild(c); const g=c.getContext('2d');
+ const o={c,g,strokes:[],stroke:null,pid:null,stg};
+ function K(){ const r=stg.getBoundingClientRect(); return r.width/1600; }
+ function P(e){ const r=stg.getBoundingClientRect(),k=K(),pr=(e.pressure&&e.pressure>0)?e.pressure:.5; return {x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,w:3+7*pr}; }
+ function sty(){ g.setTransform(2,0,0,2,0,0); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#E5232B'; g.fillStyle='#E5232B'; }
+ function dotAt(p){ g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); } function seg(a,b){ g.lineWidth=b.w; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); }
+ const pane=stg.parentElement;
+ pane.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen') return; if(e.target.closest('button,tr')) return; e.preventDefault(); o.pid=e.pointerId; try{pane.setPointerCapture(o.pid);}catch(_){} sty(); const p=P(e); o.stroke=[p]; o.strokes.push(o.stroke); dotAt(p); clr.classList.add('show'); });
+ pane.addEventListener('pointermove',e=>{ if(e.pointerId!==o.pid||!o.stroke) return; let ev=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!ev.length) ev=[e]; ev.forEach(x=>{ const p=P(x); seg(o.stroke[o.stroke.length-1],p); o.stroke.push(p); }); });
+ const up=e=>{ if(e.pointerId===o.pid){ o.pid=null; o.stroke=null; } }; pane.addEventListener('pointerup',up); pane.addEventListener('pointercancel',up);
+ o.clear=()=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); o.strokes=[]; };
+ return o; });
+function clearAll(){ inks.forEach(o=>o.clear()); clr.classList.remove('show'); }
+clr.addEventListener('click',clearAll);
+const mo=new MutationObserver(()=>{ const vis=inks.some(o=>o.stg.parentElement.classList.contains('on')); clearAll(); clr.style.visibility=vis?'visible':'hidden'; });
+inks.forEach(o=>mo.observe(o.stg.parentElement,{attributes:true,attributeFilter:['class']}));
+})();
+</script>
