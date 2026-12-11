@@ -22,7 +22,7 @@ const T = [
   { n: '4', what: 'музыкальная шкатулка', whose: 'няни Шайн', own: 'Nanny Shine', thing: 'musical box', k: 'shine' },
   { n: '5', what: 'ластик', whose: 'Майи', own: 'Maya', thing: 'rubber', k: 'maya', note: '<b>rubber</b> — ластик (по-американски <b>eraser</b>)' },
   { n: '6', what: 'линейка', whose: 'Пако', own: 'Paco', thing: 'ruler', k: 'paco' },
-  { n: '7', what: 'книга', whose: 'бабушки', own: 'Granny', thing: 'book', k: 'granny', note: "Можно и <b>Grandma's book</b>" }
+  { n: '7', what: 'книга', whose: 'бабушки', own: 'Grandma', thing: 'book', k: 'granny', note: "Можно и <b>Granny's book</b>" }
 ];
 const TILES = [[0, 2, 1], [2, 0, 3, 1], [1, 2, 0], [2, 1, 0], [0, 1, 2], [2, 0, 1], [1, 0, 2], [0, 2, 1]];   // 0 = own's, 1 = own, 2 = thing, 3 = alt
 const tileText = (t, f) => f === 0 ? `${t.own}<b class="ap">'s</b>` : f === 3 ? `Chuckles<b class="ap">'</b>` : f === 1 ? t.own : t.thing;
@@ -108,7 +108,7 @@ add('s-rule', 'rule', `<div class="lf" data-prevent-swipe><div class="hd"><span 
     <svg class="arr" viewBox="0 0 400 70"><path d="M90 6 C120 40 270 30 300 64" /><path d="M300 6 C270 40 120 30 90 64" /><path d="M292 54 L300 64 L288 64" /><path d="M98 54 L90 64 L102 64" /></svg>
     <div class="ln en"><span class="w2">Grandpa<b class="ap">'s</b></span><span class="w1">radio</span><em>по-английски: ЧЕЙ<b class="ap">'s</b> → ЧТО</em></div></div>
   <button class="qa" data-say="Grandpa's radio. Larry's pencil case.">🔊 Grandpa<b class="ap">'s</b> radio · Larry<b class="ap">'s</b> pencil case</button>
-  <div class="meet">👋 ${OWNERS.map(k => `<span class="mt">${face(k)}<b>${({ grandpa: 'Grandpa', chuckles: 'Chuckles', larry: 'Larry', lulu: 'Lulu', shine: 'Nanny Shine', maya: 'Maya', paco: 'Paco', granny: 'Granny' })[k]}</b></span>`).join('')}</div></div>`);
+  <div class="meet">👋 ${OWNERS.map(k => `<span class="mt">${face(k)}<b>${({ grandpa: 'Grandpa', chuckles: 'Chuckles', larry: 'Larry', lulu: 'Lulu', shine: 'Nanny Shine', maya: 'Maya', paco: 'Paco', granny: 'Grandma' })[k]}</b></span>`).join('')}</div></div>`);
 const tasks = T.map((t, i) => add('s-task', 'task', `<div class="lf" data-prevent-swipe>
   <div class="hd"><span class="badge">6</span><span>Translate into English.<small>Переведи на английский язык.</small></span></div>
   <div class="ruline"><span class="no${i ? '' : ' eg'}">${t.n}</span><span class="fc">${face(t.k)}</span><span class="ru"><span class="w1">${t.what}</span> <span class="w2">${t.whose}</span></span></div>
