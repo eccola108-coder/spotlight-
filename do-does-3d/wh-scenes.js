@@ -22,17 +22,17 @@ export const WH_CAST = {
   rosa: () => ({ name: 'rosa', girl: true, skin: '#d9a07a', hair: '#2a1a14', hairStyle: 'curlylong', eyes: '#3b2416', top: '#ef4444', outfit: 'hoodie', bottom: '#334155', shoes: '#ffffff' })
 };
 export const PEOPLE = ['mum', 'grandpa', 'maya', 'larry', 'lulu', 'rosa'];
-const HOLD = { armL: [-1.05, 0, .42], elbowL: [-.95, 0, 0], armR: [-1.05, 0, -.42], elbowR: [-.95, 0, 0] };
+export const HOLD = { armL: [-1.05, 0, .42], elbowL: [-.95, 0, 0], armR: [-1.05, 0, -.42], elbowR: [-.95, 0, 0] };
 
-function rr(x, X, Y, W, Hh, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + Hh, R); x.arcTo(X + W, Y + Hh, X, Y + Hh, R); x.arcTo(X, Y + Hh, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
-function bubble(text, bg = '#ffffff', ink = '#1e293b') { const c = document.createElement('canvas'), x = c.getContext('2d'), F = '900 64px "Baloo 2", Nunito, sans-serif'; x.font = F;
+export function rr(x, X, Y, W, Hh, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + Hh, R); x.arcTo(X + W, Y + Hh, X, Y + Hh, R); x.arcTo(X, Y + Hh, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+export function bubble(text, bg = '#ffffff', ink = '#1e293b') { const c = document.createElement('canvas'), x = c.getContext('2d'), F = '900 64px "Baloo 2", Nunito, sans-serif'; x.font = F;
   const w = Math.ceil(x.measureText(text).width) + 80, h = 116; c.width = w; c.height = h + 36; x.font = F; x.fillStyle = 'rgba(15,23,42,.25)'; rr(x, 8, 10, w - 12, h - 8, 48); x.fill();
   x.fillStyle = bg; rr(x, 3, 3, w - 12, h - 10, 48); x.fill(); x.beginPath(); x.moveTo(w * .26, h - 14); x.lineTo(w * .26 + 38, h - 14); x.lineTo(w * .26 - 4, h + 32); x.closePath(); x.fill();
   x.fillStyle = ink; x.textBaseline = 'middle'; x.fillText(text, 36, h / 2 - 3); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); s.center.set(.27, 0); s.renderOrder = 30; s.userData.sx = c.width * .0021; s.userData.sy = c.height * .0021; s.visible = false; return s; }
-function glyph(ch, col) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '900 100px "Baloo 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+export function glyph(ch, col) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '900 100px "Baloo 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.lineWidth = 10; x.strokeStyle = '#ffffff'; x.strokeText(ch, 64, 70); x.fillStyle = col; x.fillText(ch, 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function bursts(sc, n = 80) {
+export function bursts(sc, n = 80) {
   const P = Array.from({ length: n }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.visible = false; sc.add(s); return s; });
   let K = 0;
   const fn = (at, color, cnt = 12, o = {}) => { const g = G(); if (!g) return;
@@ -44,14 +44,14 @@ function bursts(sc, n = 80) {
   fn.clear = () => P.forEach(s => { kill(s.position); kill(s.material); s.visible = false; }); return fn; }
 
 /* ---------- the lost things (origin = bottom centre, userData.h = height) ---------- */
-function musicBox() { const g = new THREE.Group(), pink = phy('#f472b6', { roughness: .35, clearcoat: .8 }), gold = phy('#facc15', { metalness: .9, roughness: .25 });
+export function musicBox() { const g = new THREE.Group(), pink = phy('#f472b6', { roughness: .35, clearcoat: .8 }), gold = phy('#facc15', { metalness: .9, roughness: .25 });
   box(g, .3, .15, .22, pink, [0, .075, 0], [0, 0, 0], .02); box(g, .31, .02, .23, gold, [0, .02, 0], [0, 0, 0], .008);
   for (const x of [-.1, 0, .1]) add(g, new THREE.SphereGeometry(.014, 10, 8), gold, [x, .09, .112]);
   const lid = group(g, [0, .15, -.11]); box(lid, .31, .045, .23, pink, [0, .022, .115], [0, 0, 0], .015); add(lid, new THREE.TorusGeometry(.035, .008, 8, 20), gold, [0, .05, .115], [Math.PI / 2, 0, 0]);
   const bal = group(g, [0, .06, 0]); add(bal, new THREE.ConeGeometry(.045, .04, 20, 1, true), std('#fbcfe8', { side: THREE.DoubleSide }), [0, .03, 0]); add(bal, new THREE.CylinderGeometry(.009, .012, .05, 10), std('#f9a8d4'), [0, .065, 0]);
   add(bal, new THREE.SphereGeometry(.016, 12, 10), std('#f5cfb2'), [0, .1, 0]); add(bal, new THREE.SphereGeometry(.012, 10, 8), std('#4a2c1d'), [0, .116, -.004]); add(bal, new THREE.CapsuleGeometry(.004, .05, 4, 6), std('#f5cfb2'), [0, .12, 0], [0, 0, Math.PI / 2]);
   g.userData = { h: .2, lid, bal }; return g; }
-function pencilCase() { const g = new THREE.Group(), blue = phy('#2563eb', { roughness: .45, clearcoat: .4 });
+export function pencilCase() { const g = new THREE.Group(), blue = phy('#2563eb', { roughness: .45, clearcoat: .4 });
   add(g, new THREE.CapsuleGeometry(.06, .22, 8, 20), blue, [0, .06, 0], [0, 0, Math.PI / 2], [1, 1, .75]);
   add(g, new THREE.BoxGeometry(.25, .012, .012), std('#facc15'), [0, .118, 0]); add(g, new THREE.BoxGeometry(.02, .035, .012), phy('#e5e7eb', { metalness: .8, roughness: .3 }), [.13, .1, .02]);
   add(g, new THREE.CircleGeometry(.03, 5), std('#fde047'), [-.05, .07, .047]);
@@ -69,7 +69,7 @@ function tshirt() { const g = new THREE.Group(), s = new THREE.Shape();
   const t = tex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.font = '900 190px "Baloo 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('★', w / 2, h / 2 + 10); });
   add(g, new THREE.PlaneGeometry(.16, .16), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .9 }), [0, .15, .025], [0, 0, 0], null, false);
   g.userData = { h: .34 }; return g; }
-function doll() { const g = new THREE.Group(), skin = std('#f7d6bf'), hair = std('#fde047', { roughness: .8 });
+export function doll() { const g = new THREE.Group(), skin = std('#f7d6bf'), hair = std('#fde047', { roughness: .8 });
   add(g, new THREE.ConeGeometry(.075, .13, 24), std('#ec4899', { roughness: .7 }), [0, .065, 0]); add(g, new THREE.CylinderGeometry(.03, .035, .06, 14), std('#ec4899'), [0, .14, 0]);
   add(g, new THREE.TorusGeometry(.07, .008, 6, 24), std('#ffffff'), [0, .012, 0], [Math.PI / 2, 0, 0]);
   const head = group(g, [0, .21, 0]); add(head, new THREE.SphereGeometry(.05, 18, 14), skin, [0, 0, 0]); add(head, new THREE.SphereGeometry(.054, 18, 14, 0, Math.PI * 2, 0, Math.PI * .5), hair, [0, .005, -.005], [-.3, 0, 0]);
@@ -77,7 +77,7 @@ function doll() { const g = new THREE.Group(), skin = std('#f7d6bf'), hair = std
   add(head, new THREE.TorusGeometry(.012, .003, 6, 12, Math.PI), std('#be123c'), [0, -.02, .047], [0, 0, Math.PI]);
   const arms = [-1, 1].map(s => { const a = group(g, [s * .035, .16, 0]); add(a, new THREE.CapsuleGeometry(.011, .05, 4, 8), skin, [0, -.03, 0]); a.rotation.z = s * .4; return a; });
   g.userData = { h: .26, arms }; return g; }
-function ruler() { const g = new THREE.Group();
+export function ruler() { const g = new THREE.Group();
   const t = tex(64, 512, (x, w, h) => { x.fillStyle = '#facc15'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e293b'; for (let i = 0; i <= 30; i++) { const y = h - 10 - i * (h - 20) / 30; x.fillRect(0, y, i % 5 ? 14 : 26, 3); if (i % 5 === 0) { x.save(); x.translate(44, y); x.rotate(-Math.PI / 2); x.font = 'bold 18px sans-serif'; x.textAlign = 'center'; x.fillText(String(i), 0, 6); x.restore(); } } });
   const m = std('#ffffff', { map: t, roughness: .5 }), side = std('#eab308');
   add(g, new THREE.BoxGeometry(.055, .42, .012), [side, side, side, side, m, m], [0, .21, 0]);
