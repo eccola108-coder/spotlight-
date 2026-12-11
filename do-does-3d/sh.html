@@ -243,6 +243,18 @@ u.l,u.s{border-bottom:5px solid currentColor}
 .sea.fin .again{margin-left:auto;background:linear-gradient(180deg,#84cc16,#4d7c0f);box-shadow:0 7px 0 #365314}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:14px}.key div{padding:14px 18px;border-radius:20px;font:900 42px/1.3 'Baloo 2'}
 .key .long{background:#fdf2f8;color:#be185d}.key .short{background:#f0f9ff;color:#0369a1}.key small{display:block;font:800 24px 'Nunito';color:#64748b}
+
+.deck{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.wc{position:relative;display:inline-flex;align-items:center;gap:4px;height:84px;padding:0 10px 0 22px;border-radius:20px;background:#fff;box-shadow:0 6px 0 #cbd5e1,0 10px 20px rgba(0,0,0,.12),inset 0 0 0 3px #e2e8f0;font:900 52px/1 'Baloo 2';color:#0f172a;cursor:grab;touch-action:none;transition:opacity .25s}
+.wc.sel{box-shadow:0 6px 0 #facc15,0 0 0 5px #fde047}.wc.drag{z-index:20;box-shadow:0 18px 30px rgba(0,0,0,.3);transition:none}.wc.gone{opacity:0;pointer-events:none;width:0;padding:0;margin:0 -6px;overflow:hidden}
+.wc.no{animation:shake .45s}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bin{min-height:250px;border-radius:26px;padding:14px 16px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.bin.long{background:#fdf2f8;box-shadow:inset 0 0 0 4px #f9a8d4}.bin.short{background:#f0f9ff;box-shadow:inset 0 0 0 4px #7dd3fc}
+.bin.hot{transform:scale(1.03)}.bin.long.hot{box-shadow:inset 0 0 0 6px #db2777}.bin.short.hot{box-shadow:inset 0 0 0 6px #0284c7}
+.bin.yes{animation:pop .5s}.bin.nope{animation:shake .45s}
+.bt{font:900 46px/1.1 'Baloo 2'}.bin.long .bt b{color:#be185d}.bin.short .bt b{color:#0369a1}.bt small{display:block;font:800 22px 'Nunito';color:#64748b}
+.got{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.got span{padding:4px 16px;border-radius:14px;background:#fff;font:900 44px/1.2 'Baloo 2';box-shadow:0 4px 0 #e2e8f0}
 </style>
 </head>
 <body>

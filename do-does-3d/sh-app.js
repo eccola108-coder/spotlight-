@@ -21,7 +21,7 @@ const spell = w => w.replace(/(ee|ea|i)/, m => `<u class="${m === 'i' ? 's' : 'l
 /* ---------------- sounds (WebAudio synth) ---------------- */
 const rndf = (p, q) => p + Math.random() * (q - p);
 let AC = null, master = null;
-function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); master = AC.createGain(); master.gain.value = .28; master.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
 function tone(f, d, o = {}) { const c = ac(); if (!c) return; const t = c.currentTime + (o.at || 0);
   [1, 2.01].forEach((m, i) => { const os = c.createOscillator(), v = c.createGain(); os.type = o.type || (i ? 'sine' : 'triangle'); os.frequency.setValueAtTime(f * m, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to * m, t + d);
     v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime((o.vol || .14) * (i ? .35 : 1), t + .01); v.gain.exponentialRampToValueAtTime(.0005, t + d); os.connect(v); v.connect(master); os.start(t); os.stop(t + d + .05); }); }
@@ -44,8 +44,8 @@ const SFX = { thud: () => { for (let i = 0; i < 12; i++) tone(140 + Math.random(
   tap: () => tone(740, .09, { vol: .1 }), pick: () => tone(420, .14, { to: 780, vol: .12 }), drop: () => tone(880, .16, { to: 440, vol: .12 }),
   right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { at: i * .08, vol: .13 })), wrong: () => { tone(220, .22, { type: 'square', vol: .05 }); tone(175, .28, { type: 'square', vol: .05, at: .12 }); },
   msg: () => tone(660, .18, { to: 1320, vol: .1 }),
-  baa: () => { tone(520, 1.3, { to: 470, vol: .1, type: 'sawtooth' }); for (let i = 0; i < 12; i++) tone(500 + (i % 2) * 40, .1, { at: i * .1, vol: .03, type: 'square' }); },
-  toot: () => { tone(196, .22, { vol: .12, type: 'sawtooth' }); tone(247, .22, { vol: .08, type: 'sawtooth' }); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
+  baa: () => { tone(520, 1.0, { to: 470, vol: .06, type: 'triangle' }); for (let i = 0; i < 9; i++) tone(500 + (i % 2) * 40, .1, { at: i * .1, vol: .015, type: 'triangle' }); },
+  toot: () => { tone(196, .22, { vol: .07, type: 'triangle' }); tone(247, .22, { vol: .05, type: 'triangle' }); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, { at: i * .1, vol: .12 })) };
 document.addEventListener('pointerdown', () => ac(), { once: true, capture: true });
 window.__tone = tone;   // the puppy barks through the same audio context
 const boom = o => { if (!window.confetti) return; if (LOW && o.particleCount) o.particleCount = Math.round(o.particleCount * .5); window.confetti(Object.assign({ zIndex: 30, disableForReducedMotion: true }, o)); };
@@ -81,9 +81,11 @@ add('s-rule', 'rule', `<div class="sea" data-prevent-swipe><div class="tag">Pron
     <div class="rrl long"><b>ee, ea</b> – <span class="ipa">/iː/</span> ${['beef', 'beat'].map(w => `<span class="ex">${spell(w)}${sayBtn(w)}</span>`).join('')}<em>🐑 долгий: улыбнись и тяни</em></div>
     <div class="rrl short"><b>i</b> – <span class="ipa">/ɪ/</span> ${['kit', 'bit'].map(w => `<span class="ex">${spell(w)}${sayBtn(w)}</span>`).join('')}<em>🚢 краткий: коротко</em></div></div>
   <div class="bars"><div class="long"><span>/iː/</span><i></i></div><div class="short"><span>/ɪ/</span><i></i></div></div></div>`);
-const table = add('s-table', 'game', `<div class="sea wide" data-prevent-swipe><div class="hd"><span class="badge">5</span> Listen and tick (✓) 🎧</div>
-  <div class="tbl">${[LEFT, RIGHT].map(col => `<table><tr><th></th><th class="l">/iː/</th><th class="s">/ɪ/</th></tr>${col.map(([w]) => `<tr data-w="${w}"><td class="w">${sayBtn(w)}<span>${w}</span></td><td class="c" data-s="1"></td><td class="c" data-s="0"></td></tr>`).join('')}</table>`).join('')}</div>
-  <div class="hint2">Нажми 🔊, послушай и поставь галочку: 🐑 /iː/ или 🚢 /ɪ/</div></div><div class="toast"><span></span></div>`);
+const table = add('s-table', 'game', `<div class="sea wide" data-prevent-swipe><div class="hd"><span class="badge">5</span> Listen and sort: 🐑 sheep or 🚢 ship?</div>
+  <div class="deck">${ALL.map(([w]) => `<div class="wc" data-w="${w}"><span>${w}</span>${sayBtn(w)}</div>`).join('')}</div>
+  <div class="bins"><div class="bin long" data-s="1"><div class="bt">🐑 <b>/iː/</b> <small>sheep · долгий</small></div><div class="got"></div></div>
+    <div class="bin short" data-s="0"><div class="bt">🚢 <b>/ɪ/</b> <small>ship · краткий</small></div><div class="got"></div></div></div>
+  <div class="hint2">Перетащи слово к овечке или на кораблик (или нажми слово, потом корзину)</div></div><div class="toast"><span></span></div>`);
 const pairs = add('s-pairs', 'pairs', `<div class="sea" data-prevent-swipe><div class="hd"><span class="badge">🔁</span> Listen again and repeat</div>
   <div class="pairs">${PAIRS.map(([a, ea, b, eb]) => `<div class="prow"><button class="pc long" data-w="${a}"><em>${ea}</em><b>${spell(a)}</b><span class="tr">[${TR[a]}]</span></button><span class="vs">–</span>
     <button class="pc short" data-w="${b}"><em>${eb}</em><b>${spell(b)}</b><span class="tr">[${TR[b]}]</span></button></div>`).join('')}</div></div>`);
@@ -96,15 +98,26 @@ const sents = add('s-sent', 'final', `<div class="sea" data-prevent-swipe><div c
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; speak(b.dataset.say, b.classList.contains('sn1') ? .85 : .7); again(b, 'ping'); });
 
 /* ---------------- the table: tick the right column ---------------- */
-const res = {}; let score = 0;
-$$('.c', table).forEach(c => c.addEventListener('click', () => { const tr = c.closest('tr'), w = tr.dataset.w, d = ALL.find(x => x[0] === w); if (res[w] !== undefined && res[w].done) return;
-  const s = +c.dataset.s; res[w] = res[w] || { miss: false };
-  if (s === d[1]) { res[w].done = true; if (!res[w].miss) score++; c.classList.add('ok'); c.innerHTML = '✓'; tr.classList.add('done'); SFX.right(); speak(w, .7);
-    gsap && gsap.fromTo(c, { scale: 1.8 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); boom({ particleCount: 30, spread: 60, origin: center(c) }); S() && S().react(w, !!s);
+const res = {}; let score = 0, sel = null;
+function drop(card, s) { const w = card.dataset.w, d = ALL.find(x => x[0] === w); res[w] = res[w] || { miss: false }; if (res[w].done) return;
+  const bin = $(`.bin[data-s="${s}"]`, table);
+  if (s === d[1]) { res[w].done = true; if (!res[w].miss) score++; card.classList.add('gone'); card.classList.remove('sel'); sel = null;
+    const it = document.createElement('span'); it.innerHTML = spell(w); $('.got', bin).appendChild(it); gsap && gsap.from(it, { scale: 0, duration: .45, ease: 'back.out(3)' });
+    SFX.right(); speak(w, .7); again(bin, 'yes'); boom({ particleCount: 30, spread: 60, origin: center(bin) }); S() && S().react(w, !!s);
     if (ALL.every(([x]) => res[x] && res[x].done)) wait(() => { SFX.win(); boom({ particleCount: 160, spread: 110, origin: { x: .74, y: .4 } }); glowNext(); }, 1600); }
-  else { res[w].miss = true; SFX.wrong(); c.classList.add('no'); c.innerHTML = '✗'; setTimeout(() => { c.classList.remove('no'); c.innerHTML = ''; }, 900); S() && S().wrong(!!s);
-    toast(table, d[1] ? `<b>${w}</b>: ${w.includes('ee') ? 'ee' : 'ea'} → долгий /iː/ 🐑` : `<b>${w}</b>: i → краткий /ɪ/ 🚢`); } }));
-function enterTable() { $$('tr[data-w]', table).forEach(tr => { const w = tr.dataset.w; if (res[w] && res[w].done) return; tr.classList.remove('done'); $$('.c', tr).forEach(c => { c.classList.remove('ok', 'no'); c.innerHTML = ''; }); });
+  else { res[w].miss = true; SFX.wrong(); again(card, 'no'); again(bin, 'nope'); S() && S().wrong(!!s);
+    toast(table, d[1] ? `<b>${w}</b>: ${w.includes('ee') ? 'ee' : 'ea'} → долгий /iː/ 🐑` : `<b>${w}</b>: i → краткий /ɪ/ 🚢`); } }
+// tap a card, then a bin
+$$('.wc', table).forEach(c => c.addEventListener('click', e => { if (e.target.closest('.say') || c.classList.contains('gone') || c._dragged) return; $$('.wc', table).forEach(o => o.classList.toggle('sel', o === c && !c.classList.contains('sel'))); sel = c.classList.contains('sel') ? c : null; SFX.pick(); }));
+$$('.bin', table).forEach(bn => bn.addEventListener('click', () => { if (sel) drop(sel, +bn.dataset.s); }));
+// or drag it (a forgiving drag: the nearest bin under the finger counts)
+$$('.wc', table).forEach(c => c.addEventListener('pointerdown', e => { if (e.target.closest('.say') || c.classList.contains('gone')) return; const sx = e.clientX, sy = e.clientY, k = Reveal.getScale(); let moved = false; c._dragged = false;
+  const mv = ev => { const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k; if (!moved && Math.hypot(dx, dy) < 12) return; moved = true; c.classList.add('drag'); c.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+    $$('.bin', table).forEach(bn => { const r = bn.getBoundingClientRect(); bn.classList.toggle('hot', ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top - 40 && ev.clientY < r.bottom + 40); }); };
+  const up = ev => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); c.classList.remove('drag'); c.style.transform = '';
+    const hot = $('.bin.hot', table); $$('.bin', table).forEach(bn => bn.classList.remove('hot')); if (moved) { c._dragged = true; setTimeout(() => c._dragged = false, 50); if (hot) drop(c, +hot.dataset.s); } };
+  addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }));
+function enterTable() { sel = null; $$('.wc', table).forEach(c => { c.classList.remove('sel'); c.classList.toggle('gone', !!(res[c.dataset.w] && res[c.dataset.w].done)); });
   const done = ALL.filter(([w]) => res[w] && res[w].done); done.forEach(([w, s], i) => setTimeout(() => S() && S().react(w, !!s), 200 + i * 150)); }
 $$('.pc', pairs).forEach(c => c.addEventListener('click', () => { c.classList.add('on'); speak(c.dataset.w, .7); if ($$('.pc.on', pairs).length === 8) glowNext(); }));
 
@@ -123,8 +136,8 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0, minScale: .1, maxScale:
   setTimeout(() => { $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700); }, world ? 600 : 0);
 });
 $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
-$('.again').addEventListener('click', () => { Object.keys(res).forEach(k => delete res[k]); score = 0; Reveal.slide(2); });
+$('.again').addEventListener('click', () => { Object.keys(res).forEach(k => delete res[k]); score = 0; $$('.got', table).forEach(g => g.innerHTML = ''); Reveal.slide(2); });
 window.__deck = { Reveal, world, ALL, res };
 
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
-const { clear: clearInk } = initInk({ skip: 'button,td.c,#vbtn,.controls', world });
+const { clear: clearInk } = initInk({ skip: 'button,.wc,.bin,#vbtn,.controls', world });
