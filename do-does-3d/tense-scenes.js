@@ -206,6 +206,7 @@ export const TENSE_SCENES = {
       mode(m) { mode = m === 'bikes' ? 'bikes' : m === 'walk' ? 'walk' : mode; say.clear(); kill(jim.root.position); w.set(false); week.visible = false;
         if (mode === 'walk') { jim.root.position.set(6.6, 0, 3.4); jim.root.rotation.y = -Math.PI / 2; mia.lookAt(jim.head); jim.lookAt(null); }
         else { jim.root.position.set(4.3, 0, 2.2); jim.root.rotation.y = .9; jim.lookAt(mia.head); mia.lookAt(jim.head); }
+        mia.setPose('sit'); mia.root.position.set(2.85, .5 - .52 + .08, 2.3); mia.root.rotation.y = 0;
         bikes.forEach(b => b.visible = mode === 'bikes'); rack.visible = lock.visible = mode === 'bikes'; },
       update(dt) { w.step(dt); if (week.visible) { const h = jim.head.getWorldPosition(V(0, 0, 0)); week.position.set(h.x, h.y + .85, h.z); } },
       react(base) {
