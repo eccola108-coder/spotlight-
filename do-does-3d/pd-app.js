@@ -78,6 +78,7 @@ function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); if (!vs.len
     if (id.includes('premium')) s += 300; if (id.includes('enhanced')) s += 200; if (id.includes('siri')) s += 150; const k = PREF.findIndex(n => id.includes(n.toLowerCase())); if (k >= 0) s += 50 - k; if (v.localService) s += 10; if (/compact|novelty|bells|bubbles|whisper|zarvox|trinoids|bad news|good news|albert|jester|organ|cellos/i.test(id)) s -= 900; return s; };
   VOICE = vs.slice().sort((a, b) => score(b) - score(a))[0]; if (VOICE && score(VOICE) < 0) VOICE = null; window.__voiceName = VOICE && VOICE.name; }
 if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+function speakU(text, rate = .85, onend) { if (!TTS || !voiceOn) { onend && setTimeout(onend, 1500); return null; } TTS.cancel(); const u = new SpeechSynthesisUtterance(text); if (!VOICE) pickVoice(); if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'en-GB'; u.rate = rate; if (onend) u.onend = onend; setTimeout(() => TTS.speak(u), 60); return u; }
 function speak(text, rate = .85, onend) { if (!TTS || !voiceOn) { onend && setTimeout(onend, 600); return; } TTS.cancel(); const u = new SpeechSynthesisUtterance(text); if (!VOICE) pickVoice(); if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'en-GB'; u.rate = rate; if (onend) u.onend = onend; TTS.speak(u); }
 const vbtn = document.createElement('button'); vbtn.id = 'vbtn'; vbtn.textContent = '🔊'; document.body.appendChild(vbtn);
 vbtn.addEventListener('click', () => { voiceOn = !voiceOn; vbtn.textContent = voiceOn ? '🔊' : '🔇'; if (!voiceOn) { TTS && TTS.cancel(); stopRead(); } });
@@ -100,7 +101,7 @@ const read = add('s-read', 'read', `<div class="lf" data-prevent-swipe>
   <div class="hd"><span class="badge">1</span><span>What is pudding: a dessert or dinner? Read and check.<small>Что такое пудинг: десерт или ужин? Прочитай и проверь.</small></span></div>
   <div class="ab"><button class="ch" data-v="a"><i>a</i> dessert <small>десерт</small></button><button class="ch" data-v="b"><i>b</i> dinner <small>ужин</small></button></div>
   <div class="txt">${SENT.map((s, i) => `<p class="sn" data-i="${i}"><span class="en">${mark(s[0])}</span><span class="tr">${s[1]}</span></p>`).join('')}</div>
-  <div class="tb"><button class="play">▶ Listen</button><button class="rut">RU перевод</button><span class="tip">Нажми на предложение, чтобы послушать</span></div></div><div class="toast"><span></span></div>`);
+  <div class="tb"><button class="play">▶ Listen</button><button class="rut">RU перевод</button><span class="tip">👆 Нажми на предложение — оно станет крупным</span></div></div><div class="toast"><span></span></div>`);
 const words = add('s-words', 'words', `<div class="lf" data-prevent-swipe><div class="hd"><span class="badge">🥣</span><span>Ingredients<small>Ингредиенты из текста — нажми и послушай</small></span></div>
   <div class="wgrid">${TEXT_ING.map(k => `<button class="wd" data-k="${k}"><em>${ING[k][0]}</em><b>${k}</b><small>${ING[k][1]}</small></button>`).join('')}</div>
   <p class="wl">…simple ingredients such as <b>flour, fruit, milk, bread, eggs, sugar</b> and <b>butter</b>.</p></div>`);
@@ -113,12 +114,36 @@ const bakes = PUD.map((p, i) => add('s-bake', 'bake', `<div class="lf" data-prev
   <div class="dots">${PUD.map((_, j) => `<i class="${j === i ? 'me' : ''}"></i>`).join('')}</div></div><div class="toast"><span></span></div>`));
 
 /* ---------------- ex. 1: read, listen, check ---------------- */
-let ex1 = { done: false, miss: false }, reading = false;
-function stopRead() { reading = false; $$('.sn', read).forEach(p => p.classList.remove('on')); $('.play', read).textContent = '▶ Listen'; }
-function readFrom(i) { if (!reading || i >= SENT.length) { stopRead(); return; } $$('.sn', read).forEach((p, j) => p.classList.toggle('on', j === i)); speak(SENT[i][0].replace(/[“”]/g, ''), .82, () => { if (reading) setTimeout(() => readFrom(i + 1), 250); }); if (!voiceOn) setTimeout(() => readFrom(i + 1), 2500); }
+let ex1 = { done: false, miss: false }, reading = false, zi = -1;
+/* the big reading card: tap a sentence → it opens large; 🔊 reads it with word-by-word highlight */
+read.insertAdjacentHTML('beforeend', `<div class="zm" data-prevent-swipe><div class="zc"><div class="zh"><span class="zn"></span><span class="zl">Read. Then listen. <small>Прочитай, потом послушай</small></span><button class="zx" aria-label="close">✕</button></div>
+  <p class="zt"></p><p class="zr"></p><div class="zb"><button class="zp">‹</button><button class="zs">🔊 Listen</button><button class="zru">RU</button><button class="zq">›</button></div></div></div>`);
+const ZM = $('.zm', read), ZT = $('.zt', read), ZS = $('.zs', read);
+const wordsHTML = t => { let h = '', m; const re = /[A-Za-z’']+|[^A-Za-z’']+/g; while ((m = re.exec(t))) { const w = m[0]; if (/[A-Za-z]/.test(w)) { const k = w.toLowerCase(); h += `<span class="w${TEXT_ING.includes(k) ? ' ing' : ''}${/^(dessert|pudding)$/.test(k) ? ' pu' : ''}" data-c="${m.index}" data-k="${k}">${w}</span>`; } else h += w; } return h; };
+const sayText = i => SENT[i][0].replace(/[“”]/g, ' ');
+function openZoom(i) { zi = i; ZT.innerHTML = wordsHTML(SENT[i][0]); $('.zr', read).textContent = SENT[i][1]; $('.zn', read).textContent = `${i + 1} / ${SENT.length}`;
+  $('.zp', read).disabled = i === 0; $('.zq', read).disabled = i === SENT.length - 1; ZM.classList.add('open'); again($('.zc', read), 'zin');
+  $$('.sn', read).forEach((p, j) => p.classList.toggle('on', j === i)); SFX.tap(); }
+function closeZoom() { ZM.classList.remove('open'); zi = -1; TTS && TTS.cancel(); stopRead(); }
+let sweep = [];
+function readZoom(i, onend) { const ws = $$('.w', ZT); ws.forEach(w => w.classList.remove('on', 'done')); ZS.classList.add('on'); sweep.forEach(clearTimeout); sweep = [];
+  const lit = c => ws.forEach(w => { const a = +w.dataset.c; w.classList.toggle('on', a === c); if (a < c) w.classList.add('done'); });
+  let got = false; const u = speakU(sayText(i), .8, () => { sweep.forEach(clearTimeout); ws.forEach(w => { w.classList.remove('on'); w.classList.add('done'); }); ZS.classList.remove('on'); onend && onend(); });
+  if (u) u.onboundary = e => { if (e.name && e.name !== 'word') return; got = true; const w = ws.filter(w => +w.dataset.c <= e.charIndex).pop(); w && lit(+w.dataset.c); };
+  /* voices without word events: sweep the words by time */
+  const per = 400; ws.forEach((w, j) => sweep.push(setTimeout(() => { if (!got && zi === i && ZS.classList.contains('on')) lit(+w.dataset.c); }, 250 + j * per))); }
+function stopRead() { reading = false; $$('.sn', read).forEach(p => p.classList.remove('on')); $('.play', read).textContent = '▶ Listen'; ZS.classList.remove('on'); sweep.forEach(clearTimeout); }
+function readFrom(i) { if (!reading || i >= SENT.length) { stopRead(); return; } openZoom(i); readZoom(i, () => { if (reading) wait(() => readFrom(i + 1), 900); }); }
 $('.play', read).addEventListener('click', () => { if (reading) { TTS && TTS.cancel(); stopRead(); return; } reading = true; $('.play', read).textContent = '■ Stop'; readFrom(0); });
+ZS.addEventListener('click', () => { if (zi < 0) return; reading = false; TTS && TTS.cancel(); readZoom(zi); });
+$('.zp', read).addEventListener('click', () => { if (zi > 0) { reading = false; TTS && TTS.cancel(); ZS.classList.remove('on'); openZoom(zi - 1); } });
+$('.zq', read).addEventListener('click', () => { if (zi < SENT.length - 1) { reading = false; TTS && TTS.cancel(); ZS.classList.remove('on'); openZoom(zi + 1); } });
+$('.zru', read).addEventListener('click', e => { ZM.classList.toggle('ru'); e.currentTarget.classList.toggle('on'); });
+$('.zx', read).addEventListener('click', closeZoom);
+ZM.addEventListener('click', e => { if (e.target === ZM) closeZoom(); });
+ZT.addEventListener('click', e => { const w = e.target.closest('.w'); if (!w) return; speak(w.dataset.k.replace('’', "'"), .8); again(w, 'ping'); });
 $('.rut', read).addEventListener('click', e => { read.classList.toggle('ru'); e.currentTarget.classList.toggle('on'); });
-$$('.sn', read).forEach(p => p.addEventListener('click', e => { const k = e.target.closest('.ing'); if (k) { speak(k.dataset.k, .8); again(k, 'ping'); return; } reading = false; $$('.sn', read).forEach(q => q.classList.toggle('on', q === p)); speak(SENT[+p.dataset.i][0].replace(/[“”]/g, ''), .82, () => p.classList.remove('on')); }));
+$$('.sn', read).forEach(p => p.addEventListener('click', e => { const k = e.target.closest('.ing'); if (k) { speak(k.dataset.k, .8); again(k, 'ping'); return; } reading = false; TTS && TTS.cancel(); openZoom(+p.dataset.i); }));
 $$('.ch', read).forEach(b => b.addEventListener('click', () => { if (ex1.done) return;
   if (b.dataset.v === 'a') { ex1.done = true; b.classList.add('ok'); SFX.right(); speak('Pudding is a dessert.'); boom({ particleCount: 70, spread: 80, origin: center(b) }); S() && S().reveal(); $$('.sn', read)[0].classList.add('hl'); toast(read, 'Да! <b>Pudding = dessert</b> — десерт после ужина 🍮', true); wait(glowNext, 2500); }
   else { ex1.miss = true; SFX.wrong(); again(b, 'no'); S() && S().wrong1(); toast(read, 'Посмотри первое предложение: <b>…finish their meal with a dessert, or pudding</b>'); $$('.sn', read)[0].classList.add('hl'); } }));
@@ -142,7 +167,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-say]
 
 function enterFinal(sec) { $('.sn', sec).textContent = named; $('.ex1', sec).textContent = ex1.done ? (ex1.miss ? '✓' : '✓ ★') : '—'; wait(() => { SFX.win(); boom({ particleCount: 180, spread: 120, origin: { x: .74, y: .35 } }); }, 1300); }
 function onSlide(sec) {
-  stopAll(); TTS && TTS.cancel(); stopRead(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
+  stopAll(); TTS && TTS.cancel(); closeZoom(); $('.reveal .controls .navigate-right')?.classList.remove('glow'); clearInk();
   if (world) world.show(sec.dataset.scene, sec.dataset.cam);
   const i = bakes.indexOf(sec);
   if (i >= 0) { sec._busy = false; paint(i); S() && S().bake(i, st[i].done, st[i].picked); if (st[i].done) glowNext(); }
@@ -159,4 +184,4 @@ $('.start').addEventListener('click', () => { SFX.tap(); Reveal.next(); });
 $('.again').addEventListener('click', () => { st.forEach(s => Object.assign(s, { picked: [], miss: 0, done: false })); named = 0; ex1 = { done: false, miss: false }; $$('.ch', read).forEach(b => b.classList.remove('ok')); bakes.forEach((_, i) => paint(i)); Reveal.slide(1); });
 window.__deck = { Reveal, world, PUD, st, ex1: () => ex1 };
 /* ---------------- Apple Pencil: red dot + red ink (ink.js) ---------------- */
-const { clear: clearInk } = initInk({ skip: 'button,.tl,.wd,.ch,.sn,#vbtn,.controls', world });
+const { clear: clearInk } = initInk({ skip: 'button,.tl,.wd,.ch,.sn,.zt .w,#vbtn,.controls', world });
