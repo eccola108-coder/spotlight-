@@ -206,10 +206,10 @@ function fly(src,dst,cb,opt={}){const a=src.getBoundingClientRect(),b=dst.getBou
   const an=c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-70}px) scale(${(1+k)/2*1.08})`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:opt.d||650,easing:'cubic-bezier(.45,.05,.3,1)'});
   an.onfinish=()=>{c.remove();cb&&cb()}}
 function flip(box,mut){const kids=[...box.children],r0=new Map(kids.map(k=>[k,k.getBoundingClientRect()]));mut();[...box.children].forEach(k=>{const a=r0.get(k);if(!a){k.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.2,1.5,.4,1)'});return}const b=k.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(Math.abs(dx)+Math.abs(dy)>1)k.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:750,easing:'cubic-bezier(.3,1.25,.4,1)'})})}
-const NX='<button class="nx">Дальше</button>';
+const NX='';
 
 /* 0 title */
-add(`<div class="ttl">${I('now','now')}${I('trio','trio')}</div><button class="nx show">Начать ▶</button>`);
+add(`<div class="ttl">${I('now','now')}${I('trio','trio')}</div>`);
 
 /* 1 friends */
 {const s=add(`<div class="tag">am · is · are</div><div class="fr-wrap"><div class="frames">
