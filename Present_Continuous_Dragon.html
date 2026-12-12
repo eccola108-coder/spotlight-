@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 html,body,#ink{touch-action:none}
 /* ink */
 #ink{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:15}
-.pen{position:fixed;left:calc(1.6vw + env(safe-area-inset-left,0px));top:calc(1.6vh + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:.45em;padding:.3em;border-radius:999px;background:rgba(255,255,255,.92);border:2px solid #E3EDD3;box-shadow:0 6px 18px rgba(60,90,30,.1);z-index:30}
+.pen{position:fixed;left:calc(1.6vw + env(safe-area-inset-left,0px));bottom:calc(2.2vh + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:.45em;padding:.3em;border-radius:999px;background:rgba(255,255,255,.92);border:2px solid #E3EDD3;box-shadow:0 6px 18px rgba(60,90,30,.1);z-index:30}
 .pen button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 22px/1 Nunito,sans-serif}
 .pen .tg{background:#F4F8EC}
 .pen.open .tg{background:var(--sun);box-shadow:0 3px 0 #D9A21E}
@@ -78,6 +78,7 @@ html,body,#ink{touch-action:none}
 .pen .c{width:34px;height:34px;border:3px solid #fff;box-shadow:0 0 0 2px #E3EDD3}
 .pen .c.on,.pen .er.on{box-shadow:0 0 0 3px var(--ink)}
 .pen .er,.pen .cl{background:#F4F8EC}
+@media (max-aspect-ratio:1/1){.pen{flex-direction:column-reverse}.pen .tools{flex-direction:column-reverse}}
 
 /* title */
 .ttl{display:flex;align-items:center;justify-content:center;gap:2vw;height:100%}
