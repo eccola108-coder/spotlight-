@@ -311,6 +311,7 @@ export function createMonkey(o = {}) {
   const POSE = {
     stand: { hips: [0, 0, 0], chest: [.05, 0, 0], head: [0, 0, 0], armL: [.1, 0, .25], armR: [.1, 0, -.25], elL: [-.3, 0, 0], elR: [-.3, 0, 0], legL: [0, 0, .05], legR: [0, 0, -.05], knL: [.1, 0, 0], knR: [.1, 0, 0], y: 0 },
     sit: { hips: [0, 0, 0], chest: [.1, 0, 0], head: [0, 0, 0], armL: [-.5, 0, .2], armR: [-.5, 0, -.2], elL: [-.9, 0, 0], elR: [-.9, 0, 0], legL: [-1.5, 0, .35], legR: [-1.5, 0, -.35], knL: [1.3, 0, 0], knR: [1.3, 0, 0], y: -.16 },
+    swing: { hips: [0, 0, 0], chest: [.05, 0, 0], head: [0, 0, 0], armL: [-.15, 0, 2.1], armR: [-.15, 0, -2.1], elL: [0, 0, -.25], elR: [0, 0, .25], legL: [-1.5, 0, .3], legR: [-1.5, 0, -.3], knL: [1.5, 0, 0], knR: [1.5, 0, 0], y: -.16 },
     hang: { hips: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], armL: [0, 0, 2.9], armR: [-.1, 0, -.4], elL: [0, 0, 0], elR: [-.6, 0, 0], legL: [-.6, 0, .25], legR: [-.3, 0, -.3], knL: [.9, 0, 0], knR: [.5, 0, 0], y: 0 }
   };
   const B = { hips, chest, head, armL: arms[1].a, armR: arms[0].a, elL: arms[1].b, elR: arms[0].b, legL: legs[1].a, legR: legs[0].a, knL: legs[1].b, knR: legs[0].b };

@@ -264,7 +264,7 @@ function lizardScene(world) {
 }
 
 /* ======================================================================
-   MONKEYS — enclosure with a big tree and a tyre swing; kids watch from the path
+   MONKEYS — enclosure with a big tree and a rope swing; kids watch from the path
    ====================================================================== */
 function monkeyScene(world) {
   setSeed(9); const sc = new THREE.Scene(), later = timers();
@@ -274,13 +274,16 @@ function monkeyScene(world) {
   /* fence between the path and the monkeys */
   fenceLine(sc, V(-7, 0, 1.0), V(7, 0, 1.0), 14, .95);
   const net = std('#334155', { roughness: .6, metalness: .3 });
-  /* the big tree with a branch and a tyre swing */
+  /* the big tree with a branch and a rope swing */
   const bark = std('#7a5434', { roughness: .85 }); add(sc, new THREE.CylinderGeometry(.32, .45, 5.2, 12), bark, [-1.8, 2.6, -2.8]);
   add(sc, new THREE.CylinderGeometry(.13, .2, 3.6, 10), bark, [-.1, 3.5, -2.6], [0, 0, -1.25]);
   const leaf = [std('#3f8f3a', { roughness: .9 }), std('#56a447', { roughness: .9 })];
   for (let k = 0; k < 7; k++) add(sc, new THREE.IcosahedronGeometry(1.1 + srand() * .5, 1), leaf[k % 2], [-1.8 + (srand() - .5) * 3, 5.6 + srand() * 1.1, -2.8 + (srand() - .5) * 2]);
+  /* a plank swing on two ropes (one rope per side, tied to the branch) — the monkey sits between them */
   const swing = group(sc, [.9, 3.85, -2.6]); const ropeM = std('#d6b36a', { roughness: .9 });
-  add(swing, new THREE.CylinderGeometry(.02, .02, 2.3, 6), ropeM, [0, -1.15, 0]); const tyre = add(swing, new THREE.TorusGeometry(.32, .12, 12, 28), std('#1f2937', { roughness: .8 }), [0, -2.45, 0], [Math.PI / 2, 0, 0]); tyre.userData.keep = true;
+  for (const [x, top] of [[-.42, -.13], [.42, .13]]) { const len = top + 2.4; add(swing, new THREE.CylinderGeometry(.025, .025, len, 6), ropeM, [x, top - len / 2, 0]);
+    add(swing, new THREE.TorusGeometry(.05, .02, 6, 12), ropeM, [x, -2.36, 0], [0, Math.PI / 2, 0]); }
+  box(swing, 1.02, .07, .34, std('#b7793f', { roughness: .8 }), [0, -2.42, 0], [0, 0, 0], .025);
   swing.children.forEach(m => m.userData.keep = true);
   /* wooden platform, rocks, banana bunch */
   const wood = std('#a0703f', { roughness: .8 });
@@ -300,7 +303,7 @@ function monkeyScene(world) {
   const say = bubbles(sc), spark = bursts(sc, 50);
   let mode = 'look', swingOn = true, T = 0;
   mergeStatic(sc);
-  function place() { mA.root.position.set(.9, 1.35, -2.6); mA.setPose('sit'); mA.root.rotation.y = .2;
+  function place() { mA.root.position.set(.9, 1.54, -2.6); mA.setPose('swing'); mA.root.rotation.y = 0;
     mB.root.position.set(2.5, 1.07, -2.3); mB.setPose('sit'); mB.root.rotation.y = -.4;
     mC.root.position.set(-.4, 0, -.65); mC.setPose('stand'); mC.root.rotation.set(0, .5, 0); mC.rig.position.set(0, 0, 0); }
   const S = {
@@ -310,8 +313,8 @@ function monkeyScene(world) {
       rule: { pos: V(2.8, 2.0, 3.6), tgt: V(1.3, 1.6, -2.4), fov: 44, shift: .2 },
       final: { pos: V(3.0, 2.1, 3.9), tgt: V(1.4, 1.6, -2.2), fov: 46, shift: .22 } },
     update(dt, t) { T = t; [mA, mB, mC, mia, leo, zoe, sam].forEach(k => k.update(dt, t));
-      const sw = swingOn ? Math.sin(t * 1.6) * .32 : 0; swing.rotation.z = sw; mA.root.position.set(.9 + Math.sin(sw) * 2.45, 3.85 - Math.cos(sw) * 2.45 + .14, -2.6); mA.root.rotation.z = sw; },
-    mode(m) { mode = m; later.clear(); say.clear(); place(); mA.root.rotation.z = 0;
+      const sw = swingOn ? Math.sin(t * 1.6) * .32 : 0; swing.rotation.x = sw; mA.root.position.set(.9, 3.85 - Math.cos(sw) * 2.31, -2.6 - Math.sin(sw) * 2.31); mA.root.rotation.x = sw; },
+    mode(m) { mode = m; later.clear(); say.clear(); place(); mA.root.rotation.x = 0;
       [mia, leo, zoe, sam].forEach(k => { k.setPose('rest'); k.lookAt(null); k.expr && k.expr('smile'); }); bino.visible = false;
       [mia, leo, zoe, sam].forEach(k => k.root.visible = false); pe.visible = false;
       if (m === 'look') { mia.root.visible = true; mia.root.position.set(1.7, 0, 1.55); mia.root.rotation.y = Math.PI + .12;
