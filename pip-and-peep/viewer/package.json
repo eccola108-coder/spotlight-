@@ -1,0 +1,7 @@
+{
+  "name": "pip-and-peep",
+  "private": true,
+  "scripts": { "build": "python3 pack.py" },
+  "dependencies": { "three": "0.174.0" },
+  "devDependencies": { "esbuild": "0.25.0" }
+}
