@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Look, ask and answer — 7b</title>
+<meta name="claude:search" content="A 3D interactive version of Spotlight 4, lesson 7b, exercise 1 &quot;Look, ask and answer&quot;: Present Continuous vs Present Simple with zoo animals. Seals clap at lunchtime, monkeys have lunch at 1 o'clock, hippos have a bath in the afternoon, dolphins play with balls in the morning. For each picture the child taps the -ing form (now), the simple form after always, and at / in for the time; a zoo clock turns to the time and the animals act it out. Lesson game for a tablet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reveal.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+  "reveal":"https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.esm.js"}}</script>
+<style>
+/* ===== shared look of the two tense decks (tense.html, rc.html) ===== */
+:root{color-scheme:light;--ink:#18203f;--muted:#5b6386;--glass:rgba(255,255,255,.96);--glass-b:rgba(255,255,255,.95);--glass-s:0 24px 60px rgba(10,14,40,.3);
+  --s1:#6fb0ff;--s2:#2463eb;--s3:#173f9e;--c1:#ffbf66;--c2:#f2700f;--c3:#a84a06;--yes:#16a34a;--no:#e11d48;--bg:#0b0d1a}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#vig{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(10,8,30,.38) 100%)}
+html.low #vig{display:block}
+.reveal-viewport{background:transparent!important}
+.reveal{position:fixed!important;inset:0;z-index:2;font-family:'Baloo 2','Nunito',system-ui,sans-serif;color:var(--ink)}
+.reveal .slides{text-align:left}
+.reveal .slides section{padding:0!important;height:900px}
+.reveal .controls{color:#fff;bottom:22px;right:22px;font-size:15px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.reveal .controls .navigate-right.glow{animation:nglow 1.2s infinite}
+@keyframes nglow{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.reveal .progress{height:6px;background:rgba(255,255,255,.15)}
+.reveal .progress span{background:linear-gradient(90deg,#c4a1ff,#6fc6ff,#ffbf66)}
+@keyframes shake{0%,100%{translate:0}20%{translate:-16px}40%{translate:16px}60%{translate:-10px}80%{translate:10px}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 12px rgba(255,255,255,.35)}}
+.glass{background:var(--glass);border:1.5px solid var(--glass-b);box-shadow:var(--glass-s);border-radius:40px}
+.am{--k1:#c4a1ff;--k2:#8b4ae8;--k3:#5b21b6} .is{--k1:#6fc6ff;--k2:#1f8fe0;--k3:#0b5c9e} .are{--k1:#ffbf66;--k2:#f2700f;--k3:#a84a06}
+.tag{display:inline-flex;align-items:center;gap:12px;height:72px;padding:0 30px;border-radius:999px;color:#fff;font:800 40px/1 'Baloo 2';text-shadow:0 2px 0 var(--k3);
+  background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:0 7px 0 var(--k3),0 16px 26px rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.5);white-space:nowrap}
+.tag .ic{font-size:36px;text-shadow:none}
+.tag .pr{font-weight:700;opacity:.92;font-size:.8em}
+.rec{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px #fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.v{color:var(--k2)} .vs{color:var(--s2)} .vc{color:var(--c2)}
+.sig{display:inline-block;padding:0 12px;border-radius:16px;background:rgba(24,32,63,.06);box-shadow:inset 0 -5px 0 var(--k1)}
+.sig.tapme{cursor:pointer;animation:pulse 1.4s infinite;background:linear-gradient(180deg,var(--k1),var(--k2));color:#fff;text-shadow:0 2px 0 var(--k3);box-shadow:0 6px 0 var(--k3)}
+.sig.tapme:active{transform:translateY(4px);box-shadow:0 2px 0 var(--k3)}
+.start{display:inline-flex;align-items:center;gap:18px;height:110px;padding:0 54px;border:0;border-radius:999px;color:#fff;font:800 50px/1 'Baloo 2';cursor:pointer;
+  background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 9px 0 #0f6b33,0 22px 40px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+.start:active{transform:translateY(6px);box-shadow:0 3px 0 #0f6b33}
+.start svg{width:44px;height:44px}
+.toast{position:absolute;left:40px;bottom:40px;width:760px;text-align:left;font:800 32px/1.2 'Nunito';color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.toast span{display:inline-block;padding:12px 26px;border-radius:24px;background:rgba(225,29,72,.94);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.toast b{color:#fde68a}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#232a5e,#0b0d1a);color:#fff;font:800 28px/1.2 'Baloo 2',system-ui;transition:opacity .6s}
+#loader .ring{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:8px solid rgba(255,255,255,.15);border-top-color:#ffbf66;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ink{position:fixed;inset:0;z-index:40;pointer-events:none}
+#clr{position:fixed;left:18px;bottom:18px;z-index:45;display:none;height:54px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#e5232b;font:800 20px/1 'Nunito';box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#clr.show{display:block}
+#dot{position:fixed;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:#ff2b2b;box-shadow:0 0 0 7px rgba(255,43,43,.22),0 0 22px rgba(255,43,43,.7);pointer-events:none;z-index:60;opacity:0;transition:opacity .2s}
+#dot.show{opacity:1}
+body.no3d{background:linear-gradient(160deg,#1e2a6b,#5b2a86 60%,#c2410c)}
+.stars{display:flex;align-items:center;gap:10px;font:800 54px/1 'Baloo 2';white-space:nowrap}
+.stars svg{width:64px;height:64px}
+.again{white-space:nowrap;height:84px;padding:0 36px;border:0;border-radius:999px;font:800 36px/1 'Baloo 2';color:#fff;cursor:pointer;background:linear-gradient(180deg,#a78bfa,#7c3aed);box-shadow:0 7px 0 #5b21b6}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== workbook sheet ===== */
+.now{--k1:#ffbf66;--k2:#f2700f;--k3:#a84a06} .alw{--k1:#6fb0ff;--k2:#2463eb;--k3:#173f9e} .tim{--k1:#86efac;--k2:#16a34a;--k3:#166534}
+.sheet{position:absolute;left:30px;top:30px;width:880px;box-sizing:border-box;padding:22px 30px 26px 96px;border-radius:14px;color:#1e293b;
+  background:#fffdf5 repeating-linear-gradient(180deg,transparent 0 50px,#c7d7f5 50px 52px);box-shadow:0 2px 0 #e7e1cf,0 4px 0 #fffdf5,0 6px 0 #e7e1cf,0 26px 60px rgba(0,0,0,.45);transform:rotate(-.4deg)}
+.sheet::before{content:"";position:absolute;left:68px;top:0;bottom:0;width:3px;background:#f87171}
+.sheet::after{content:"";position:absolute;left:22px;top:30px;width:22px;height:22px;border-radius:50%;background:#0b1024;box-shadow:0 160px 0 #0b1024,0 320px 0 #0b1024}
+.cover-card.sheet{left:70px;top:120px;width:820px;padding:44px 50px 50px 104px}
+.cover-card .kicker{font:800 26px/1 'Nunito',sans-serif;letter-spacing:4px;text-transform:uppercase;color:#64748b}
+.exno{margin:14px 0 0;font:800 40px/1 'Baloo 2';color:#e11d48}
+.ttl{margin:14px 0 22px;font:800 92px/1.02 'Baloo 2';color:#1e293b}
+.cover-card .vs{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
+.cover-card .tag{height:66px;font-size:34px;padding:0 26px}
+.lbl{display:flex;align-items:center;gap:14px;font:800 30px/1.2 'Baloo 2';color:#1e293b;margin-bottom:8px}
+.lbl .cnt{margin-left:auto;font:800 24px/1 'Nunito';color:#64748b}
+.badge{flex:none;width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font:800 32px/1 'Baloo 2';color:#fff;background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 4px 0 #166534}
+.cue{display:inline-flex;align-items:center;gap:10px;margin:2px 0 8px;padding:4px 22px;border-radius:999px;background:#fff;box-shadow:0 0 0 3px #e2e8f0 inset;font:700 36px/1.25 'Baloo 2';color:#334155}
+.cue .em{font-size:34px}
+.ln{font:800 46px/1.42 'Baloo 2';color:#1e293b}
+.ln .who{display:inline-block;min-width:58px;color:#64748b}
+.ln.b2{padding-left:58px}
+.an{color:#0f766e}
+.sig{border-radius:10px;padding:0 6px;transition:.3s}
+.sig.on{color:#fff;background:linear-gradient(180deg,var(--k1),var(--k2));text-shadow:0 2px 0 var(--k3);box-shadow:0 4px 0 var(--k3)}
+.gap{display:inline-block;min-width:170px;margin:0 4px;border-bottom:6px dotted #94a3b8;height:.86em;vertical-align:baseline;border-radius:6px;transition:background .3s}
+.gap.sm{min-width:80px}
+.gap.act{border-bottom-color:#e11d48;animation:gp 1.1s infinite}
+@keyframes gp{50%{background:rgba(225,29,72,.12)}}
+.gap.fill{min-width:0;height:auto;border:0;padding:0 14px;border-radius:16px;color:#fff;text-shadow:0 2px 0 var(--k3);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:0 5px 0 var(--k3);animation:none}
+.gap.fill .rec{width:14px;height:14px;margin:0 0 4px 10px;vertical-align:middle;box-shadow:0 0 0 3px #fff}
+.opts{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;min-height:100px}
+.opt{position:relative;display:flex;align-items:center;justify-content:center;min-width:150px;min-height:96px;padding:6px 26px;border:0;border-radius:28px;cursor:pointer;
+  background:#fff;color:#1e293b;font:800 46px/1.05 'Baloo 2';box-shadow:0 8px 0 #cbd5e1,0 16px 26px rgba(15,23,42,.16),inset 0 0 0 4px #cbd5e1;white-space:nowrap}
+.opt:active{transform:translateY(5px);box-shadow:0 3px 0 #cbd5e1,inset 0 0 0 4px #cbd5e1}
+.opt.x{animation:shake .45s;background:#ffe4e6}
+.opt.ok{pointer-events:none;background:#dcfce7;box-shadow:0 8px 0 #86efac,inset 0 0 0 5px #16a34a}
+.opt.no{opacity:.25;pointer-events:none}
+.opts.done{display:none}
+.info{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;min-height:58px}
+.ib{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 20px;border-radius:999px;color:#fff;font:800 30px/1 'Nunito';text-shadow:0 2px 0 var(--k3);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:0 5px 0 var(--k3);opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.3,1.6,.5,1)}
+.ib.show{opacity:1;transform:none}
+.ib .rec{width:16px;height:16px;box-shadow:0 0 0 3px #fff}
+.wk{display:flex;gap:5px}
+.wk i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 17px/1 'Nunito';font-style:normal;background:rgba(255,255,255,.25);color:#fff;text-shadow:none;transition:.2s}
+.wk i.on{background:#fff;color:var(--k2)}
+.ib svg{width:40px;height:40px}
+.s-q .toast{left:30px;bottom:30px;width:880px}
+/* rule */
+.sheet.rule{width:920px;padding-top:26px;padding-bottom:30px}
+.rule h2{margin:0 0 14px;font:800 52px/1 'Baloo 2';color:#1e293b}
+.rcard{position:relative;margin:16px 0;padding:16px 24px 16px 24px;border-radius:30px;background:#fff;box-shadow:0 8px 0 #cbd5e1,0 16px 26px rgba(15,23,42,.14),inset 0 0 0 5px var(--k1);cursor:pointer}
+.rcard:active{transform:translateY(4px)}
+.rcard .s{font:800 48px/1.25 'Baloo 2';color:#1e293b}
+.rcard .s b{color:var(--k2)}
+.rcard .m{display:flex;align-items:center;gap:14px;margin-top:8px;font:800 30px/1.2 'Nunito';color:var(--k3)}
+.rcard .f{margin-left:auto;padding:6px 16px;border-radius:14px;background:color-mix(in srgb,var(--k1) 30%,#fff);font:800 30px/1.1 'Baloo 2';color:var(--k3)}
+.rcard .m .rec{width:16px;height:16px}
+.rcard .wk i{background:color-mix(in srgb,var(--k1) 40%,#fff);color:var(--k3)}
+.rcard .wk i.on{background:var(--k2);color:#fff}
+.rcard.pop{animation:rpop .5s}
+@keyframes rpop{40%{transform:scale(1.05)}}
+.rule .tip{margin-top:12px;font:800 30px/1.2 'Nunito';color:#64748b}
+/* final */
+.sheet.fin{width:1060px;padding-top:24px}
+.fin-top{display:flex;align-items:center;gap:22px;margin-bottom:8px}
+.fin-top h2{margin:0;font:800 58px/1 'Baloo 2';color:#16a34a}
+.fin-top .again{margin-left:auto}
+.ans{display:flex;flex-direction:column;gap:6px}
+.ac{font:800 30px/1.38 'Baloo 2';color:#1e293b}
+.ac em{display:inline-block;min-width:34px;font-style:normal;color:#16a34a}
+.ac .q{color:#475569}
+.ac b{color:var(--k2)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="vig"></div>
+<div id="loader"><div><div class="ring"></div>Loading 3D…</div></div>
+<div class="reveal"><div class="slides">
+  <section class="s-cover" data-scene="dolphins" data-cam="cover">
+    <div class="cover-card sheet">
+      <div class="kicker">Spotlight 4 · 7b</div>
+      <div class="exno">Упражнение 1</div>
+      <h1 class="ttl">Look, ask and answer</h1>
+      <div class="vs"><span class="tag now"><span class="rec"></span>Look! → -ing</span><span class="tag alw">always</span></div>
+      <button class="start">Start <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+  </section>
+  <section class="s-rule" data-scene="hippos" data-cam="rule">
+    <div class="sheet rule" data-prevent-swipe>
+      <h2>Сейчас или всегда?</h2>
+      <div class="rcard now"><div class="s"><b>Look!</b> She’s <b>playing</b> the piano.</div>
+        <div class="m"><span class="rec"></span>сейчас <span class="f">am / is / are + -ing</span></div></div>
+      <div class="rcard alw"><div class="s">She <b>always plays</b> the piano <b>in the evenings</b>.</div>
+        <div class="m">всегда <span class="wk"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></span><span class="f">she → plays</span></div></div>
+      <div class="tip">👆 Нажми на карточку</div>
+    </div>
+  </section>
+  <section class="s-final" data-scene="seals" data-cam="final">
+    <div class="sheet fin" data-prevent-swipe>
+      <div class="fin-top"><h2>Well done!</h2><span class="stars">%STAR%<b class="sn">0</b>&nbsp;/ 4</span><button class="again">Play again</button></div>
+      <div class="ans"></div>
+    </div>
+  </section>
+</div></div>
+<canvas id="ink"></canvas><button id="clr">Стереть</button><div id="dot"></div>
+<script type="module" src="./look-app.js"></script>
+</body>
+</html>

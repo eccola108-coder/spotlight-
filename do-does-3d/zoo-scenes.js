@@ -381,3 +381,4 @@ function giraffeScene(world) {
 }
 
 export const ZOO_SCENES = { sea: seaScene, lizards: lizardScene, monkeys: monkeyScene, giraffes: giraffeScene };
+export { leafyTree, acacia, bush, fenceLine, signBoard, rock, sandTex, pathTex, clouds, banana, outdoor, splashes, waveH, timers, SND };

@@ -276,7 +276,7 @@ export function createLizard(o = {}) {
 }
 
 /* =====================================================================
-   MONKEY  (≈0.75 m standing). Poses: stand / sit / hang. Acts: laugh · clap · juggle · scratch · flip · wave · slip
+   MONKEY  (≈0.75 m standing). Poses: stand / sit / hang. Acts: laugh · clap · juggle · scratch · flip · wave · slip · eat
    ===================================================================== */
 export function createMonkey(o = {}) {
   const root = new THREE.Group(), rig = grp(root);
@@ -339,6 +339,10 @@ export function createMonkey(o = {}) {
       tl.to(...R('armL', { x: -1.1, z: .25 }, .2)).to(...R('armR', { x: -1.1, z: -.25 }, .2), '<').to(...R('elL', { x: -.6 }, .2), '<').to(...R('elR', { x: -.6 }, .2), '<');
       const o2 = { t: 0 }; tl.call(() => bananas.forEach(b => b.visible = true)).to(o2, { t: 3, duration: 2.6, ease: 'none', onUpdate: () => { bananas.forEach((b, i) => { const a = (o2.t + i / 3) * TAU; b.position.set(Math.cos(a) * .16, .95 + Math.max(0, Math.sin(a)) * .45 + (rig.position.y), .3); b.rotation.z = a * 1.5; }); } })
         .call(() => bananas.forEach(b => b.visible = false)); back(tl); },
+    eat(tl) { const b = api.lunch(true);
+      tl.to(...R('armR', { x: -1.5, z: -.55 }, .3)).to(...R('elR', { x: -1.7 }, .3), '<').to(B.head.rotation, { x: .12, duration: .3 }, '<');
+      for (let i = 0; i < 3; i++) tl.call(() => { laughT = .35; window.__tone && window.__tone(320 + i * 40, .06, { vol: .05, type: 'square' }); }).to(b.scale, { x: 1.3 - (i + 1) * .3, duration: .08 }).to(B.head.rotation, { x: .2, duration: .12, yoyo: true, repeat: 1 }).to({}, { duration: .25 });
+      tl.to(B.head.rotation, { x: 0, duration: .3 }).set(b.scale, { x: 1.3 }); back(tl); },
     slip(tl) { tl.to(rig.rotation, { x: -1.3, duration: .25, ease: 'power2.in' }).to(rig.position, { y: cur.y - .1, z: -.2, duration: .25 }, '<').to(...R('legL', { x: -1.6 }, .2), '<').to(...R('legR', { x: -1.3 }, .2), '<')
       .to(...R('armL', { z: 2.2 }, .2), '<').to(...R('armR', { z: -2.2 }, .2), '<').call(() => { window.__sfx && window.__sfx('bonk'); })
       .to({}, { duration: .5 }).to(rig.rotation, { x: 0, duration: .4, ease: 'back.out(2)' }).to(rig.position, { y: cur.y, z: 0, duration: .4 }, '<'); back(tl); }
@@ -348,6 +352,8 @@ export function createMonkey(o = {}) {
     setPose, say(s) { tk.say(s); }, lookAt(t) { api.look = t; }, look: null, expr() {},
     act(name, o2 = {}) { const g = G(); if (!g || !ACT[name]) return null; if (running) running.progress(1).kill(); const tl = running = g.timeline({ onComplete: () => { running = null; o2.then && o2.then(); } }); ACT[name](tl); return tl; },
     laugh(sec) { laughT = sec; },
+    /* a banana in the right hand (for "having lunch") */
+    lunch(on = true) { if (!api.banana) { const b = api.banana = bananaProp(); b.scale.setScalar(1.3); b.position.set(-.02, -.03, .05); b.rotation.set(0, 0, 1.2); arms[0].h.add(b); } api.banana.visible = on; if (on) api.banana.scale.set(1.3, 1.3, 1.3); return api.banana; },
     update(dt, t) { blink.update(dt, t);
       tailL.bend(u => Math.sin(t * 1.7 - u * 3) * .25 * (1 - u), u => -Math.pow(1 - u, 1.4) * 3.2 - .3 + Math.sin(t * 1.2) * .15 * (1 - u));
       hips.position.y = .34 + Math.sin(t * 2.2) * .006;
@@ -407,4 +413,96 @@ export function createGiraffe(o = {}) {
       neck.rotation.x = -.36 + st.neck + Math.sin(st.ph * 2) * .05 * st.run + Math.sin(t * .8) * .03; head.rotation.x = .86 - st.neck * .8 + st.nod;
       tail.rotation.z = Math.sin(t * 3) * .3; blink.update(dt, t); if (tk.step(dt)) head.rotation.x += Math.sin(t * 18) * .04; },
     blink };
+}
+
+/* =====================================================================
+   SEAL  (sea lion that sits up on its tail, ≈1.3 m long). st.up 0..1 = lying → sitting up.
+   act: clap (fore-flippers clap in front of the chest) · catch (head up, a fish lands in its mouth)
+   ===================================================================== */
+export function createSeal(o = {}) {
+  const root = new THREE.Group(), body = grp(root);
+  const back = col(o.back || '#4d5c74'), belly = col(o.belly || '#b4bfcd');
+  const loft = new Loft([[-.74, .012, .01, 0], [-.68, .06, .035, 0], [-.52, .13, .095, 0], [-.28, .19, .155, 0], [-.02, .215, .19, 0], [.18, .19, .18, 0], [.3, .135, .14, 0], [.38, .13, .13, .006], [.46, .135, .125, .01], [.53, .1, .085, -.012], [.585, .066, .058, -.022], [.615, .035, .032, -.026], [.628, .004, .004, -.026]],
+    { pivot: 0, rings: SEG(46, 72), radial: SEG(18, 30), color: (c, u, sn) => { c.copy(belly).lerp(back, sstep(-.45, .15, sn)); } });
+  const skin = PhysMat({ vertexColors: true, roughness: .45, clearcoat: .22, clearcoatRoughness: .35 });
+  M(loft.geo, skin, body).frustumCulled = false;
+  const finMat = mat(o.back || '#4d5c74', { roughness: .45, clearcoat: .2 }), darkFin = mat(o.fin || '#46546a', { roughness: .45, clearcoat: .2 });
+  const fluke = fin(flukeShape(), .02, .01, darkFin); fluke.geometry.rotateX(Math.PI / 2); fluke.geometry.scale(.85, 1, 1.05); fluke.castShadow = true; fluke.userData.keep = true; body.add(fluke); loft.attach(fluke, 0, [0, 0, .035]);
+  /* fore-flippers: hang along the chest from the shoulders */
+  const flips = [-1, 1].map(sx => { const g = grp(body); const m = M(sphere(1, 22, 14), darkFin, g, [0, 0, -.15], [0, 0, sx * .25], [.06, .022, .17]); m.userData.keep = true;
+    const fr = loft.frame(loft.uOf(.16)); loft.attach(g, loft.uOf(.16), [sx * fr.rx * .82, -fr.ry * .35, 0]); return g; });
+  const zH = .46, head = grp(body); loft.attach(head, loft.uOf(zH), [0, 0, 0]);
+  const lid = mat(o.back || '#4d5c74', { roughness: .4 });
+  const eyes = [-1, 1].map(sx => eyeOn(loft, head, zH, .48, .38, sx, makeEye(.042, { iris: '#1c1917', irisK: .84, lid, open: -1.05 }), .32, .62, .1));
+  const nose = M(sphere(.024, 14, 10), mat('#1f2937', { roughness: .25, clearcoat: .8 }), head, onBody(loft, zH, .615, .5, -.004), null, [1.25, .8, .8]);
+  const lineM = mat('#334155', { roughness: .45 });
+  [-1, 1].forEach(sx => mouthOn(loft, head, zH, [[.624, -.25], [.6, -.45], [.565, -.5], [.535, -.42]], sx, .005, lineM));
+  /* whiskers + whisker pads */
+  const wM = mat('#f8fafc', { roughness: .4 });
+  [-1, 1].forEach(sx => { const p = onBody(loft, zH, .575, .05, -.008); M(sphere(.03, 12, 10), mat(o.belly || '#eef2f7', { roughness: .4 }), head, [sx * p[0] * .8, p[1], p[2]], null, [1, .8, 1]);
+    for (let k = 0; k < 3; k++) { const w = M(new THREE.CylinderGeometry(.0018, .0018, .12, 4), wM, head, [sx * (p[0] + .05), p[1] - .005 + (k - 1) * .012, p[2] - .01], [Math.PI / 2 - .2, 0, sx * (1.45 + (k - 1) * .18)]); w.castShadow = false; } });
+  const blink = blinker(eyes), tk = talker();
+  const st = { up: o.up ?? 1, nod: 0, sway: 0, ph: Math.random() * 9, clap: 0, open: 0 };
+  /* clap: 0 = flippers down, 1 = flippers forward and touching */
+  const setFlips = () => flips.forEach((f, i) => { const sx = i ? 1 : -1, k = st.clap; f.rotation.set(-.15 - k * 1.25, -sx * (-.2 + k * .95), 0); });
+  let running = null;
+  const ACT = {
+    clap(tl, n = 5) { tl.to(st, { clap: .7, duration: .2 }); for (let i = 0; i < n; i++) tl.to(st, { clap: 1, duration: .09, ease: 'power2.in' }).call(() => { window.__tone && window.__tone(2100, .035, { vol: .07, type: 'square' }); }).to(st, { clap: .62, duration: .12, ease: 'power2.out' }); tl.to(st, { clap: 0, duration: .3 }); },
+    catch(tl) { tl.to(st, { nod: -.55, duration: .35, ease: 'power2.out' }).to(st, { open: 1, duration: .15 }, '<.1').to({}, { duration: .35 }).to(st, { open: 0, duration: .1 }).to(st, { nod: .15, duration: .25 }).to(st, { nod: 0, duration: .3 }); },
+    bounce(tl) { tl.to(st, { sway: .3, duration: .2, yoyo: true, repeat: 3 }); }
+  };
+  const api = { root, body, head, loft, eyes, nose, st, seal: true, say(s) { tk.say(s); }, lookAt() {}, blink,
+    act(name, a) { const g = G(); if (!g || !ACT[name]) return null; if (running) running.progress(1).kill(); const tl = running = g.timeline({ onComplete: () => { running = null; } }); ACT[name](tl, a); return tl; },
+    update(dt, t) { st.ph += dt; const up = st.up, br = Math.sin(st.ph * 1.6) * .03;
+      loft.bend(u => st.sway * sstep(.3, .9, u) + Math.sin(st.ph * .9) * .06 * sstep(.6, .9, u) + (u < .2 ? Math.sin(st.ph * 2) * .1 * (.2 - u) * 5 : 0),
+        u => up * (sstep(.2, .52, u) * 1.42 - sstep(.62, .84, u) * 1.2) + br * sstep(.3, .6, u) + (st.nod + st.open * .1) * sstep(.66, .82, u));
+      body.position.y = .16 - up * .0; setFlips(); blink.update(dt, t); if (tk.step(dt)) head.rotation.x = Math.sin(t * 20) * .03; } };
+  return api;
+}
+
+/* =====================================================================
+   HIPPO  (≈2.4 m long, ≈1.4 m tall; { baby:true } ≈ half size, rounder). act: yawn (the huge open mouth) · splash
+   ===================================================================== */
+export function createHippo(o = {}) {
+  const baby = !!o.baby, root = new THREE.Group(), rig = grp(root); rig.scale.setScalar(baby ? .48 : 1);
+  const skin = mat(o.skin || '#8b8fb8', { roughness: .5, clearcoat: .25, clearcoatRoughness: .4, sheen: .4, sheenColor: col('#c7b8ff') });
+  const pink = mat(o.pink || '#f2a7b8', { roughness: .5, clearcoat: .2 }), inside = mat('#c2415d', { roughness: .45 }), tongueM = mat('#f472b6', { roughness: .35, clearcoat: .4 });
+  const tooth = mat('#fffbeb', { roughness: .25, clearcoat: .8 }), dark = mat('#2e2a45', { roughness: .4 });
+  const body = grp(rig, [0, .86, 0]);
+  M(sphere(.8, 36, 26), skin, body, [0, 0, 0], null, [.86, .74, 1.25]); M(sphere(.7, 30, 20), pink, body, [0, -.2, .05], null, [.8, .55, 1.12]);
+  M(sphere(.5, 24, 18), skin, body, [0, -.02, -.5], null, [1.3, 1.05, 1]);
+  const tail = grp(body, [0, .12, -1.0], [.6, 0, 0]); M(capsule(.035, .14, 8), skin, tail, [0, -.08, 0]); M(sphere(.05, 10, 8), dark, tail, [0, -.18, 0], null, [1, 1.4, .5]);
+  const legs = [[.42, .55], [-.42, .55], [.42, -.55], [-.42, -.55]].map(([x, z]) => { const g = grp(rig, [x, .55, z]); M(new THREE.CylinderGeometry(.19, .21, .62, 20), skin, g, [0, -.25, 0]);
+    M(sphere(.22, 20, 14), skin, g, [0, -.5, .02], null, [1, .45, 1.08]); for (let k = -1; k <= 1; k++) M(sphere(.045, 10, 8), tooth, g, [k * .09, -.52, .19], null, [1, .7, .6]).castShadow = false; return g; });
+  /* head: skull + wide muzzle (upper jaw) + lower jaw, hinged behind the cheeks */
+  const head = grp(body, [0, .22, .98]); const hinge = grp(head, [0, -.08, .05]);
+  M(sphere(.42, 30, 22), skin, head, [0, .13, -.02], null, [1, .9, 1]);
+  const upper = grp(hinge), lower = grp(hinge);
+  M(sphere(.42, 32, 22), skin, upper, [0, .07, .4], null, [1.12, .62, 1.05]);
+  M(sphere(.4, 26, 16), inside, upper, [0, -.02, .38], null, [1.02, .22, .95]);
+  [-1, 1].forEach(sx => { M(sphere(.06, 14, 10), dark, upper, [sx * .17, .29, .62], null, [1.2, .5, 1]); M(new THREE.ConeGeometry(.05, .16, 12), tooth, upper, [sx * .28, -.11, .62], [Math.PI, 0, 0]); });
+  M(sphere(.4, 30, 20), skin, lower, [0, -.12, .36], null, [1.08, .42, 1.02]); M(sphere(.36, 26, 16), inside, lower, [0, -.06, .34], null, [1, .2, .92]);
+  M(sphere(.24, 20, 14), tongueM, lower, [0, -.02, .3], null, [1, .3, 1.1]);
+  [-1, 1].forEach(sx => { M(new THREE.ConeGeometry(.055, .2, 12), tooth, lower, [sx * .3, .06, .6]); M(new THREE.BoxGeometry(.09, .08, .06), tooth, lower, [sx * .08, .0, .7]); });
+  /* cheeks, eyes on bumps, little round ears */
+  [-1, 1].forEach(sx => M(sphere(.13, 16, 12), pink, head, [sx * .34, -.05, .2], null, [.5, .8, 1]));
+  const eyes = [-1, 1].map(sx => { const bump = grp(head, [sx * .21, .44, .08]); M(sphere(.11, 18, 14), skin, bump, [0, 0, 0], null, [1, .85, 1]);
+    const e = makeEye(.085, { iris: '#3b2416', irisK: .7, lid: skin, open: -1.0 }); bump.add(e.g); e.g.position.set(sx * .015, .045, .05); e.g.rotation.order = 'YXZ'; e.g.rotation.set(-.15, sx * .3, 0); return e; });
+  const ears = [-1, 1].map(sx => { const e = grp(head, [sx * .3, .45, -.17], [0, sx * .4, sx * -.35]); M(sphere(.08, 14, 10), skin, e, [0, .03, 0], null, [.8, 1, .45]); M(sphere(.05, 12, 8), pink, e, [0, .03, .02], null, [.7, .9, .35]); return e; });
+  const blink = blinker(eyes), tk = talker();
+  const st = { open: 0, ph: Math.random() * 9, nod: 0, sink: 0, wiggle: 0 };
+  let running = null;
+  const ACT = {
+    yawn(tl) { tl.to(st, { open: 1, duration: .9, ease: 'power2.out' }).call(() => { window.__sfx && window.__sfx('yawn'); }, null, '<').to(st, { nod: -.25, duration: .9 }, '<').to({}, { duration: 1.1 }).to(st, { open: 0, nod: 0, duration: .45, ease: 'power2.in' }).call(() => { window.__tone && window.__tone(150, .14, { vol: .14, type: 'triangle' }); }); },
+    chomp(tl) { for (let i = 0; i < 3; i++) tl.to(st, { open: .45, duration: .14 }).to(st, { open: 0, duration: .1 }); },
+    splash(tl) { tl.to(st, { sink: -.28, duration: .3, ease: 'power2.out' }).to(st, { sink: .1, duration: .3, ease: 'power2.in' }).to(st, { sink: 0, duration: .4, ease: 'back.out(3)' }); }
+  };
+  const api = { root, rig, body, head, eyes, st, hippo: true, baby, say(s) { tk.say(s); }, lookAt() {}, blink,
+    act(name) { const g = G(); if (!g || !ACT[name]) return null; if (running) running.progress(1).kill(); const tl = running = g.timeline({ onComplete: () => { running = null; } }); ACT[name](tl); return tl; },
+    update(dt, t) { st.ph += dt; const k = st.open;
+      upper.rotation.x = -k * .75; lower.rotation.x = k * .32; head.rotation.x = st.nod - k * .12 + Math.sin(st.ph * .9) * .03;
+      body.position.y = .86 + Math.sin(st.ph * 1.4) * .012 + st.sink; legs.forEach(l => l.position.y = .55 + st.sink * .5);
+      ears.forEach((e, i) => e.rotation.x = Math.sin(t * (st.wiggle ? 18 : 1.3) + i) * (st.wiggle ? .35 : .08)); tail.rotation.z = Math.sin(t * 2.6) * .4;
+      blink.update(dt, t); if (tk.step(dt)) upper.rotation.x -= Math.abs(Math.sin(t * 14)) * .12; } };
+  return api;
 }
