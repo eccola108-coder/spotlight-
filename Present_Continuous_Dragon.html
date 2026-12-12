@@ -61,9 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 
 /* perf */
 .slide:not(.on),.slide:not(.on) *{animation-play-state:paused!important}
-.imp,.row .hb,.lamp,.slot,.dbox .hs,.ttl .now{will-change:transform}
 #ink{display:none}#ink.show{display:block}
-#dot{will-change:transform}
 /* guard: no zoom / double-tap zoom */
 *{touch-action:manipulation}
 html,body,#ink{touch-action:none}
@@ -83,7 +81,7 @@ html,body,#ink{touch-action:none}
 /* title */
 .ttl{display:flex;align-items:center;justify-content:center;gap:2vw;height:100%}
 .ttl .trio{height:min(78vh,62vw)}
-.ttl .now{height:min(30vh,22vw);align-self:flex-start;margin-top:4vh;filter:drop-shadow(0 0 1.9em rgba(255,200,58,.85));will-change:transform;animation:glow 2.6s ease-in-out infinite}
+.ttl .now{height:min(30vh,22vw);align-self:flex-start;margin-top:4vh;filter:drop-shadow(0 0 1.9em rgba(255,200,58,.85));animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{50%{transform:scale(1.06)}}
 
 /* friends */
