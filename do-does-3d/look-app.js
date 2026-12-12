@@ -2,7 +2,7 @@
    Each picture: A asks "What are the … doing?", B answers in three taps:
      1) They’re ___ .            → the -ing form (orange, a blinking LIVE dot: now) — the animals do it
      2) They always ___ …        → the simple form (blue): the week Mon–Sun lights up, the animals do it every day
-     3) … ___ lunchtime          → at / in (green): the zoo clock turns to the time */
+     3) … ___ lunchtime          → at / in (green): the animals act out the time */
 import Reveal from 'reveal';
 import { World } from './world.js';
 import { LOOK_SCENES } from './look-scenes.js';
@@ -25,8 +25,6 @@ const Q = [
     order: ['plays', 'play', 'playing'], porder: ['at', 'in', 'on'] }
 ];
 const KIND = ['now', 'alw', 'tim'], DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const clockSVG = ([h, m]) => { const ha = ((h % 12) + m / 60) * 30, ma = m * 6; return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><g stroke="#166534" stroke-linecap="round">
-  <line x1="20" y1="20" x2="20" y2="10" stroke-width="3.4" transform="rotate(${ha} 20 20)"/><line x1="20" y1="20" x2="20" y2="6" stroke-width="2.2" stroke="#e11d48" transform="rotate(${ma} 20 20)"/></g><circle cx="20" cy="20" r="2.4" fill="#166534"/></svg>`; };
 
 let world = null;
 try { world = new World($('#gl'), LOOK_SCENES); world.portraitDrop = .55; } catch (e) { console.warn('WebGL unavailable', e); document.body.classList.add('no3d'); }
@@ -45,7 +43,7 @@ const tasks = Q.map((d, i) => { const s = document.createElement('section'); s.c
     <div class="ln b"><span class="who">B:</span>They’re<span class="gap g0"></span>.</div>
     <div class="ln b2">They <span class="sig alw">always</span><span class="gap g1"></span><span class="gap g2 sm"></span> ${d.when}.</div>
     <div class="opts"></div>
-    <div class="info"><span class="ib now i0"><span class="rec"></span>сейчас</span><span class="ib alw i1">всегда <span class="wk">${DAYS.map(x => `<i>${x}</i>`).join('')}</span></span><span class="ib tim i2">${clockSVG(d.clock)} ${d.prep} ${d.when}</span></div>
+    <div class="info"><span class="ib now i0"><span class="rec"></span>сейчас</span><span class="ib alw i1">всегда <span class="wk">${DAYS.map(x => `<i>${x}</i>`).join('')}</span></span><span class="ib tim i2">${d.prep} ${d.when}</span></div>
     </div><div class="toast"><span></span></div>`;
   finalSec.parentNode.insertBefore(s, finalSec); return s; });
 

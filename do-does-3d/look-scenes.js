@@ -1,7 +1,7 @@
 /* 3D sets for Spotlight 4, 7b ex. 1 "Look, ask and answer" (Present Continuous vs Present Simple).
-   Every set has a zoo clock and answers three taps:
+   Every set answers three taps:
      react(1) — they're doing it NOW       react(2) — they ALWAYS do it (seven times, one per day)
-     react(3) — the clock turns to the time from the book (lunchtime · 1 o'clock · the afternoon · the morning)
+     react(3) — the time from the book (lunchtime · 1 o'clock · the afternoon · the morning): lunch arrives, bath time, morning show
    seals    — clap / lunchtime          monkeys — have lunch / 1 o'clock
    hippos   — have a bath / afternoon   dolphins — play / morning (red and green balls) */
 import * as THREE from 'three';
@@ -16,8 +16,6 @@ const sfx = n => window.__sfx && window.__sfx(n), tone = (...a) => window.__tone
 const TAU = Math.PI * 2;
 const kill = o => G() && G().killTweensOf(o);
 const keep = g => { g.traverse(m => { if (m.isMesh) m.userData.keep = true; }); return g; };
-const BELL = () => { tone(1568, 1.1, { vol: .1 }); tone(1175, 1.3, { at: .32, vol: .09 }); };
-const TICK = n => { for (let i = 0; i < n; i++) tone(2400, .025, { at: i * .09, vol: .03, type: 'square' }); };
 
 /* ---------------- water: a flat disc with a shader (ripples, sky fresnel, pool tiles + caustics or a muddy pond) ---------------- */
 /* speech bubbles that keep the same size on screen whatever the distance */
@@ -58,31 +56,6 @@ function reeds(sc, p, n = 9) { const g = group(sc, p), m = std('#5f8f2e', { roug
   for (let i = 0; i < n; i++) { const h = .7 + srand() * .6, x = (srand() - .5) * .5, z = (srand() - .5) * .5, lean = (srand() - .5) * .3;
     add(g, new THREE.CylinderGeometry(.012, .02, h, 5), m, [x, h / 2, z], [lean, 0, lean]); if (i % 3 === 0) add(g, new THREE.CapsuleGeometry(.03, .14, 3, 6), top, [x + lean * h * .5, h, z - lean * h * .5]); } return g; }
 
-/* ---------------- the zoo clock: hands turn to the time ---------------- */
-function faceTex() { return tex(512, 512, (x, w) => { const c = w / 2; x.fillStyle = '#fffdf5'; x.beginPath(); x.arc(c, c, c - 4, 0, TAU); x.fill();
-  x.fillStyle = '#1e293b'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 78px sans-serif';
-  for (let i = 1; i <= 12; i++) { const a = i / 12 * TAU; x.fillText(i, c + Math.sin(a) * 186, c - Math.cos(a) * 182 + 4); }
-  for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, r0 = i % 5 ? 232 : 222; x.lineWidth = i % 5 ? 4 : 8; x.strokeStyle = '#334155'; x.beginPath(); x.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0); x.lineTo(c + Math.sin(a) * 246, c - Math.cos(a) * 246); x.stroke(); } }); }
-let FACE = null;
-function zooClock(sc, p, ry = 0, s = 1, color = '#16a34a', hh = 2.6) { const g = group(sc, p, [0, ry, 0]); g.scale.setScalar(s); const post = std('#1f5133', { roughness: .5 });
-  add(g, new THREE.CylinderGeometry(.06, .08, hh - .4, 12), post, [0, (hh - .4) / 2, 0]); add(g, new THREE.CylinderGeometry(.22, .26, .12, 16), post, [0, .06, 0]);
-  const head = group(g, [0, hh, 0]);
-  add(head, new THREE.CylinderGeometry(.62, .62, .16, 48), std(color, { roughness: .35 }), [0, 0, 0], [Math.PI / 2, 0, 0]);
-  add(head, new THREE.TorusGeometry(.6, .05, 10, 48), std('#facc15', { roughness: .3, metalness: .4 }), [0, 0, .085]);
-  add(head, new THREE.CircleGeometry(.56, 48), std('#ffffff', { map: FACE || (FACE = faceTex()), roughness: .5 }), [0, 0, .082]);
-  const ink = std('#0f172a', { roughness: .4 }), red = std('#e11d48', { roughness: .4 });
-  const hour = group(head, [0, 0, .1]), min = group(head, [0, 0, .115]);
-  box(hour, .07, .3, .02, ink, [0, .13, 0], [0, 0, 0], .01); box(min, .045, .44, .02, red, [0, .2, 0], [0, 0, 0], .01);
-  add(head, new THREE.CylinderGeometry(.045, .045, .06, 16), std('#facc15', { metalness: .4, roughness: .3 }), [0, 0, .12], [Math.PI / 2, 0, 0]);
-  keep(g); const st = { v: 10 };
-  const set = v => { st.v = v; hour.rotation.z = -((v % 12) / 12) * TAU; min.rotation.z = -(v % 1) * TAU; };
-  set(10);
-  return { g, head, set, get v() { return st.v; },
-    spinTo(h, dur = 1.8, done) { const gg = G(); if (!gg) { set(h); done && done(); return; } kill(st); TICK(Math.round(dur / .09));
-      gg.to(st, { v: h, duration: dur, ease: 'power2.inOut', onUpdate: () => set(st.v), onComplete: () => { BELL(); gg.fromTo(head.scale, { x: 1.12, y: 1.12 }, { x: 1, y: 1, duration: .6, ease: 'elastic.out(1.4,.4)' }); done && done(); } }); } };
-}
-
-/* ---------------- props ---------------- */
 function fishProp() { const g = new THREE.Group(), m = phy('#f59e0b', { roughness: .3, clearcoat: .8 }), b = phy('#fde68a', { roughness: .3, clearcoat: .8 });
   add(g, new THREE.SphereGeometry(.07, 14, 10), m, [0, 0, 0], [0, 0, 0], [1, .7, 2.1]); add(g, new THREE.SphereGeometry(.05, 12, 8), b, [0, -.02, .02], [0, 0, 0], [.9, .45, 1.8]);
   add(g, new THREE.ConeGeometry(.06, .09, 3), m, [0, 0, -.17], [-Math.PI / 2, 0, 0], [1, .25, 1]); add(g, new THREE.SphereGeometry(.012, 8, 6), std('#0f172a'), [.04, .02, .1]); add(g, new THREE.SphereGeometry(.012, 8, 6), std('#0f172a'), [-.04, .02, .1]);
@@ -122,7 +95,6 @@ function sealScene(world) {
   const stone = rock(sc, [2.35, -.05, .3], [1.35, .36, .75], '#b9976f', 6);
   rock(sc, [-1.6, 0, .2], [.5, .3, .45], '#a8a29e', 3); rock(sc, [4.3, 0, .4], [.45, .3, .4], '#b4a08a', 5);
   const bk = bucket(sc, [3.75, 0, -.45]);
-  const clock = zooClock(sc, [1.49, 0, -4.89], .29, 1, '#16a34a', 1.72);
   const fx = splashes(sc), say = fitSay(world, sc), spark = bursts(sc, 50);
   const mum = createSeal(), pup = createSeal({ back: '#7a8aa3', belly: '#c3ccd9' }); pup.root.scale.setScalar(.72); mum.root.scale.setScalar(1.05);
   mum.root.position.set(2.05, .3, .25); mum.root.rotation.y = .75; pup.root.position.set(2.85, .29, .55); pup.root.rotation.y = -.7; sc.add(mum.root, pup.root);
@@ -135,14 +107,14 @@ function sealScene(world) {
       if (g) g.to(o, { u: 1, duration: .75, ease: 'none', onUpdate: () => { const b = seal.nose.getWorldPosition(V(0, 0, 0)); f.position.lerpVectors(a, b, o.u); f.position.y += Math.sin(o.u * Math.PI) * 1.2; f.rotation.set(o.u * 9, 0, o.u * 3); },
         onComplete: () => { f.visible = false; tone(500, .1, { to: 300, vol: .08 }); spark(seal.nose.getWorldPosition(V(0, 0, 0)), '#fde68a', 10, { spread: .3, up: .4, size: .12 }); } }); }, delay); }
   const S = {
-    scene: sc, clock, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .24, tint: '#fffaf0', sat: 1.12 },
+    scene: sc, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .24, tint: '#fffaf0', sat: 1.12 },
     cams: { task: { pos: V(4.1, 1.5, 3.9), tgt: V(2.6, .72, .3), fov: 38, shift: .3 }, final: { pos: V(4.6, 1.9, 4.8), tgt: V(2.4, .8, -.1), fov: 42, shift: .33 } },
     update(dt, t) { T = t; pool.update(t); mum.update(dt, t); pup.update(dt, t); fx.update(dt, t); },
-    mode() { later.clear(); say.clear(); clock.set(9.25); fish.forEach(f => f.visible = false); },
+    mode() { later.clear(); say.clear(); fish.forEach(f => f.visible = false); },
     react(step) { later.clear();
       if (step === 1) { clapBoth(6); later(() => say(mum.head, 'Clap, clap!', 2.2, { dy: .42, k: 1.5 }), 500); later(() => splashAt(.4, -.9, 26), 600); }
       else if (step === 2) { clapBoth(7); later(() => say(pup.head, 'Every day!', 2.2, { dy: .38, k: 1.4 }), 2300); }
-      else if (step === 3) { clock.spinTo(12, 1.8); throwFish(0, mum, 2300); throwFish(1, pup, 3000); later(() => { clapBoth(5); say(mum.head, 'Lunchtime!', 2.4, { dy: .42, k: 1.5 }); }, 4000); }
+      else if (step === 3) { throwFish(0, mum, 500); throwFish(1, pup, 1200); later(() => { clapBoth(5); say(mum.head, 'Lunchtime!', 2.4, { dy: .42, k: 1.5 }); }, 2200); }
       else { clapBoth(6); later(() => say(mum.head, 'Hooray!', 2, { dy: .42, k: 1.5 }), 400); } }
   };
   return S;
@@ -166,7 +138,6 @@ function monkeyScene(world) {
   box(sc, 1.9, .12, 1.1, wood, [2.35, .9, -.55], [0, -.15, 0], .03); for (const [x, z] of [[1.55, -1.0], [3.15, -.95], [1.6, -.1], [3.2, -.05]]) box(sc, .1, .9, .1, wood, [x, .45, z], [0, 0, 0], .02);
   const bowl = fruitBowl(sc, [2.95, .96, -.75]);
   rock(sc, [-1.8, 0, .1], [.6, .35, .5], '#9ca3af', 4); rock(sc, [4.0, 0, -.6], [.5, .3, .45], '#a8a29e', 7);
-  const clock = zooClock(sc, [2.6, .96, -1.0], .58, .5, '#b45309', .75);   /* a table clock next to the lunch */
   const say = fitSay(world, sc), spark = bursts(sc, 50);
   const mA = createMonkey({ fur: '#8a5531', pose: 'sit' }), mB = createMonkey({ fur: '#6f4426', face: '#f0c9a0', sheen: '#c98a55', pose: 'sit' });
   [mA, mB].forEach(m => { m.root.scale.setScalar(1.25); sc.add(m.root); m.lunch(true); });
@@ -175,16 +146,16 @@ function monkeyScene(world) {
   const place = () => { mA.root.position.set(1.45, 1.86, -2.25); mA.root.rotation.y = .35; mB.root.position.set(2.15, 1.17, -.45); mB.root.rotation.y = .35; mA.setPose('sit'); mB.setPose('sit'); };
   const eatBoth = (n = 1) => { for (let i = 0; i < n; i++) { later(() => mA.act('eat'), i * 1700); later(() => mB.act('eat'), i * 1700 + 450); } };
   const S = {
-    scene: sc, clock, exposure: .8, bloom: { strength: .3, radius: .55, threshold: 1.6 }, grade: { vig: .25, tint: '#fffaf0', sat: 1.12 },
+    scene: sc, mA, mB, exposure: .8, bloom: { strength: .3, radius: .55, threshold: 1.6 }, grade: { vig: .25, tint: '#fffaf0', sat: 1.12 },
     cams: { task: { pos: V(5.2, 2.3, 3.0), tgt: V(2.1, 1.4, -1.3), fov: 40, shift: .3 } },
     update(dt, t) { T = t; mA.update(dt, t); mB.update(dt, t); },
-    mode() { later.clear(); say.clear(); clock.set(10.2); bas.visible = false; place(); },
+    mode() { later.clear(); say.clear(); bas.visible = false; place(); },
     react(step) { later.clear();
       if (step === 1) { eatBoth(1); later(() => say(mB.head, 'Yummy!', 2, { dy: .45, k: 1.5 }), 900); }
       else if (step === 2) { eatBoth(2); later(() => say(mB.head, 'Every day!', 2, { dy: .5, dx: .15, k: 1.4 }), 1800); }
-      else if (step === 3) { clock.spinTo(13, 1.8); later(() => { const g = G(); bas.visible = true; bas.position.set(2.4, 3.2, -.55); if (g) g.to(bas.position, { y: .96, duration: .7, ease: 'bounce.out' }); tone(300, .2, { to: 600, vol: .06 }); }, 2100);
-        later(() => { mA.act('cheer'); mB.act('cheer'); SND.ooh(); spark(V(2.4, 1.4, -.55), '#fde68a', 16, { spread: .8, up: .8, size: .2 }); }, 2900);
-        later(() => { eatBoth(1); say(mB.head, 'Lunch time!', 2.2, { dy: .5, dx: .15, k: 1.4 }); }, 4200); }
+      else if (step === 3) { later(() => { const g = G(); bas.visible = true; bas.position.set(2.4, 3.2, -.55); if (g) g.to(bas.position, { y: .96, duration: .7, ease: 'bounce.out' }); tone(300, .2, { to: 600, vol: .06 }); }, 300);
+        later(() => { mA.act('cheer'); mB.act('cheer'); SND.ooh(); spark(V(2.4, 1.4, -.55), '#fde68a', 16, { spread: .8, up: .8, size: .2 }); }, 1100);
+        later(() => { eatBoth(1); say(mB.head, 'Lunch time!', 2.2, { dy: .5, dx: .15, k: 1.4 }); }, 2600); }
       else { mA.act('cheer'); mB.act('clap'); } }
   };
   place(); return S;
@@ -200,7 +171,6 @@ function hippoScene(world) {
   const C = V(1.2, .05, -1.4), pond = water(sc, C, 2.7, { deep: '#2f5d50', shal: '#5c8f6e', sky: '#d9ead8', sun }); pondRim(sc, C, 2.7);
   reeds(sc, [-1.2, 0, -2.6], 11); reeds(sc, [3.7, 0, -2.2], 9); reeds(sc, [-.9, 0, -.2], 6);
   const pads = []; for (let i = 0; i < 6; i++) { const a = i * 1.1, r = 1.4 + (i % 3) * .4; const p = add(sc, new THREE.CircleGeometry(.18 + (i % 2) * .06, 18, .3, TAU - .6), std('#4d8b31', { roughness: .7, side: THREE.DoubleSide }), [C.x + Math.cos(a) * r, .065, C.z + Math.sin(a) * r * .8], [-Math.PI / 2, 0, a]); p.userData.keep = true; pads.push(p); }
-  const clock = zooClock(sc, [1.4, 0, -6.74], .27, 1.3, '#6d28d9', 1.45);
   const fx = splashes(sc), say = fitSay(world, sc), spark = bursts(sc, 50);
   const mum = createHippo(), baby = createHippo({ baby: true }); sc.add(mum.root, baby.root);
   mum.root.position.set(.85, -.5, -1.35); mum.root.rotation.y = .55; baby.root.position.set(2.45, -.26, -.55); baby.root.rotation.y = -.35;
@@ -209,19 +179,19 @@ function hippoScene(world) {
   const bubbleUp = (p, n = 6) => { for (let i = 0; i < n; i++) { const o = bub[bk++ % bub.length]; o.on = true; o.t = -i * .12; o.b.position.set(p.x + (Math.random() - .5) * .5, .06, p.z + (Math.random() - .5) * .4); } };
   const splash = (h, n = 40, big = 1) => { const p = h.root.position; fx.emit(V(p.x, .06, p.z + .3), n, { up: 3.4 * big, out: 1.5 * big, r: .5, size: .06 }); fx.ring(V(p.x, .06, p.z), 2 * big); SND.splash(); };
   const S = {
-    scene: sc, clock, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .25, tint: '#fff4e2', sat: 1.12 },
+    scene: sc, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .25, tint: '#fff4e2', sat: 1.12 },
     cams: { task: { pos: V(3.0, 1.9, 3.8), tgt: V(1.6, .45, -1.0), fov: 42, shift: .3 }, rule: { pos: V(4.8, 2.6, 5.6), tgt: V(1.3, .6, -1.2), fov: 44, shift: .22 } },
     update(dt, t) { T = t; pond.update(t); mum.update(dt, t); baby.update(dt, t); fx.update(dt, t);
       pads.forEach((p, i) => { p.position.y = .065 + Math.sin(t * 1.3 + i) * .006; p.rotation.z += dt * .02 * (i % 2 ? 1 : -1); });
       bub.forEach(o => { if (!o.on) return; o.t += dt; o.b.visible = o.t > 0; if (o.t > 0) { const k = Math.min(1, o.t * 3); o.b.scale.setScalar(k * (1 + o.t)); o.b.position.y = .06 + o.t * .04; if (o.t > .9) { o.on = false; o.b.visible = false; tone(900 + Math.random() * 600, .05, { vol: .02 }); } } }); },
-    mode() { later.clear(); say.clear(); clock.set(11.5); mum.st.open = 0; baby.st.open = 0; },
+    mode() { later.clear(); say.clear(); mum.st.open = 0; baby.st.open = 0; },
     react(step) { later.clear();
       if (step === 1) { mum.act('splash'); later(() => splash(mum, 50, 1.2), 320); later(() => { baby.act('splash'); }, 600); later(() => splash(baby, 26, .7), 900);
         later(() => bubbleUp(mum.root.position, 8), 1200); later(() => say(baby.head, 'Splash!', 2, { dy: .3, dx: -.35, k: 1.4 }), 1100); later(() => mum.act('yawn'), 1900); }
       else if (step === 2) { for (let i = 0; i < 3; i++) { later(() => { baby.act('splash'); }, i * 700); later(() => splash(baby, 18, .6), i * 700 + 300); } later(() => bubbleUp(mum.root.position, 10), 300);
         later(() => say(mum.head, 'Every day!', 2.2, { dy: .5, k: 1.5 }), 1600); }
-      else if (step === 3) { clock.spinTo(15, 1.8); later(() => { mum.act('yawn'); }, 2000); later(() => { baby.act('splash'); }, 2600); later(() => splash(baby, 30, .8), 2900);
-        later(() => { mum.act('splash'); }, 4100); later(() => splash(mum, 60, 1.3), 4400); later(() => say(baby.head, 'Bath time!', 2.2, { dy: .3, dx: -.45, k: 1.4 }), 4600); }
+      else if (step === 3) { later(() => { mum.act('yawn'); }, 200); later(() => { baby.act('splash'); }, 800); later(() => splash(baby, 30, .8), 1100);
+        later(() => { mum.act('splash'); }, 2300); later(() => splash(mum, 60, 1.3), 2600); later(() => say(baby.head, 'Bath time!', 2.2, { dy: .3, dx: -.45, k: 1.4 }), 2800); }
       else { mum.act('yawn'); } }
   };
   return S;
@@ -235,7 +205,6 @@ function dolphinScene(world) {
   const { sun } = outdoor(world, sc, { elev: 16, azim: 120, sunK: 3.0, box: 10, focus: V(1, 0, -2), env: .7 });
   zooGround(sc, 'DOLPHINS', [-3.6, 0, 1.6], .35, '#0e7490');
   const C = V(1.0, .04, -2.6), R = 3.6, pool = water(sc, C, R, { tiles: true, sun, deep: '#0a64a8', shal: '#3cc4e8' }); poolRim(sc, C, R);
-  const clock = zooClock(sc, [-.08, 0, -6.68], .38, 1.2, '#0e7490', 1.41);
   const fx = splashes(sc), say = fitSay(world, sc), spark = bursts(sc, 50);
   const dol = [createDolphin({ back: '#2f7fd8' }), createDolphin({ back: '#3b8be0' })]; dol.forEach(d => { d.root.scale.setScalar(.9); sc.add(d.root); });
   const D = dol.map((d, i) => ({ d, a: i * 2.6, jump: -1, jh: 1, jd: 1.1, spin: 0, next: 2 + i * 1.6, stand: 0, sp: V(0, 0, 0), yaw: 0 }));
@@ -275,14 +244,14 @@ function dolphinScene(world) {
     later(() => { D.forEach((s, i) => later(() => leap(s, 1.1, 1.15, i ? 0 : 1), i * 300)); }, t0 + 1000);
     return t0; }
   const S = {
-    scene: sc, clock, dol, exposure: .8, bloom: { strength: .35, radius: .55, threshold: 1.45 }, grade: { vig: .24, tint: '#fff2df', sat: 1.12 },
+    scene: sc, dol, exposure: .8, bloom: { strength: .35, radius: .55, threshold: 1.45 }, grade: { vig: .24, tint: '#fff2df', sat: 1.12 },
     cams: { task: { pos: V(3.6, 1.9, 2.6), tgt: V(1.2, .85, -1.9), fov: 46, shift: .3 }, cover: { pos: V(4.6, 2.6, 5.2), tgt: V(1.2, .7, -2.0), fov: 46, shift: .17, from: V(6, 5, 11) } },
     update(dt, t) { T = t; pool.update(t); updDolphins(dt, t); updBalls(dt, t); fx.update(dt, t); },
-    mode(m) { mode = 'free'; later.clear(); say.clear(); clock.set(6.1); D.forEach((s, i) => { s.stand = 0; s.jump = -1; kill(s); s.next = T + 1 + i * 1.4; }); balls.forEach(b => { b.held = null; b.fly = null; b.p.copy(b.home); }); void m; },
+    mode(m) { mode = 'free'; later.clear(); say.clear(); D.forEach((s, i) => { s.stand = 0; s.jump = -1; kill(s); s.next = T + 1 + i * 1.4; }); balls.forEach(b => { b.held = null; b.fly = null; b.p.copy(b.home); }); void m; },
     react(step) { later.clear(); mode = 'show';
       if (step === 1) { const e = play(1); later(() => say(dol[1].head, 'Catch!', 1.8, { dy: .35, k: 1.4 }), 1800); later(() => { mode = 'free'; }, e + 2500); }
       else if (step === 2) { const e = play(2); later(() => say(dol[0].head, 'Every day!', 2, { dy: .35, k: 1.4 }), 2400); later(() => { mode = 'free'; }, e + 2500); }
-      else if (step === 3) { clock.spinTo(9, 1.8); later(() => { const e = play(1); later(() => say(dol[0].head, 'Good morning!', 2.2, { dy: .35, k: 1.4 }), 900); later(() => { mode = 'free'; }, e + 2500); }, 2000); }
+      else if (step === 3) { const e = play(1); later(() => say(dol[0].head, 'Good morning!', 2.2, { dy: .35, k: 1.4 }), 900); later(() => { mode = 'free'; }, e + 2500); }
       else { D.forEach((s, i) => later(() => leap(s, 1.3, 1.3, 1), i * 300)); mode = 'free'; } }
   };
   S.mode(); return S;

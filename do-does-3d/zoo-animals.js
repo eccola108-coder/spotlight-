@@ -339,10 +339,12 @@ export function createMonkey(o = {}) {
       tl.to(...R('armL', { x: -1.1, z: .25 }, .2)).to(...R('armR', { x: -1.1, z: -.25 }, .2), '<').to(...R('elL', { x: -.6 }, .2), '<').to(...R('elR', { x: -.6 }, .2), '<');
       const o2 = { t: 0 }; tl.call(() => bananas.forEach(b => b.visible = true)).to(o2, { t: 3, duration: 2.6, ease: 'none', onUpdate: () => { bananas.forEach((b, i) => { const a = (o2.t + i / 3) * TAU; b.position.set(Math.cos(a) * .16, .95 + Math.max(0, Math.sin(a)) * .45 + (rig.position.y), .3); b.rotation.z = a * 1.5; }); } })
         .call(() => bananas.forEach(b => b.visible = false)); back(tl); },
+    /* bring the banana to the mouth, three bites (the banana gets shorter), then a fresh one pops into the hand */
     eat(tl) { const b = api.lunch(true);
-      tl.to(...R('armR', { x: -1.5, z: -.55 }, .3)).to(...R('elR', { x: -1.7 }, .3), '<').to(B.head.rotation, { x: .12, duration: .3 }, '<');
-      for (let i = 0; i < 3; i++) tl.call(() => { laughT = .35; window.__tone && window.__tone(320 + i * 40, .06, { vol: .05, type: 'square' }); }).to(b.scale, { x: 1.3 - (i + 1) * .3, duration: .08 }).to(B.head.rotation, { x: .2, duration: .12, yoyo: true, repeat: 1 }).to({}, { duration: .25 });
-      tl.to(B.head.rotation, { x: 0, duration: .3 }).set(b.scale, { x: 1.3 }); back(tl); },
+      tl.to(...R('armR', { x: -.6, y: 0, z: .4 }, .35)).to(...R('elR', { x: -.5 }, .35), '<').to(api, { eatW: 1, duration: .35 }, '<').to(B.head.rotation, { x: .08, duration: .35 }, '<');
+      [.72, .46, .2].forEach((k, i) => tl.to(B.head.rotation, { x: .22, duration: .1 }).call(() => { laughT = .28; window.__tone && window.__tone(340 + i * 40, .05, { vol: .05, type: 'square' }); }).to(b.scale, { x: 1.3 * k, duration: .06 }).to(B.head.rotation, { x: .06, duration: .14 }).to({}, { duration: .26 }));
+      tl.call(() => { b.visible = false; }).to(api, { eatW: 0, duration: .3 }); back(tl, .35);
+      tl.call(() => { api.lunch(true); b.scale.setScalar(.01); }).to(b.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .3, ease: 'back.out(2)' }); },
     slip(tl) { tl.to(rig.rotation, { x: -1.3, duration: .25, ease: 'power2.in' }).to(rig.position, { y: cur.y - .1, z: -.2, duration: .25 }, '<').to(...R('legL', { x: -1.6 }, .2), '<').to(...R('legR', { x: -1.3 }, .2), '<')
       .to(...R('armL', { z: 2.2 }, .2), '<').to(...R('armR', { z: -2.2 }, .2), '<').call(() => { window.__sfx && window.__sfx('bonk'); })
       .to({}, { duration: .5 }).to(rig.rotation, { x: 0, duration: .4, ease: 'back.out(2)' }).to(rig.position, { y: cur.y, z: 0, duration: .4 }, '<'); back(tl); }
@@ -353,8 +355,13 @@ export function createMonkey(o = {}) {
     act(name, o2 = {}) { const g = G(); if (!g || !ACT[name]) return null; if (running) running.progress(1).kill(); const tl = running = g.timeline({ onComplete: () => { running = null; o2.then && o2.then(); } }); ACT[name](tl); return tl; },
     laugh(sec) { laughT = sec; },
     /* a banana in the right hand (for "having lunch") */
-    lunch(on = true) { if (!api.banana) { const b = api.banana = bananaProp(); b.scale.setScalar(1.3); b.position.set(-.02, -.03, .05); b.rotation.set(0, 0, 1.2); arms[0].h.add(b); } api.banana.visible = on; if (on) api.banana.scale.set(1.3, 1.3, 1.3); return api.banana; },
+    /* the banana sits in a pivot at its stem (in the fist); it points up at rest and at the mouth while eating (eatW) */
+    eatW: 0,
+    lunch(on = true) { if (!api.banana) { const pv = api.banana = new THREE.Group(), b = bananaProp(); b.rotation.y = Math.PI; b.position.set(.08, -.04, 0); pv.add(b); pv.scale.setScalar(1.3); arms[0].h.add(pv); } api.banana.visible = on; if (on) api.banana.scale.set(1.3, 1.3, 1.3); return api.banana; },
     update(dt, t) { blink.update(dt, t);
+      if (api.banana && api.banana.visible) { const hd = arms[0].h, hp = hd.getWorldPosition(V(0, 0, 0)), mp = head.localToWorld(V(0, -.09, .2)), d = mp.sub(hp).normalize();
+        d.multiplyScalar(api.eatW).add(V(.25, 1, .35).normalize().multiplyScalar(1 - api.eatW)).normalize();
+        d.applyQuaternion(hd.getWorldQuaternion(new THREE.Quaternion()).invert()); api.banana.quaternion.setFromUnitVectors(V(1, 0, 0), d); }
       tailL.bend(u => Math.sin(t * 1.7 - u * 3) * .25 * (1 - u), u => -Math.pow(1 - u, 1.4) * 3.2 - .3 + Math.sin(t * 1.2) * .15 * (1 - u));
       hips.position.y = .34 + Math.sin(t * 2.2) * .006;
       const talking = tk.step(dt); laughT = Math.max(0, laughT - dt); const lo = laughT > 0 || talking;
