@@ -366,7 +366,7 @@ function giraffeScene(world) {
     update(dt, t) { T = t; mum.update(dt, t); calves.forEach(c => c.update(dt, t));
       if (run) { run.t += dt; calves.forEach((c, i) => { const s = run.s[i]; const sp = Math.min(1, run.t / 1.2) * (1 - sstep(run.dur - 1.2, run.dur, run.t));
         if (run.trip === i && run.t > 2.4 && run.t < 3.3) { const k = (run.t - 2.4) / .9; c.rig.rotation.x = Math.sin(k * Math.PI) * .45; c.rig.position.y = -Math.sin(k * Math.PI) * .25; c.st.run = .2; c.st.wobble = .8; s.a += dt * .2; }
-        else { c.rig.rotation.x = 0; c.rig.position.y = 0; c.st.run = sp; c.st.wobble = Math.max(0, .5 - run.t * .25); s.a += dt * sp * 1.25; }
+        else { c.rig.rotation.x = 0; c.rig.position.y = 0; c.st.run = sp; c.st.wobble = Math.max(0, .5 - run.t * .25); s.a += dt * sp * 1.6; }
         const x = C.x + Math.cos(s.a) * (RX + i * .4), z = C.z + Math.sin(s.a) * (RZ + i * .4); c.root.position.lerp(V(x, 0, z), run.t < 1.2 ? Math.min(1, dt * 3) : 1);
         const tx = -Math.sin(s.a) * (RX + i * .4), tz = Math.cos(s.a) * (RZ + i * .4); c.root.rotation.y = Math.atan2(tx, tz); });
         if (run.t > run.dur) { const done = run.done; run = null; calves.forEach(c => { c.st.run = 0; c.st.wobble = 0; }); done && done(); } } },

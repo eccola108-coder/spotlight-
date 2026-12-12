@@ -398,12 +398,12 @@ export function createGiraffe(o = {}) {
   const blink = blinker(eyes), tk = talker();
   const st = { run: 0, walk: 0, wobble: 0, ph: Math.random() * 9, neck: 0, nod: 0 };
   return { root, rig, body, neck, head, eyes, st, giraffe: true, baby, say(s) { tk.say(s); }, lookAt() {},
-    update(dt, t) { const sp = st.run * 11 + st.walk * 5; st.ph += dt * sp; const amp = st.run * .7 + st.walk * .32;
+    update(dt, t) { const sp = st.run * 8.5 + st.walk * 5; st.ph += dt * sp; const amp = st.run * .7 + st.walk * .32;
       legs.forEach(l => { const off = (l.front ? 0 : Math.PI) + (l.side > 0 ? 0 : (st.run > .3 ? Math.PI * .35 : Math.PI)); const s = Math.sin(st.ph + off);
-        const wob = st.wobble ? Math.sin(t * 13 + l.i * 2) * .16 * st.wobble : 0;
+        const wob = st.wobble ? Math.sin(t * 2.4 + l.i * 1.7) * .05 * st.wobble : 0; /* a slow, shaky baby stance — no stepping on the spot */
         l.top.rotation.x = s * amp + wob; l.top.rotation.z = l.side * (st.wobble * .2) + wob * .5; l.knee.rotation.x = (l.front ? 1 : -1) * Math.max(0, -s) * amp * 1.1 - wob * .6; });
       body.position.y = LEG + .1 - Math.abs(Math.sin(st.ph)) * .06 * (st.run + st.walk * .4) - st.wobble * .07 + Math.sin(t * 2) * .008;
-      body.rotation.z = Math.sin(t * 7) * .06 * st.wobble; body.rotation.x = Math.sin(st.ph * 2) * .03 * st.run;
+      body.rotation.z = Math.sin(t * 2.4) * .05 * st.wobble; body.rotation.x = Math.sin(st.ph * 2) * .03 * st.run;
       neck.rotation.x = -.36 + st.neck + Math.sin(st.ph * 2) * .05 * st.run + Math.sin(t * .8) * .03; head.rotation.x = .86 - st.neck * .8 + st.nod;
       tail.rotation.z = Math.sin(t * 3) * .3; blink.update(dt, t); if (tk.step(dt)) head.rotation.x += Math.sin(t * 18) * .04; },
     blink };
