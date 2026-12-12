@@ -440,13 +440,13 @@ export function createSeal(o = {}) {
     const fr = loft.frame(loft.uOf(.16)); loft.attach(g, loft.uOf(.16), [sx * fr.rx * .82, -fr.ry * .35, 0]); return g; });
   const zH = .46, head = grp(body); loft.attach(head, loft.uOf(zH), [0, 0, 0]);
   const lid = mat(o.back || '#4d5c74', { roughness: .4 });
-  const eyes = [-1, 1].map(sx => eyeOn(loft, head, zH, .48, .38, sx, makeEye(.042, { iris: '#1c1917', irisK: .84, lid, open: -1.05 }), .32, .62, .1));
+  const eyes = [-1, 1].map(sx => eyeOn(loft, head, zH, .51, .95, sx, makeEye(.04, { iris: '#1c1917', irisK: .84, lid, open: -1.05 }), .55, 1.05, -.55));
   const nose = M(sphere(.024, 14, 10), mat('#1f2937', { roughness: .25, clearcoat: .8 }), head, onBody(loft, zH, .615, .5, -.004), null, [1.25, .8, .8]);
   const lineM = mat('#334155', { roughness: .45 });
   [-1, 1].forEach(sx => mouthOn(loft, head, zH, [[.624, -.25], [.6, -.45], [.565, -.5], [.535, -.42]], sx, .005, lineM));
   /* whiskers + whisker pads */
   const wM = mat('#f8fafc', { roughness: .4 });
-  [-1, 1].forEach(sx => { const p = onBody(loft, zH, .575, .05, -.008); M(sphere(.03, 12, 10), mat(o.belly || '#eef2f7', { roughness: .4 }), head, [sx * p[0] * .8, p[1], p[2]], null, [1, .8, 1]);
+  [-1, 1].forEach(sx => { const p = onBody(loft, zH, .575, .05, -.008); M(sphere(.03, 12, 10), mat(o.belly || '#b4bfcd', { roughness: .4 }), head, [sx * p[0] * .8, p[1], p[2]], null, [1, .8, 1]);
     for (let k = 0; k < 3; k++) { const w = M(new THREE.CylinderGeometry(.0018, .0018, .12, 4), wM, head, [sx * (p[0] + .05), p[1] - .005 + (k - 1) * .012, p[2] - .01], [Math.PI / 2 - .2, 0, sx * (1.45 + (k - 1) * .18)]); w.castShadow = false; } });
   const blink = blinker(eyes), tk = talker();
   const st = { up: o.up ?? 1, nod: 0, sway: 0, ph: Math.random() * 9, clap: 0, open: 0 };

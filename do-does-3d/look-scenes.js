@@ -107,7 +107,7 @@ function sealScene(world) {
       if (g) g.to(o, { u: 1, duration: .75, ease: 'none', onUpdate: () => { const b = seal.nose.getWorldPosition(V(0, 0, 0)); f.position.lerpVectors(a, b, o.u); f.position.y += Math.sin(o.u * Math.PI) * 1.2; f.rotation.set(o.u * 9, 0, o.u * 3); },
         onComplete: () => { f.visible = false; tone(500, .1, { to: 300, vol: .08 }); spark(seal.nose.getWorldPosition(V(0, 0, 0)), '#fde68a', 10, { spread: .3, up: .4, size: .12 }); } }); }, delay); }
   const S = {
-    scene: sc, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .24, tint: '#fffaf0', sat: 1.12 },
+    scene: sc, mum, pup, exposure: .8, bloom: { strength: .32, radius: .55, threshold: 1.5 }, grade: { vig: .24, tint: '#fffaf0', sat: 1.12 },
     cams: { task: { pos: V(4.1, 1.5, 3.9), tgt: V(2.6, .72, .3), fov: 38, shift: .3 }, final: { pos: V(4.6, 1.9, 4.8), tgt: V(2.4, .8, -.1), fov: 42, shift: .33 } },
     update(dt, t) { T = t; pool.update(t); mum.update(dt, t); pup.update(dt, t); fx.update(dt, t); },
     mode() { later.clear(); say.clear(); fish.forEach(f => f.visible = false); },
