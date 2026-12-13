@@ -269,11 +269,11 @@ function el(html,parent=deck){ const d=document.createElement('div'); d.innerHTM
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#FFC531" stroke="#E0A010" stroke-width="1" stroke-linejoin="round"/></svg>';
 
 /* ================= sounds (WebAudio tones) ================= */
-let AC=null;
+let AC=null; const VOL=.3; /* общая громкость эффектов */
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
 function tone(f,d=.12,type='sine',v=.18,when=0,f2){ const a=ac(); if(!a) return; const t=a.currentTime+when, o=a.createOscillator(), g=a.createGain();
   o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*VOL,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+d);
   o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02); }
 const SFX={
  tap:()=>tone(720,.07,'triangle',.14),
