@@ -1,0 +1,11 @@
+{
+  "name": "pip-demonstratives",
+  "private": true,
+  "scripts": {"build": "python3 build.py"},
+  "dependencies": {
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "three": "0.174.0"
+  },
+  "devDependencies": {"esbuild": "0.25.0"}
+}

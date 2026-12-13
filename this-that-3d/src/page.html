@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e9">
+<title>This, That, These, Those · Pip &amp; Peep</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Fredoka;src:url('data:font/woff2;base64,FREDOKA') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url('data:font/woff2;base64,NUNITO_CYR') format('woff2');font-weight:200 1000;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Nunito;src:url('data:font/woff2;base64,NUNITO_EN') format('woff2');font-weight:200 1000}
+ /*CSS*/</style>
+</head><body>
+<div class="shell">
+<header>
+<button id="brand" data-do="home" aria-label="На титульный слайд">
+<svg class="logo" viewBox="0 0 62 62"><path fill="#21a884" d="M32 26Q8 25 10 10Q11 3 19 6Q30 9 32 26Z"/><path fill="#67be63" d="M32 26Q35 6 50 9Q56 11 52 17Q48 25 32 26Z"/><path d="M17 12Q26 17 30 25M47 14Q39 17 34 25" stroke="#14685c" stroke-width="2"/><path fill="#ffda88" d="M6 39C8 14 53 12 56 39Q58 58 31 58Q4 58 6 39Z"/><ellipse cx="22" cy="38" rx="3" ry="4"/><ellipse cx="40" cy="38" rx="3" ry="4"/><g fill="#fa8575"><ellipse cx="15.5" cy="43" rx="4" ry="2.6"/><ellipse cx="46.5" cy="43" rx="4" ry="2.6"/></g><path d="M27 42q4 5 8 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+<span>Pip <i>&amp;</i> Peep</span></button>
+<div class="tools">
+<button id="audio" data-do="audio" class="circle" aria-label="Звук"></button>
+<button id="fullscreen" data-do="full" class="circle" aria-label="Во весь экран" title="Во весь экран"></button>
+<button id="slides" data-do="map" class="tool" aria-label="Все слайды"></button>
+</div></header>
+<main>
+<section id="panel" aria-live="polite"></section>
+<div class="theatre">
+<div class="space">
+<img id="still" alt="">
+<canvas id="stage" aria-label="Пип и утёнок в комнате с игрушками"></canvas>
+</div>
+<div id="caption"></div>
+</div>
+</main>
+<footer>
+<button data-do="prev" id="prev" class="quiet"></button>
+<div class="meter"><div id="progress"></div><span id="counter"></span></div>
+<button data-do="next" id="next" class="cta"></button>
+</footer></div>
+<dialog id="dialog"></dialog><div role="status" id="toast" hidden></div>
+<section id="print"></section>
+<script>window.sounds=AUDIO_JSON;window.stills=STILLS_JSON;</script>
+<script>/*BUNDLE*/</script>
+<!--
+Pip & Peep. Original 3D work made for the requester with OpenAI Codex. User-supplied reference, artist unknown. Voice synthesis using Piper en_GB-alba-medium. Dataset by CSTR, University of Edinburgh, https://datashare.ed.ac.uk/handle/10283/3270 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Generated examples edited and encoded as MP3.
+LICENCE_FONTS_AND_THREE
+--></body></html>
