@@ -67,7 +67,7 @@ stitch=mat('Flax  /  embroidery','ffe5a0',cloth=15)
 seam=mat('Cinnamon','c59068')
 tea=mat('Brow  /  mocha','79432c',cloth=21)
 ink=mat('Cacao  /  lashes','341923',.46)
-iris=mat('Eye  /  maple','411e14',.31)
+iris=mat('Eye  /  maple','341810',.31)
 dark=mat('Eye  /  espresso','210f19',.17)
 shine=mat('Softbox  /  glints','fff8eb',.15,emit=1.35)
 white=mat('Porcelain','fff6e8',.36)
@@ -108,9 +108,11 @@ for d,s in sides:
  bone('Pole'+s,(d*1.65,.71,1.46),'Pivot')
  a=(d*.755,0,1.975);e=(d*.96,-.13,1.61);w=(d*1.07,-.24,1.38)
  bone('Reach'+s,a,'Spine',e)
+ arm.edit_bones['Reach'+s].inherit_scale='NONE'
  bone('ReachEnd'+s,e,'Reach'+s,w)
  bone('UpperOffset'+s,a,'Reach'+s)
  bone('LowerOffset'+s,e,'ReachEnd'+s)
+ bone('WristOffset'+s,w,'ReachEnd'+s)
  bone('Leaf'+s,(d*.02,0,4.59),'Head')
  bone('Tip'+s,(d*.52,0,5.08),'Leaf'+s)
  bone('Brow'+s,(d*.56,-1,3.91),'Head')
@@ -133,7 +135,8 @@ for d,s in sides:
  k=P['ReachEnd'+s].constraints.new('IK');k.target=rig;k.subtarget='Grip'+s;k.chain_count=2;k.use_stretch=False
  k.pole_target=rig;k.pole_subtarget='Pole'+s;k.pole_angle=d*1.57
  handle=P['Grip'+s];handle['IK']=0.;handle.id_properties_ui('IK').update(min=0.,max=1.,description='0 • FK animation, 1 • follow grip and elbow pole')
- for source,dest in [('UpperOffset','Arm'),('LowerOffset','Elbow'),('Grip','Mitten')]:
+ k=P['WristOffset'+s].constraints.new('COPY_ROTATION');k.target=rig;k.subtarget='Grip'+s
+ for source,dest in [('UpperOffset','Arm'),('LowerOffset','Elbow'),('WristOffset','Mitten')]:
   k=P[dest+s].constraints.new('COPY_TRANSFORMS');k.target=rig;k.subtarget=source+s
   k.name='Reach / FK blend'
   drv=k.driver_add('influence').driver;v=drv.variables.new();v.name='blend';v.type='SINGLE_PROP'
@@ -194,7 +197,7 @@ def ball(name,p,r,m,part=None,rot=(0,0,0),power=1,n=32,fur=0,paint=None,taper=0)
     eye=((abs(x)-.54)/.45)**2+((z-3.4)/.53)**2
     brow=((abs(x)-.56)/.32)**2+((z-3.98)/.154)**2
     smile=(x/.32)**2+((z-3.04)/.21)**2
-    return .012+.988*smooth((min(eye,brow,smile)-.84)/1.1)*(.18+.82*smooth((z-3.54)/.66+max(0,abs(x)-1)*6))
+    return .012+.988*smooth((min(eye,brow,smile)-.6)/1.52)*(.24+.76*smooth((z-3.55)/.99+max(0,abs(x)-.85)*2.65))
    if name.startswith('Bootie'):return .12+.88*smooth(z/.13)
    return 1
   L=.112 if m==skin else .124 if m==milk else .042 if m==felt else .045
@@ -263,9 +266,9 @@ for d,s in sides:
  M=Euler((0,0,.282*d)).to_matrix();o=V((d*.545,-1.106,3.37))
  def eye(x,y,z):return o+M@V((x,y,z))
  rot=(0,0,d*.282)
- ball('Sclera'+s,o,(.316,.116,.341),white,e,rot,n=64)
- ball('Honey'+s,eye(-d*.02,-.084,-.026),(.236,.089,.273),iris,g,rot,n=64)
- ball('Pupil'+s,eye(-d*.02,-.098,-.003),(.224,.088,.241),dark,g,rot,n=64)
+ ball('Sclera'+s,o,(.316,.119,.341),white,e,rot,n=64)
+ ball('Honey'+s,eye(-d*.02,-.084,-.016),(.236,.089,.273),iris,g,rot,n=64)
+ ball('Pupil'+s,eye(-d*.02,-.098,.003),(.224,.088,.241),dark,g,rot,n=64)
  for j,(x,z,a) in enumerate([(-.094,.12,.033),(.109,.091,.022)]):
   ball('Catchlight',eye(x,-.18 if j!=2 else -.155,z),(a,a*.47,a),shine,g,rot,n=24)
  path('Lash'+s,lambda t:eye(.321*cos(-.21+3.56*t),-.026,.34*sin(-.21+3.56*t)),lambda t:.026*soft(t),ink,'UpperLid'+s)
@@ -275,7 +278,7 @@ for d,s in sides:
   x=.822+i*.077
   ball('Blush stitch',(d*x,-1.19*(1-(x/1.52)**2.2-.28**2.2)**.455-.023,3.08+.024*(i%2)),(.011,.021,.036),rose,'Head',rot=(0,.32,.49*d),n=16)
 def corners(x,y,z):return mix('Mouth','Lip.L' if x>0 else 'Lip.R',smooth(abs(x)/.18))
-path('Smile',lambda t:((t-.5)*.363,-1.153+.006*cos(2*pi*t),3.055-.066*sin(pi*t)),lambda t:.031*(.45+.55*soft(t)),ink,corners)
+path('Smile',lambda t:((t-.5)*.363,-1.153+.006*cos(2*pi*t),3.055-.066*sin(pi*t)),lambda t:.033*(.45+.55*soft(t)),ink,corners)
 ball('Ah',(0,-1.142,3.026),(.142,.034,.108),ink,'Jaw',n=48)
 ball('Tongue',(0,-1.184,2.979),(.087,.009,.041),rose,'Jaw')
 C=kit
@@ -388,7 +391,7 @@ lamp('Late sun',(2,2.4,6.66),1575,2.3,'ffdc8d')
 lamp('Hair light',(-3,1,4.1),595,1.8,'ffce8b')
 cam=obj('Pip  /  Portrait',b.data.cameras.new('Portrait lens'));S.camera=cam
 cam.location=(1.03,-13.6,4.64);point(cam,(.375,0,2.76));cam.data.lens=64
-cam.data.dof.use_dof=not mobile;cam.data.dof.focus_distance=12.96;cam.data.dof.aperture_fstop=.31
+cam.data.dof.use_dof=not mobile;cam.data.dof.focus_distance=12.96;cam.data.dof.aperture_fstop=.4
 def pose(name,rot=(0,0,0),pos=(0,0,0),scale=(1,1,1)):
  p=P[name];p.rotation_mode='XYZ';p.rotation_euler=tuple(map(radians,rot));p.location=pos;p.scale=scale
  for k in ('rotation_euler','location','scale'):p.keyframe_insert(k,frame=f,group=name)
@@ -422,7 +425,7 @@ disc_ctrl=shape('Circle',48);box_ctrl=shape('Square',4,pi/4);diamond=shape('Diam
 groups={n:arm.collections.new(n) for n in ('Body','Face','Props','Duckling','Mechanism')}
 for p in P:
  n=p.name.split('.')[0]
- group='Mechanism' if n in ('Eye','Lid','Iris','Jaw','Smile','Shin','Thigh','Reach','ReachEnd','UpperOffset','LowerOffset','UpperLid') else 'Face' if n in ('Look','Brow','Mouth','Lip') else 'Props' if n in ('Satchel','Scarf','Leaf','Tip') else 'Duckling' if n in ('Duck','Peep','Web','Wing','Beak','Spark') else 'Body'
+ group='Mechanism' if n in ('Eye','Lid','Iris','Jaw','Smile','Shin','Thigh','Reach','ReachEnd','UpperOffset','LowerOffset','WristOffset','UpperLid') else 'Face' if n in ('Look','Brow','Mouth','Lip') else 'Props' if n in ('Satchel','Scarf','Leaf','Tip') else 'Duckling' if n in ('Duck','Peep','Web','Wing','Beak','Spark') else 'Body'
  groups[group].assign(p.bone)
  p.bone.color.palette={'Body':'THEME04','Face':'THEME03','Duckling':'THEME09','Props':'THEME02','Mechanism':'THEME01'}[group]
  p.custom_shape=box_ctrl if n in ('Grip','Look','Foot','Satchel','Hip','Duck') else diamond if group=='Props' else disc_ctrl
@@ -455,11 +458,11 @@ blink=track((1,0),(11,0),(13,1),(14,1),(16,0),(43,0),(46,1),(48,1),(51,0),(67,0)
 gaze=track((1,0),(6,0),(9,1),(33,.95),(43,0),(121,0))
 for f in range(1,122):
  t=(f-1)*pi/60;h=sin(t*3);c=curious(f);w=wave(f);a=swing(f);j=joy(f);q=chirp(f);u=hop(f)
- z=bounce(f);dx=.024*sin(2*t)-.102*w+.055*c
+ z=bounce(f);dx=.024*sin(2*t)-.102*w+.041*c
  pose('Pivot');pose('Hip',(0,0,1.5*sin(2*t)),(dx,.016*h+z,0))
  pose('Spine',(2*c,4*c,-3*w+3*c),(0,0,0),(1-.32*z,1+.019*h+.53*z,1-.23*z))
- pose('Head',(2+9*c+5*nod(f)-4*j,14*c-3*w+1.6*sin(2*t),2-16*c+6*w+1.7*a+1.3*h))
- pose('Look',pos=(.037*gaze(f)-.009*w,-.027*gaze(f)+.017*j,.004))
+ pose('Head',(2+9*c+5*nod(f)-4*j,17*c-3*w+1.6*sin(2*t),2-16*c+6*w+1.7*a+1.3*h))
+ pose('Look',pos=(.037*gaze(f)-.009*w,-.023*gaze(f)+.017*j,.004))
  pose('Mouth',scale=(1+.122*j,1,1))
  for name,val in [('Open',.83*j+.12*nod(f)),('Grin',.42+.52*j-.16*c),('Blink.R',blink(f)),('Blink.L',blink(f))]:
   P['Head'][name]=max(0,min(val,1));P['Head'].keyframe_insert('["'+name+'"]',frame=f,group='Expressions')
@@ -468,8 +471,8 @@ for f in range(1,122):
   pose('Lip'+s,pos=(0,d*.017*c,0))
   pose('Brow'+s,(0,0,-d*(6*c+6*j)),(0,.028*j+.042*c*d-.037*blink(f),-.003*j-.013*d*c))
   pose('Foot'+s)
-  pose('Arm'+s,(-6-7*c-12*w,0,4*d+1.9*h+(53*w+11*a-6*c if d>0 else -13*w)),(d*.092*w,0,0))
-  pose('Elbow'+s,(-5-8*j,0,10*w+14*a if d>0 else -5*c))
+  pose('Arm'+s,(-6-25*c-12*w,0,4*d+1.9*h+(53*w+11*a+9*c if d>0 else -13*w-10*c)),(d*.092*w,0,0))
+  pose('Elbow'+s,(-5-8*j-11*c,0,10*w+14*a if d>0 else -4*c))
   pose('Mitten'+s,(6*a,0,8*a if d>0 else -4*c))
   tilt=sin(t*4+d*.63)
   pose('Leaf'+s,(3*tilt-54*bounce(f-3),0,d*(3*tilt+74*bounce(f-3))-4*curious(f-4)+3*swing(f-3)))
@@ -491,13 +494,14 @@ if 'test' in argv:
  for f in [25]:
   S.frame_set(f);render('/tmp/shot%d.png'%f)
 if 'movie' in argv:
- S.render.resolution_percentage=80;S.cycles.samples=4
+ S.render.resolution_percentage=70;S.cycles.samples=3
+ for hair in b.data.particles:hair.rendered_child_count=10
  S.render.use_persistent_data=True
  for f in range(1,121,2):
   S.frame_set(f);dst=out/'frames'/('%03d.png'%f)
   if not dst.exists():render(dst)
 if 'poster' in argv:
- S.frame_set(25);S.cycles.samples=22;S.render.resolution_percentage=175
+ S.frame_set(25);S.cycles.samples=16;S.render.resolution_percentage=175
  render(out/'frames'/'poster.png')
 hello=rig.animation_data.action;hello.use_fake_user=True
 def action(title):
@@ -571,6 +575,18 @@ if mobile:
  S.frame_end=121
  b.ops.export_scene.gltf(filepath=str(out/'Pip-and-Peep.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='ACTIONS',export_force_sampling=True,export_frame_range=True,export_anim_slide_to_zero=True,export_optimize_animation_size=False)
 if 'save' in argv:
+ tools=b.data.texts.load(str(out/'blender'/'Pip_Controls.py'),internal=True)
+ tools.use_module=False
+ for screen in b.data.screens:
+  for area in screen.areas:
+   if area.type=='TEXT_EDITOR':area.spaces.active.text=tools
+ poster=out/'media'/'Portrait.png'
+ if poster.exists():
+  preview=b.data.images.load(str(poster));preview.name='Pip  •  Cycles portrait';preview.pack()
+  for screen in b.data.screens:
+   if screen.name.startswith('Rendering'):
+    for area in screen.areas:
+     if area.type=='IMAGE_EDITOR':area.spaces.active.image=preview
  S.cycles.samples=48;S.cycles.use_denoising=b.app.build_options.cycles and getattr(b.app.build_options,'openimagedenoise',False)
  S.render.resolution_percentage=200
  S.render.filepath='//frames/hello-'
@@ -578,7 +594,7 @@ if 'save' in argv:
   for area in screen.areas:
    if area.type=='VIEW_3D':
     v=area.spaces.active;v.region_3d.view_perspective='CAMERA';v.region_3d.view_camera_zoom=10
-    v.overlay.show_overlays=False;v.shading.color_type='MATERIAL';v.shading.show_cavity=True;v.shading.cavity_type='WORLD'
+    v.overlay.show_overlays=False;v.overlay.show_relationship_lines=False;v.shading.color_type='MATERIAL';v.shading.show_cavity=True;v.shading.cavity_type='WORLD'
     v.shading.show_specular_highlight=True;v.shading.show_object_outline=False
  for c in (studio,setc):c.hide_select=True
  rig['Start here']='Select Animator in the Outliner • Pose Mode • Shift Alt Z or use the overlays button for overlays. Head has expression sliders.'

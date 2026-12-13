@@ -1,0 +1,23 @@
+{
+  "format": "pip1",
+  "clip": 0,
+  "time": 1.08,
+  "controls": {
+    "Look across": 0.25,
+    "Look up": -0.41,
+    "Blink L": 0,
+    "Blink R": 0,
+    "Brow lift": 0.36,
+    "Smile": 0,
+    "Surprise": 0,
+    "Pupil size": 0.31,
+    "Nod": 4,
+    "Turn": 6,
+    "Tilt": 0,
+    "Left paw": 0,
+    "Right paw": 0,
+    "Left leaf": 0,
+    "Right leaf": 0,
+    "Duck tilt": 8
+  }
+}

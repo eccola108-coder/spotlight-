@@ -1,4 +1,4 @@
 frames/
-node_modules/
+node_modules
 *.blend[0-9]*
 __pycache__/

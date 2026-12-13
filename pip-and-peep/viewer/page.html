@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pip & Peep • Motion study</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Pip & Peep • Motion study</title>
 <style>
 *{box-sizing:border-box}body{min-height:100vh;--paper:#fffdf1;--sage:#244638;--ink:#274239;--dim:#516553;--line:#304b3826;margin:0;color:var(--ink);font:500 14px/1.35 "Trebuchet MS",Arial,sans-serif;background:radial-gradient(ellipse at 53% 34%,#fff9e7 8%,#fbedd1 57%,#ead6ae);overflow:hidden}
 body.blue{--ink:#fff5d5;--dim:#faddaa;--line:#ffefb44d;background:radial-gradient(ellipse at 50% 46%,#53807b,#294e53 64%,#16353a)}
@@ -18,6 +18,8 @@ input{cursor:pointer;accent-color:var(--sage)}#time{width:min(27vw,400px);height
 @media(max-width:1000px){footer{display:none}nav{top:auto;bottom:calc(4% + 80px);left:50%;transform:translateX(-50%);flex-direction:row;gap:9px;white-space:nowrap}nav small{display:none}nav button{font-size:13px;margin:0;padding:7px 13px}nav span{display:none}header{top:3%}aside{right:2%;top:18%;transform:none}.action{padding:0 12px}.bar{bottom:3%}#time{width:39vw}#panel{right:calc(2% + 55px)}}
 @media(max-width:600px){.brand{gap:7px}.logo{width:32px;height:32px}.tools{gap:5px}.tools .round,aside .round,.action{width:37px;height:37px;padding:0}.action span{display:none}h1{font-size:28px}nav{bottom:calc(3% + 76px);gap:2px}nav button{font-size:11px;padding:8px 9px}.bar{gap:11px}#time{width:32vw}aside{top:12%}}
 @media(max-height:540px){nav{left:2%;bottom:6%;transform:none;flex-direction:column}nav button{padding:4px 12px}.bar{padding:4px 9px;gap:6px;left:auto;right:2%;transform:none}#time{width:18vw}.round,.action{height:36px}.round{width:36px}aside{top:25%}}
+#panel .fileRow{margin-bottom:6px;gap:12px;justify-content:start}#panel .fileRow button{font-weight:bold;text-decoration:none;padding:7px 11px;background:#dfead8;border-radius:20px}
+@media(max-width:760px) and (min-height:541px){#panel{width:94%;right:3%;top:auto;bottom:2vh;max-height:30vh;transform:none;padding:14px 18px;z-index:4}#panel:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}#panel .row{grid-column:span 2;margin-bottom:4px}#panel label{margin:5px 0}}
 </style></head>
 <body><canvas id="viewport" aria-label="Interactive 3D plush characters. Drag to rotate and pinch to zoom."></canvas>
 <div id="status">Unpacking the puppets…</div>
@@ -29,7 +31,7 @@ input{cursor:pointer;accent-color:var(--sage)}#time{width:min(27vw,400px);height
 <button id="bones" class="round" title="Show skeleton" aria-label="Show skeleton"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M12 8v4l-6 4m6-4 6 4"/></svg></button>
 <button id="home" class="round" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 10A8.3 8.3 0 1 1 6 18M4 4v6h6"/></svg></button>
 </aside>
-<section id="panel" hidden><div class="row"><small>Pose offsets</small><button id="reset">Reset all</button></div></section>
+<section id="panel" hidden><div class="row"><small>Pose offsets</small><button id="reset">Reset all</button></div><div class="row fileRow"><button id="exportPose">Save pose</button><button id="importPose">Load pose</button><input id="posefile" hidden type="file" accept=".json"></div></section>
 <footer><span class="row"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Drag to orbit</span><small>3D character study</small></footer>
 <div class="bar"><button class="play round" aria-label="Play or pause" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button><input id="time" type="range" min="0" max="1" step=".001" value="0" aria-label="Animation time"><output id="count"></output><select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1½×</option></select></div>
 <script>/*BUNDLE*/</script></body></html>

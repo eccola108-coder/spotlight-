@@ -6,3 +6,5 @@
 - **Viewer** — [Three.js r174](https://threejs.org/) with GLTFLoader and OrbitControls, bundled with esbuild 0.25.0. The Three.js MIT notice is in [viewer/THREE-LICENSE.txt](viewer/THREE-LICENSE.txt) and the portable HTML file.
 
 Keep this record with downstream projects. The character reference has no documented license here. Confirm permissions with its rights holder before distribution or commercial use. No attribution to an unknown artist or blanket rights grant is implied.
+
+- **Encoding** — [FFmpeg](https://ffmpeg.org/) produced the MP4 and animated WebP previews.
