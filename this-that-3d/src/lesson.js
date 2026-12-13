@@ -1,6 +1,8 @@
 import words from './words.json';
-import {stageView,start,stopMotion,celebrate} from './stage.js';
+import {stageView,start,stopMotion,celebrate,cancelStageGesture} from './stage.js';
+import {installPen} from './pen.js';
 const $=id=>document.getElementById(id);
+const pen=installPen(cancelStageGesture);
 const symbols={
  prev:'<path d="M14 5l-7 7 7 7"/>',next:'<path d="M10 5l7 7-7 7"/>',
  volume:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
@@ -169,6 +171,7 @@ function render(fresh=false){
  if(image)$('still').src='data:image/webp;base64,'+image;
  $('still').alt=$('stage').ariaLabel=slide?'Пип и '+words[i][d<2?2:3]+(d%2?' вдали':' рядом'):'Пип с утёнком и телевизором в игрушечной комнате';
  stageView({i,d,cover:slide===0,end:slide===10});
+ pen.select([slide,i,d,slide===9?round:''].join('/'));
  if(fresh){hush();if(window.scrollY)window.scrollTo(0,0)}
 }
 function go(n){
@@ -232,6 +235,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='noun'){hush();modeIndex[slide]=+e.target.value;render();$('noun').focus({preventScroll:true})}});
 document.addEventListener('keydown',e=>{
+ if(pen.active)return;
  if($('dialog').open||e.target.matches('select,input')||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}
  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(slide-1)}

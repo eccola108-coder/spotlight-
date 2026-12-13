@@ -191,17 +191,36 @@ function resize(){
 }
 function smooth(x){x=clamp(x,0,1);return x*x*(3-2*x)}
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,turn];canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(drag)turn=drag[2]+(e.clientX-drag[0])*.017;if(paused||rm)frame()});
-canvas.addEventListener('pointerup',e=>{
+export function cancelStageGesture(){
  if(!drag)return;
- if(Math.abs(e.clientX-drag[0])<6){
+ turn=drag.initial;drag=null;
+ if(paused||rm)frame()
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!loaded||!e.isPrimary||e.button!==0||drag)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,initial:turn,time:performance.now(),moved:false};
+ canvas.setPointerCapture(e.pointerId)
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<9)return;
+ if(!drag.moved&&Math.abs(dy)>Math.abs(dx))return cancelStageGesture();
+ drag.moved=true;
+ turn=drag.initial+dx*.017;
+ if(paused||rm)frame()
+});
+canvas.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9&&performance.now()-drag.time<620){
   if(e.offsetX>canvas.clientWidth*.506){turn=0;spin=1}
   else pop()
  }
  drag=null
 });
-canvas.onpointercancel=()=>drag=null;
+for(const name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{
+ if(drag?.id===e.pointerId)cancelStageGesture()
+});
 const clock=new T.Clock();
 function frame(){
  if(!loaded)return;

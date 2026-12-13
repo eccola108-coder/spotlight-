@@ -37,7 +37,9 @@ h1 .line{display:flex;align-items:center;gap:.126em}h1 i{width:.139em;height:.13
 .cta.launch{font-size:1.21em;padding:.84em 1.5em}
 .cta svg{stroke-width:2.5}.quiet{color:#485467}.quiet:disabled{opacity:.5}
 .cover .theatre{inset:5% -3% 5% 45.4%}
-.cover footer{display:none}
+.cover footer{position:fixed;bottom:max(2.4svh,env(safe-area-inset-bottom));left:max(4.2vw,env(safe-area-inset-left));right:max(4.2vw,env(safe-area-inset-right));padding:0;margin:0;background:none;pointer-events:none}
+.cover footer button{pointer-events:auto}
+.cover :is(#prev,.meter,#next){display:none}
 .cover .shell{grid-template-rows:100%;padding-top:0}
 h2{font-weight:1000;font-size:2.06em;letter-spacing:-.038em;line-height:1.05;margin-bottom:.39em}
 h3{font-size:1.25em;letter-spacing:-.02em}
@@ -216,3 +218,50 @@ select{font-weight:900;outline:none;border:none;background:none;min-width:0;curs
  .actions{margin-top:.64em}
  .cta,.quiet{padding:.67em 1.18em}
 }
+
+/* Keep the canvas above the lesson and the tools above the canvas. */
+html,body{overscroll-behavior:none;touch-action:pan-y}
+body{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,select,a{touch-action:pan-y}
+.left-tools{display:flex;align-items:center;gap:clamp(7px,.7em,16px)}
+footer{z-index:10}
+footer .meter{position:absolute;left:50%;transform:translateX(-50%)}
+.ink-tool{--pen-detail:#fffdf6;background:var(--pen-detail);border:1.5px solid #ecdfc8;border-radius:50%;color:#52607a;width:clamp(44px,2.95em,60px);aspect-ratio:1;box-shadow:0 3px 0 #e7d8b8,0 6px 12px #734c1510}
+.ink-tool svg{width:53%;height:53%}
+#pen{color:#dc303e;border-color:#f8c5bb;box-shadow:0 3px 0 #f1b6ab,0 6px 13px #d53b1914}
+#pen svg{width:68%;height:68%}
+#pen[aria-pressed=true]{--pen-detail:#da2c3b;color:white;border-color:#d82736;box-shadow:0 3px 0 #aa1928,0 0 0 4px #f7bcac66}
+.ink-tool:disabled{opacity:.52}
+#writing{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;touch-action:none}
+body:not(.inking) :is(#undo-ink,#clear-ink,#finish-ink),.inking :is(#prev,.meter,#next){display:none}
+.inking #writing{pointer-events:auto;cursor:crosshair}
+.inking main{pointer-events:none}
+.inking footer{pointer-events:none}
+.inking footer button{pointer-events:auto}
+.inking,.inking footer button{touch-action:none}
+.inking #finish-ink{background:#087f71;min-height:44px}
+@media(max-width:1024px) and (orientation:portrait),(max-width:660px){
+ footer{padding-left:max(4vw,env(safe-area-inset-left));padding-right:max(4vw,env(safe-area-inset-right))}
+ .cover footer{left:max(4vw,env(safe-area-inset-left));right:max(4vw,env(safe-area-inset-right));bottom:max(1em,env(safe-area-inset-bottom))}
+ .cover .shell{padding-bottom:max(58px,calc(46px + env(safe-area-inset-bottom)))}
+ .cover main{padding-top:clamp(1em,5svh,3em)}
+}
+@media(max-width:540px){
+ footer .meter{position:static;transform:none}
+ .left-tools{gap:9px}
+ #prev,#next{padding-inline:.92em;min-height:44px}
+ #slides{padding-inline:.2em}
+ #pen,.ink-tool{width:44px;height:44px}
+}
+@media(max-width:355px){
+ #slides{font-size:.92em}
+ #prev,#next{padding-inline:.72em}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .ink-tool{width:40px;height:40px}
+ .cover footer{bottom:max(2.4svh,env(safe-area-inset-bottom))}
+ .cover .shell{padding-bottom:0}
+ .cover .start-actions{margin-top:1.8em}
+ .cover #panel{padding-bottom:32px}
+}
+@media print{#writing{display:none!important}}
