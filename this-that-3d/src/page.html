@@ -11,31 +11,22 @@
  /*CSS*/</style>
 </head><body>
 <div class="shell">
-<header>
-<button id="brand" data-do="home" aria-label="На титульный слайд">
-<svg class="logo" viewBox="0 0 62 62"><path fill="#21a884" d="M32 26Q8 25 10 10Q11 3 19 6Q30 9 32 26Z"/><path fill="#67be63" d="M32 26Q35 6 50 9Q56 11 52 17Q48 25 32 26Z"/><path d="M17 12Q26 17 30 25M47 14Q39 17 34 25" stroke="#14685c" stroke-width="2"/><path fill="#ffda88" d="M6 39C8 14 53 12 56 39Q58 58 31 58Q4 58 6 39Z"/><ellipse cx="22" cy="38" rx="3" ry="4"/><ellipse cx="40" cy="38" rx="3" ry="4"/><g fill="#fa8575"><ellipse cx="15.5" cy="43" rx="4" ry="2.6"/><ellipse cx="46.5" cy="43" rx="4" ry="2.6"/></g><path d="M27 42q4 5 8 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
-<span>Pip <i>&amp;</i> Peep</span></button>
-<div class="tools">
-<button id="audio" data-do="audio" class="circle" aria-label="Звук"></button>
-<button id="fullscreen" data-do="full" class="circle" aria-label="Во весь экран" title="Во весь экран"></button>
-<button id="slides" data-do="map" class="tool" aria-label="Все слайды"></button>
-</div></header>
 <main>
 <section id="panel" aria-live="polite"></section>
 <div class="theatre">
 <div class="space">
-<img id="still" alt="">
+<img id="still" alt="" draggable="false">
 <canvas id="stage" aria-label="Пип и утёнок в комнате с игрушками"></canvas>
 </div>
-<div id="caption"></div>
+
 </div>
 </main>
 <footer>
 <button data-do="prev" id="prev" class="quiet"></button>
-<div class="meter"><div id="progress"></div><span id="counter"></span></div>
+<div class="meter"><div id="progress"></div><button id="slides" data-do="map" aria-label="Слайды и настройки" aria-haspopup="dialog"><span id="counter"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>
 <button data-do="next" id="next" class="cta"></button>
 </footer></div>
-<dialog id="dialog"></dialog><div role="status" id="toast" hidden></div>
+<dialog id="dialog" aria-label="Слайды и настройки"></dialog><div role="status" id="toast" hidden></div>
 <section id="print"></section>
 <script>window.sounds=AUDIO_JSON;window.stills=STILLS_JSON;</script>
 <script>/*BUNDLE*/</script>
