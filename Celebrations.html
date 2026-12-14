@@ -53,7 +53,8 @@ img{-webkit-user-drag:none;user-select:none}
 .start:active{transform:translateY(6px);box-shadow:0 3px 0 #C98F00}
 
 /* ---------- crossword ---------- */
-.grid{position:absolute;--cs:60px}
+.grid{position:absolute;--cs:60px;pointer-events:none}
+.cell{pointer-events:auto}
 .cell{position:absolute;width:var(--cs);height:var(--cs);background:#fff;border:2.5px solid #2A2036;margin:-1.25px 0 0 -1.25px;
  display:grid;place-items:center;font:600 calc(var(--cs)*.66)/1 'Fredoka';color:var(--ink);transition:background .35s}
 .cell i{position:absolute;left:3px;top:1px;font:700 calc(var(--cs)*.26)/1 'Nunito';font-style:normal;color:#2A2036}
@@ -94,6 +95,11 @@ img{-webkit-user-drag:none;user-select:none}
 .tile.no{animation:shake .45s;background:var(--bad-soft);color:var(--bad)}
 .tile.glow{animation:glow 1s infinite;background:#FFF4BF}
 .tile.lift{z-index:60;box-shadow:0 18px 30px rgba(0,0,0,.25);scale:1.1;transition:none}
+.help{position:absolute;z-index:5;left:50px;top:176px;height:76px;padding:0 30px 0 18px;border-radius:38px;background:#FFC531;color:#3A2600;box-shadow:0 7px 0 #C98F00;display:flex;align-items:center;gap:10px;font:800 30px/1 'Nunito'}
+.help svg{width:44px;height:44px}
+.help:active{transform:translateY(5px);box-shadow:0 2px 0 #C98F00}
+.help:disabled{opacity:.45;pointer-events:none}
+.xw.solved .help{visibility:hidden}
 .hint{margin-top:10px;font-size:32px;color:var(--bad);min-height:44px;opacity:0;transition:opacity .3s}
 .hint.show{opacity:1}
 .ghost{position:absolute;z-index:70;pointer-events:none;width:80px;height:84px;border-radius:18px;background:#FFF4BF;font:600 54px/84px 'Fredoka';text-align:center;color:var(--ink);box-shadow:0 10px 20px rgba(0,0,0,.2)}
@@ -206,8 +212,10 @@ let AC=null;
 function tone(f,d=.12,type='sine',v=.18,t0=0,f2){ if(!AC) return; const t=AC.currentTime+t0, o=AC.createOscillator(), g=AC.createGain();
   o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02); }
-const SFX={tap:()=>tone(620,.07,'sine',.14), pick:()=>tone(520,.09,'triangle',.14,0,760), drop:()=>tone(780,.1,'triangle',.16,0,420),
- right:()=>{[523,659,784].forEach((f,i)=>tone(f,.16,'triangle',.16,i*.07));}, wrong:()=>tone(190,.22,'square',.08,0,140),
+const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349];
+function bell(f,v=.05){ tone(f,.45,'sine',v); tone(f*2,.25,'sine',v*.25); }
+const SFX={tap:()=>bell(660,.035), pick:()=>bell(784,.03), drop:(n=0)=>bell(PENTA[n%PENTA.length],.05),
+ right:()=>{[523,659,784].forEach((f,i)=>tone(f,.16,'triangle',.16,i*.07));}, wrong:()=>{ tone(330,.18,'sine',.06,0,262); tone(262,.22,'sine',.05,.12,220); },
  win:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.09));}, tick:(i)=>tone(440+i*90,.12,'triangle',.14)};
 document.addEventListener('pointerdown',()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); loadVoices(); }catch(_){} } else if(AC.state==='suspended') AC.resume(); },true);
 /* Kokoro TTS, British male voice (bm_george): spoken when a word is solved */
@@ -306,17 +314,19 @@ const cover=el(`<section class="slide cover"><canvas width="1600" height="900"><
 const XS=W.map((w,i)=>{
   const s=el(`<section class="slide xw" style="--wc:${w.col}">
     <div class="badge"><div class="bn">${w.n}</div><div class="bs">${W.map(v=>`<span style="--c:${v.col}"></span>`).join('')}</div></div>
+    <button class="help"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="#fff" stroke="#3A2600" stroke-width="1.6" stroke-linejoin="round"/></svg>Подсказка</button>
     <div class="gl"></div>
     <div class="rp"><div class="ph">${pic(w.img)}<div class="cal"><b>${w.cal[0]}</b><span class="${w.cal[1].length>3?'sm':''}">${w.cal[1]}</span></div></div>
      <div class="sent"><span class="ans"></span>${w.post}</div>
      <div class="tiles"></div><div class="hint hand"></div></div></section>`);
   const G=makeGrid($('.gl',s),60,'',i);
   $('.ph',s).addEventListener('click',()=>{ if(solvedW[i]) say(w.img); });
+  $('.help',s).addEventListener('click',()=>autoSolve(XS[i]));
   return {s,G,w,i};
 });
 
 function ansHTML(i){ const w=W[i]; if(solvedW[i]) return w.name; let k=0;
-  return [...w.disp].map(ch=>{ if(ch===' ') return '<u class="sp"></u>'; if(ch==='’') return '<u class="ap">’</u>'; const c=CELLS[w.cells[k++]]; return `<u>${c.fill||''}</u>`; }).join(''); }
+  return [...w.disp].map(ch=>{ if(ch===' ') return '<u class="sp"></u>'; if(ch==='’') return '<u class="ap">’</u>'; const c=CELLS[w.cells[k++]]; return `<u>${c.fill==="·"?"":c.fill}</u>`; }).join(''); }
 function refreshX(x){ const a=$('.ans',x.s); a.innerHTML=ansHTML(x.i); a.classList.toggle('done',solvedW[x.i]);
   $$('.bs span',x.s).forEach((d,j)=>d.classList.toggle('d',solvedW[j])); }
 
@@ -349,7 +359,7 @@ function place(x,b,key,dropped){
   b.classList.add('used'); b.classList.remove('glow'); $('.hint',x.s).classList.remove('show');
   const cellEl=$(`.cell[data-k="${key}"]`,x.G.g);
   CELLS[key].fill='·'; // reserve so a fast second tap goes to the next cell
-  const finish=()=>{ CELLS[key].fill=CELLS[key].ch; SFX.drop(); cellEl.classList.add('wv'); setTimeout(()=>cellEl.classList.remove('wv'),520);
+  const finish=()=>{ CELLS[key].fill=CELLS[key].ch; SFX.drop(x.w.cells.filter(k=>CELLS[k].fill&&!CELLS[k].given).length); cellEl.classList.add('wv'); setTimeout(()=>cellEl.classList.remove('wv'),520);
     $$('.tile.glow',x.s).forEach(t=>t.classList.remove('glow'));
     if(x.w.cells.every(k=>CELLS[k].fill&&CELLS[k].fill!=='·')) win(x); paint(); refreshX(x); };
   paint(); refreshX(x);
@@ -357,6 +367,15 @@ function place(x,b,key,dropped){
   $('s',cellEl).textContent='';
   if(dropped) finish(); else flyLetter(b,cellEl,b.dataset.ch,finish);
 }
+/* hint button: lays out the remaining letters by itself, one by one (no star for this word) */
+function autoSolve(x){ if(solvedW[x.i]||x.auto) return; x.auto=true; missW[x.i]=Math.max(missW[x.i],1); SFX.tap();
+  const btn=$('.help',x.s); btn.disabled=true; $('.hint',x.s).classList.remove('show');
+  const step=()=>{ if(solvedW[x.i]||!x.auto){ x.auto=false; btn.disabled=false; return; }
+    const key=nextEmpty(x.i); if(!key){ setTimeout(step,300); return; }
+    let tile=$$('.tile:not(.used)',x.s).find(t=>t.dataset.ch===CELLS[key].ch);
+    if(!tile){ dealTiles(x); tile=$$('.tile:not(.used)',x.s).find(t=>t.dataset.ch===CELLS[key].ch); }
+    place(x,tile,key); setTimeout(step,450); };
+  step(); }
 function win(x){
   solvedW[x.i]=true; x.s.classList.add('solved'); SFX.right(); say(x.w.img,.45);
   $('.tiles',x.s).innerHTML=''; $('.hint',x.s).classList.remove('show');
@@ -427,7 +446,7 @@ $('#next').addEventListener('click',()=>go(cur+1));
 $('.start',cover).addEventListener('click',()=>{ SFX.tap(); go(1); });
 $('.again',fin).addEventListener('click',()=>{
   Object.values(CELLS).forEach(c=>c.fill=c.given?c.ch:''); W.forEach((w,i)=>{ solvedW[i]=false; missW[i]=0; placedC[i]=false; missC[i]=0; });
-  XS.forEach(x=>{ x.s.classList.remove('solved'); $('.tiles',x.s).innerHTML=''; $('.hint',x.s).classList.remove('show'); });
+  XS.forEach(x=>{ x.auto=false; $('.help',x.s).disabled=false; x.s.classList.remove('solved'); $('.tiles',x.s).innerHTML=''; $('.hint',x.s).classList.remove('show'); });
   $$('.spot',calS).forEach(s=>s.innerHTML=''); $$('.pc',calS).forEach(p=>p.classList.remove('used','sel')); selC=null; calDone=false;
   go(1); });
 document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);} });
