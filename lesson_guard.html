@@ -28,14 +28,15 @@ if(Orig){
 }
 if(window.AudioBufferSourceNode){ const st=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...a){ SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
-function stopAll(){ SRC.forEach(s=>{ try{ s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); }
+function stopAll(){ SRC.forEach(s=>{ try{ s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); try{ speechSynthesis.cancel(); }catch(_){} }
 function setMute(m){ muted=m; CTX.forEach(({c,g})=>{ try{ g.gain.setTargetAtTime(m?0:1,c.currentTime,.03); }catch(_){ g.gain.value=m?0:1; } });
   document.querySelectorAll('audio,video').forEach(x=>x.muted=m); try{ localStorage.setItem('gd-muted',m?'1':'0'); }catch(_){} }
 
+window.__gd={get muted(){ return muted; },stopAll:()=>stopAll()};
 /* ---------- touch protection ---------- */
 let pen=false, penDown=false, lastPen=-1e9, clickBlock=0, lastDown='';
 const touches=new Set(), blocked=new Set(), drawing=new Set();
-const stageOf=t=>t&&t.closest&&t.closest('#stage');
+const stageOf=t=>t&&t.closest&&!t.closest('input,textarea,select')&&t.closest('#stage');
 function kill(e){ e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
 function fake(type,e){ const s=document.getElementById('stage'); if(!s) return;
   s.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:'pen',isPrimary:true,
