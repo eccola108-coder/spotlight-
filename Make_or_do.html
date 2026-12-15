@@ -2,7 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style id="guard-v1">
+html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#bar>div:last-child{justify-self:end;display:flex;align-items:center;gap:12px}
+.gd-b{width:62px;height:62px;border-radius:50%;background:#fff;color:#22223A;border:none;box-shadow:0 4px 0 rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .2s;-webkit-appearance:none;appearance:none;padding:0}
+.gd-b:active{transform:translateY(3px)}
+.gd-b svg{width:30px;height:30px}
+.gd-b.on{background:#E5232B;color:#fff}
+.gd-b.mt.on{background:#F0A020;color:#fff}
+.gd-b.flash{background:#22223A;color:#fff}
+body.gd-pen #stage{cursor:crosshair}
+.gd-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10000;background:#22223A;color:#fff;font:800 20px/1 'Nunito',sans-serif;padding:12px 18px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none}
+.gd-toast.show{opacity:.92}
+</style>
+<script>
+/* Lesson guard: one switch for all sound (mute / stop), a red pen that also draws with a finger,
+   and protection from pinches, zoom, palms and accidental second-finger taps. */
+(function(){
+'use strict';
+let muted=false; try{ muted=localStorage.getItem('gd-muted')==='1'; }catch(_){}
+const CTX=[], SRC=new Set();
+const Orig=window.AudioContext||window.webkitAudioContext;
+if(Orig){
+  const Patched=function(...a){ const c=new Orig(...a); const g=c.createGain(); g.gain.value=muted?0:1; g.connect(c.destination);
+    try{ Object.defineProperty(c,'destination',{get:()=>g,configurable:true}); }catch(_){}
+    CTX.push({c,g}); return c; };
+  Patched.prototype=Orig.prototype;
+  window.AudioContext=Patched; if(window.webkitAudioContext) window.webkitAudioContext=Patched;
+}
+if(window.AudioBufferSourceNode){ const st=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...a){ SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
+function stopAll(){ SRC.forEach(s=>{ try{ s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); }
+function setMute(m){ muted=m; CTX.forEach(({c,g})=>{ try{ g.gain.setTargetAtTime(m?0:1,c.currentTime,.03); }catch(_){ g.gain.value=m?0:1; } });
+  document.querySelectorAll('audio,video').forEach(x=>x.muted=m); try{ localStorage.setItem('gd-muted',m?'1':'0'); }catch(_){} }
+
+/* ---------- touch protection ---------- */
+let pen=false, penDown=false, lastPen=-1e9, clickBlock=0, lastDown='';
+const touches=new Set(), blocked=new Set(), drawing=new Set();
+const stageOf=t=>t&&t.closest&&t.closest('#stage');
+function kill(e){ e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
+function fake(type,e){ const s=document.getElementById('stage'); if(!s) return;
+  s.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:'pen',isPrimary:true,
+    clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pressure:type==='pointerup'?0:.5,buttons:type==='pointerup'?0:1,button:0})); }
+window.addEventListener('pointerdown',e=>{ const now=performance.now();
+  if(e.pointerType==='pen'){ penDown=true; lastPen=now; lastDown='pen'; return; }
+  lastDown=e.pointerType;
+  if(e.pointerType==='touch'){
+    const inStage=stageOf(e.target);
+    if(inStage&&(penDown||now-lastPen<1200)){ blocked.add(e.pointerId); clickBlock=now+700; kill(e); return; }   /* palm while writing */
+    if(touches.size>=1){ blocked.add(e.pointerId); clickBlock=now+800; touches.add(e.pointerId); kill(e); return; } /* second finger / pinch */
+    touches.add(e.pointerId);
+  }
+  if(pen&&stageOf(e.target)){ drawing.add(e.pointerId); kill(e); fake('pointerdown',e); }
+},true);
+['pointermove','pointerup','pointercancel'].forEach(type=>window.addEventListener(type,e=>{
+  if(e.pointerType==='pen'){ lastPen=performance.now(); if(type!=='pointermove') penDown=false; return; }
+  if(type!=='pointermove') touches.delete(e.pointerId);
+  if(blocked.has(e.pointerId)){ if(type!=='pointermove') blocked.delete(e.pointerId); kill(e); return; }
+  if(drawing.has(e.pointerId)){ kill(e); fake(type==='pointercancel'?'pointerup':type,e); if(type!=='pointermove') drawing.delete(e.pointerId); }
+},true));
+window.addEventListener('click',e=>{ const now=performance.now();
+  if(lastDown!=='pen'&&now<clickBlock){ kill(e); return; }
+  if(pen&&lastDown!=='pen'&&stageOf(e.target)){ kill(e); } },true);
+document.addEventListener('touchstart',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1||stageOf(e.target)) e.preventDefault(); },{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+/* ---------- buttons in the bottom bar ---------- */
+const I={
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13 7l4 4"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>',
+ on:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ off:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+let toastT=0;
+function toast(msg){ let t=document.querySelector('.gd-toast'); if(!t){ t=document.createElement('div'); t.className='gd-toast'; document.body.appendChild(t); }
+  t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1600); }
+function ui(){ const bar=document.getElementById('bar'); if(!bar||bar.querySelector('.gd-b')) return; const box=bar.lastElementChild;
+  box.innerHTML=`<button class="gd-b pn" aria-label="Ручка">${I.pen}</button><button class="gd-b sp" aria-label="Стоп">${I.stop}</button><button class="gd-b mt" aria-label="Звук">${muted?I.off:I.on}</button>`;
+  const pb=box.querySelector('.pn'), sb=box.querySelector('.sp'), mb=box.querySelector('.mt');
+  mb.classList.toggle('on',muted);
+  pb.addEventListener('click',()=>{ pen=!pen; pb.classList.toggle('on',pen); document.body.classList.toggle('gd-pen',pen);
+    toast(pen?'Ручка включена — рисуй пальцем':'Ручка выключена'); });
+  sb.addEventListener('click',()=>{ stopAll(); sb.classList.add('flash'); setTimeout(()=>sb.classList.remove('flash'),300); toast('Звук остановлен'); });
+  mb.addEventListener('click',()=>{ setMute(!muted); if(muted) stopAll(); mb.innerHTML=muted?I.off:I.on; mb.classList.toggle('on',muted); toast(muted?'Звук выключен':'Звук включён'); });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ui); else ui();
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Making preparations — make or do?</title>
 <meta name="claude:search" content="Interactive English lesson for a tablet: Spotlight 6, Unit 5a, Exercise 1 'Complete with make or do'. Ten phrases (make the decorations, do the dusting, do your homework…) answered by tapping make or do, the book audio plays each phrase, a Listen-and-check slide highlights lines as the recording plays, then picture questions 'What are the people doing?'. Orange for make, blue for do, big photos, stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
