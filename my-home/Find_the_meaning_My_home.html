@@ -134,12 +134,23 @@ img{-webkit-user-drag:none}
 #dot.show{opacity:1}
 @media (max-height:560px),(max-width:600px){#bar{height:62px;border-top-width:7px;padding:0 10px}.ib{width:54px;height:54px}.ib svg{width:26px;height:26px}#count{font-size:20px;min-width:70px}.bc{gap:12px}#clr{height:48px;font-size:20px;padding:0 16px 0 12px}}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;animation-delay:0s!important}}
+
+/* red pen button + gesture lock */
+html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.lft{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:14px}
+#pen{width:74px;height:74px;border-radius:50%;background:var(--panel);box-shadow:0 5px 0 var(--line);display:grid;place-items:center;color:#E5232B;transition:transform .12s,background .2s,color .2s}
+#pen svg{width:40px;height:40px}
+#pen:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+body.penon #pen{background:#E5232B;color:#fff;box-shadow:0 5px 0 #9E1218,0 0 0 6px rgba(229,35,43,.25)}
+body.penon #stage{cursor:crosshair}
+body.penon #stage::after{content:"";position:absolute;inset:0;border:6px solid rgba(229,35,43,.55);border-radius:6px;pointer-events:none;z-index:50}
+@media (max-height:560px),(max-width:600px){#pen{width:54px;height:54px}#pen svg{width:30px;height:30px}.lft{gap:8px}}
 </style>
 </head>
 <body>
 <div id="stage"><div id="deck"></div></div>
 <nav id="bar"><div id="prog"><i></i></div>
- <button id="clr" type="button" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8M12 12v7M16 12v7"/></svg>Стереть</button>
+ <div class="lft"><button id="pen" type="button" aria-pressed="false" aria-label="Красная ручка: рисовать пальцем"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 31l2.2-7.6L26.6 8a3.4 3.4 0 0 1 4.8 0l.6.6a3.4 3.4 0 0 1 0 4.8L16.6 28.8z" fill="currentColor"/><path d="M9 31l2.2-7.6 5.4 5.4z" fill="#FFD9C9" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 31l1-3.4 2.4 2.4z" fill="#3A2A20"/><path d="M24 10.6l5.4 5.4" stroke="#fff" stroke-width="2" opacity=".55"/></svg></button><button id="clr" type="button" aria-label="Стереть"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8M12 12v7M16 12v7"/></svg>Стереть</button></div>
  <div class="bc">
   <button id="prev" class="ib" type="button" aria-label="Назад"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-8 8 8 8"/></svg></button>
   <div id="count">Start</div>
@@ -339,31 +350,68 @@ document.addEventListener('mouseout',e=>{ if(!e.relatedTarget) dot.classList.rem
 
 /* red ink: Apple Pencil draws by itself, fingers never draw, the pencil still presses buttons */
 const ink=document.createElement('canvas'); ink.className='ink'; ink.width=SW*2; ink.height=SH*2; deck.appendChild(ink);
-const g2=ink.getContext('2d'); let strokes=[], stroke=null, pid=null;
-const clr=$('#clr');
+/* red ink: Apple Pencil always writes; the red pen button lets a finger or the mouse write too.
+   Palm on the screen while the pencil writes is ignored; a stroke never presses what is under it. */
+const SKIP='button';
+const g2=ink.getContext('2d'); let strokes=[], stroke=null, pid=null, plen=0, eat=false; const clr=$('#clr'), penB=$('#pen');
+const penOn=()=>document.body.classList.contains('penon');
+function sty(){ g2.setTransform(2,0,0,2,0,0); g2.lineCap='round'; g2.lineJoin='round'; g2.strokeStyle='#E5232B'; g2.fillStyle='#E5232B'; }
 function dotAt(p){ g2.beginPath(); g2.arc(p.x,p.y,p.w/2,0,7); g2.fill(); }
-function seg(a,b){ g2.lineWidth=b.w; g2.beginPath(); g2.moveTo(a.x,a.y); g2.lineTo(b.x,b.y); g2.stroke(); }
-function redraw(){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,ink.width,ink.height); g2.setTransform(2,0,0,2,0,0);
-  g2.lineCap='round'; g2.lineJoin='round'; g2.strokeStyle='#E5232B'; g2.fillStyle='#E5232B';
-  strokes.forEach(s=>{ dotAt(s[0]); for(let i=1;i<s.length;i++) seg(s[i-1],s[i]); }); clr.classList.toggle('show',strokes.length>0); }
+function piece(s,i){ const a=s[Math.max(0,i-2)], b=s[i-1], c=s[i]; g2.lineWidth=(b.w+c.w)/2; g2.beginPath(); g2.moveTo((a.x+b.x)/2,(a.y+b.y)/2); g2.quadraticCurveTo(b.x,b.y,(b.x+c.x)/2,(b.y+c.y)/2); g2.stroke(); }
+function tail(s){ const b=s[s.length-2], c=s[s.length-1]; if(!b) return; g2.lineWidth=c.w; g2.beginPath(); g2.moveTo((b.x+c.x)/2,(b.y+c.y)/2); g2.lineTo(c.x,c.y); g2.stroke(); }
+function redraw(){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,ink.width,ink.height); sty(); strokes.forEach(s=>{ dotAt(s[0]); for(let i=1;i<s.length;i++) piece(s,i); if(s!==stroke) tail(s); }); clr.classList.toggle('show',strokes.length>0); }
 function P(e){ const r=deck.getBoundingClientRect(), pr=(e.pressure&&e.pressure>0)?e.pressure:.5; return {x:(e.clientX-r.left)/K, y:(e.clientY-r.top)/K, w:3+7*pr}; }
 stage.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='pen') return;
-  if(e.target.closest&&e.target.closest('button')) return;
-  e.preventDefault(); pid=e.pointerId; try{ stage.setPointerCapture(pid); }catch(_){}
-  g2.setTransform(2,0,0,2,0,0); g2.lineCap='round'; g2.lineJoin='round'; g2.strokeStyle='#E5232B'; g2.fillStyle='#E5232B';
-  const p=P(e); stroke=[p]; strokes.push(stroke); dotAt(p); clr.classList.add('show');
-});
-stage.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
-  evs.forEach(ev=>{ const p=P(ev); seg(stroke[stroke.length-1],p); stroke.push(p); }); });
-const penUp=e=>{ if(e.pointerId===pid){ pid=null; stroke=null; } };
-stage.addEventListener('pointerup',penUp); stage.addEventListener('pointercancel',penUp);
+  if(pid!==null){ if(e.pointerType==='touch'){ e.stopPropagation(); e.preventDefault(); } return; }   // palm while writing
+  const pen=e.pointerType==='pen', free=!pen&&penOn();
+  if(!pen&&!free) return;
+  if(free){ if(!e.isPrimary||(e.button&&e.button!==0)) return; e.stopPropagation(); }
+  else if(e.target.closest&&e.target.closest(SKIP)) return;
+  e.preventDefault(); pid=e.pointerId; plen=0; try{ stage.setPointerCapture(pid); }catch(_){} sty(); const p=P(e); stroke=[p]; strokes.push(stroke); dotAt(p); clr.classList.add('show');
+},true);
+stage.addEventListener('pointermove',e=>{
+  if(pid!==null&&e.pointerId!==pid&&e.pointerType==='touch'){ e.stopPropagation(); return; }
+  if(e.pointerId!==pid||!stroke) return; e.stopPropagation();
+  let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
+  evs.forEach(ev=>{ const p=P(ev), l=stroke[stroke.length-1], d=Math.hypot(p.x-l.x,p.y-l.y); if(d<.6) return; plen+=d; stroke.push(p); piece(stroke,stroke.length-1); });
+},true);
+const penUp=e=>{ if(e.pointerId!==pid) return; pid=null; e.stopPropagation(); const s=stroke; stroke=null;
+  if(!penOn()&&plen<10){ strokes.pop(); redraw(); return; }   // a pencil tap is a tap, not ink
+  sty(); tail(s); eat=true; setTimeout(()=>{ eat=false; },80); };
+stage.addEventListener('pointerup',penUp,true); stage.addEventListener('pointercancel',penUp,true);
+stage.addEventListener('click',e=>{ if(eat){ eat=false; e.stopPropagation(); e.preventDefault(); } },true);
 clr.addEventListener('click',()=>{ SND.tap(); strokes=[]; redraw(); });
+penB.addEventListener('click',()=>{ SND.tap(); const on=document.body.classList.toggle('penon'); penB.setAttribute('aria-pressed',String(on)); });
 
 window.addEventListener('resize',fit);
 fit(); paint(); go(0);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ fit(); fitWords(); });
 window.__deck={go:n=>go(n),get cur(){return cur},solved,first,N};
+})();
+</script>
+<script>
+/* No zooming, panning or stray gestures on the lesson screen (iPad Safari and web views):
+   pinch and double-tap zoom, two-finger touches, rubber-band scrolling, long-press menus and image dragging are off.
+   One-finger swipes still turn the slides, taps and drags work, the pencil still writes. */
+(function(){
+  if(window.__gesturesLocked) return; window.__gesturesLocked=true;
+  const vp=document.querySelector('meta[name="viewport"]');
+  if(vp) vp.setAttribute('content','width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  const stop=e=>{ if(e.cancelable) e.preventDefault(); };
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,stop,{passive:false,capture:true}));
+  const multi=e=>{ if(e.touches&&e.touches.length>1){ stop(e); e.stopPropagation(); } };
+  ['touchstart','touchmove'].forEach(t=>document.addEventListener(t,multi,{passive:false,capture:true}));
+  const fingers=new Set(); let many=false;
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; if(e.isPrimary){ fingers.clear(); many=false; } fingers.add(e.pointerId); if(fingers.size>1) many=true; if(many) e.stopPropagation(); },true);
+  document.addEventListener('pointermove',e=>{ if(e.pointerType==='touch'&&many) e.stopPropagation(); },true);
+  const lift=e=>{ if(e.pointerType!=='touch') return; const was=many; fingers.delete(e.pointerId); if(!fingers.size) many=false; if(was&&e.type==='pointerup') e.stopPropagation(); };
+  document.addEventListener('pointerup',lift,true); document.addEventListener('pointercancel',lift,true);
+  document.addEventListener('wheel',e=>{ if(e.ctrlKey) stop(e); },{passive:false,capture:true});
+  document.addEventListener('dblclick',stop,{passive:false,capture:true});
+  document.addEventListener('contextmenu',stop,{capture:true});
+  document.addEventListener('dragstart',stop,{capture:true});
+  document.addEventListener('selectstart',stop,{capture:true});
+  addEventListener('scroll',()=>{ if(scrollX||scrollY) scrollTo(0,0); },{passive:true});
 })();
 </script>
 </body>
