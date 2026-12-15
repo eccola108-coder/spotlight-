@@ -198,7 +198,7 @@ svg text{font-family:var(--font)}
 .whyb{position:absolute;display:flex;align-items:center;gap:22px;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .6s var(--spring);pointer-events:none}
 .whyb.on{opacity:1;transform:none;pointer-events:auto}
 .whyb .wq{flex:none;font:800 60px/1 var(--hand);color:var(--sun);text-shadow:0 4px 0 rgba(0,0,0,.25)}
-.whyb .wo{display:flex;gap:16px}.whyb.col .wo{flex-direction:column;gap:12px}
+.whyb .wo{display:flex;gap:16px}.whyb.col .wo{flex-direction:column;gap:12px}.whyb.col .wo{flex:1;align-items:flex-start}.whyb.col .wo button{white-space:normal}
 .whyb .wo button{white-space:nowrap;padding:14px 26px 16px;border-radius:26px;background:#fff;color:var(--ink);font:800 30px/1.15 var(--font);text-align:left;box-shadow:0 6px 0 rgba(10,12,40,.3),0 14px 26px rgba(0,0,0,.25);transition:transform .25s var(--spring),opacity .3s,box-shadow .3s}
 .whyb .wo button:active{transform:translateY(3px)}.whyb .wo button.ok{box-shadow:0 0 0 7px var(--ok),0 14px 26px rgba(0,0,0,.25)}.whyb .wo button.fade{opacity:.3;pointer-events:none}
 .sumr{position:absolute;display:flex;align-items:center;flex-wrap:nowrap;gap:12px;font:800 34px/1 var(--font);color:#fff;white-space:nowrap}
@@ -206,13 +206,13 @@ svg text{font-family:var(--font)}
 .sumr .sk svg{opacity:.45;transition:opacity .4s}
 .sumr .sk.ok{background:#fff;border:3px solid #fff;color:var(--ink);animation:pop .5s}.sumr .sk.ok svg{opacity:1}
 .sumr.all .sk.ok{box-shadow:0 0 0 5px var(--ok)}
-.wgrid{position:absolute;left:60px;right:60px;top:160px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.wgrid{position:absolute;left:60px;right:60px;top:160px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
 .wc{position:relative;height:290px;perspective:1200px}
 .wc>div{position:absolute;inset:0;transition:transform .7s var(--spring);transform-style:preserve-3d}
 .wc.on>div{transform:rotateY(180deg)}
 .wc .fr,.wc .bk{position:absolute;inset:0;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 8px 0 rgba(10,12,40,.3),0 22px 40px rgba(0,0,0,.3)}
-.wc .fr{background:#fff;color:var(--ink)}.wc .fr span{font-size:84px;line-height:1}.wc .fr b{font:800 40px/1.1 var(--font)}
-.wc .bk{background:var(--c);color:#fff;transform:rotateY(180deg)}.wc .bk b{font:800 34px/1.1 var(--font);opacity:.85}.wc .bk span{font:800 40px/1.15 var(--ru)}
+.wc .fr{background:#fff;color:var(--ink)}.wc .fr span{font-size:84px;line-height:1}.wc .fr b{font:800 36px/1.1 var(--font)}
+.wc .bk{background:var(--c);color:#fff;transform:rotateY(180deg)}.wc .bk b{font:800 30px/1.1 var(--font);opacity:.85}.wc .bk span{font:800 34px/1.15 var(--ru)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div id="bg"><span style="left:4%;top:2%">2</span><span style="left:74%;top:-8%;animation-delay:-6s">5</span><span style="left:86%;top:40%;animation-delay:-3s">6</span><span style="left:42%;top:50%;animation-delay:-9s">3</span></div>
@@ -303,7 +303,7 @@ const banner=(k,t,tag)=>`<div class="ban in" style="padding-right:60px"><svg vie
 function whyBox(box,opts,onMiss){box.innerHTML=`<div class="wq">Why?</div><div class="wo">${opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join('')}</div>`;box.classList.add('on');
   return new Promise(res=>{box.onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ok'))return;const o=opts[+b.dataset.i];
     if(!o.ok){onMiss&&onMiss();SFX.wrong();again(b,'shk');b.classList.add('fade');hint(o.h);return}
-    b.classList.add('ok');SFX.right();burstAt(b,12,140);box.onclick=null;setTimeout(()=>{box.classList.remove('on');res()},650)}})}
+    b.classList.add('ok');SFX.right();burstAt(b,12,140);box.onclick=null;setTimeout(()=>{box.classList.remove('on');res(o)},650)}})}
 const sentHTML=(en,ru)=>`<div class="sen-en">${en}</div><div class="sen-ru">${ru}</div>`;
 /* small real charts (viewBox 400x260) */
 function miniLine(){const X0=40,X1=380,T=30,B=220,x=i=>X0+i*(X1-X0)/12,y=v=>B-v/25*(B-T);let g='';for(let v=0;v<=25;v+=5)g+=`<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#D5E3EF" stroke-width="2"/>`;
@@ -402,7 +402,7 @@ function flatPie(data,cx,cy,r,o={}){let a=-Math.PI/2;return data.map((d,i)=>{con
 
 /* ===== new words (опоры) ===== */
 (()=>{const WD=[['⚖️','compare','сравнивать','#1E86E0'],['📈','changes over time','изменения со временем','#E0322B'],['❤️','preferences','что больше нравится','#F0307B'],['🎓','graduates','выпускники','#A24BA8'],
-   ['💸','spend money on','тратить деньги на','#14B376'],['🎮','entertainment','развлечения','#A24BA8'],['💯','percent (%)','процент','#E8821E'],['🥧','part of a whole','часть целого','#0FB5A6']];
+   ['💸','spend money on','тратить деньги на','#14B376'],['🎮','entertainment','развлечения','#A24BA8'],['💯','percent (%)','процент','#E8821E'],['🥧','part of a whole','часть целого','#0FB5A6'],['🍕','sections','части, секции','#E0457B'],['🔍','clearer','понятнее','#1E86E0']];
   const s=slide('s-words',`${banner('words','New words','Exercise 4')}
    <div class="wgrid in" style="--i:1">${WD.map(([e,w,r,c])=>`<button class="wc" style="--c:${c}"><div><div class="fr"><span>${e}</span><b>${w}</b></div><div class="bk"><b>${w}</b><span>${r}</span></div></div></button>`).join('')}</div>`);
   $('.wgrid',s).addEventListener('click',e=>{const c=e.target.closest('.wc');if(!c)return;c.classList.toggle('on');SFX.whoosh();
@@ -430,9 +430,10 @@ const MON=[{n:'food',p:50,c:'#FF8A2B',ru:'еда',ic:'🍔'},{n:'entertainment',
     if(k!=='pie'){miss=true;SFX.wrong();again(b,'shk');b.classList.add('fade');hint(k==='line'?'Line graph — для изменений во времени, а здесь нет времени.':'Bar graph — для сравнения. Но здесь части одного целого: 100%!');return}
     picked=true;b.classList.add('ok');SFX.right();
     sum.innerHTML='50% + 20% + 30% = <b>100%</b>';sum.classList.add('on');
-    await whyBox(W,[{t:'It shows changes over time.',h:'Это line graph. А здесь нет годов!'},{t:'It shows parts of a whole — 100%.',ok:1},{t:'It compares boys and girls.',h:'Нет — посмотри: 50% + 20% + 30% = ?'}],()=>miss=true);
+    const ans=await whyBox(W,[{t:'It has got sections and makes the presentation clearer.',ok:1,k:'sec'},{t:'It shows changes over time.',h:'Это line graph. А здесь нет годов!'},{t:'It shows parts of a whole — 100%.',ok:1,k:'whole'}],()=>miss=true);
     done=true;mark('which',!miss);fallCharts(6,['pie']);
-    S.innerHTML=sentHTML('I would use a <u>pie chart</u> because it shows <u>parts of a whole</u> — 100%.','Я бы выбрал круговую диаграмму: она показывает части одного целого — 100%.');S.classList.add('on');solvedNow()});
+    S.innerHTML=ans.k==='sec'?sentHTML('The <u>pie chart</u>, because it has got <u>sections</u> and makes the presentation <u>clearer</u>.','Круговая — в ней есть части (секции), и так всё понятнее.')
+      :sentHTML('I would use a <u>pie chart</u> because it shows <u>parts of a whole</u> — 100%.','Я бы выбрал круговую диаграмму: она показывает части одного целого — 100%.');S.classList.add('on');solvedNow()});
   function clean(){pv.innerHTML=`<text x="280" y="230" text-anchor="middle" font-size="120" font-weight="900" fill="#E3E6EF">?</text>`;S.classList.remove('on');W.classList.remove('on');sum.classList.remove('on');$$('.qb',s).forEach(b=>b.classList.remove('ok','fade'))}
   SL.push({el:s,enter(){if(done){draw('pie');solvedNow()}else if(!picked)clean()},reset(){done=false;miss=false;picked=false;clean()}});
 })();
@@ -469,7 +470,7 @@ const MON=[{n:'food',p:50,c:'#FF8A2B',ru:'еда',ic:'🍔'},{n:'entertainment',
     <div><h4>${ico('bar',48,38)}Exercise 3 · 1</h4>Which type of graph is best for comparing things?<br><em>The bar graph, because the things compared are presented next to each other.</em></div>
     <div><h4>${ico('pie',48,38)}Exercise 3 · 2</h4>Why do you think the third chart is called a pie chart?<br><em>Because it looks like a pie.</em></div>
     <div><h4>${ico('words',48,38)}Exercise 3 · 3</h4>What can you read in these graphs?<br><em>We can read about changes over time, comparisons and preferences.</em></div>
-    <div><h4>${ico('q',48,38)}Exercise 4</h4>Which chart type would you use? Why?<br><em>The pie chart, because it shows parts of a whole (100%).</em></div></div>`);
+    <div><h4>${ico('q',48,38)}Exercise 4</h4>Which chart type would you use? Why?<br><em>The pie chart, because it has got sections and makes the presentation clearer.</em></div></div>`);
   SL.push({el:s,enter(){const n=Object.values(score).filter(Boolean).length;$('#fst',s).innerHTML=`${STAR}${n} / 5`;SFX.win()}});
   $('#again',s).onclick=()=>{Object.keys(score).forEach(k=>delete score[k]);SL.forEach(x=>x.reset&&x.reset());SFX.tap();go(0)};
 })();
