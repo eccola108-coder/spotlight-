@@ -334,6 +334,37 @@ img.pic{mix-blend-mode:multiply; display:block; pointer-events:none; -webkit-use
 .rbtn:active{transform:translate(2px,3px)}
 .rbtn:disabled{opacity:.25}
 #showB{font-size:40px; padding:16px 36px 20px}
+
+/* ---------- and you? (ex. 2) ---------- */
+#s-me .tagx{position:absolute; right:60px; top:40px}
+#me{position:absolute; left:50px; top:165px; width:1000px; display:flex; flex-direction:column; gap:13px}
+.mr{position:relative; height:124px; display:flex; align-items:center; gap:18px; padding:0 22px 0 20px; background:#fff; border:3.5px solid var(--ink); border-radius:28px 22px 30px 20px/22px 30px 20px 28px; box-shadow:6px 7px 0 rgba(38,38,63,.10); transition:box-shadow .3s, border-color .3s}
+.mr .n{flex:none; width:54px; height:54px; border-radius:50%; background:var(--gr); color:#fff; border:3px solid var(--ink); font:900 30px/48px var(--ru); text-align:center}
+.mr .ic{flex:none; width:96px; height:96px}
+.mr .ph{flex:1; font:700 46px/1.04 var(--hand); color:var(--ink)}
+.mr .yn{flex:none; position:relative; width:100px; height:100px; border-radius:20px 16px 22px 14px; border:4px solid var(--ink); background:#fff; display:grid; place-items:center; transition:transform .35s var(--spring), background-color .3s, opacity .3s, box-shadow .3s}
+.mr .yn svg{width:70px; height:70px; overflow:visible}
+.mr .yn path{fill:none; stroke-width:11; stroke-linecap:round; stroke-linejoin:round; opacity:.22; transition:opacity .3s}
+.mr .y path{stroke:#2E9E3E} .mr .x path{stroke:#E8336F}
+.mr .yn:active{transform:scale(.9)}
+.mr .yn.on{transform:scale(1.08)} .mr .yn.on path{opacity:1; animation:mark .45s ease-out both}
+.mr .y.on{background:#DDF5D2; box-shadow:0 0 0 6px rgba(70,182,83,.25)}
+.mr .x.on{background:#FFE1EC; box-shadow:0 0 0 6px rgba(232,51,111,.22)}
+.mr.pick .yn:not(.on){opacity:.45}
+.mr.py{border-color:#2E9E3E} .mr.px{border-color:#E8336F}
+@keyframes mark{from{stroke-dasharray:0 200} to{stroke-dasharray:200 0}}
+#mynote{position:absolute; left:1085px; top:165px; width:465px; height:672px; padding:0; overflow:hidden}
+#mynote h3{margin:0; height:92px; padding:20px 0 0 36px; font:800 52px/1 var(--hand); color:#2851B8; border-bottom:3px solid #B9D94E; background:linear-gradient(180deg,#F1F8E6,#fff)}
+#mynote h3 small{margin-left:14px; font:700 26px/1 var(--ru); color:var(--mute)}
+.ms{height:114px; display:flex; align-items:center; gap:14px; padding:0 24px 0 22px; border-bottom:2px dashed #CFE3A8}
+.ms:last-child{border-bottom:0}
+.ms .k{flex:none; width:36px; font:800 28px/1 var(--ru); color:#B5B5C8}
+.ms .t{flex:1; font:700 33px/1.18 var(--hand); color:#22223A}
+.ms .t .e{display:block; height:4px; margin-top:14px; border-radius:2px; background:repeating-linear-gradient(90deg,#D7D7E3 0 14px,transparent 14px 24px)}
+.ms .t b{color:#E8336F}
+.ms .t.new{animation:wr .7s var(--ease)}
+@keyframes wr{from{opacity:0; transform:translateX(-16px)}}
+#mynote.all{border-color:var(--g); box-shadow:7px 8px 0 var(--g)}
 </style></head><body>
 <div id="bg"></div>
 <div id="stage">
@@ -378,6 +409,12 @@ img.pic{mix-blend-mode:multiply; display:block; pointer-events:none; -webkit-use
   <div class="card in" id="dclk" style="--i:2"><svg class="clk" viewBox="0 0 200 200"></svg><div class="dg"></div><div class="sp"></div></div>
   <div class="card in" id="dsay" style="--i:3"><div class="nt"></div><div class="pr">🗣 Say it!<small>Скажи, что делает Джон, — потом проверь</small></div><div class="sent"></div>
    <div class="ctl"><button class="rbtn" id="dPrev">◀</button><button class="btn" id="showB">Show ✓</button><button class="rbtn" id="dNext">▶</button></div></div>
+ </section>
+ <section class="slide" id="s-me">
+  <h2 class="ttl in"><span class="hl gg">And you?</span><small>Поставь <b style="color:#2E9E3E">✓</b> — делаешь каждый день, <b style="color:#E8336F">✗</b> — не делаешь</small></h2>
+  <span class="tagj tagx in">Exercise 2</span>
+  <div id="me"></div>
+  <div class="card in" id="mynote" style="--i:3"><h3>My day <small>мой день</small></h3><div id="msl"></div></div>
  </section>
  <section class="slide" id="s-end">
   <div class="pola in" style="left:80px; top:110px; width:380px; --r:-5deg"><img data-img="john"><span>John Carter</span></div>
@@ -701,6 +738,33 @@ $('#again').onclick=()=>{setupDiary();showDay(0,true);go(1)};
 function confetti(){const C=['#FFC83D','#F0307B','#0FB5A6','#7FA2FF','#FFFFFF','#B98CFF'];for(let i=0;i<90;i++){const c=document.createElement('i');c.className='conf';
   c.style.cssText=`left:${Math.random()*1600}px;background:${C[i%6]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${Math.random()*1.2}s;--dx:${(Math.random()-.5)*300}px;--r:${(Math.random()-.5)*1440}deg;border-radius:${i%3?'4px':'50%'}`;
   stage.appendChild(c);setTimeout(()=>c.remove(),6500)}}
+
+/* ---------- and you? (Workbook ex. 2: tick / cross) ---------- */
+(()=>{const KK='#26263F';
+ const IC={
+  wake:`<svg viewBox="0 0 100 100"><circle cx="80" cy="22" r="13" fill="#FFD54A" stroke="${KK}" stroke-width="4"/><path d="M18 34a16 16 0 0 1 22-20z" fill="#F2559A" stroke="${KK}" stroke-width="5" stroke-linejoin="round"/><path d="M30 86l-8 8M66 86l8 8" stroke="${KK}" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="58" r="29" fill="#fff" stroke="${KK}" stroke-width="6"/><path d="M48 58V40M48 58l-12 8" stroke="${KK}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  school:`<svg viewBox="0 0 100 100"><path d="M50 8v18" stroke="${KK}" stroke-width="4" stroke-linecap="round"/><path d="M50 9h16l-4 5 4 5H50z" fill="#F2559A" stroke="${KK}" stroke-width="3" stroke-linejoin="round"/><path d="M22 44L50 24l28 20z" fill="#FF8A5B" stroke="${KK}" stroke-width="5" stroke-linejoin="round"/><rect x="26" y="44" width="48" height="44" fill="#FFE8A3" stroke="${KK}" stroke-width="5"/><rect x="6" y="56" width="20" height="32" fill="#FFF3CC" stroke="${KK}" stroke-width="5"/><rect x="74" y="56" width="20" height="32" fill="#FFF3CC" stroke="${KK}" stroke-width="5"/><path d="M42 88V68h16v20" fill="#7CC7FF" stroke="${KK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="54" r="6" fill="#fff" stroke="${KK}" stroke-width="3"/></svg>`,
+  gym:`<svg viewBox="0 0 100 100"><rect x="30" y="45" width="40" height="10" rx="3" fill="#C9CDD6" stroke="${KK}" stroke-width="4"/><rect x="16" y="26" width="16" height="48" rx="5" fill="#6B5CFF" stroke="${KK}" stroke-width="5"/><rect x="68" y="26" width="16" height="48" rx="5" fill="#6B5CFF" stroke="${KK}" stroke-width="5"/><rect x="5" y="36" width="12" height="28" rx="4" fill="#B2A8FF" stroke="${KK}" stroke-width="5"/><rect x="83" y="36" width="12" height="28" rx="4" fill="#B2A8FF" stroke="${KK}" stroke-width="5"/></svg>`,
+  eng:`<svg viewBox="0 0 100 100"><path d="M8 40q20-10 42 2q22-12 42-2v46q-20-10-42 2q-22-12-42-2z" fill="#fff" stroke="${KK}" stroke-width="5" stroke-linejoin="round"/><path d="M50 42v46" stroke="${KK}" stroke-width="4"/><path d="M17 56q12-5 24 0M17 68q12-5 24 0M59 56q12-5 24 0M59 68q12-5 24 0" stroke="#9AA1AD" stroke-width="3" fill="none"/><path d="M38 6h48a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H58l-10 8 2-8h-12a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="#7CC7FF" stroke="${KK}" stroke-width="4" stroke-linejoin="round"/><text x="62" y="27" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="17" fill="${KK}">ABC</text></svg>`,
+  tv:`<svg viewBox="0 0 100 100"><path d="M36 10l14 14 14-14" stroke="${KK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="8" y="24" width="84" height="58" rx="10" fill="#fff" stroke="${KK}" stroke-width="6"/><rect x="17" y="33" width="54" height="40" rx="5" fill="#7CC7FF" stroke="${KK}" stroke-width="4"/><path d="M17 62l14-12 12 10 10-8 18 14v7H17z" fill="#8CC35A"/><circle cx="81" cy="42" r="4" fill="${KK}"/><circle cx="81" cy="56" r="4" fill="${KK}"/><path d="M26 82l-6 9M74 82l6 9" stroke="${KK}" stroke-width="6" stroke-linecap="round"/></svg>`};
+ /* book order, same wording */
+ const ME=[['wake up early','wake'],['go to school','school'],['go to the gym','gym'],['have English lessons','eng'],['watch TV','tv']];
+ const TICK='<svg viewBox="0 0 70 70"><path d="M10 38l17 17L60 14"/></svg>',CROSS='<svg viewBox="0 0 70 70"><path d="M14 14l42 42M56 14L14 56"/></svg>';
+ const box=$('#me'),msl=$('#msl'),note=$('#mynote');let ans=[];
+ box.innerHTML=ME.map(([p,ic],i)=>`<div class="mr in" style="--i:${i+1}" data-i="${i}"><span class="n">${i+1}</span><span class="ic">${IC[ic]}</span><span class="ph">${p}</span>
+   <button class="yn y" data-v="1" aria-label="Yes">${TICK}</button><button class="yn x" data-v="0" aria-label="No">${CROSS}</button></div>`).join('');
+ msl.innerHTML=ME.map((_,i)=>`<div class="ms"><span class="k">${i+1}</span><span class="t"><i class="e"></i></span></div>`).join('');
+ const sent=(i,v)=>v?`I ${ME[i][0]}.`:`I <b>don’t</b> ${ME[i][0]}.`;
+ function pick(row,v){const i=+row.dataset.i,was=ans[i];ans[i]=v;
+   row.querySelectorAll('.yn').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));row.classList.add('pick');row.classList.toggle('py',v===1);row.classList.toggle('px',v===0);
+   const t=msl.children[i].querySelector('.t');t.innerHTML=sent(i,v);t.classList.remove('new');void t.offsetWidth;t.classList.add('new');
+   VOICE.say(t.textContent);
+   if(was===undefined&&ans.filter(a=>a!==undefined).length===ME.length){note.classList.add('all');const r=stageRect(note);burst(r.x+r.w/2,r.y+60,18,220);setTimeout(confetti,250);hint('Молодец! Прочитай, что получилось 🙂')}}
+ box.querySelectorAll('.yn').forEach(b=>b.onclick=()=>pick(b.closest('.mr'),+b.dataset.v));
+ window.meReset=()=>{ans=[];box.querySelectorAll('.mr').forEach(r=>{r.classList.remove('pick','py','px');r.querySelectorAll('.yn').forEach(b=>b.classList.remove('on'))});
+   msl.querySelectorAll('.t').forEach(t=>{t.classList.remove('new');t.innerHTML='<i class="e"></i>'});note.classList.remove('all')};
+ const again=$('#again'),a0=again.onclick;again.onclick=()=>{meReset();a0()};
+})();
 /* laser pointer */
 (()=>{const btn=$('#laser'),lz=$('#lz'),cv=$('#lzc'),dt=$('#lzd'),x=cv.getContext('2d');let pts=[],raf=0,hideT;
   function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)}
