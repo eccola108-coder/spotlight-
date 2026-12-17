@@ -13,7 +13,7 @@
  --ok:#1E9E55;--okSoft:#DDF4E6;--bad:#D93C31;--badSoft:#FFE3DE;--sel:#FFD84D;--selSoft:#FFF6CC;--accent:#3A7BE0;--accentDk:#2456A8;
  height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{height:100%;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{background:radial-gradient(900px 600px at 15% 0%,#F3F8FF,transparent),linear-gradient(160deg,#E4EEFC,#CFE0F7);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -615,7 +615,7 @@ document.addEventListener('mouseout',e=>{ if(!e.relatedTarget) dot.classList.rem
    - while the pencil is on the screen (and a moment after) the palm is ignored: touches never press answers;
    - two fingers, pinch/double-tap zoom, long-press menus and page drift are switched off. */
 const ink=document.createElement('canvas'); ink.className='ink'; ink.width=3200; ink.height=2000; deck.appendChild(ink);
-const g2=ink.getContext('2d'); let strokes=[], stroke=null, pid=null, moved=0, eat=0, penMode=false, lastPen=-1e9;
+const g2=ink.getContext('2d'); let strokes=[], stroke=null, pid=null, moved=0, eat=0, penMode=false, lastPen=-1e9, penDown=false;
 const clr=$('#clr'), bPen=$('#pen');
 function style(){ g2.setTransform(2,0,0,2,0,0); g2.lineCap='round'; g2.lineJoin='round'; g2.strokeStyle='#E5232B'; g2.fillStyle='#E5232B'; }
 function dotAt(p){ g2.beginPath(); g2.arc(p.x,p.y,p.w/2,0,7); g2.fill(); }
@@ -630,10 +630,10 @@ const SKIP='.pc,.chip,.crayon,button';
 const blocked=new Set(), fingers=new Set(); let many=false;
 const swallowEv=e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); };
 document.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='pen'){ lastPen=Date.now(); }
+  if(e.pointerType==='pen'){ penDown=true; lastPen=Date.now(); }
   if(e.pointerType==='touch'){
     if(e.isPrimary){ fingers.clear(); many=false; } fingers.add(e.pointerId); if(fingers.size>1) many=true;
-    const palm=pid!==null&&stroke&&stroke.pen || Date.now()-lastPen<800 || e.width>60 || e.height>60;
+    const palm=penDown || Date.now()-lastPen<500;   /* only while the Pencil touches the glass, and just after */
     if(many||palm){ blocked.add(e.pointerId); eat=Date.now(); if(stroke&&!stroke.pen&&pid!==null){ strokes.pop(); pid=null; stroke=null; redraw(); } swallowEv(e); return; }
   }
   if(!e.target.closest('#stage')) return;
@@ -642,7 +642,7 @@ document.addEventListener('pointerdown',e=>{
   pid=e.pointerId; moved=0; stroke=[P(e)]; stroke.pen=e.pointerType==='pen'; strokes.push(stroke); style(); dotAt(stroke[0]);
 },true);
 document.addEventListener('pointermove',e=>{
-  if(e.pointerType==='pen') lastPen=Date.now();
+  if(e.pointerType==='pen'&&penDown) lastPen=Date.now();
   if(blocked.has(e.pointerId)){ swallowEv(e); return; }
   if(e.pointerId!==pid||!stroke) return;
   let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
@@ -650,7 +650,7 @@ document.addEventListener('pointermove',e=>{
   if(moved>10) clr.classList.add('show');
 },true);
 function lift(e){
-  if(e.pointerType==='pen') lastPen=Date.now();
+  if(e.pointerType==='pen'){ penDown=false; lastPen=Date.now(); }
   if(e.pointerType==='touch'){ fingers.delete(e.pointerId); if(!fingers.size) many=false; }
   if(blocked.has(e.pointerId)){ blocked.delete(e.pointerId); eat=Date.now(); swallowEv(e); return; }
   if(e.pointerId!==pid) return; pid=null;
@@ -659,6 +659,17 @@ function lift(e){
   stroke=null;
 }
 document.addEventListener('pointerup',lift,true); document.addEventListener('pointercancel',lift,true);
+/* taps act on finger lift: iPad Safari can lose or delay the click, so a short tap fires it itself (the late native click is dropped) */
+const TAPS='button,.row,.gp2,.room5'; const downs=new Map(); let synth=null;
+document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') return; downs.set(e.pointerId,{t:e.target.closest?e.target.closest(TAPS):null,x:e.clientX,y:e.clientY,blk:blocked.has(e.pointerId)}); },true);
+document.addEventListener('pointercancel',e=>downs.delete(e.pointerId),true);
+document.addEventListener('pointerup',e=>{ const d=downs.get(e.pointerId); downs.delete(e.pointerId);
+  if(!d||!d.t||d.blk||d.t.disabled||Math.hypot(e.clientX-d.x,e.clientY-d.y)>16) return;
+  const u=document.elementFromPoint(e.clientX,e.clientY); if(!u||!u.closest||u.closest(TAPS)!==d.t) return;
+  if(Date.now()-eat<450&&d.t.closest('#stage')) return;
+  synth={t:Date.now(),x:e.clientX,y:e.clientY}; d.t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:e.clientX,clientY:e.clientY}));
+},true);
+document.addEventListener('click',e=>{ if(e.isTrusted&&synth&&Date.now()-synth.t<800&&Math.hypot(e.clientX-synth.x,e.clientY-synth.y)<40){ synth=null; e.stopPropagation(); e.preventDefault(); } },true);
 /* a click made by writing or by the palm never presses anything on the slide */
 document.addEventListener('click',e=>{ if(Date.now()-eat<450&&e.target.closest&&e.target.closest('#stage')){ e.stopPropagation(); e.preventDefault(); } },true);
 bPen.addEventListener('click',()=>{ penMode=!penMode; eat=0; SND.tap(); document.body.classList.toggle('penmode',penMode); bPen.classList.toggle('on',penMode); });
