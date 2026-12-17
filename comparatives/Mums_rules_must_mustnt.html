@@ -305,21 +305,19 @@ function mum(mood='point'){
  const dots=loop(10,i=>C(-73+(i%5)*36,-52+Math.floor(i/5)*32,7,'#ffd56c'))
  const hairfront=P('M-124 2Q-170 -151 -48 -142Q70 -177 114 -90L129 -3Q90 -17 14 -107Q-59 -34 -124 2',hair)+L('M-99 -60Q-87 -104 -29 -117','#a86040',8)
  const brows=sym(()=>L('M34 -50Q58 -62 74 -50',hair,7))
- const DK='#d98552'
- // Mum points sideways at her daughter: index finger forward, thumb on top, other fingers curled.
- const arm=mood==='point'?at(112,-112,group(L('M0 0Q40 -46 70 -128','#c8321f',54)+L('M0 0Q40 -46 70 -128','@tomato',46)+
-  E(86,-150,34,30,SKIN)+
-  L('M104 -164L168 -170',SKIN,20)+C(168,-170,10,SKIN)+L('M160 -175q6 -1 9 3',DK,3)+
-  C(112,-146,12,SKIN)+C(110,-130,12,SKIN)+C(103,-116,11,SKIN)+L('M100 -152q14 -2 16 6M98 -136q14 -2 16 6M93 -122q12 -1 13 6',DK,4)+
-  L('M64 -170Q84 -186 108 -176',SKIN,16)+L('M70 -160q12 -6 24 -6',DK,3),'wag')):''
- return back+shoulders+dots+collar+arm+at(0,-232,group(
+ // Mum holds a clipboard with her rules (no finger gestures).
+ const rows=loop(4,i=>L('M-34 '+(-30+i*30)+'h40','#b9ad95',7)+(i===2?L('M18 '+(-38+i*30)+'l14 14M32 '+(-38+i*30)+'l-14 14',RED,6):L('M16 '+(-30+i*30)+'l7 7l13 -15',GREEN,6)))
+ const arm=mood==='point'?L('M70 -6Q104 -30 108 -62','#c8321f',46)+L('M70 -6Q104 -30 108 -62','@tomato',38)+
+  at(150,-96,group(box(-62,-84,124,168,16,'#c98a4e')+box(-52,-70,104,146,8,'#fffcf1')+box(-24,-94,48,24,8,'#8a96a8')+rows,'wobble')+C(-46,40,22,SKIN)+L('M-58 32q8 -6 18 -2',DK,3),1,8):''
+ return back+shoulders+dots+collar+at(0,-232,group(
  sym(()=>C(125,13,27,SKIN)+C(130,38,10,'#ffc946'))+
  E(0,-2,125,124,'@peach')+hairfront+
  sym(()=>eye(52,0,.79,false,true)+blush(80,46,.86))+brows+
  L('M-6 15Q-14 30 6 29','#e98b59',5)+smile(0,55,.8,mood!=='point')+
- at(100,-53,daisy(0,0,1,'#ffb617'),1.8),'nod'),1,-3)
+ at(100,-53,daisy(0,0,1,'#ffb617'),1.8),'nod'),1,-3)+arm
 }
 function daisy(x,y,z,c){return at(x,y,loop(7,i=>at(0,0,E(0,-14,7,10,c),1,51.4*i))+C(0,0,9,'#ff5533'),z)}
+const DK='#d98552'
 const GHAIR='#8a4a2a'
 // The daughter's head; mood: smile | sleep | wow | talk | zip | sing
 function girlHead(mood='smile',extra=''){
