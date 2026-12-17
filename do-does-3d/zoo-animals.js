@@ -343,12 +343,13 @@ export function createMonkey(o = {}) {
       .to({}, { duration: .5 }).to(rig.rotation, { x: 0, duration: .4, ease: 'back.out(2)' }).to(rig.position, { y: cur.y, z: 0, duration: .4 }, '<'); back(tl); }
   };
   let running = null;
-  const api = { root, rig, head, hips, chest, eyes, B, monkey: true, hands: [arms[1].h, arms[0].h],
+  const api = { root, rig, head, hips, chest, eyes, B, monkey: true, hands: [arms[1].h, arms[0].h], tailG, tailLen: .6, straight: 0, tailUp: -.75,
     setPose, say(s) { tk.say(s); }, lookAt(t) { api.look = t; }, look: null, expr() {},
     act(name, o2 = {}) { const g = G(); if (!g || !ACT[name]) return null; if (running) running.progress(1).kill(); const tl = running = g.timeline({ onComplete: () => { running = null; o2.then && o2.then(); } }); ACT[name](tl); return tl; },
     laugh(sec) { laughT = sec; },
     update(dt, t) { blink.update(dt, t);
-      tailL.bend(u => Math.sin(t * 1.7 - u * 3) * .25 * (1 - u), u => -Math.pow(1 - u, 1.4) * 3.2 - .3 + Math.sin(t * 1.2) * .15 * (1 - u));
+      const k = 1 - api.straight;   // straight = 1 stretches the tail out behind (to measure it)
+      tailL.bend(u => k * Math.sin(t * 1.7 - u * 3) * .25 * (1 - u), u => k * (-Math.pow(1 - u, 1.4) * 3.2 - .3 + Math.sin(t * 1.2) * .15 * (1 - u)) + (1 - k) * api.tailUp);
       hips.position.y = .34 + Math.sin(t * 2.2) * .006;
       const talking = tk.step(dt); laughT = Math.max(0, laughT - dt); const lo = laughT > 0 || talking;
       open.visible = lo; smileM.visible = !lo || talking; if (lo) { const k = laughT > 0 ? .75 + Math.abs(Math.sin(t * 16)) * .35 : .35 + Math.abs(Math.sin(t * 14)) * .5; open.scale.set(1, k, 1); }

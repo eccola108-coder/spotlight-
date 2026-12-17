@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { H } from './scenes.js';
 import { createCharacter } from './rig.js';
 import { createDog } from './dog.js';
-import { createLizard } from './zoo-animals.js';
+import { createLizard, createMonkey } from './zoo-animals.js';
 import { LOW } from './quality.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -238,33 +238,16 @@ function makeSheep() {
   a.extra = (dt, T) => { tailTip.rotation.y = Math.sin(T * 5) * .3; };
   return animalApi(setTop(a), {});
 }
-/* ---------- monkey: sits with hands on its knees, heart-shaped face, long curly tail (16 links, measured on slide 5) ---------- */
+/* ---------- monkey: the cartoon monkey from the am / is / are zoo deck (zoo-animals.js), sitting; its tail stretches out to be measured ---------- */
 function makeMonkey() {
-  const root = new THREE.Group(), rig = group(root), F = fur('#8a5428', .5), face = fur('#f2cfa2', .25), dark = std('#2b1a12', { roughness: .5 });
-  const [body, bc] = piv(rig, [0, .45, 0]);
-  loft(bc, [[-.03, .28], [0, .5], [.03, .72]], [.2, .21, .15], F, { sz: .9 });
-  ball(bc, face, [.1, .47, 0], [.12, .19, .15]);                                       // tummy
-  mirror(s => { loft(bc, [[0, .3, s * .12], [.24, .44, s * .17], [.31, .1, s * .18]], [.1, .07, .05], F, { sz: 1 });   // folded legs
-    ball(bc, face, [.36, .05, s * .18], [.1, .045, .065]); });
-  const arms = [-1, 1].map(s => { const [ar, ac] = piv(bc, [.04, .66, s * .19]);
-    loft(ac, [[.04, .66, s * .19], [.1, .45, s * .25], [.26, .42, s * .21]], [.06, .05, .045], F, { sz: 1 }); ball(ac, face, [.3, .42, s * .2], [.06, .045, .055]); return ar; });
-  const [head, hc] = piv(bc, [.03, .84, 0]);
-  ball(hc, F, [.03, .99, 0], .22); ball(hc, F, [-.03, 1.2, 0], [.06, .05, .04]).rotation.z = .5;   // head + hair tuft
-  mirror(s => ball(hc, face, [.15, 1.02, s * .075], [.09, .1, .09]));                 // heart-shaped face
-  ball(hc, face, [.17, .91, 0], [.11, .085, .14]);
-  mirror(s => { ball(hc, dark, [.275, .93, s * .025], [.01, .013, .01]);
-    ball(hc, F, [0, 1.0, s * .22], [.05, .1, .09]); ball(hc, face, [.005, 1.0, s * .245], [.03, .07, .062]); });   // ears
-  add(hc, new THREE.TorusGeometry(.055, .011, 6, 16, Math.PI * .9), std('#7f1d1d'), [.26, .88, 0], [0, Math.PI / 2, Math.PI * 1.05]);   // smile
-  const eyes = [-1, 1].map(s => eye(hc, [.225, 1.04, s * .068], .046, V(1, .1, s * .35), { iris: '#3b2416' }));
-  // tail: chain of 16 links with rounded joints
-  const tail = []; let tp = group(bc, [-.2, .34, 0]); tp.rotation.z = 1.9;
-  for (let i = 0; i < 16; i++) { const r0 = .032 - i * .0012, r1 = .032 - (i + 1) * .0012, seg = group(tp, i ? [0, .1, 0] : [0, 0, 0]);
-    add(seg, cyl(r1, r0, .1, 10), F, [0, .05, 0]); ball(seg, F, [0, .1, 0], r1); tail.push(seg); tp = seg; }
-  const curl = () => tail.forEach((s, i) => { s.rotation.set(0, 0, i < 5 ? -.12 : -.42); });
-  curl();
-  root.scale.setScalar(1.3); const a = { root, rig, body, head, tail, eyes, arms, curl, tailLock: true };
-  a.extra = (dt, T) => { if (!a.straight) tail.forEach((s, i) => { s.rotation.z = (i < 5 ? -.12 : -.42) + Math.sin(T * 2 + i * .35) * .05; }); arms.forEach((ar, i) => ar.rotation.z = Math.sin(T * 1.6 + i * 3) * .05); };
-  return animalApi(setTop(a), {});
+  const root = new THREE.Group(), rig = group(root), mk = createMonkey({ fur: '#8a5531', pose: 'sit' });
+  mk.root.rotation.y = Math.PI / 2; mk.root.scale.setScalar(2.0); rig.add(mk.root); mk.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  mk.update(0, 0); root.updateMatrixWorld(true); mk.root.position.y = -new THREE.Box3().setFromObject(mk.root).min.y;
+  const tapeHold = group(mk.tailG, [0, 0, 0], [-mk.tailUp, 0, 0]);
+  const a = { root, rig, body: mk.hips, head: mk.head, eyes: [], tail: [], mk, tailG: mk.tailG, tapeHold, tailLen: mk.tailLen, curl() { mk.straight = 0; }, act: n => mk.act(n) };
+  Object.defineProperty(a, 'straight', { get: () => mk.straight > .5, set: v => { if (!v) mk.straight = 0; } });
+  a.update = (dt, t) => mk.update(dt, t);
+  return setTop(a);
 }
 /* ---------- mouse: round grey body, pointed snout, big round pink ears, long pink tail ---------- */
 function makeMouse() {
@@ -509,7 +492,7 @@ export const CMP_SCENES = {
       if (word) { kill(word.scale); word.visible = false; word = null; } }
     function resetAll() { clearLater(); burst.clear(); live.forEach(s => sc.remove(s)); live.clear(); resetTools();
       Object.values(A).forEach(a => { kill(a.root.scale); kill(a.root.position); kill(a.root.rotation); a.root.visible = false; a.root.scale.setScalar(a.base); if (a.rig) { kill(a.rig.position); kill(a.rig.rotation); a.rig.position.set(0, 0, 0); a.rig.rotation.set(0, 0, 0); a.hop = 0; } });
-      const m = A.monkey; m.straight = false; m.curl(); m.tail.forEach(s => kill(s.rotation));
+      const m = A.monkey; kill(m.mk); m.curl(); tapes[0].g.scale.setScalar(1);
       A.frog.sockets.forEach(s => { kill(s.scale); s.scale.setScalar(1); }); kill(A.frog.sac.scale); A.frog.sac.scale.set(.1, .08, .12);
       A.cow.body.scale.set(1, 1, 1); kill(A.cow.body.scale); A.giraffe.neck.rotation.x = 0; kill(A.giraffe.neck.rotation); A.giraffe.headLock = false;
       A.lizard.tongue.visible = false; A.winter.parts.storm = 1; kill(A.winter.parts.man.rotation); A.winter.parts.man.rotation.set(0, 0, 0); A.spring.parts.flowers.forEach(f => { kill(f.scale); f.scale.setScalar(1); });
@@ -540,9 +523,8 @@ export const CMP_SCENES = {
         if (eyes) { later(() => { A.frog.sockets.forEach(s => g.fromTo(s.scale, { x: 1, y: 1, z: 1 }, { x: 1.35, y: 1.35, z: 1.35, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut' })); voice('frog'); }, 1200);
           later(() => A.lizard.flick(), 600); }
         else later(() => { A.ant.legs.forEach((l, i) => g.to(l.rotation, { y: `+=${i % 2 ? .25 : -.25}`, duration: .16, yoyo: true, repeat: 5 })); sfx('tiptoe'); }, 900); }
-      if (it.tool === 'tail') { const m = A.monkey; m.straight = true; m.tail.forEach((s, i) => g.to(s.rotation, { z: i ? .0 : 0, x: 0, duration: .6, ease: 'power2.out' }));
-        g.to(m.tail[0].parent.rotation, { z: 1.62, duration: .6 });
-        later(() => { const t0 = tapes[0]; m.tail[0].add(t0.g); t0.g.position.set(.06, 0, .04); t0.g.rotation.set(0, 0, Math.PI / 2); t0.g.visible = true; t0.set(.001); const o = { L: .001 }; g.to(o, { L: 1.62, duration: 1.1, ease: 'power2.out', onUpdate: () => t0.set(o.L) }); sfx('measure'); }, 650);
+      if (it.tool === 'tail') { const m = A.monkey; g.to(m.mk, { straight: 1, duration: .7, ease: 'power2.inOut' }); g.to(m.root.rotation, { y: .1, duration: .7, ease: 'power2.inOut' });
+        later(() => { const t0 = tapes[0]; m.tapeHold.add(t0.g); t0.g.position.set(-.03, -.05, 0); t0.g.rotation.set(0, Math.PI / 2, 0); t0.g.scale.setScalar(.5); t0.g.visible = true; t0.set(.001); const o = { L: .001 }; g.to(o, { L: m.tailLen * 2, duration: 1.1, ease: 'power2.out', onUpdate: () => t0.set(o.L) }); sfx('measure'); }, 750);
         later(() => { const t1 = tapes[1]; A.sheep.tailTip.add(t1.g); t1.g.position.set(-.02, -.1, .08); t1.g.rotation.set(0, 0, Math.PI); t1.g.visible = true; t1.set(.001); const o = { L: .001 }; g.to(o, { L: .14, duration: .5, ease: 'power2.out', onUpdate: () => t1.set(o.L) }); sfx('measure');
           g.to(A.sheep.tailTip.scale, { x: 1.4, y: 1.4, z: 1.4, duration: .15, yoyo: true, repeat: 5 }); later(() => voice('sheep'), 400); }, 1500); }
       if (it.tool === 'temp') { [a, b].forEach((x, k) => { const t = thermos[k], side = k ? 1 : -1; t.g.position.set(x.root.position.x - side * .95, PY - .52, 1.05); t.g.rotation.y = -side * .25; t.g.scale.setScalar(.85); t.g.visible = true; t.set(.5);
@@ -566,7 +548,7 @@ export const CMP_SCENES = {
       if (it.a === 'cow') voice('giraffe');
       if (it.a === 'ant') voice('mouse');
       if (it.a === 'lizard') voice('lizard');
-      if (it.a === 'monkey') { voice('monkey'); g.timeline().to(A.monkey.rig.position, { y: .35, duration: .25, ease: 'power2.out' }).to(A.monkey.rig.rotation, { x: -Math.PI * 2, duration: .5 }, '<').to(A.monkey.rig.position, { y: 0, duration: .3, ease: 'bounce.out' }).set(A.monkey.rig.rotation, { x: 0 }); }
+      if (it.a === 'monkey') { voice('monkey'); A.monkey.act('clap'); }
       if (it.a === 'giraffe' && it.b === 'horse') { const gi = A.giraffe; gi.headLock = true; g.timeline().to(gi.neck.rotation, { x: -.5, duration: .8, ease: 'sine.inOut' }).to(gi.neck.rotation, { x: 0, duration: .8, delay: .6, ease: 'sine.inOut', onComplete: () => gi.headLock = false }); later(() => sfx('munch'), 900); voice('horse'); }
       if (it.a === 'winter') sfx('wind');
       if (it.a === 'grandpa') { const gp = A.grandpa.kid; gp.act('dance', { beats: 6 }); gp.expr('big'); later(() => { A.dad.kid.act('laugh'); }, 500); sfx('party'); } }
@@ -578,7 +560,7 @@ export const CMP_SCENES = {
       if (final) { place('grandpa', 'A', V(-1.15, .2, 2.75), .3); place('dad', 'A', V(1.35, .2, 2.75), -.3); }
       Object.values(A).forEach((a, i) => { if (a.root.visible) popIn(a, .1 + i * .06); });
       later(() => { voice('dog'); }, 1200); later(() => voice('frog'), 1900); later(() => voice('sheep'), 2600);
-      if (final) later(() => { A.grandpa.kid.act('dance', { beats: 8 }); A.dad.kid.act('cheer'); A.monkey.rig && G() && G().timeline().to(A.monkey.rig.position, { y: .35, duration: .25 }).to(A.monkey.rig.position, { y: 0, duration: .3, ease: 'bounce.out' }); }, 1500); }
+      if (final) later(() => { A.grandpa.kid.act('dance', { beats: 8 }); A.dad.kid.act('cheer'); A.monkey.act('cheer'); }, 1500); }
 
     /* cameras: every pair sits left of the answer column and below the sentence card (content moved by offsetting pos/tgt x) */
     const C = (d, yc, top, dx = .62) => { const tg = V(dx, yc, 0); return { pos: V(dx, yc + d * .2, d), tgt: tg, fov: 40, shift: 0 }; };
