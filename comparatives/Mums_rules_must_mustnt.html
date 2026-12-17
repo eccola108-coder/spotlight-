@@ -305,8 +305,13 @@ function mum(mood='point'){
  const dots=loop(10,i=>C(-73+(i%5)*36,-52+Math.floor(i/5)*32,7,'#ffd56c'))
  const hairfront=P('M-124 2Q-170 -151 -48 -142Q70 -177 114 -90L129 -3Q90 -17 14 -107Q-59 -34 -124 2',hair)+L('M-99 -60Q-87 -104 -29 -117','#a86040',8)
  const brows=sym(()=>L('M34 -50Q58 -62 74 -50',hair,7))
- const arm=mood==='point'?at(112,-112,group(L('M0 0Q44 -50 66 -132','#c8321f',54)+L('M0 0Q44 -50 66 -132','@tomato',46)+
-  C(70,-150,28,SKIN)+L('M74 -170l4 -52',SKIN,19)+C(79,-224,9.5,SKIN)+L('M54 -160q-8 -14 8 -20M90 -136q10 -4 6 -18','#d98552',5),'wag')):''
+ const DK='#d98552'
+ // Mum points sideways at her daughter: index finger forward, thumb on top, other fingers curled.
+ const arm=mood==='point'?at(112,-112,group(L('M0 0Q40 -46 70 -128','#c8321f',54)+L('M0 0Q40 -46 70 -128','@tomato',46)+
+  E(86,-150,34,30,SKIN)+
+  L('M104 -164L168 -170',SKIN,20)+C(168,-170,10,SKIN)+L('M160 -175q6 -1 9 3',DK,3)+
+  C(112,-146,12,SKIN)+C(110,-130,12,SKIN)+C(103,-116,11,SKIN)+L('M100 -152q14 -2 16 6M98 -136q14 -2 16 6M93 -122q12 -1 13 6',DK,4)+
+  L('M64 -170Q84 -186 108 -176',SKIN,16)+L('M70 -160q12 -6 24 -6',DK,3),'wag')):''
  return back+shoulders+dots+collar+arm+at(0,-232,group(
  sym(()=>C(125,13,27,SKIN)+C(130,38,10,'#ffc946'))+
  E(0,-2,125,124,'@peach')+hairfront+
