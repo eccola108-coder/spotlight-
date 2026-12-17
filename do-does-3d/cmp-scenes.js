@@ -515,7 +515,7 @@ export const CMP_SCENES = {
       const a = place(it.a, 'A'), b = place(it.b, 'B'); popIn(a, .15); popIn(b, .45);
       later(() => voice(it.a), 700); later(() => voice(it.b), 1300); }
     const SOUND = { dog: ['Woof!', 'bark'], horse: ['Neigh!', 'neigh'], cow: ['Moo!', 'moo'], giraffe: ['Hi!', 'pop'], ant: ['Hi!', 'squeak'], mouse: ['Squeak!', 'squeak'], lizard: ['Hiss!', 'hiss'], frog: ['Croak!', 'croak'], monkey: ['Ooh-ooh!', 'monkey'], sheep: ['Baa!', 'baa'], grandpa: ['Hello!', 'pop'], dad: ['Hi!', 'pop'] };
-    function voice(k, big) { const s = SOUND[k]; if (!s) return; sfx(s[1]); const a = A[k]; say(a, s[0], { dur: 1.6 });
+    function voice(k, big) { const s = SOUND[k]; if (!s) return; sfx(s[1]); const a = A[k];
       if (k === 'dog') { a.dog.bark && a.dog.bark(); a.dog.jump && a.dog.jump(.25, .45); }
       else if (k === 'frog') { const g = G(); g && g.fromTo(A.frog.sac.scale, { x: .1, y: .08, z: .12 }, { x: .16, y: .13, z: .18, duration: .25, yoyo: true, repeat: 3 }); }
       else if (k === 'grandpa' || k === 'dad') { a.kid.say(1); a.kid.act('wave'); }
