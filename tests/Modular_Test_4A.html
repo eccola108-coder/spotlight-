@@ -275,7 +275,7 @@ const t1=el(`<section class="slide t1" data-lab="Task 1"><div class="paper"></di
 const HAND=`<img class="hd" src="${IMG.hand}" alt="" draggable="false">`;
 function meanIcon(near,many){ const x=near?40:100, d=many?`<circle cx="${x}" cy="12" r="8"/><circle cx="${x+10}" cy="24" r="8"/>`:`<circle cx="${x}" cy="17" r="9"/>`;
   return `<svg viewBox="0 0 120 34"><rect x="0" y="12" width="20" height="10" rx="4" fill="#3B2A22"/><path d="M22 17H${x-14}" stroke="#3B2A22" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><g fill="#3B2A22">${d}</g></svg>`; }
-const W4={This:{near:1,many:0},These:{near:1,many:1},That:{near:0,many:0},Those:{near:0,many:1}};
+const W4={This:{near:1,many:0},That:{near:0,many:0},These:{near:1,many:1},Those:{near:0,many:1}};  /* book order: This, That, These, Those */
 const MEANRU=w=>(W4[w].near?'рядом':'далеко')+' · '+(W4[w].many?'много':'один');
 const T2=[
  {n:'e.g.',k:'tv',  w:'This', rest:'is my TV.',ex:1},
