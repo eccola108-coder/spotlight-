@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Modular Test 4A</title>
-<meta name="claude:search" content="Interactive English test deck for an iPad lesson: Modular Test 4A, Units 7 and 8. Task 1 Look, read and match: the child matches eleven colour pictures of toys and furniture (a–k) to words, by tapping or dragging, and the letters fill the dotted answers like on the printed sheet. Marks out of 30, Apple Pencil writes red ink.">
+<meta name="claude:search" content="Interactive English test deck for an iPad lesson: Modular Test 4A, Units 7 and 8. Task 1 Look, read and match: the child matches eleven colour pictures of toys and furniture (a–k) to words. Task 2 This, That, These or Those with a pointing hand, task 3 a or an, each laid out like the printed sheet; words are tapped or dragged into dotted gaps. Marks out of 30, Apple Pencil writes red ink.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
@@ -99,61 +99,50 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 
 /* ghost (dragged / flying letter) */
 .ghost{position:absolute;left:0;top:0;z-index:60;pointer-events:none}
-.gl{width:78px;height:78px;border-radius:50%;background:var(--sel);border:5px solid var(--ink);display:grid;place-items:center;font:700 48px/1 'Fredoka',sans-serif;padding-bottom:6px;box-shadow:0 14px 24px rgba(30,55,100,.3)}
+.gl{min-width:78px;height:78px;padding:0 20px;border-radius:39px;transform:translate(-50%,-50%);background:var(--sel);border:5px solid var(--ink);display:grid;place-items:center;font:700 48px/1 'Fredoka',sans-serif;padding-bottom:6px;box-shadow:0 14px 24px rgba(30,55,100,.3)}
 .gd{position:absolute;left:0;top:0;width:190px;height:170px;margin:-85px 0 0 -95px;display:flex;align-items:center;justify-content:center;z-index:60;pointer-events:none;filter:drop-shadow(0 20px 20px rgba(30,55,100,.35))}
 .gd img{max-width:190px;max-height:160px}
-.gd .gl{position:absolute;left:-18px;top:-22px;width:64px;height:64px;font-size:40px}
+.gd .gl{position:absolute;left:14px;top:10px;min-width:64px;height:64px;padding:0;font-size:40px}
 
-/* tasks 2 and 3: one sentence per slide, choose the word */
+/* tasks 2 and 3: the whole exercise on one slide, laid out like the test sheet */
 :root{--This:#FFE17A;--ThisD:#D9B12C;--These:#FFB774;--TheseD:#D47F2E;--That:#9FD4FF;--ThatD:#4C98D4;--Those:#C3B9FF;--ThoseD:#7E70D6;--a:#9FD4FF;--aD:#4C98D4;--an:#FFB774;--anD:#D47F2E}
-.scene{position:absolute;left:90px;right:90px;top:196px;height:380px;border-radius:30px;background:linear-gradient(#F5F9FF,#E8F0FC);overflow:hidden}
-.scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:#DAE5F7}
-.scene .hd{position:absolute;left:26px;top:120px;width:250px;z-index:3}
-.slide.on .scene .hd{animation:poke 1.6s ease-in-out infinite}
-@keyframes poke{0%,100%{transform:none}50%{transform:translateX(16px)}}
-.scene .ob{position:absolute;bottom:26px;height:320px;display:flex;align-items:flex-end;z-index:2}
-.scene .ob.near{left:300px}.scene .ob.far{right:50px}
-.scene .ob img{max-height:300px;max-width:330px;filter:drop-shadow(0 12px 12px rgba(30,55,100,.2))}
-.scene .ob img+img{margin-left:-70px;max-height:280px}
-.ch.solved .scene .ob{animation:hop .8s}
-.scene .line{position:absolute;left:290px;top:162px;height:0;border-top:8px dotted var(--lc,#8D96AA);transform-origin:0 50%;transform:scaleX(0);z-index:1;transition:transform .8s ease}
-.ch.solved .scene .line{transform:scaleX(1)}
-.scene .mean{position:absolute;top:24px;height:56px;padding:0 26px;border-radius:28px;display:flex;align-items:center;gap:12px;font:800 28px/1 'Nunito',sans-serif;background:var(--mc);opacity:0;transition:opacity .3s;white-space:nowrap}
-.scene .mean.near{right:60px}.scene .mean.far{left:330px}
-.ch.solved .scene .mean,.ch.exs .scene .mean{opacity:1}
-.sent2{position:absolute;left:140px;top:612px;font:600 86px/1.1 'Fredoka',sans-serif;white-space:nowrap}
-.sent2 .n,.sent3 .n{color:var(--muted);font-size:56px;margin-right:26px;vertical-align:.1em}
-.gp{display:inline-block;min-width:250px;height:.95em;border-bottom:7px dotted #8D96AA;vertical-align:baseline;text-align:center;border-radius:14px}
-.gp.fill{min-width:0;height:auto;line-height:1.12;border-bottom-color:transparent;padding:0 16px 4px;animation:pop .45s}
-.opts2{position:absolute;left:140px;top:770px;display:flex;gap:26px}
-.op{height:110px;min-width:230px;padding:0 40px;border-radius:55px;font:600 58px/1 'Fredoka',sans-serif;background:var(--c);box-shadow:0 8px 0 var(--cd);transition:opacity .3s,transform .12s}
-.op:active{transform:translateY(5px)}
-.op.no{animation:shake .45s;opacity:.45}
-.op.fade{opacity:.22;pointer-events:none}
-.op.ok{box-shadow:0 0 0 6px var(--ok),0 8px 0 var(--cd)}
-.hint{position:absolute;left:140px;top:906px;font:800 32px/1.2 'Nunito',sans-serif;color:var(--bad);opacity:0;transition:opacity .3s;white-space:nowrap}
-.hint.show{opacity:1}
-.score.abs{position:absolute;right:90px;bottom:56px;margin:0}
-.rules{position:absolute;left:140px;right:140px;top:766px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.rc{height:150px;border-radius:26px;background:var(--c);box-shadow:0 6px 0 var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.rc b{font:600 54px/1 'Fredoka',sans-serif}
-.rc span{font:800 26px/1 'Nunito',sans-serif;display:flex;align-items:center;gap:10px}
-.rc svg{width:110px;height:34px}
-.tp3{position:absolute;left:110px;top:210px;width:640px;height:620px;display:flex;align-items:center;justify-content:center}
-.tp3 img{max-width:580px;max-height:540px;filter:drop-shadow(0 18px 22px rgba(30,55,100,.22))}
-.slide.on .tp3 img{animation:pop .6s both}
-.ch.solved .tp3 img{animation:hop .8s}
-.sent3{position:absolute;left:790px;top:330px;font:600 96px/1.1 'Fredoka',sans-serif;white-space:nowrap}
-.sent3 .fst{transition:color .3s}
-.opts3{position:absolute;left:800px;top:540px;display:flex;gap:30px}
-.opts3 .op{min-width:200px;font-size:66px;height:124px;border-radius:62px}
-.ch3 .hint{left:800px;top:710px}
-.rules3{position:absolute;left:800px;top:530px;display:flex;flex-direction:column;gap:22px}
-.rules3 .rc{height:auto;padding:20px 34px;flex-direction:row;justify-content:flex-start;gap:24px}
-.rules3 .rc b{min-width:96px;height:76px;border-radius:38px;background:#fff;display:grid;place-items:center}
-.rules3 .rc em{font:700 44px/1 'Fredoka',sans-serif;font-style:normal}
-.rules3 .rc span{font:600 40px/1 'Fredoka',sans-serif}
-.rules3 .rc i{font:800 30px/1 'Nunito',sans-serif;font-style:normal;color:var(--ink);opacity:.75;letter-spacing:0}
+.g2{position:absolute;left:90px;right:80px;top:180px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,232px);column-gap:70px}
+.cell{position:relative}
+.cell .sc{position:absolute;left:0;right:0;top:0;height:158px}
+.cell .hd{position:absolute;left:0;top:50px;width:132px}
+.slide.on .cell .hd{animation:poke 1.6s ease-in-out infinite}
+@keyframes poke{0%,100%{transform:none}50%{transform:translateX(10px)}}
+.cell .ob{position:absolute;bottom:0;height:158px;display:flex;align-items:flex-end;z-index:2}
+.cell .ob.near{left:146px}.cell .ob.far{left:440px}
+.cell .ob img{max-height:152px;max-width:220px;filter:drop-shadow(0 8px 8px rgba(30,55,100,.18))}
+.cell .ob img+img{margin-left:-50px;max-height:142px}
+.cell .line{position:absolute;left:142px;top:74px;width:290px;height:0;border-top:7px dotted var(--lc);transform:scaleX(0);transform-origin:0 50%;transition:transform .8s ease;z-index:1}
+.cell.ok .line{transform:scaleX(1)}
+.cell.ok .ob{animation:hop .8s}
+.st{display:flex;align-items:center;gap:14px;white-space:nowrap;font:500 46px/1 'Fredoka',sans-serif}
+.cell .st{position:absolute;left:0;top:168px}
+.st .n{font-weight:700;min-width:48px;font-size:40px}
+.gp2{flex:none;min-width:190px;height:62px;padding:0 14px;border-bottom:5px dotted #8D96AA;border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 46px/1 'Fredoka',sans-serif;cursor:pointer;transition:background .2s,box-shadow .2s}
+.gp2.sel{background:var(--selSoft);box-shadow:0 0 0 4px var(--sel);animation:blink 1.2s infinite}
+.gp2.hov{background:#FFF0A8;box-shadow:0 0 0 5px var(--sel)}
+.gp2.fill{min-width:0;border-bottom-color:transparent;background:var(--c);cursor:default;animation:pop .45s}
+.gp2.no{background:var(--badSoft);box-shadow:0 0 0 4px var(--bad);animation:shake .45s}
+.bank{position:absolute;left:90px;top:886px;height:72px;display:flex;align-items:center;gap:18px}
+.chip{height:68px;padding:0 30px;border-radius:34px;font:600 42px/1 'Fredoka',sans-serif;background:var(--c);box-shadow:0 5px 0 var(--cd);touch-action:none;cursor:grab;transition:transform .12s,box-shadow .2s,opacity .2s}
+.chip.sel{transform:translateY(-6px);box-shadow:0 0 0 5px var(--ink),0 8px 0 var(--cd)}
+.chip.lift{opacity:.35}
+.hb{margin-left:14px;font:800 28px/1.1 'Nunito',sans-serif;color:var(--bad);opacity:0;transition:opacity .3s;white-space:nowrap}
+.hb.show{opacity:1}
+.score.abs{position:absolute;right:90px;top:886px;margin:0}
+.g3{position:absolute;left:90px;right:80px;top:186px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:column;grid-template-rows:repeat(2,344px);column-gap:40px}
+.it{display:flex;flex-direction:column}
+.it .pi{height:226px;display:flex;align-items:flex-end;justify-content:center;padding-left:60px}
+.it .pi img{max-width:250px;max-height:214px;filter:drop-shadow(0 10px 10px rgba(30,55,100,.2))}
+.it.ok .pi img{animation:hop .8s}
+.it .st{margin-top:20px;font-size:52px}
+.it .gp2{min-width:140px}
+.it .fst{transition:color .3s}
+.slide.on .cell .ob img,.slide.on .it .pi img{animation:pop .55s both}
 
 /* finish */
 .fin .fh{position:absolute;left:90px;right:90px;top:136px;display:flex;align-items:center;gap:34px}
@@ -271,80 +260,86 @@ const t1=el(`<section class="slide t1" data-lab="Task 1"><div class="paper"></di
  <div class="cols">${cols.map((c,ci)=>`<div class="col">${c.map(r=>`<div class="row${r.ex?' ex done':''}" data-k="${r.k}"><span class="n">${r.n}</span><span class="w">${r.w}</span><span class="s">${r.ex?'<span>a</span>':''}</span></div>`).join('')}${ci===2?'<div class="score"><span class="got"></span><span>30</span></div>':''}</div>`).join('')}</div>
 </section>`);
 
-/* ---------- tasks 2 and 3: one sentence per slide ---------- */
+/* ---------- tasks 2 and 3: whole exercise on one slide, like the sheet ---------- */
 const HAND=`<img class="hd" src="${IMG.hand}" alt="" draggable="false">`;
-function meanIcon(near,many){ const x=near?40:100, d=many?`<circle cx="${x}" cy="12" r="8"/><circle cx="${x+10}" cy="24" r="8"/>`:`<circle cx="${x}" cy="17" r="9"/>`;
-  return `<svg viewBox="0 0 120 34"><rect x="0" y="12" width="20" height="10" rx="4" fill="#3B2A22"/><path d="M22 17H${x-14}" stroke="#3B2A22" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><g fill="#3B2A22">${d}</g></svg>`; }
 const W4={This:{near:1,many:0},That:{near:0,many:0},These:{near:1,many:1},Those:{near:0,many:1}};  /* book order: This, That, These, Those */
-const MEANRU=w=>(W4[w].near?'рядом':'далеко')+' · '+(W4[w].many?'много':'один');
-const T2=[
+const T2=[  /* left column: e.g., 1, 2 — right column: 3, 4, 5 (as on the sheet) */
  {n:'e.g.',k:'tv',  w:'This', rest:'is my TV.',ex:1},
  {n:'1',k:'chair',  w:'These',rest:'are my chairs.',two:1},
  {n:'2',k:'desk',   w:'That', rest:'is my desk.'},
  {n:'3',k:'doll',   w:'Those',rest:'are my dolls.',two:1},
  {n:'4',k:'lamp',   w:'This', rest:'is my lamp.'},
  {n:'5',k:'radio',  w:'That', rest:'is my radio.'}];
-const T3=[
- {n:'e.g.',k:'train',w:'train',  ans:'a',ex:1},
- {n:'1',k:'plane',   w:'aeroplane',ans:'an'},
- {n:'2',k:'elephant',w:'animal', ans:'an'},
- {n:'3',k:'bed',     w:'bed',    ans:'a'},
- {n:'4',k:'lamp',    w:'lamp',   ans:'a'},
- {n:'5',k:'apple',   w:'apple',  ans:'an'}];
+const T3=[  /* columns as on the sheet: e.g./1, 2/3, 4/5 */
+ {n:'e.g.',k:'train',w:'train',  w2:'a',ex:1},
+ {n:'1',k:'plane',   w:'aeroplane',w2:'an'},
+ {n:'2',k:'elephant',w:'animal', w2:'an'},
+ {n:'3',k:'bed',     w:'bed',    w2:'a'},
+ {n:'4',k:'lamp',    w:'lamp',   w2:'a'},
+ {n:'5',k:'apple',   w:'apple',  w2:'an'}];
 const cv=w=>`--c:var(--${w});--cd:var(--${w}D)`;
-const TASK={t1:{max:30}, t2:{max:20,each:4,got:0}, t3:{max:10,each:2,got:0}};
-const CH=[];   /* every choose-slide: {sec, d, task, solved, miss} */
 const H2='<div class="head"><span class="voc">Grammar</span><span class="tk">2. Look, read and complete: <i>This, That, These</i> or <i>Those</i>. <em>(20 marks)</em></span></div>';
 const H3='<div class="head"><span class="voc">Grammar</span><span class="tk">3. Read and complete: <i>a</i> or <i>an</i>. <em>(10 marks)</em></span></div>';
-T2.forEach((d,i)=>{
-  const m=W4[d.w], imgs=pic(d.k)+(d.two?pic(d.k):'');
-  const sec=el(`<section class="slide ch ch2${d.ex?' exs':''}" data-lab="${d.ex?'Task 2 · e.g.':'Task 2 · '+d.n+' / 5'}"><div class="paper"></div>${BAND}${H2}
-   <div class="scene">${HAND}<div class="line" style="--lc:var(--${d.w}D);width:${m.near?0:(1420-50-330-290)}px"></div><div class="ob ${m.near?'near':'far'}">${imgs}</div>
-    <div class="mean ${m.near?'near':'far'}" style="--mc:var(--${d.w})">${meanIcon(m.near,m.many)}${MEANRU(d.w)}</div></div>
-   <div class="sent2"><span class="n">${d.n}</span><span class="gp${d.ex?' fill':''}" style="${d.ex?'background:var(--This)':''}">${d.ex?d.w:''}</span> ${d.rest}</div>
-   ${d.ex?`<div class="rules">${Object.keys(W4).map(w=>`<div class="rc" style="${cv(w)}"><b>${w}</b><span>${meanIcon(W4[w].near,W4[w].many)}</span><span>${MEANRU(w)}</span></div>`).join('')}</div>`
-        :`<div class="opts2">${Object.keys(W4).map(w=>`<button class="op" data-w="${w}" style="${cv(w)}">${w}</button>`).join('')}</div><div class="hint"></div><div class="score abs"><span class="got"></span><span>20</span></div>`}
-  </section>`);
-  if(!d.ex) CH.push({sec,d,task:'t2',ok:d.w});
-});
-T3.forEach((d,i)=>{
-  const sec=el(`<section class="slide ch ch3" data-lab="${d.ex?'Task 3 · e.g.':'Task 3 · '+d.n+' / 5'}"><div class="paper"></div>${BAND}${H3}
-   <div class="tp3">${pic(d.k)}</div>
-   <div class="sent3"><span class="n">${d.n}</span><span class="gp${d.ex?' fill':''}" style="min-width:180px;${d.ex?'background:var(--a)':''}">${d.ex?'a':''}</span> <span class="fst">${d.w[0]}</span>${d.w.slice(1)}</div>
-   ${d.ex?`<div class="rules3"><div class="rc" style="${cv('a')}"><b>a</b><em>+</em><i>согласная</i><span>t, b, l …</span></div><div class="rc" style="${cv('an')}"><b>an</b><em>+</em><i>гласная</i><span>a, e, i, o, u</span></div></div>`
-        :`<div class="opts3">${['a','an'].map(w=>`<button class="op" data-w="${w}" style="${cv(w)}">${w}</button>`).join('')}</div><div class="hint"></div><div class="score abs"><span class="got"></span><span>10</span></div>`}
-  </section>`);
-  if(!d.ex) CH.push({sec,d,task:'t3',ok:d.ans});
-});
-function hint2(w,ok){ const a=W4[w], b=W4[ok], p=[];
+const gap=(d,w)=>`<span class="gp2${d.ex?' fill':''}" style="${d.ex?cv(w):''}">${d.ex?w:''}</span>`;
+const BANK=(ws,max)=>`<div class="bank">${ws.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${cv(w)}">${w}</button>`).join('')}<span class="hb"></span></div><div class="score abs"><span class="got"></span><span>${max}</span></div>`;
+const t2=el(`<section class="slide fl2" data-lab="Task 2"><div class="paper"></div>${BAND}${H2}
+ <div class="g2">${T2.map(d=>{ const m=W4[d.w]; return `<div class="cell${d.ex?' ok':''}"><div class="sc">${HAND}
+   <div class="line" style="--lc:var(--${d.w}D);${m.near?'display:none':''}"></div><div class="ob ${m.near?'near':'far'}">${pic(d.k)}${d.two?pic(d.k):''}</div></div>
+   <div class="st"><span class="n">${d.n}</span>${gap(d,d.w)}<span>${d.rest}</span></div></div>`; }).join('')}</div>
+ ${BANK(Object.keys(W4),20)}</section>`);
+const t3=el(`<section class="slide fl3" data-lab="Task 3"><div class="paper"></div>${BAND}${H3}
+ <div class="g3">${T3.map(d=>`<div class="it${d.ex?' ok':''}"><div class="pi">${pic(d.k)}</div>
+   <div class="st"><span class="n">${d.n}</span>${gap(d,d.w2)}<span><span class="fst"${d.ex?' style="color:var(--aD)"':''}>${d.w[0]}</span>${d.w.slice(1)}</span></div></div>`).join('')}</div>
+ ${BANK(['a','an'],10)}</section>`);
+function hint2(w,it){ const a=W4[w], b=W4[it.ok], p=[];
   if(a.near!==b.near) p.push(b.near?'Рядом — This / These':'Далеко — That / Those');
   if(a.many!==b.many) p.push(b.many?'Их много — These / Those':'Он один — This / That');
   return p.join('. '); }
-function hint3(d){ return d.ans==='an'?`${d.w} начинается с гласной ${d.w[0]} → an`:`${d.w} начинается с согласной ${d.w[0]} → a`; }
-function showTaskScore(t){ CH.filter(c=>c.task===t).forEach(c=>{ const g=$('.got',c.sec); g.textContent=TASK[t].got||''; }); }
-CH.forEach(c=>{
-  const {sec,d}=c, gp=$('.gp',sec), hint=$('.hint',sec), ops=$$('.op',sec);
-  ops.forEach(o=>o.addEventListener('click',()=>{
-    if(c.solved) return; const w=o.dataset.w;
-    if(w===c.ok){
-      c.solved=true; sec.classList.add('solved'); o.classList.add('ok'); ops.forEach(x=>{ if(x!==o) x.classList.add('fade'); });
-      hint.classList.remove('show'); SND.pick();
-      fly(centerOf(o), gp, w, ()=>{
-        gp.textContent=w; gp.classList.add('fill'); gp.style.background=`var(--${w})`; SND.right();
-        if(c.task==='t3'){ $('.fst',sec).style.color=`var(--${w}D)`; }
-        if(!c.miss){ TASK[c.task].got+=TASK[c.task].each; showTaskScore(c.task); again($('.score',sec),'pop'); }
-        if(sec.classList.contains('on')) $('#next').classList.add('pulse');
-      });
-    } else {
-      c.miss=true; SND.wrong(); again(o,'no'); setTimeout(()=>o.classList.remove('no'),500);
-      hint.textContent=c.task==='t2'?hint2(w,c.ok):hint3(d); hint.classList.add('show');
-    }
-  }));
-});
-function resetCH(){ TASK.t2.got=TASK.t3.got=0;
-  CH.forEach(c=>{ c.solved=c.miss=false; c.sec.classList.remove('solved'); const gp=$('.gp',c.sec); gp.className='gp'; gp.textContent=''; gp.style.background='';
-    $$('.op',c.sec).forEach(o=>o.className='op'); $('.hint',c.sec).classList.remove('show'); const f=$('.fst',c.sec); if(f) f.style.color=''; });
-  showTaskScore('t2'); showTaskScore('t3'); }
+function hint3(w,it){ const d=it.d; return it.ok==='an'?`${d.w} начинается с гласной ${d.w[0]} → an`:`${d.w} начинается с согласной ${d.w[0]} → a`; }
+
+/* fill-the-gaps engine: tap a gap then a word (or the word first), or drag the word onto the gap */
+function makeFill(sec,data,okKey,boxSel,each,hintFn,onOk){
+  const cells=$$(boxSel,sec), gps=$$('.gp2',sec), chips=$$('.chip',sec), hb=$('.hb',sec), box=$('.score',sec), got=$('.got',box);
+  const items=data.map((d,i)=>({d,ok:d[okKey],gp:gps[i],cell:cells[i],ex:!!d.ex,solved:!!d.ex,miss:false}));
+  const F={items,got:0,done:()=>items.every(i=>i.solved)};
+  let selG=null, selC=null;
+  function clear(){ if(selG) selG.gp.classList.remove('sel'); if(selC) selC.classList.remove('sel'); selG=selC=null; }
+  function put(it,w,from){ clear(); if(it.solved) return;
+    if(w===it.ok){ it.solved=true; SND.pick(); hb.classList.remove('show');
+      fly(from,it.gp,w,()=>{ it.gp.textContent=w; it.gp.setAttribute('style',cv(w)); it.gp.classList.add('fill'); it.cell.classList.add('ok'); SND.right();
+        if(onOk) onOk(it,w);
+        if(!it.miss){ F.got+=each; got.textContent=F.got; again(box,'pop'); }
+        if(F.done()){ SND.win(); if(sec.classList.contains('on')){ confetti(); $('#next').classList.add('pulse'); } } },`var(--${w})`);
+    } else { it.miss=true; SND.wrong(); again(it.gp,'no'); setTimeout(()=>it.gp.classList.remove('no'),600);
+      hb.textContent=hintFn(w,it); hb.classList.add('show'); }
+  }
+  items.forEach(it=>it.gp.addEventListener('click',()=>{ if(it.solved) return;
+    if(selC){ put(it,selC.dataset.w,centerOf(selC)); return; }
+    SND.tap(); const same=selG===it; clear(); if(!same){ selG=it; it.gp.classList.add('sel'); } }));
+  let dr=null;
+  chips.forEach(c=>{
+    c.addEventListener('pointerdown',e=>{ if(dr) return; e.preventDefault(); e.stopPropagation(); try{ c.setPointerCapture(e.pointerId); }catch(_){}
+      dr={c,id:e.pointerId,x0:e.clientX,y0:e.clientY,moving:false,g:null,rects:null,hov:null}; });
+    c.addEventListener('pointermove',e=>{ if(!dr||dr.c!==c||e.pointerId!==dr.id) return;
+      if(!dr.moving){ if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)<12) return; dr.moving=true; clear(); SND.pick(); c.classList.add('lift');
+        const g=document.createElement('div'); g.className='ghost'; g.innerHTML=`<div class="gl" style="background:var(--${c.dataset.w})">${c.dataset.w}</div>`; deck.appendChild(g); dr.g=g;
+        dr.rects=items.filter(i=>!i.solved).map(i=>({i,b:i.gp.getBoundingClientRect()})); }
+      const q=toDeck(e.clientX,e.clientY); dr.g.style.transform=`translate(${q.x}px,${q.y}px) rotate(-4deg)`;
+      const h=dr.rects.find(o=>e.clientX>=o.b.left-24&&e.clientX<=o.b.right+24&&e.clientY>=o.b.top-24&&e.clientY<=o.b.bottom+24);
+      const hi=h?h.i:null; if(hi!==dr.hov){ if(dr.hov) dr.hov.gp.classList.remove('hov'); if(hi) hi.gp.classList.add('hov'); dr.hov=hi; } });
+    const up=e=>{ if(!dr||dr.c!==c||e.pointerId!==dr.id) return; const d=dr; dr=null;
+      if(!d.moving){ if(selG){ put(selG,c.dataset.w,centerOf(c)); return; } SND.tap(); const same=selC===c; clear(); if(!same){ selC=c; c.classList.add('sel'); } return; }
+      c.classList.remove('lift'); if(d.hov) d.hov.gp.classList.remove('hov'); const q=toDeck(e.clientX,e.clientY); d.g.remove();
+      if(d.hov&&e.type==='pointerup'){ SND.drop(); put(d.hov,c.dataset.w,q); } };
+    c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+  });
+  F.clear=clear;
+  F.reset=()=>{ clear(); F.got=0; got.textContent=''; hb.classList.remove('show');
+    items.forEach(it=>{ if(it.ex) return; it.solved=it.miss=false; it.gp.className='gp2'; it.gp.textContent=''; it.gp.removeAttribute('style'); it.cell.classList.remove('ok'); const f=$('.fst',it.cell); if(f) f.style.color=''; }); };
+  return F;
+}
+const F2=makeFill(t2,T2,'w','.cell',4,hint2);
+const F3=makeFill(t3,T3,'w2','.it',2,hint3,(it,w)=>{ $('.fst',it.cell).style.color=`var(--${w}D)`; });
 
 const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></div>${BAND}
  <div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="mk">${STAR}<b class="sn">0</b>&nbsp;/ 60</span><button class="again">Play again</button></div>
@@ -354,7 +349,7 @@ const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></
   <div class="fc" style="animation-delay:.1s"><div class="ft">Grammar 2<div class="score"><span class="got f2"></span><span>20</span></div></div>
    <div class="ls">${T2.filter(d=>!d.ex).map((d,i)=>`<div data-i="${i}"><em>${d.n}</em><b class="w" style="--c:var(--${d.w})">${d.w}</b> ${d.rest}</div>`).join('')}</div></div>
   <div class="fc" style="animation-delay:.2s"><div class="ft">Grammar 3<div class="score"><span class="got f3"></span><span>10</span></div></div>
-   <div class="ls">${T3.filter(d=>!d.ex).map((d,i)=>`<div data-i="${i}"><em>${d.n}</em><b class="w" style="--c:var(--${d.ans})">${d.ans}</b> ${d.w}</div>`).join('')}</div></div>
+   <div class="ls">${T3.filter(d=>!d.ex).map((d,i)=>`<div data-i="${i}"><em>${d.n}</em><b class="w" style="--c:var(--${d.w2})">${d.w2}</b> ${d.w}</div>`).join('')}</div></div>
  </div></section>`);
 const slides=$$('.slide');
 
@@ -384,12 +379,12 @@ function resetT1(){
 function say(t,cls){ tip.textContent=t; tip.className='tip'+(cls?' '+cls:''); if(cls) again(tip,'flash'); }
 function clearSel(){ if(selPic) selPic.classList.remove('sel'); if(selRow) selRow.classList.remove('sel'); selPic=selRow=null; }
 function allDone(){ return rows.every(r=>st[r.dataset.k].done); }
-function fly(from,toEl,txt,done){
-  const a=from, b=centerOf(toEl); const g=document.createElement('div'); g.className='ghost'; g.innerHTML=`<div class="gl">${txt}</div>`; deck.appendChild(g);
+function fly(from,toEl,txt,done,bg){
+  const a=from, b=centerOf(toEl); const g=document.createElement('div'); g.className='ghost'; g.innerHTML=`<div class="gl"${bg?` style="background:${bg}"`:''}>${txt}</div>`; deck.appendChild(g);
   if(RM||!g.animate){ g.remove(); done(); return; }
   const mx=(a.x+b.x)/2, my=Math.min(a.y,b.y)-160, fr=[];
   for(let i=0;i<=14;i++){ const t=i/14, x=(1-t)*(1-t)*a.x+2*(1-t)*t*mx+t*t*b.x, y=(1-t)*(1-t)*a.y+2*(1-t)*t*my+t*t*b.y;
-    fr.push({transform:`translate(${x-39}px,${y-39}px) scale(${1-.3*t})`}); }
+    fr.push({transform:`translate(${x}px,${y}px) scale(${1-.3*t})`}); }
   g.animate(fr,{duration:560,easing:'ease-in-out'}).onfinish=()=>{ g.remove(); done(); };
 }
 function check(p,r,fromPt){
@@ -454,18 +449,17 @@ function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); cur=i;
   $('#count').textContent=slides[i].dataset.lab||'';
   $('#prog i').style.width=(i/(slides.length-1)*100)+'%';
   $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
-  const c=CH.find(x=>x.sec===slides[i]);
-  $('#next').classList.toggle('pulse', (slides[i]===t1&&allDone())||(c&&c.solved)||slides[i].classList.contains('exs')||slides[i].querySelector('.rules3')!==null);
-  if(slides[i]===fin){ const tot=marks+TASK.t2.got+TASK.t3.got; $('.sn',fin).textContent=tot;
-    $('.f1',fin).textContent=marks; $('.f2',fin).textContent=TASK.t2.got; $('.f3',fin).textContent=TASK.t3.got;
+  $('#next').classList.toggle('pulse', (slides[i]===t1&&allDone())||(slides[i]===t2&&F2.done())||(slides[i]===t3&&F3.done()));
+  if(slides[i]===fin){ const tot=marks+F2.got+F3.got; $('.sn',fin).textContent=tot;
+    $('.f1',fin).textContent=marks; $('.f2',fin).textContent=F2.got; $('.f3',fin).textContent=F3.got;
     $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss));
-    ['t2','t3'].forEach((t,ti)=>{ const L=CH.filter(c=>c.task===t); $$('.ls',fin)[ti].querySelectorAll('div').forEach((r,k)=>r.classList.toggle('miss',!!L[k].miss)); });
+    [F2,F3].forEach((F,ti)=>{ const L=F.items.filter(x=>!x.ex); $$('.ls',fin)[ti].querySelectorAll('div').forEach((r,k)=>r.classList.toggle('miss',!!L[k].miss)); });
     setTimeout(()=>{ if(slides[cur]===fin){ confetti(); SND.win(); } },450); }
-  clearSel(); clearInk(); }
+  clearSel(); F2.clear(); F3.clear(); clearInk(); }
 $('#prev').addEventListener('click',()=>{ SND.tap(); go(cur-1); });
 $('#next').addEventListener('click',()=>{ SND.tap(); go(cur+1); });
 $('.start',cover).addEventListener('click',()=>{ SND.tap(); go(1); });
-$('.again',fin).addEventListener('click',()=>{ SND.tap(); resetT1(); resetCH(); go(1); });
+$('.again',fin).addEventListener('click',()=>{ SND.tap(); resetT1(); F2.reset(); F3.reset(); go(1); });
 document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);} });
 document.addEventListener('dragstart',e=>e.preventDefault());
 
@@ -487,7 +481,7 @@ function redraw(){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,3200,2000); g2
 function clearInk(){ strokes=[]; redraw(); }
 function P(e){ const q=toDeck(e.clientX,e.clientY), pr=e.pressure||.5; return {x:q.x,y:q.y,w:3+7*pr}; }
 stage.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='pen'||e.target.closest('.pc,button')) return;
+  if(e.pointerType!=='pen'||e.target.closest('.pc,.chip,button')) return;
   pid=e.pointerId; moved=0; try{ stage.setPointerCapture(pid); }catch(_){}
   const p=P(e); stroke=[p]; strokes.push(stroke); redraw();
 });
@@ -496,7 +490,7 @@ stage.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!stroke) return;
   evs.forEach(ev=>{ const p=P(ev), l=stroke[stroke.length-1]; moved+=Math.hypot(p.x-l.x,p.y-l.y); seg(l,p); stroke.push(p); }); clr.classList.add('show'); });
 function penUp(e){ if(e.pointerId!==pid) return; pid=null;
   if(moved<10){ strokes.pop(); redraw(); swallow=false;   /* a tap, not writing: let it click */
-    const t=document.elementFromPoint(e.clientX,e.clientY); const r=t&&t.closest('.row,.start');
+    const t=document.elementFromPoint(e.clientX,e.clientY); const r=t&&t.closest('.row,.gp2,.start');
     if(r&&e.type==='pointerup'){ swallow=true; r.click(); swallow=false; suppress=Date.now(); } }
   else suppress=Date.now();
   stroke=null; }
