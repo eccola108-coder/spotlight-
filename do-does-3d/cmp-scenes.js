@@ -525,11 +525,10 @@ export const CMP_SCENES = {
     function measure() { if (cur < 0) return; resetTools(); toolOn = true; const it = ITEMS[cur], a = A[it.a], b = A[it.b], g = G(); if (!g) return;
       if (it.tool === 'height') { [a, b].forEach((x, k) => { const r = rulers[k], side = k ? 1 : -1, h = topOf(x) - PY; r.g.position.set(x.root.position.x + side * .92, PY, -.15); r.set(.001); r.g.visible = true;
           const o = { h: .001 }; g.to(o, { h, duration: 1.2, delay: k * .5, ease: 'power3.out', onUpdate: () => r.set(o.h), onStart: () => sfx('measure') }); }); }
-      if (it.tool === 'girth') { [a, b].forEach((x, k) => { const ring = makeRing(x.girthR || .3); x.body.add(ring); rings.push(ring); ring.scale.setScalar(.001); g.to(ring.scale, { x: 1, y: 1, z: 1, duration: .7, delay: k * .6, ease: 'back.out(2)', onStart: () => sfx('measure') }); });
-        g.to(A.cow.body.scale, { y: 1.12, z: 1.12, duration: .35, delay: 1.4, yoyo: true, repeat: 3, ease: 'sine.inOut' }); later(() => voice('cow'), 1500); }
+      if (it.tool === 'girth') { sfx('measure');
+        g.to(A.cow.body.scale, { y: 1.12, z: 1.12, duration: .35, delay: .4, yoyo: true, repeat: 3, ease: 'sine.inOut' }); later(() => voice('cow'), 500); }
       if (it.tool === 'legs' || it.tool === 'eyes') { const eyes = it.tool === 'eyes';
-        [a, b].forEach((x, k) => { const m = mags[k]; m.visible = true; const p = x.root.position, side = k ? -1 : 1, hw = eyes && x.head ? x.head.getWorldPosition(V(0, 0, 0)) : null, y = hw ? Math.max(hw.y + .06, PY + .3) : PY + .18;
-          m.position.set(hw ? hw.x : p.x + side * .05, y, (hw ? hw.z : p.z) + .75); m.rotation.set(0, side * .25, 0); m.scale.setScalar(.001); g.to(m.scale, { x: eyes ? .75 : .85, y: eyes ? .75 : .85, z: .8, duration: .6, delay: k * .5, ease: 'back.out(2)', onStart: () => sfx('measure') }); });
+        sfx('pop');
         if (eyes) { later(() => { A.frog.sockets.forEach(s => g.fromTo(s.scale, { x: 1, y: 1, z: 1 }, { x: 1.35, y: 1.35, z: 1.35, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut' })); voice('frog'); }, 1200);
           later(() => A.lizard.flick(), 600); }
         else later(() => { A.ant.legs.forEach((l, i) => g.to(l.rotation, { y: `+=${i % 2 ? .25 : -.25}`, duration: .16, yoyo: true, repeat: 5 })); sfx('tiptoe'); }, 900); }
