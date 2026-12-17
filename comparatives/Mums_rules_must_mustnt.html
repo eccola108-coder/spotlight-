@@ -386,7 +386,7 @@ function mumSign(x,y,k){
 function puppet(x,y,d,z,label,r=0,extra=''){
  return at(x,y,'<g class="puppet" data-name="'+label+'"><g class="body">'+d+'</g></g>'+extra,z,r)
 }
-function mumAt(k,x=330,y=618,z=1){return puppet(x,y,mum(),z,'Mum')}
+function mumAt(k,x=330,y=618,z=1){return puppet(x,y,mum(),z,'Mum')+mumSign(x+210,y-470*z,k)}
 function stage(n){
  const k=items[n-1]?items[n-1][2]:0
  switch(n){
@@ -613,7 +613,7 @@ function heading(){
  (page>0?button('home','<b>8</b> Mum’s rules','brand','На обложку'):'')+
  (isTask?'<div class="steps">'+items.map((it,i)=>button('goto'+(i+2),solved(i)?icon(it[2]?'cross':'check'):(i+1),'step '+(solved(i)?'done '+(it[2]?'no ':''):'')+(page===i+2?'current':''),'Предложение '+(i+1))).join('')+'</div>':'')+
  '<div class="spacer"></div>'+(isTask?'<div class="points">'+icon('star')+score()+' <span>/ '+TASKS+'</span></div>':'')+
- (page===0?penTools():'')+ib('full','На весь экран')+'</div>'
+ (page===0?penTools():'')+'</div>'
 }
 function lineSize(){
  const line=$('.sentence')
