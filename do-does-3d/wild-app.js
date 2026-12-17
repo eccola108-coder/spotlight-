@@ -15,7 +15,7 @@ document.body.innerHTML = document.body.innerHTML.replaceAll('%STAR%', STAR);
 
 /* ---------------- the cards, exactly as in the book ---------------- */
 const PLACES = [['in the sea', 'sea', '🌊'], ['in the jungle', 'jungle', '🌴'], ['on the farm', 'farm', '🚜']];   // in the order they appear on the cards
-const FOODS = [['bananas', 'bananas', '🍌'], ['corn', 'corn', '🌽'], ['grass', 'grass', '🌿'], ['other animals', 'animals', '🐾'], ['fish', 'fish', '🐟']];
+const FOODS = [['bananas', 'bananas', '🍌'], ['corn', 'corn', '🌾'], ['grass', 'grass', '🌿'], ['other animals', 'animals', '🐾'], ['fish', 'fish', '🐟']];
 const CARDS = [
   { k: 'leopard', who: 'leopards', place: 'in the sea', okPlace: 'in the jungle', food: 'bananas', okFood: 'other animals',
     hp: { 'in the sea': 'Это и есть ошибка 😉', 'on the farm': 'Леопард на ферме? Куры в панике! 😱' }, hf: 'Леопард — хищник! 🐆' },
@@ -26,7 +26,7 @@ const CARDS = [
   { k: 'gorilla', who: 'gorillas', place: 'in the sea', okPlace: 'in the jungle', food: 'other animals', okFood: 'bananas',
     hp: { 'in the sea': 'Это и есть ошибка 😉', 'on the farm': 'Горилла не живёт на ферме 😄' }, hf: 'Гориллы едят фрукты! 🦍' },
   { k: 'hen', who: 'hens', place: 'in the jungle', okPlace: 'on the farm', food: 'fish', okFood: 'corn',
-    hp: { 'in the jungle': 'Это и есть ошибка 😉', 'in the sea': 'Курица не умеет плавать! 🐔' }, hf: 'Курица клюёт зёрнышки… 🐔' }];
+    hp: { 'in the jungle': 'Это и есть ошибка 😉', 'in the sea': 'Курица не умеет плавать! 🐔' }, hf: 'Курица клюёт зёрнышки… 🐔 (corn — это зерно)' }];
 const NAME = { leopard: 'Leopards', cow: 'Cows', seal: 'Seals', gorilla: 'Gorillas', hen: 'Hens' };
 
 /* ---------------- sounds (WebAudio, no files) ---------------- */

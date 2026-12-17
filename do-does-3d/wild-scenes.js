@@ -164,9 +164,15 @@ function makeHen() {
 function bananas() { const g = new THREE.Group(), y = std('#facc15', { roughness: .55 }), br = std('#713f12');
   for (let i = 0; i < 4; i++) { const b = group(g, [0, 0, 0], [0, (i - 1.5) * .35, 0]); add(b, new THREE.TorusGeometry(.17, .045, 8, 16, 1.7), y, [0, -.17, 0], [0, Math.PI / 2, Math.PI / 2 - .3]); add(b, SPH(.03, 6, 5), br, [0, -.02, -.17]); }
   add(g, new THREE.CylinderGeometry(.035, .04, .1, 8), std('#65a30d'), [0, .02, 0]); return keep(g); }
-function cornCob() { const g = new THREE.Group(); const kt = tex(128, 256, (x, w, h) => { x.fillStyle = '#d97706'; x.fillRect(0, 0, w, h); for (let r = 0; r < 18; r++) for (let c = 0; c < 9; c++) { x.fillStyle = '#fcd34d'; x.beginPath(); x.ellipse(c * 14.2 + (r % 2) * 7 + 4, r * 14.2 + 7, 6, 6.5, 0, 0, TAU); x.fill(); } });
-  add(g, new THREE.CapsuleGeometry(.075, .3, 6, 14), std('#ffffff', { map: kt, roughness: .5 }), [0, 0, 0], [0, 0, Math.PI / 2]);
-  for (const s of [-1, 1]) add(g, SPH(.09, 10, 8), std('#65a30d'), [-.22, .02, s * .05], [0, s * .4, 0], [1.6, .25, .7]); return keep(g); }
+/* corn = British "зерно": golden wheat ears (not a maize cob) */
+const GOLD = std('#e2b04a', { roughness: .7 }), STRAW = std('#c8a24a', { roughness: .8 });
+function ear(parent, p, r) { const e = group(parent, p, r); add(e, new THREE.CylinderGeometry(.007, .009, .34, 5), STRAW, [-.17, 0, 0], [0, 0, Math.PI / 2]);
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) add(e, SPH(.022, 6, 5), GOLD, [.03 + i * .028, s * .016, 0], [0, 0, s * .5], [1.5, .9, .9]);
+  for (let i = 0; i < 5; i++) add(e, new THREE.CylinderGeometry(.002, .002, .12, 3), STRAW, [.07 + i * .03, .05, 0], [0, 0, -.9]); return e; }
+function cornCob() { const g = new THREE.Group(); for (let i = 0; i < 5; i++) ear(g, [0, (i - 2) * .018, (i - 2) * .015], [0, (i - 2) * .12, (i - 2) * .14]);
+  add(g, new THREE.TorusGeometry(.03, .008, 5, 10), std('#b91c1c'), [-.12, 0, 0], [0, Math.PI / 2, 0]); return keep(g); }
+function grainPile() { const g = new THREE.Group(); for (let i = 0; i < 34; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * .2;
+  add(g, SPH(.016, 6, 4), GOLD, [Math.cos(a) * r, .012 + (.2 - r) * .12 * Math.random(), Math.sin(a) * r], [0, Math.random() * 3, 0], [1.5, 1, 1]); } return keep(g); }
 function grassTuft() { const g = new THREE.Group(); for (let i = 0; i < 9; i++) add(g, new THREE.ConeGeometry(.025, rnd(.25, .4), 5), std(['#16a34a', '#22c55e', '#4ade80'][i % 3]), [rnd(-.08, .08), .1, rnd(-.04, .04)], [rnd(-.5, .5), 0, rnd(-.6, .6)]);
   add(g, SPH(.03, 6, 5), std('#fde047'), [.05, .28, 0]); return keep(g); }
 function fish(s = 1, col = '#60a5fa') { const g = new THREE.Group(), m = phy(col, { roughness: .25, metalness: .3, clearcoat: .6 });
@@ -267,11 +273,11 @@ export const WILD_SCENES = {
     const coop = group(decor, [18.6, 0, .2], [0, -.5, 0]); for (const [x, z] of [[-.6, -.4], [.6, -.4], [-.6, .4], [.6, .4]]) add(coop, new THREE.CylinderGeometry(.05, .05, .6, 6), std('#7c4a22'), [x, .3, z]);
     box(coop, 1.5, .9, 1.1, std('#facc15', { roughness: .8 }), [0, 1.05, 0], [0, 0, 0], .03); box(coop, .4, .45, .05, std('#3f2a14'), [0, .95, .56], [0, 0, 0], .02);
     for (const s of [-1, 1]) box(coop, .95, .07, 1.3, std('#dc2626'), [s * .4, 1.68, 0], [0, 0, -s * .55], .02); add(coop, new THREE.BoxGeometry(.3, .04, 1), std('#a16207'), [0, .45, .9], [.75, 0, 0]);
-    { const cf = group(decor, [9, 0, -6.6]); const st = new THREE.InstancedMesh(new THREE.ConeGeometry(.08, 1.9, 5), std('#65a30d'), 66), lf = new THREE.InstancedMesh(SPH(.14, 6, 4), std('#84cc16', { roughness: .8 }), 66), cb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.06, .16, 3, 6), std('#fbbf24'), 66);
+    { const cf = group(decor, [9, 0, -6.6]); const st = new THREE.InstancedMesh(new THREE.CylinderGeometry(.02, .03, 1.3, 4), std('#c9a646', { roughness: .8 }), 66), lf = new THREE.InstancedMesh(SPH(.14, 6, 4), std('#b5a43c', { roughness: .8 }), 66), cb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.05, .2, 3, 6), std('#e2b04a', { roughness: .7 }), 66);
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); let k = 0;
       for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++, k++) { const x = c * .55 + rnd(-.1, .1), z = r * .6 + rnd(-.1, .1);
-        M.compose(V(x, .95, z), Q.identity(), V(1, rnd(.85, 1.1), 1)); st.setMatrixAt(k, M); E.set(rnd(-.3, .3), rnd(0, 3), 1.1); Q.setFromEuler(E); M.compose(V(x + .12, 1.0, z), Q, V(2.4, .25, .7)); lf.setMatrixAt(k, M);
-        Q.setFromEuler(E.set(0, 0, .5)); M.compose(V(x + .07, 1.15, z + .05), Q, V(1, 1, 1)); cb.setMatrixAt(k, M); }
+        const tilt = rnd(-.12, .12); Q.setFromEuler(E.set(0, 0, tilt)); M.compose(V(x, .65, z), Q, V(1, rnd(.9, 1.1), 1)); st.setMatrixAt(k, M); E.set(rnd(-.3, .3), rnd(0, 3), 1.1); Q.setFromEuler(E); M.compose(V(x + .1, .5, z), Q, V(1.8, .18, .5)); lf.setMatrixAt(k, M);
+        Q.setFromEuler(E.set(0, 0, tilt + .15)); M.compose(V(x - tilt * 1.3, 1.42, z), Q, V(1, 1, 1)); cb.setMatrixAt(k, M); }
       [st, lf, cb].forEach(m => { m.castShadow = true; m.receiveShadow = true; cf.add(m); }); }
     add(decor, new THREE.BoxGeometry(1.6, .35, .5), std('#8b5e34'), [12.2, .18, -2.2]); add(decor, new THREE.BoxGeometry(1.45, .05, .38), std('#38bdf8', { roughness: .1 }), [12.2, .34, -2.2]);
     for (const [x, z] of [[20.6, -3.4], [21.2, -2.8], [8.2, -3.6]]) { const sf = group(decor, [x, 0, z]); add(sf, new THREE.CylinderGeometry(.04, .05, 2.2, 6), std('#4d7c0f'), [0, 1.1, 0]); add(sf, new THREE.CylinderGeometry(.34, .34, .06, 16), std('#facc15'), [0, 2.2, .06], [Math.PI / 2 - .3, 0, 0]); add(sf, new THREE.CylinderGeometry(.17, .17, .08, 14), std('#78350f'), [0, 2.2, .09], [Math.PI / 2 - .3, 0, 0]); }
@@ -329,9 +335,9 @@ export const WILD_SCENES = {
       G() && G().to(s.scale, { x: s.userData.sx, y: s.userData.sy, duration: .4, ease: 'back.out(2.2)' }); if (ms) s.userData.h = setTimeout(() => hush(k), ms); }
     function hush(k) { const s = bub[k]; if (!s.visible) return; G() ? G().to(s.scale, { x: .01, y: .01, duration: .2, onComplete: () => { s.visible = false; } }) : (s.visible = false); }
     function setFood(k, name, animate) { const a = A[k]; if (held[k]) { a.holder.remove(held[k]); held[k] = null; }
-      const f = FOOD[name](); if (k === 'hen') f.scale.setScalar(name === 'fish' ? 1.05 : .9); if (k === 'gorilla' && name === 'other animals') { const c = crab(); f.visible = false; f.add(c); a.crab = c; c.scale.setScalar(1.5); c.position.set(0, -.04, .1); c.rotation.set(-.2, 0, 0); }
-      if (name === 'fish' && k === 'hen') { f.rotation.set(0, -Math.PI / 2, -.3); f.position.z = .17; } if (name === 'corn' || name === 'grass' || name === 'other animals') f.rotation.set(0, Math.PI / 2, 0);
-      if (k === 'gorilla' && name === 'bananas') { f.rotation.set(Math.PI, 0, 0); f.scale.setScalar(1.7); }
+      const f = FOOD[name](); if (k === 'hen') f.scale.setScalar(name === 'fish' ? 1.05 : .6); if (k === 'gorilla' && name === 'other animals') { const c = crab(); f.visible = false; f.add(c); a.crab = c; c.scale.setScalar(1.5); c.position.set(0, -.04, .1); c.rotation.set(-.2, 0, 0); }
+      if (name === 'fish' && k === 'hen') { f.rotation.set(0, -Math.PI / 2, -.3); f.position.z = .17; } if (name === 'grass' || name === 'other animals') f.rotation.set(0, Math.PI / 2, 0);
+      if (k === 'gorilla' && name === 'bananas') { f.rotation.set(Math.PI, 0, 0); f.scale.setScalar(1.7); } if (name === 'corn' && k !== 'hen') f.scale.setScalar(1.9);
       a.holder.add(f); held[k] = f; if (k === 'gorilla' && name === 'other animals') { f.visible = true; f.children.forEach(c => { if (c !== a.crab) c.visible = false; }); }
       if (animate && G()) { f.position.set(0, 2.2, 0); f.scale.multiplyScalar(.01); const s = f.scale.x * 100; G().to(f.position, { y: 0, duration: .7, ease: 'bounce.out' }); G().to(f.scale, { x: s, y: s, z: s, duration: .5, ease: 'back.out(2)' }); } return f; }
     function place(k, good) { const a = A[k], S = good ? SPOT[k].good : SPOT[k].bad; [a.root.position, a.root.rotation, a.rig.position, a.rig.rotation].forEach(kill);
@@ -400,6 +406,7 @@ export const WILD_SCENES = {
             g && g.to(r.scale, { x: 1.2, y: 1.2, z: 1.2, duration: .35, ease: 'back.out(2)', delay: .6 });
             later(() => { sfx('eek'); g && g.to(r.rotation, { y: 1.5, duration: .15 }); g && g.to(r.position, { x: '+=7', z: '+=1.5', duration: 1.6, ease: 'power1.in' }); g && g.to(r.position, { y: '+=.4', duration: .16, yoyo: true, repeat: 9, ease: 'power1.out' }); g && g.to(r.scale, { x: .01, y: .01, z: .01, duration: .3, delay: 1.5 }); }, 1500); }
           if (k === 'seal') { g && g.fromTo(a.flips.map(f => f.rotation), { x: 0 }, { x: -.9, duration: .14, yoyo: true, repeat: 7 }); later(() => sfx('clap'), 100); }
+          if (k === 'hen') { const gp = grainPile(), p = W(a.root); gp.position.copy(p).add(V(Math.sin(a.root.rotation.y) * .45, 0, Math.cos(a.root.rotation.y) * .45)); gp.scale.setScalar(.01); sc.add(gp); extras.push(gp); g && g.to(gp.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .5, ease: 'back.out(2)' }); }
           if (k === 'hen') later(() => { const e = egg(), p = W(a.root); e.position.copy(p).add(V(-.35, 0, -.25)); e.scale.setScalar(.01); sc.add(e); extras.push(e); sfx('egg'); g && g.to(e.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .5, ease: 'back.out(3)' }); pop(e.position.clone().add(V(0, .2, 0)), ['#fde047', '#ffffff'], 10, { add: true, size: .12, spread: .4 }); }, 1600);
           if (k === 'gorilla' && a.mode === 'home') { g && g.to(a.arms[0].rotation, { x: -2.3, z: -.05, duration: .5, ease: 'back.out(1.6)' }); g && g.to(a.arms[0].userData.el.rotation, { x: -1.2, duration: .5 }); }
           if (k === 'cow') later(() => sfx('moo'), 1400); }, 650); }, old ? 420 : 0);
