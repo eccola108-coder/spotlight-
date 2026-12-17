@@ -98,8 +98,15 @@ h1 .wingstar{left:80%;top:18%;transform:rotate(20deg);width:.368em}
 .target:before{content:"";position:absolute;inset:89% 12% 2%;background:radial-gradient(ellipse,#538acf48,transparent 68%)}
 #range{font-size:clamp(17px,2.78vmin,36px);color:#1261ad;font-weight:940;width:max-content;min-width:5.85em;padding:.39em .91em .42em;margin:.44em auto 0;border-radius:100px;text-align:center;display:flex;align-items:center;gap:.42em}
 #range svg{width:1em;height:1em}
-#drift.far #range{color:#6136be}
-#drift.far .target img{filter:saturate(.4) brightness(1.15) contrast(.72) blur(.9px);opacity:.78}
+#drift.far .target img{filter:saturate(.45) brightness(1.14) contrast(.72) blur(1px);opacity:.8}
+#drift{z-index:0}#drift.near,#drift.review{z-index:2}
+#veil{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .4s}
+#veil img{position:absolute;transform:translate(-50%,-50%);animation:veil var(--d,15s) ease-in-out infinite alternate;filter:saturate(1.35)}
+@keyframes veil{to{transform:translate(calc(-50% + 3.5vw),-50%)}}
+#playfield.reveal #veil{opacity:0}
+#range{position:absolute;z-index:3;margin:0;font-size:clamp(22px,4.2vmin,50px);transform:translate(-50%,-50%);animation:pop .4s cubic-bezier(.2,1.5,.4,1) both}
+#range.far{color:#6136be}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 #drift.far .target:before{display:none}
 #drift.far #flock:before{opacity:.3}
 #drift.near .target img{filter:drop-shadow(0 2.8vmin 1.5vmin #0e3f7c5c)}
@@ -291,7 +298,7 @@ h1 .rays{left:6.7%;top:-.011em}
    <button id="points" data-act="roster"><span class="whos"></span><img alt="Утят" id="ducky"><b>0</b></button>
   </header>
   <div id="playfield">
-    <div id="drift"><div id="flock"></div><div id="range"></div></div>
+    <div id="drift"><div id="flock"></div></div><div id="veil" aria-hidden="true"></div><div id="range" hidden></div>
     <div id="prize" hidden><div class="shine"></div><img alt="Утёнок"><strong>+1</strong></div>
     <img alt="" id="bonus" hidden><div id="answer" lang="en" aria-live="polite"></div>
   </div>
@@ -416,7 +423,8 @@ function countProgress(){
 }
 function controls(){
  let graded=phase==='reveal',auto=graded&&config.auto,html='';
- if(!graded||auto)html=circle('pause',paused?'play':'pause',paused?'Продолжить':'Пауза');
+ if(auto)html=circle('pause',paused?'play':'pause',paused?'Продолжить':'Пауза');
+ if(!graded)html=button('pause',svg(paused?'play':'pause')+'<span>'+(paused?'Лететь':'Пауза')+'</span>','soft',paused?'Продолжить':'Пауза — подсказка');
  if(!graded){
   html+=button('win',svg('yes')+'Верно','big green','Верно, дать утёнка');
   html+=button('pass','<span>Пропустить</span>'+svg('skip'),'soft','Пропустить');
@@ -430,11 +438,11 @@ function question(){
  travel=0;remaining=0;feedback=0;earned=false;prepared=false;
  countProgress();controls();discard();redraw();
  const c=cards[round],near=!(c.f%2);
- $('#range').innerHTML=svg(near?'near':'far')+(near?'Близко':'Далеко');
+ $('#range').innerHTML=svg(near?'near':'far')+(near?'Близко':'Далеко');$('#range').classList.toggle('far',!near);field.classList.remove('reveal');
  drift.classList.toggle('far',!near);drift.classList.toggle('near',near);drift.hidden=false;
- $('#range').style.visibility='';drift.classList.remove('review');$('#bonus').hidden=true;
+ drift.classList.remove('review');$('#bonus').hidden=true;
  flock.innerHTML=Array.from({length:c.m},(_,j)=>'<div class="target" style="--lag:'+j*.068+'s">'+img(nouns[c.i][0])+'</div>').join('');
- layoutTarget();position();
+ layoutTarget();position();hint();
  launchTime=performance.now();tickAt=0;
 }
 function layoutTarget(){
@@ -442,9 +450,9 @@ function layoutTarget(){
  const c=cards[round],near=!(c.f%2),w=field.clientWidth,h=field.clientHeight;
  const portrait=h>w;
  flock.classList.toggle('trio',portrait&&c.m===3);
- let unit=Math.min(w*(portrait?.93:.86)/c.m,h*(c.m===1?.84:c.m===2?.74:.64),w*.86);
- if(portrait&&c.m===3)unit=Math.min(w*.46,(h-51)*.52);
- if(!near)unit*=portrait&&c.m>1?.5:.34;
+ let unit=Math.min(w*(portrait?.93:.79)/c.m,h*(c.m===1?.79:c.m===2?.697:.604),w*.83);
+ if(portrait&&c.m===3)unit=Math.min(w*.433,(h-51)*.49);
+ if(!near)unit*=portrait&&c.m>1?.68:.62;
  drift.style.setProperty('--size',unit+'px');
 }
 function position(){
@@ -455,6 +463,16 @@ function position(){
  const offsetY=Math.min(Math.max(0,(h-fh)/2)+h*.03,Math.max(-Math.max(0,(h-fh)/2)-h*.025,y));
  drift.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+offsetY+'px))';
 }
+function hint(){
+ const r=$('#range'),on=phase==='question'&&paused;
+ if(r.hidden===!on&&!on)return;
+ r.hidden=!on;if(!on)return;
+ const a=field.getBoundingClientRect(),b=flock.getBoundingClientRect(),half=r.offsetWidth/2+10;
+ r.style.left=Math.min(a.width-half,Math.max(half,b.left+b.width/2-a.left))+'px';
+ const far=cards[round].f%2,y=far?b.bottom-a.top+r.offsetHeight*.2:b.top-a.top+r.offsetHeight*.25;
+ r.style.top=Math.min(a.height-r.offsetHeight*.6,Math.max(r.offsetHeight*.6,y))+'px';
+}
+function togglePause(){paused=!paused;controls();hint()}
 function score(correct){
  if(phase!=='question'||drawing||modal||performance.now()-launchTime<540)return;
  phase='reveal';paused=false;
@@ -466,20 +484,20 @@ function score(correct){
   try{blast()}catch(_){clearDust()}
   $('#bonus').src=pic(award);
  }
- drift.hidden=true;discard();notes.delete(round);paint();controls();
+ drift.hidden=true;hint();field.classList.add('reveal');discard();notes.delete(round);paint();controls();
  answer.innerHTML='<b>'+data[0]+'</b> '+data[1];
  if(!smallMotion)answer.animate([{opacity:0,transform:'translate(-50%,15%) scale(.91)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:380,delay:correct?270:0,fill:'backwards'});
  prize.querySelector('img').src=pic(award||'duck');prize.hidden=true;
  if(!correct){
-  drift.hidden=false;$('#range').style.visibility='hidden';
+  drift.hidden=false;
   drift.classList.add('review');
-  drift.style.transform='translate(-50%,-50%) scale('+(cards[round].f%2?1.45:.703)+')';prepared=true;
+  drift.style.transform='translate(-50%,-50%) scale('+(cards[round].f%2?.89:.703)+')';prepared=true;
  }
  remaining=correct?4000:3300;feedback=0;tickAt=0;
 }
 function next(){
  if(phase!=='reveal'||feedback<550||modal)return;
- $('#range').style.visibility='';
+ 
  if(round+1===cards.length){results();return}
  turn=(turn+1)%config.size;round++;question()
 }
@@ -487,7 +505,7 @@ function takeBack(){
  if(!history.length)return;
  const prev=history.pop();
  round=history.length;turn=prev.n;
- $('#range').style.visibility='';question()
+ question()
 }
 function results(){
  clearDust();mainState('results');discard();notes.clear();
@@ -543,7 +561,7 @@ function perform(code,el){
   case 'stepBack':takeBack();break;
   case 'exit':cover();break;
   case 'close':closeModal();break;
-  case 'pause':paused=!paused;controls();break;
+  case 'pause':togglePause();break;
   case 'next':next();break;
   case 'win':score(true);break;
   case 'pass':score(false);break;
@@ -790,7 +808,7 @@ space.addEventListener('click',e=>{
 window.addEventListener('blur',()=>{contacts.clear();discard();blocked=false});
 window.addEventListener('resize',()=>{discard();redraw()});
 
-window.addEventListener('resize',()=>{layoutTarget();if(phase==='question')position()});
+window.addEventListener('resize',()=>{layoutTarget();if(phase==='question'){position();hint()}});
 window.addEventListener('keydown',e=>{
  if(e.repeat||e.metaKey||e.altKey||e.ctrlKey)return;
  if(e.key==='Escape'){
@@ -800,9 +818,11 @@ window.addEventListener('keydown',e=>{
  if(drawing||modal||!active()||e.target.matches('input'))return;
  if(e.key==='ArrowRight'){if(phase==='reveal')next();else score(false)}
  if(e.key==='Enter'&&e.target===document.body){if(phase==='reveal')next();else score(true)}
- if(e.code==='Space'&&e.target===document.body&&(phase==='question'||config.auto)){paused=!paused;controls();e.preventDefault()}
+ if(e.code==='Space'&&e.target===document.body&&(phase==='question'||config.auto)){togglePause();e.preventDefault()}
 });
-decorate();redraw();cover();
+decorate();
+$('#veil').innerHTML=[[14,40,24,.95,17],[52,44,20,.9,13],[88,38,26,.95,19]].map(([x,y,w,a,d],i)=>'<img alt="" src="'+pic('cloud')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'vw;opacity:'+a+';--d:'+d+'s;animation-delay:-'+(i*4)+'s">').join('');
+redraw();cover();
 $('#back-btn').innerHTML=circle('menu','home','Меню игры');
 requestAnimationFrame(tick);
 })();
