@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { H } from './scenes.js';
 import { createCharacter } from './rig.js';
 import { createDog } from './dog.js';
-import { createLizard, createMonkey } from './zoo-animals.js';
+import { createLizard, createMonkey, Loft } from './zoo-animals.js';
 import { LOW } from './quality.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -234,14 +234,14 @@ function makeSheep() {
   const eyes = []; mirror(s => { eyes.push(eye(hc, [.56, 1.0, s * .08], .04, V(.45, .25, s)));
     const ear = group(hc, [.47, 1.0, s * .12], [s * .5, 0, -.2]); ball(ear, face, [0, 0, s * .07], [.04, .03, .09]); ball(ear, pink, [.012, 0, s * .075], [.022, .018, .065]); });
   const tailTip = group(body, [-.5, .08, 0]); ball(tailTip, wool, [-.04, 0, 0], [.08, .07, .07]);
-  const a = { root, rig, body, legs, neck, head, tail: [], eyes, tailTip };
+  root.scale.setScalar(1.4); const a = { root, rig, body, legs, neck, head, tail: [], eyes, tailTip };
   a.extra = (dt, T) => { tailTip.rotation.y = Math.sin(T * 5) * .3; };
   return animalApi(setTop(a), {});
 }
 /* ---------- monkey: the cartoon monkey from the am / is / are zoo deck (zoo-animals.js), sitting; its tail stretches out to be measured ---------- */
 function makeMonkey() {
   const root = new THREE.Group(), rig = group(root), mk = createMonkey({ fur: '#8a5531', pose: 'sit' });
-  mk.root.rotation.y = Math.PI / 2; mk.root.scale.setScalar(2.0); rig.add(mk.root); mk.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  mk.root.rotation.y = Math.PI / 2; mk.root.scale.setScalar(1.7); rig.add(mk.root); mk.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
   mk.update(0, 0); root.updateMatrixWorld(true); mk.root.position.y = -new THREE.Box3().setFromObject(mk.root).min.y;
   const tapeHold = group(mk.tailG, [0, 0, 0], [-mk.tailUp, 0, 0]);
   const a = { root, rig, body: mk.hips, head: mk.head, eyes: [], tail: [], mk, tailG: mk.tailG, tapeHold, tailLen: mk.tailLen, curl() { mk.straight = 0; }, act: n => mk.act(n) };
@@ -257,14 +257,14 @@ function makeMouse() {
   ball(bc, belly, [.06, .19, 0], [.17, .12, .14]);
   const legs = [];
   mirror(s => { const l = group(rig); ball(l, pink, [-.18, .03, s * .13], [.08, .028, .05]); ball(l, F, [-.16, .12, s * .13], [.1, .09, .07]); legs.push(l);
-    ball(bc, pink, [.17, .035, s * .08], [.05, .032, .04]); });
+    loft(bc, [[.11, .16, s * .08], [.14, .06, s * .085]], [.04, .034], F, { cap0: false }); ball(bc, pink, [.17, .03, s * .085], [.05, .028, .04]); });
   const [head, hc] = piv(bc, [.22, .34, 0]);
   loft(hc, [[.16, .37], [.3, .37], [.44, .32], [.53, .28]], [.16, .145, .085, .03], F, { sz: .95 });
   ball(hc, pink, [.54, .28, 0], .036);
   const eyes = []; mirror(s => { eyes.push(eye(hc, [.34, .42, s * .085], .042, V(.55, .2, s), { iris: '#16141c' }));
     ball(hc, std('#fbb6c8', { roughness: .6 }), [.4, .33, s * .085], [.03, .02, .02]);
     const ear = group(hc, [.2, .52, s * .12], [s * -.35, s * -.5, 0]); ball(ear, F, [0, 0, 0], [.03, .12, .12]); ball(ear, pink, [.014, -.005, 0], [.018, .09, .09]);
-    for (let k = 0; k < 3; k++) add(hc, cyl(.0025, .0025, .2, 4), std('#64607a'), [.48, .29 + k * .014, s * .1], [Math.PI / 2 + s * (k - 1) * .16, 0, 0]); });
+    const wm = std('#55525f', { roughness: .5 }); for (let k = 0; k < 3; k++) { const r0 = V(.475, .295 + (k - 1) * .01, s * .045); limb(hc, r0, r0.clone().add(V(-.035, (k - 1) * .035, s * .15)), .0022, .0012, wm); } });
   const [tail, tc] = piv(bc, [-.3, .2, 0]);
   loft(tc, [[-.3, .2], [-.48, .1], [-.68, .06, .05], [-.84, .12, .12], [-.9, .25, .1]], [.03, .022, .016, .012, .008], pink, { sz: 1 });
   const a = { root, rig, body, head, legs, tail: [], eyes };
@@ -291,35 +291,45 @@ function makeAnt() {
 }
 /* ---------- lizard: the cartoon lizard from the am / is / are zoo deck (zoo-animals.js): bending loft body, scales, blinking eyes, forked tongue ---------- */
 function makeLizard() {
-  const root = new THREE.Group(), rig = group(root), lz = createLizard({ back: '#3fae49', belly: '#e2fbb0', spot: '#fde047', iris: '#d97706', side: 1 });
-  lz.root.rotation.y = Math.PI / 2; lz.root.scale.setScalar(1.8); rig.add(lz.root); lz.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  const root = new THREE.Group(), rig = group(root), lz = createLizard({ back: '#b48ef0', belly: '#f5ecff', spot: '#fde047', iris: '#d97706', toe: '#a17ee6', side: 1 });
+  lz.root.rotation.y = Math.PI / 2; lz.root.scale.setScalar(1.55); rig.add(lz.root); lz.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
   lz.update(0, 0); root.updateMatrixWorld(true); lz.root.position.y = -new THREE.Box3().setFromObject(lz.root).min.y;
   const a = { root, rig, body: lz.body, head: lz.head, eyes: [], tongue: lz.tongue, flick: () => lz.flick() };
   a.update = (dt, t) => { lz.update(dt, t); if (Math.random() < dt * .15) lz.flick(); };
   return setTop(a);
 }
-/* ---------- frog: plump sitting frog, huge bulging eyes on top, wide smile, webbed feet ---------- */
+/* ---------- frog: smooth body (zoo-animals Loft: green back with dark spots, pale belly), big eyes on top, a wide mouth from cheek to cheek, folded hind legs, webbed feet ---------- */
 function makeFrog() {
-  const root = new THREE.Group(), rig = group(root), F = phy('#5ccf6a', { roughness: .32, clearcoat: .8 }), dark = phy('#2f9e44', { roughness: .4, clearcoat: .5 }), belly = std('#fdf6c8', { roughness: .6 });
-  const [body, bc] = piv(rig, [0, .28, 0]);
-  loft(bc, [[-.2, .2], [0, .28], [.16, .38]], [.2, .27, .22], F, { sz: 1.05 });
-  ball(bc, belly, [.17, .3, 0], [.15, .19, .2]);
-  for (const [x, z, r] of [[-.12, .12, .045], [-.02, -.14, .04], [-.18, -.06, .035], [.02, .1, .03]]) ball(bc, dark, [x, .45 - Math.abs(x) * .4, z], [r, r * .4, r]);
-  const [head, hc] = piv(bc, [.18, .44, 0]);
-  ball(hc, F, [.2, .46, 0], [.21, .16, .27]);
-  const sockets = [-1, 1].map(s => { const g = group(hc, [.15, .6, s * .14]); ball(g, F, [0, 0, 0], .12); return g; });
-  const eyes = sockets.map((g, i) => eye(g, [.035, .025, (i ? 1 : -1) * .01], .1, V(.8, .3, i ? .45 : -.45), { iris: '#d4a017' }));
-  add(hc, new THREE.TorusGeometry(.17, .012, 8, 30, Math.PI), std('#14532d'), [.3, .44, 0], [0, Math.PI / 2, Math.PI], [1, .5, 1]);   // smile
-  mirror(s => ball(hc, std('#fda4af', { roughness: .6 }), [.33, .45, s * .19], [.035, .028, .04]));
-  mirror(s => ball(hc, dark, [.405, .5, s * .03], [.008, .008, .01]));
-  const sac = ball(bc, std('#fef3c7', { roughness: .4 }), [.36, .35, 0], [.1, .08, .12]);
+  const root = new THREE.Group(), rig = group(root), F = phy('#4fbe57', { roughness: .42, clearcoat: .35, clearcoatRoughness: .4 }), green = new THREE.Color('#4fbe57'), bellyC = new THREE.Color('#f3f0b4'), spotC = new THREE.Color('#2b8a3e');
+  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const [body, bc] = piv(rig, [0, .27, 0]);
+  const lf = new Loft([[-.3, .02, .02, 0], [-.25, .14, .1, 0], [-.12, .25, .18, 0], [.03, .28, .2, 0], [.15, .27, .17, 0], [.24, .21, .12, -.01], [.3, .12, .07, -.02], [.325, .02, .02, -.02]],
+    { rings: 56, radial: 32, color: (c, u, sn, cs) => { c.copy(bellyC).lerp(green, THREE.MathUtils.smoothstep(sn, -.6, -.2));
+      if (sn > .35 && u > .15 && u < .7) { const i = Math.round(u * 14), j = Math.round((Math.atan2(sn, cs) + 4) * 2.2); if (hash(i, j) > .6 && Math.abs(u * 14 - i) < .3) c.lerp(spotC, .85); } } });
+  const skin = phy('#ffffff', { vertexColors: true, roughness: .42, clearcoat: .35, clearcoatRoughness: .4 });
+  const tilt = group(bc, [.02, .24, 0], [0, 0, .42]), inner = group(tilt, [0, 0, 0], [0, Math.PI / 2, 0]); lf.geo.computeVertexNormals(); const bodyMesh = add(inner, lf.geo, skin);
+  // mouth: a thin dark line on the loft surface, from cheek round the snout to the other cheek
+  root.updateMatrixWorld(true); const pts = [], onS = (z, sx, th, l = .006) => { const f = lf.frame(lf.uOf(z)); const q = f.p.clone().addScaledVector(f.r, sx * (f.rx + l) * Math.cos(th)).addScaledVector(f.up, (f.ry + l) * Math.sin(th) + f.yc); return inner.localToWorld(q); };
+  [[.13, 1, -.12], [.2, 1, -.3], [.26, 1, -.36], [.3, 1, -.4], [.318, 1, -.5], [.318, -1, -.5], [.3, -1, -.4], [.26, -1, -.36], [.2, -1, -.3], [.13, -1, -.12]].forEach(([z, sx, th]) => pts.push(onS(z, sx, th)));
+  add(bc, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .0085, 8), std('#1f5130', { roughness: .5 }));
+  const cheek = std('#fda4af', { roughness: .6 }); mirror(s => { const p = onS(.19, s, .05, -.004); ball(bc, cheek, [p.x, p.y, p.z], [.03, .022, .03]); });
+  mirror(s => { const p = onS(.3, s * .35, 1.1, 0); ball(bc, std('#14532d'), [p.x, p.y, p.z], [.009, .007, .009]); });
+  const head = group(bc, [.2, .42, 0]);
+  const sockets = [-1, 1].map(s => { const g = group(bc, [.1, .47, s * .13]); ball(g, F, [0, 0, 0], .09); return g; });
+  const eyes = sockets.map((g, i) => eye(g, [.022, .026, (i ? 1 : -1) * .012], .078, V(.75, .4, i ? .55 : -.55), { iris: '#e0a10b' }));
+  const sac = ball(bc, std('#fef3c7', { roughness: .4 }), [.19, .19, 0], [.1, .08, .12]);
   const legs = [];
-  mirror(s => { const fl = group(bc); loft(fl, [[.2, .3, s * .17], [.25, .15, s * .21], [.28, .03, s * .22]], [.05, .04, .035], F, { sz: 1, cap0: false });
-      for (let k = -1; k <= 1; k++) ball(fl, F, [.31 + Math.cos(k * .6) * .04, .015, s * .22 + Math.sin(k * .6) * .04], [.022, .012, .02]); legs.push(fl);
-    const bl = group(bc); ball(bl, F, [-.1, .18, s * .24], [.17, .1, .09]).rotation.z = .35; ball(bl, F, [.02, .07, s * .3], [.15, .055, .065]);
-    for (let k = -1; k <= 1; k++) ball(bl, F, [.17 + Math.cos(k * .5) * .06, .014, s * .32 + Math.sin(k * .5) * .07], [.035, .012, .028]);
-    ball(bl, F, [.13, .016, s * .32], [.06, .01, .05]); legs.push(bl); });
-  const a = { root, rig, body, head, legs, eyes, sockets, sac };
+  mirror(s => { const bl = group(bc);
+    ball(bl, F, [-.1, .17, s * .26], [.17, .09, .085]).rotation.z = .35;             // thigh
+    ball(bl, F, [-.1, .06, s * .3], [.15, .05, .06]).rotation.z = -.12;             // shin
+    ball(bl, F, [.08, .018, s * .32], [.11, .016, .06]);                              // foot
+    for (let k = -1; k <= 2; k++) { const a2 = k * .32, d = .1; ball(bl, F, [.15 + Math.cos(a2) * d * .6, .016, s * (.32 + Math.sin(a2) * d * .5)], [.045, .01, .018]).rotation.y = -s * a2;
+      ball(bl, F, [.15 + Math.cos(a2) * d * 1.05, .02, s * (.32 + Math.sin(a2) * d * .9)], .02); }
+    legs.push(bl);
+    const fl = group(bc); loft(fl, [[.16, .16, s * .17], [.21, .09, s * .21], [.22, .03, s * .22]], [.045, .036, .032], F, { sz: 1, cap0: false });
+    for (let k = -1; k <= 2; k++) { const a2 = k * .45; ball(fl, F, [.22 + Math.cos(a2) * .05, .014, s * (.22 + Math.sin(a2) * .045)], [.016, .011, .016]); }
+    legs.push(fl); });
+  const a = { root, rig, body, head, legs, eyes, sockets, sac, headLock: true };
   return animalApi(setTop(a), {});
 }
 function makeDogA() { const d = createDog({ scale: 2.1 }); const a = { root: d.root, dog: d, eyes: [] }; a.update = (dt, t) => d.update(dt, t); a.root.userData.top = .9; return a; }
@@ -490,7 +500,7 @@ export const CMP_SCENES = {
     function resetTools() { toolOn = false; rulers.forEach(r => { kill(r.bar.scale); r.g.visible = false; }); mags.forEach(m => { kill(m.position); kill(m.scale); m.visible = false; }); tapes.forEach(t => { t.g.visible = false; t.g.parent && t.g.parent.remove(t.g); });
       thermos.forEach(t => t.g.visible = false); temps.forEach(s => s.visible = false); balloons.flat().forEach(b => { kill(b.position); b.visible = false; }); rings.splice(0).forEach(r => { kill(r.scale); r.parent && r.parent.remove(r); });
       if (word) { kill(word.scale); word.visible = false; word = null; } }
-    function resetAll() { clearLater(); burst.clear(); live.forEach(s => sc.remove(s)); live.clear(); resetTools();
+    function resetAll() { A.lizard.base = 1.2; clearLater(); burst.clear(); live.forEach(s => sc.remove(s)); live.clear(); resetTools();
       Object.values(A).forEach(a => { kill(a.root.scale); kill(a.root.position); kill(a.root.rotation); a.root.visible = false; a.root.scale.setScalar(a.base); if (a.rig) { kill(a.rig.position); kill(a.rig.rotation); a.rig.position.set(0, 0, 0); a.rig.rotation.set(0, 0, 0); a.hop = 0; } });
       const m = A.monkey; kill(m.mk); m.curl(); tapes[0].g.scale.setScalar(1);
       A.frog.sockets.forEach(s => { kill(s.scale); s.scale.setScalar(1); }); kill(A.frog.sac.scale); A.frog.sac.scale.set(.1, .08, .12);
@@ -553,9 +563,9 @@ export const CMP_SCENES = {
       if (it.a === 'winter') sfx('wind');
       if (it.a === 'grandpa') { const gp = A.grandpa.kid; gp.act('dance', { beats: 6 }); gp.expr('big'); later(() => { A.dad.kid.act('laugh'); }, 500); sfx('party'); } }
 
-    function parade(final) { resetAll(); cur = -1; plateText('A', final ? 'WELL' : 'TALLER'); plateText('B', final ? 'DONE!' : 'SHORTER');
+    function parade(final) { resetAll(); A.lizard.base = 1; cur = -1; plateText('A', final ? 'WELL' : 'TALLER'); plateText('B', final ? 'DONE!' : 'SHORTER');
       place('giraffe', 'A'); place('dog', 'B', null, -.5);
-      [['frog', V(-.45, .2, 1.9), -1.0], ['mouse', V(.8, .2, 2.35), Math.PI + .9], ['horse', V(3.4, .2, -1.6), Math.PI + .7], ['cow', V(-3.5, .2, -1.4), -.5], ['monkey', V(.2, .2, -1.6), -1.4], ['sheep', V(3.05, .2, 1.9), Math.PI + .6], ['lizard', V(.25, .2, 3.1), -.15]]
+      [['frog', V(-.45, .2, 1.9), -1.0], ['mouse', V(.8, .2, 2.35), Math.PI + .9], ['horse', V(3.4, .2, -1.6), Math.PI + .7], ['cow', V(-3.5, .2, -1.4), -.5], ['monkey', V(.2, .2, -1.6), -1.4], ['sheep', V(3.05, .2, 1.9), Math.PI + .6], ['lizard', V(-.55, .2, 3.25), .1]]
         .forEach(([k, p, ry]) => place(k, 'A', p, ry));
       if (final) { place('grandpa', 'A', V(-1.15, .2, 2.75), .3); place('dad', 'A', V(1.35, .2, 2.75), -.3); }
       Object.values(A).forEach((a, i) => { if (a.root.visible) popIn(a, .1 + i * .06); });
