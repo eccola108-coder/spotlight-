@@ -34,6 +34,7 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 
 /* paper sheet */
 .paper{position:absolute;left:40px;top:22px;width:1520px;height:956px;background:var(--paper);border-radius:26px;box-shadow:0 22px 50px rgba(30,55,100,.18)}
+.slide:not(.cv)>:not(.paper){translate:0 -64px}  /* the title band is only on the first slide */
 .band{position:absolute;left:50%;top:40px;transform:translateX(-50%);height:72px;padding:0 44px;background:var(--band);color:#fff;display:flex;align-items:baseline;gap:16px;border-radius:6px;white-space:nowrap}
 .band b{font:600 50px/72px 'Fredoka',sans-serif;letter-spacing:.5px}
 .band small{font:500 30px/72px 'Fredoka',sans-serif;opacity:.9}
@@ -313,7 +314,7 @@ const cover=el(`<section class="slide cv" data-lab="Start"><div class="paper"></
  <div class="go"><button class="start">Start</button></div></section>`);
 
 const cols=[ROWS.slice(0,4),ROWS.slice(4,7),ROWS.slice(7)];   /* as on the 4B sheet: 4 / 3 / 4 words */
-const t1=el(`<section class="slide t1" data-lab="Task 1"><div class="paper"></div>${BAND}
+const t1=el(`<section class="slide t1" data-lab="Task 1"><div class="paper"></div>
  <div class="head"><span class="voc">Vocabulary</span><span class="tk">1. Look, read and match. <em>(30 marks)</em></span></div>
  <div class="tip">Нажми слово, потом картинку</div>
  ${PICS.map((p,i)=>`<div class="pc nodrag-swipe${p.k==='computer'?' ex done':''}" data-k="${p.k}" style="left:${p.x}px;top:${p.y}px;animation-delay:${i*.04}s"><div class="lt">${p.l}</div><div class="im">${pic(p.k)}</div></div>`).join('')}
@@ -342,12 +343,12 @@ const H2='<div class="head"><span class="voc">Grammar</span><span class="tk">2. 
 const H3='<div class="head"><span class="voc">Grammar</span><span class="tk">3. Read and complete: <i>a</i> or <i>an</i>. <em>(10 marks)</em></span></div>';
 const gap=(d,w)=>`<span class="gp2${d.ex?' fill':''}" style="${d.ex?cv(w):''}">${d.ex?w:''}</span>`;
 const BANK=(ws,max)=>`<div class="bank">${ws.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${cv(w)}">${w}</button>`).join('')}<span class="hb"></span></div><div class="score abs"><span class="got"></span><span>${max}</span></div>`;
-const t2=el(`<section class="slide fl2" data-lab="Task 2"><div class="paper"></div>${BAND}${H2}
+const t2=el(`<section class="slide fl2" data-lab="Task 2"><div class="paper"></div>${H2}
  <div class="g2">${T2.map(d=>{ const m=W4[d.w]; return `<div class="cell${d.ex?' ok':''}"><div class="sc">${HAND}
    <div class="line" style="--lc:var(--${d.w}D);${m.near?'display:none':''}"></div><div class="ob ${m.near?'near':'far'}">${pic(d.k)}${d.two?pic(d.k):''}</div></div>
    <div class="st"><span class="n">${d.n}</span>${gap(d,d.w)}<span>${d.rest}</span></div></div>`; }).join('')}</div>
  ${BANK(Object.keys(W4),20)}</section>`);
-const t3=el(`<section class="slide fl3" data-lab="Task 3"><div class="paper"></div>${BAND}${H3}
+const t3=el(`<section class="slide fl3" data-lab="Task 3"><div class="paper"></div>${H3}
  <div class="g3">${T3.map(d=>`<div class="it${d.ex?' ok':''}"><div class="pi">${pic(d.k)}</div>
    <div class="st"><span class="n">${d.n}</span>${gap(d,d.w2)}<span><span class="fst"${d.ex?' style="color:var(--aD)"':''}>${d.w[0]}</span>${d.w.slice(1)}</span></div></div>`).join('')}</div>
  ${BANK(['a','an'],10)}</section>`);
@@ -411,7 +412,7 @@ const T4=[
 const RING='<svg class="ring" viewBox="0 0 76 76"><path pathLength="300" d="M40 6 C64 6 72 26 68 44 C63 66 26 72 12 56 C0 42 6 16 30 8 L46 6"/></svg>';
 const q4=d=>`<div class="q4${d.ex?' ex':''}"><div class="ln"><span class="n">${d.n}</span><span class="ab">A:</span>${d.q}</div>
   ${d.o.map((o,j)=>`<div class="ln"><span class="n"></span><span class="ab${j?' hid':''}">B:</span><button class="o4${d.ex&&j===d.ok?' ok':''}" data-j="${j}"><span class="lt">${'ab'[j]})${RING}</span>${o}</button></div>`).join('')}</div>`;
-const t4=el(`<section class="slide fl4" data-lab="Task 4"><div class="paper"></div>${BAND}
+const t4=el(`<section class="slide fl4" data-lab="Task 4"><div class="paper"></div>
  <div class="head"><span class="voc">Communication</span><span class="tk">4. Read and choose. <em>(20 marks)</em></span></div>
  <div class="c4"><div class="col4">${T4.slice(0,3).map(q4).join('')}</div><div class="col4">${T4.slice(3).map(q4).join('')}</div></div>
  <span class="hb low"></span><div class="score abs"><span class="got"></span><span>20</span></div></section>`);
@@ -436,7 +437,7 @@ const R5K=['radio','teaset','chairs','horse'];   /* hit-test order: the radio si
 const CRAYON=c=>`<svg viewBox="0 0 70 120"><path d="M35 2 L56 40 H14 Z" fill="#F4D9B0" stroke="#3B2A22" stroke-width="4" stroke-linejoin="round"/><path d="M35 2 L43 17 H27 Z" fill="${c}" stroke="#3B2A22" stroke-width="3" stroke-linejoin="round"/>
  <rect x="12" y="38" width="46" height="78" rx="8" fill="${c}" stroke="#3B2A22" stroke-width="4"/><rect x="12" y="62" width="46" height="26" fill="#fff" opacity=".85" stroke="#3B2A22" stroke-width="3"/></svg>`;
 const fills=()=>R5K.map(k=>`<div class="fl5" data-k="${k}" style="--c:${COL[R5[k].c]}"></div>`).join('');
-const t5=el(`<section class="slide fl5s" data-lab="Task 5"><div class="paper"></div>${BAND}
+const t5=el(`<section class="slide fl5s" data-lab="Task 5"><div class="paper"></div>
  <div class="head"><span class="voc">Reading and Writing</span><span class="tk">5. Read and colour. <em>(20 marks)</em></span></div>
  <div class="txt5">This is my room! <span class="s" data-k="horse">Look at my blue rocking horse. It’s very nice.</span> <span class="s" data-k="teaset">Can you see my tea set? It’s pink.</span> <span class="s" data-k="chairs">My chairs are red.</span> <span class="s" data-k="radio">And look at my funny radio! It looks like a yellow mouse.</span></div>
  <span class="hb h5"></span>
@@ -475,7 +476,7 @@ const F5=(()=>{ const room=$('.room5',t5), hb=$('.hb',t5), box=$('.score',t5), g
 function total(){ return marks+F2.got+F3.got+F4.got+F5.got; }
 function showTotal(){ $('.tg',t5).textContent=total()||''; }
 
-const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></div>${BAND}
+const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></div>
  <div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="mk">${STAR}<b class="sn">0</b>&nbsp;/ 100</span><button class="again">Play again</button></div>
  <div class="fg">
   <div class="fc big"><div class="ft">Vocabulary 1<div class="score"><span class="got f1"></span><span>30</span></div></div>
