@@ -244,7 +244,7 @@ const D2={title:'Dialogue 2', sub:'Cancelling an appointment', lines:[
  {w:'A',t:['Hello?']},
  {w:'B',t:['Hi Kate, it’s Jane.']},
  {w:'A',t:['Hi Jane, how are you?']},
- {w:'B',t:['I’m not that well, actually. I’ve got a bad cold.']},
+ {w:'B',t:['I’m not that well, actually. I’ve got a toothache.']},
  {w:'A',t:['Oh, ',{g:0},'.']},
  {w:'B',t:['I’m afraid I ',{g:1},' to the cinema tomorrow.']},
  {w:'A',t:[{g:2},', we can go some other time.']},
@@ -252,7 +252,7 @@ const D2={title:'Dialogue 2', sub:'Cancelling an appointment', lines:[
  {w:'A',t:[{g:4},'. Hope you get better soon.']},
  {w:'B',t:['Thanks, Kate. Bye!']}],
  gaps:[
- {o:['I’m sorry to hear that','I’m glad to hear that'],ok:0,k:'yes',h:'Джейн заболела — Кейт сочувствует: «Мне жаль это слышать»'},
+ {o:['I’m sorry to hear that','I’m glad to hear that'],ok:0,k:'yes',h:'У Джейн болит зуб — Кейт сочувствует: «Мне жаль это слышать»'},
  {o:['can’t make it','can’t take it'],ok:0,k:'no',h:'Джейн не сможет пойти в кино: can’t make it = не смогу прийти'},
  {o:['Don’t worry about it','Don’t talk about it'],ok:0,k:'yes',h:'Кейт не обижается: «Не переживай!»'},
  {o:['How about','How old','How much'],ok:0,k:'plan',h:'Предложить другое время: «Как насчёт…?»'},
@@ -330,7 +330,7 @@ const d1=dialogueSlide(D1,'d1',`<h3>${ICO.clock} When?</h3>
 /* side card, dialogue 2: the plan changes */
 const d2=dialogueSlide(D2,'d2',`<h3>${ICO.cal} The plan</h3>
   <div class="tm c1 show"><span class="ic">🎬</span><b>Tomorrow</b><span>cinema</span></div>
-  <div class="tm c2"><span class="ic">🤧</span><b style="color:var(--muted)">Jane</b><span>a bad cold</span></div>
+  <div class="tm c2"><span class="ic">🤕</span><b style="color:var(--muted)">Jane</b><span>a toothache</span></div>
   <div class="tm c3"><span class="ic">🎬</span><b>Next weekend</b><span>cinema</span></div>`,
  {line:(i,s)=>{ if(i===3) $('.c2',s).classList.add('show'); },
   gap:(g,s)=>{ if(g===1) $('.c1',s).classList.add('x');
