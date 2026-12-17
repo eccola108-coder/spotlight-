@@ -98,7 +98,7 @@ h1 .wingstar{left:80%;top:18%;transform:rotate(20deg);width:.368em}
 .target:before{content:"";position:absolute;inset:89% 12% 2%;background:radial-gradient(ellipse,#538acf48,transparent 68%)}
 #range{font-size:clamp(17px,2.78vmin,36px);color:#1261ad;font-weight:940;width:max-content;min-width:5.85em;padding:.39em .91em .42em;margin:.44em auto 0;border-radius:100px;text-align:center;display:flex;align-items:center;gap:.42em}
 #range svg{width:1em;height:1em}
-#drift.far .target img{filter:saturate(.45) brightness(1.14) contrast(.72) blur(1px);opacity:.8}
+#drift.far .target img{filter:saturate(1.15) drop-shadow(0 .5vmin .4vmin #1562a033)}
 #drift{z-index:0}#drift.near,#drift.review{z-index:2}
 #veil{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .4s}
 #veil img{position:absolute;transform:translate(-50%,-50%);animation:veil var(--d,15s) ease-in-out infinite alternate;filter:saturate(1.35)}
@@ -112,8 +112,8 @@ h1 .wingstar{left:80%;top:18%;transform:rotate(20deg);width:.368em}
 #range.far{color:#6136be}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 #drift.far .target:before{display:none}
-#drift.far #flock:before{opacity:.3}
-#drift.near .target img{filter:drop-shadow(0 2.8vmin 1.5vmin #0e3f7c5c)}
+#drift.far #flock:before{opacity:.5}
+#drift.near .target img{filter:saturate(1.1) drop-shadow(0 4.5vmin 2.4vmin #0e3f7c66)}
 #drift.near .target:before{display:none}
 #grading,#pens{position:absolute;bottom:var(--bottom);gap:clamp(10px,1.52vw,28px);min-height:clamp(56px,8.7vmin,108px);z-index:4}
 #grading{left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -456,14 +456,14 @@ function layoutTarget(){
  flock.classList.toggle('trio',portrait&&c.m===3);
  let unit=Math.min(w*(portrait?.93:.79)/c.m,h*(c.m===1?.79:c.m===2?.697:.604),w*.83);
  if(portrait&&c.m===3)unit=Math.min(w*.433,(h-51)*.49);
- if(!near)unit*=portrait&&c.m>1?.68:.62;
+ if(!near)unit*=portrait&&c.m>1?.5:.45;else unit*=1.08;
  drift.style.setProperty('--size',unit+'px');
 }
 function position(){
  const c=cards[round],w=field.clientWidth,h=field.clientHeight,fh=drift.offsetHeight,dw=drift.offsetWidth,far=c.f%2;
  const p=clamp(travel/pace()),edge=(w+dw)/2+8;
  const x=smallMotion?0:-edge+2*edge*p;
- const y=(far?-.27:.08)*h+(smallMotion?0:Math.sin(travel*1.7)*h*(far?.015:.028));
+ const y=(far?-.27:.14)*h+(smallMotion?0:Math.sin(travel*1.7)*h*(far?.015:.028));
  const offsetY=Math.min(Math.max(0,(h-fh)/2)+h*.03,Math.max(-Math.max(0,(h-fh)/2)-h*.025,y));
  drift.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+offsetY+'px))';
 }
