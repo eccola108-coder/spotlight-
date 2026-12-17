@@ -246,20 +246,20 @@ const D2={title:'Dialogue 2', sub:'Cancelling an appointment', lines:[
  {w:'A',t:['Hi Jane, how are you?']},
  {w:'B',t:['I’m not that well, actually. I’ve got a bad cold.']},
  {w:'A',t:['Oh, ',{g:0},'.']},
- {w:'B',t:[{g:1},' I have to cancel the cinema tomorrow.']},
+ {w:'B',t:['I’m afraid I ',{g:1},' to the cinema tomorrow.']},
  {w:'A',t:[{g:2},', we can go some other time.']},
  {w:'B',t:[{g:3},' next weekend then?']},
  {w:'A',t:[{g:4},'. Hope you get better soon.']},
  {w:'B',t:['Thanks, Kate. Bye!']}],
  gaps:[
  {o:['I’m sorry to hear that','I’m glad to hear that'],ok:0,k:'yes',h:'Джейн заболела — Кейт сочувствует: «Мне жаль это слышать»'},
- {o:['I’m afraid','I’m happy'],ok:0,k:'no',h:'Джейн отменяет кино: «Боюсь, мне придётся…»'},
+ {o:['can’t make it','can’t take it'],ok:0,k:'no',h:'Джейн не сможет пойти в кино: can’t make it = не смогу прийти'},
  {o:['Don’t worry about it','Don’t talk about it'],ok:0,k:'yes',h:'Кейт не обижается: «Не переживай!»'},
  {o:['How about','How old','How much'],ok:0,k:'plan',h:'Предложить другое время: «Как насчёт…?»'},
  {o:['That sounds great','That sounds bad'],ok:0,k:'yes',h:'Кейт согласна на следующие выходные'}]};
 const SORT=[
  {t:'Are you free tomorrow?',k:'plan'},{t:'Definitely!',k:'yes'},{t:'I’m sorry, I can’t make it.',k:'no'},
- {t:'How about 10 o’clock?',k:'plan'},{t:'That’s a great idea.',k:'yes'},{t:'I’m afraid I can’t.',k:'no'},
+ {t:'How about 10 o’clock?',k:'plan'},{t:'That’s a great idea.',k:'yes'},{t:'I’m afraid I can’t make it.',k:'no'},
  {t:'Shall we say 12:00?',k:'plan'},{t:'Sure. See you there.',k:'yes'}];
 const BINS=[{k:'plan',n:'Make a plan',i:'?'},{k:'yes',n:'Say yes',i:'✓'},{k:'no',n:'Say no',i:'✕'}];
 const REELS=[
@@ -373,7 +373,7 @@ const yt=el(`<section class="slide yt"><div class="hd">Your turn! <small>Поз�
  <button class="spinb">Spin!</button>
  <div class="strip"><div class="p"><b>MAKE A PLAN</b>Are you free…?<br>How about…?<br>Shall we say…?</div>
   <div class="y"><b>SAY YES</b>Definitely!<br>That’s a great idea.<br>Sure. See you there.</div>
-  <div class="n"><b>CANCEL</b>I’m afraid I have to cancel…<br>Don’t worry about it.<br>How about next weekend?</div></div></section>`);
+  <div class="n"><b>CANCEL</b>I’m afraid I can’t make it.<br>Don’t worry about it.<br>How about next weekend?</div></div></section>`);
 $('.spinb',yt).addEventListener('click',()=>{ REELS.forEach((r,i)=>{ const R=$('.r'+i,yt); R.classList.remove('ans','cn'); R.classList.add('spin');
   let n=0; const iv=setInterval(()=>{ const it=r.it[Math.floor(Math.random()*r.it.length)]; $('.em',R).textContent=it[0]; $('.v',R).textContent=it[1]; SND.tap(); },110);
   setTimeout(()=>{ clearInterval(iv); R.classList.remove('spin'); const k=Math.floor(Math.random()*r.it.length), it=r.it[k];
@@ -385,7 +385,7 @@ const fin=el(`<section class="slide fin"><div class="fh"><h2>Well done!</h2><spa
  <div class="pic">${pic('shop')}</div>
  <div class="strip"><div class="p"><b>MAKE A PLAN</b>Are you free tomorrow? · How about 10 o’clock? · Shall we say 12:00?</div>
   <div class="y"><b>SAY YES</b>Definitely! · That’s a great idea. · Sure. See you there. · That sounds great.</div>
-  <div class="n"><b>CANCEL</b>I’m afraid I have to cancel… · I’m sorry, I can’t make it. · Don’t worry about it, we can go some other time.</div></div></section>`);
+  <div class="n"><b>CANCEL</b>I’m afraid I can’t make it. · I’m sorry to hear that. · Don’t worry about it, we can go some other time.</div></div></section>`);
 
 const slides=$$('.slide');
 const NAMES=['Start','Dialogue 1','Dialogue 2','Phrases','Your turn','Finish'];
