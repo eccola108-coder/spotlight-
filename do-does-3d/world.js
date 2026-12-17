@@ -96,6 +96,8 @@ export class World {
     cam.position.copy(v.pos).addScaledVector(side, this.ptrS.x * .18 + .05 * Math.sin(t * .23)).add(new THREE.Vector3(0, -this.ptrS.y * .1 + .03 * Math.sin(t * .31), 0));
     cam.lookAt(v.tgt);
     cam.fov = v.fov;
+    /* scenes may ask to keep their width on narrow (portrait) screens: widen the vertical fov instead of cropping the sides */
+    const fa = this.cur.fitAspect; if (fa && cam.aspect < fa) cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(v.fov / 2)) * fa / cam.aspect));
     const a = cam.aspect, s = a > 1.15 ? v.shift + (this.shiftAdd || 0) : 0;
     cam.filmOffset = -s * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * a * cam.filmGauge * Math.min(a, 1);
     cam.updateProjectionMatrix();

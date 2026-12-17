@@ -33,8 +33,30 @@ export function lockGestures() {
   addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });                                         // the page never drifts
 }
 
-export function initInk({ skip = 'button,.controls', world = null, color = '#e5232b' } = {}) {
+export function initInk({ skip = 'button,.controls', world = null, color = '#e5232b', penBtn = null, palm = false } = {}) {
   lockGestures();
+  /* opt-in: a red-pen button lets a finger write too (the pencil always writes), and palm rejection:
+     while the pencil is on the glass and ~0.5 s after it lifts, new finger/palm touches are ignored */
+  let fingerPen = false, penBusy = false, penUntil = 0; const blocked = new Set();
+  const guard = () => penBusy || performance.now() < penUntil;
+  if (palm) {
+    document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penBusy = true; }, true);
+    const penUp = e => { if (e.pointerType === 'pen') { penBusy = false; penUntil = performance.now() + 500; } };
+    document.addEventListener('pointerup', penUp, true); document.addEventListener('pointercancel', penUp, true);
+    const stopT = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+    document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && guard()) { blocked.add(e.pointerId); stopT(e); } }, true);
+    ['pointermove', 'pointerup'].forEach(t => document.addEventListener(t, e => { if (e.pointerType === 'touch' && blocked.has(e.pointerId)) { if (t === 'pointerup') blocked.delete(e.pointerId); stopT(e); } }, true));
+    document.addEventListener('pointercancel', e => blocked.delete(e.pointerId), true);
+    ['touchstart', 'touchmove', 'touchend'].forEach(t => document.addEventListener(t, e => { const tt = e.changedTouches && e.changedTouches[0]; if (tt && tt.touchType !== 'stylus' && guard()) stopT(e); }, { capture: true, passive: false }));
+    document.addEventListener('click', e => { if (guard() && !penClick) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+  let penClick = false; document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penClick = !!e.target.closest(skip); }, true);
+  const pb = penBtn && document.querySelector(penBtn);
+  if (pb) { const tog = () => { fingerPen = !fingerPen; pb.classList.toggle('on', fingerPen); };
+    pb.addEventListener('pointerup', e => { e.preventDefault(); tog(); }); pb.addEventListener('click', e => { if (e.detail === 0) tog(); });
+    // while the red pen is on, a finger on the slide writes instead of swiping
+    ['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, e => { if (fingerPen && e.touches.length === 1 && !e.target.closest(skip)) e.stopPropagation(); }, { capture: true, passive: true })); }
+  const writes = e => (e.pointerType === 'pen' || (fingerPen && e.pointerType === 'touch' && e.isPrimary && !guard())) && !e.target.closest(skip);
   const ink = document.getElementById('ink'), dot = document.getElementById('dot'), clr = document.getElementById('clr');
   let ig = null; try { ig = ink.getContext('2d', { desynchronized: true }); } catch (e) { /* older engines */ } if (!ig) ig = ink.getContext('2d');
   let strokes = [], cur = null, pid = null, len = 0, eat = false, dotT = 0, box = ink.getBoundingClientRect(), slowT = 0;
@@ -64,7 +86,8 @@ export function initInk({ skip = 'button,.controls', world = null, color = '#e52
   addEventListener('orientationchange', () => setTimeout(measure, 300));
 
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'pen' || e.target.closest(skip)) return;
+    if (!writes(e)) return;
+    if (e.pointerType === 'touch') e.stopPropagation();    // a finger writing with the red pen must not swipe the slides (reveal.js reads touch pointers)
     measure(); style(); pid = e.pointerId; len = 0; cur = [P(e)]; strokes.push(cur); slow(true);
     ig.beginPath(); ig.arc(cur[0].x, cur[0].y, cur[0].w / 2, 0, Math.PI * 2); ig.fill();     // ink appears the moment the pencil touches
   }, true);
@@ -73,10 +96,11 @@ export function initInk({ skip = 'button,.controls', world = null, color = '#e52
       const t = performance.now(); if (t - dotT > 16) { dotT = t; dot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; if (!dot.classList.contains('show')) dot.classList.add('show'); clearTimeout(dot._h); dot._h = setTimeout(() => dot.classList.remove('show'), 3000); }
     }
     if (e.pointerId !== pid || !cur) return;
+    if (e.pointerType === 'touch') e.stopPropagation();
     const list = e.getCoalescedEvents ? e.getCoalescedEvents() : null, evs = list && list.length ? list : [e];
     for (const ev of evs) { const p = P(ev), l = cur[cur.length - 1], d = Math.hypot(p.x - l.x, p.y - l.y); if (d < .6) continue; len += d; cur.push(p); piece(cur, cur.length - 1); }
   }, true);
-  const up = e => { if (e.pointerId !== pid) return; pid = null; slow(false);
+  const up = e => { if (e.pointerId !== pid) return; pid = null; slow(false); if (e.pointerType === 'touch') e.stopPropagation();
     if (len < 10) { strokes.pop(); cur = null; redraw(); return; }
     style(); tail(cur); cur = null; clr.classList.add('show'); eat = true; setTimeout(() => eat = false, 60); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
