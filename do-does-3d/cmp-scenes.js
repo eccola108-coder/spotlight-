@@ -6,6 +6,7 @@ import { H } from './scenes.js';
 import { createCharacter } from './rig.js';
 import { createDog } from './dog.js';
 import { LOW } from './quality.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const { V, G, setSeed, tex, woodTex, grassTex, GLOW, std, phy, emis, add, box, group, addSky, sunLight } = H;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -67,25 +68,6 @@ function coat(base, spot, kind, rep = [1, 1]) {
         for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = rnd(34, 70); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .8); } x.closePath(); x.fill(); } } }, rep);
 }
 
-/* ---------------- a generic cartoon quadruped, head towards +x ---------------- */
-function quad(o) {
-  const root = new THREE.Group(), rig = group(root), F = o.mat, hoof = o.hoof || gloss('#2b2118', { roughness: .4 });
-  const bodyY = o.legLen + o.bodyR * .55, body = group(rig, [0, bodyY, 0]); body.rotation.z = o.bodyTilt || 0;
-  const bs = group(body); bs.scale.set(1, o.bodySY || 1, o.bodySZ || 1);
-  add(bs, cap(o.bodyR, o.bodyLen), o.bodyMat || F, [0, 0, 0], [0, 0, Math.PI / 2]);
-  const legs = [];
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const top = o.legLen + (o.legIn ?? .05) + (sx < 0 ? (o.rearUp || 0) : 0), l = group(rig, [sx * o.bodyLen * .42, top, sz * o.bodyR * (o.legSpread ?? .55) * (o.bodySZ || 1)]);
-    add(l, cyl(o.legR, o.legR * .78, top - o.hoofH * .5, 14), (o.sock && sx > 0 && sz > 0) ? o.sock : F, [0, -(top - o.hoofH * .5) / 2, 0]);
-    add(l, cyl(o.legR * .82, o.legR * .98, o.hoofH, 14), hoof, [0, -top + o.hoofH / 2, 0]); legs.push(l);
-  }
-  const neck = group(body, [o.bodyLen / 2 + o.bodyR * (o.neckFwd ?? .3), o.bodyR * (o.neckUp ?? .35), 0]); neck.rotation.z = -o.neckTilt;
-  add(neck, cap(o.neckR, o.neckLen), o.neckMat || o.bodyMat || F, [0, o.neckLen / 2, 0]);
-  const head = group(neck, [0, o.neckLen + o.neckR * .4, 0]); head.rotation.z = o.neckTilt + (o.headTilt || 0);
-  const tail = []; let tp = group(body, [-o.bodyLen / 2 - o.bodyR * .8, o.bodyR * .35, 0]); tp.rotation.z = o.tailAng ?? 2.6;
-  for (let i = 0; i < (o.tailN || 5); i++) { const seg = group(tp, i ? [0, o.tailSeg, 0] : [0, 0, 0]); add(seg, cyl(o.tailR * (1 - i * .12), o.tailR * (1 - (i + 1) * .12), o.tailSeg * 1.1, 8), o.tailMat || F, [0, o.tailSeg / 2, 0]); tail.push(seg); tp = seg; }
-  return { root, rig, body, legs, neck, head, tail, bodyY };
-}
 function animalApi(a, o) {
   const eyes = a.eyes || [], blink = blinker(eyes); let t0 = rnd(0, 6);
   a.update = (dt, t) => { blink(dt); const T = t + t0;
@@ -97,41 +79,137 @@ function animalApi(a, o) {
   return a;
 }
 
+/* organic "loft": a tube swept along a smooth curve; radius per control point, sideways (z) squash, rounded ends */
+function loftGeo(pts, rad, o = {}) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], p[1], p[2] || 0)), false, 'centripetal');
+  const segs = o.segs || 36, rs = o.rs || 20, g = new THREE.TubeGeometry(curve, segs, 1, rs, false);
+  const pos = g.attributes.position, nor = g.attributes.normal, n = rad.length, sz = o.sz ?? 1, sy = o.sy ?? 1;
+  const rAt = t => { const f = t * (n - 1), i = Math.min(n - 2, Math.floor(f)), k = f - i;
+    const r0 = rad[Math.max(0, i - 1)], r1 = rad[i], r2 = rad[i + 1], r3 = rad[Math.min(n - 1, i + 2)];
+    return .5 * (2 * r1 + (-r0 + r2) * k + (2 * r0 - 5 * r1 + 4 * r2 - r3) * k * k + (-r0 + 3 * r1 - 3 * r2 + r3) * k * k * k); };
+  const P = new THREE.Vector3(), d = new THREE.Vector3(), nn = new THREE.Vector3();
+  for (let i = 0; i <= segs; i++) { const u = i / segs, r = Math.max(.002, rAt(curve.getUtoTmapping(u))); curve.getPointAt(u, P);
+    for (let j = 0; j <= rs; j++) { const k = i * (rs + 1) + j; d.fromBufferAttribute(pos, k).sub(P);
+      nn.set(d.x, d.y / sy, d.z / sz).normalize(); nor.setXYZ(k, nn.x, nn.y, nn.z);
+      pos.setXYZ(k, P.x + d.x * r, P.y + d.y * r * sy, P.z + d.z * r * sz); } }
+  pos.needsUpdate = nor.needsUpdate = true; g.computeBoundingSphere(); g.userData.ends = [[pts[0], rAt(0)], [pts[pts.length - 1], rAt(1)]]; return g;
+}
+function loft(parent, pts, rad, mat, o = {}) {
+  const g = loftGeo(pts, rad, o), m = add(parent, g, mat);
+  if (o.cap !== false) g.userData.ends.forEach(([p, r], k) => { if ((k === 0 && o.cap0 === false) || (k === 1 && o.cap1 === false)) return;
+    ball(parent, o.capMat || mat, [p[0], p[1], p[2] || 0], [r, r * (o.sy ?? 1), r * (o.sz ?? 1)]); });
+  return m;
+}
+/* a group that turns around point p, whose children are written in the parent's coordinates */
+function piv(parent, p) { const g = group(parent, p), c = group(g, [-p[0], -p[1], -p[2] || 0]); return [g, c]; }
+const mirror = (f) => [-1, 1].forEach(f);
+function topOf(a) { a.root.updateMatrixWorld(true); a.root.userData.top = new THREE.Box3().setFromObject(a.root).max.y; return a; }
+
+/* ---------- horse: chestnut, dark mane and tail, white blaze on the face; all four legs the same colour ---------- */
 function makeHorse() {
-  const F = fur('#b5652b'), dark = fur('#3b2416', .3), light = std('#fdf3e3', { roughness: .7 });
-  const a = quad({ mat: F, legLen: .86, legR: .075, hoofH: .09, bodyR: .29, bodyLen: .78, neckR: .14, neckLen: .55, neckTilt: .58, neckFwd: .2, neckUp: .25, sock: light, tailR: .07, tailSeg: .13, tailN: 5, tailMat: dark, tailAng: 2.75 });
-  const h = a.head; ball(h, F, [0, 0, 0], [.17, .15, .13]); add(h, cap(.095, .2), F, [.17, -.06, 0], [0, 0, Math.PI / 2 - .25]);
-  ball(h, std('#e8b48a', { roughness: .6 }), [.3, -.1, 0], [.1, .085, .1]); for (const s of [-1, 1]) ball(h, std('#2b1a12'), [.37, -.08, s * .045], [.018, .025, .016]);
-  box(h, .2, .05, .02, light, [.12, .03, 0], [0, 0, -.25], .01);   // white blaze
-  a.eyes = [-1, 1].map(s => eye(h, [.05, .05, s * .11], .05, V(.45, .15, s), { iris: '#4a2c1d' }));
-  for (const s of [-1, 1]) add(h, new THREE.ConeGeometry(.04, .13, 10), F, [-.06, .17, s * .06], [s * .25, 0, .15]);
-  for (let i = 0; i < 7; i++) ball(a.neck, dark, [-.12, .08 + i * .08, 0], [.05, .07, .035]);
-  ball(h, dark, [-.02, .15, 0], [.06, .05, .05]);
-  a.root.userData.top = 1.82; return animalApi(a, {});
+  const F = fur('#b4652e', .5), mane = fur('#2f1b10', .35), hoofM = gloss('#3a2a20', { roughness: .45 }), muz = fur('#7a5443', .2), white = fur('#fbf5ec', .3);
+  const root = new THREE.Group(), rig = group(root), [body, bc] = piv(rig, [0, 1.06, 0]);
+  loft(bc, [[-.58, 1.06], [-.38, 1.05], [-.05, 1.02], [.25, 1.05], [.42, 1.08]], [.2, .29, .27, .28, .24], F, { sz: .82, segs: 40 });
+  // legs: forearm, knee, slim cannon, fetlock, hoof (the hind leg has the hock bent backwards)
+  const legs = [];
+  for (const [front, s] of [[1, -1], [1, 1], [0, -1], [0, 1]]) { const z = s * .14, l = group(rig);
+    const P = front ? [[.36, 1.02], [.39, .74], [.4, .5], [.39, .28], [.4, .14], [.41, .08]] : [[-.4, 1.06], [-.47, .82], [-.53, .58], [-.5, .32], [-.47, .14], [-.46, .08]];
+    const R = front ? [.12, .078, .058, .043, .05, .05] : [.18, .11, .062, .045, .05, .05];
+    loft(l, P.map(p => [p[0], p[1], z]), R, F, { sz: front ? .85 : .7, cap0: false });
+    add(l, cyl(.052, .066, .08, 18), hoofM, [P[5][0] + .01, .04, z]); legs.push(l); }
+  // neck + mane
+  const [neck, nc] = piv(rig, [.42, 1.2, 0]);
+  loft(nc, [[.3, 1.1], [.5, 1.35], [.62, 1.58], [.7, 1.74]], [.22, .16, .12, .11], F, { sz: .62, cap0: false });
+  loft(nc, [[.2, 1.3], [.38, 1.47], [.51, 1.65], [.6, 1.84]], [.035, .065, .07, .06], mane, { sz: .42 });
+  for (let i = 0; i < 6; i++) { const u = i / 5, x = .24 + u * .34, y = 1.36 + u * .46; ball(nc, mane, [x - .05, y + .02, 0], [.07, .045, .028]).rotation.z = .55 + u * .3; }
+  // head
+  const [head, hc] = piv(nc, [.7, 1.74, 0]);
+  loft(hc, [[.66, 1.8], [.78, 1.7], [.92, 1.55], [1.02, 1.43]], [.12, .115, .09, .085], F, { sz: .72 });
+  ball(hc, F, [.74, 1.66, 0], [.13, .11, .095]);                                       // cheeks
+  ball(hc, muz, [1.04, 1.41, 0], [.1, .094, .084]);                                    // soft muzzle
+  mirror(s => { ball(hc, std('#1c120c', { roughness: .5 }), [1.115, 1.42, s * .042], [.016, .026, .018]); });
+  add(hc, new THREE.TorusGeometry(.045, .008, 6, 14, Math.PI * .8), std('#3b2418'), [1.08, 1.36, 0], [0, Math.PI / 2, Math.PI * 1.1]);   // smile
+  loft(hc, [[.855, 1.745], [.965, 1.615], [1.07, 1.49]], [.026, .022, .03], white, { sz: 1.5 });   // white blaze (face only)
+  const eyes = []; mirror(s => { eyes.push(eye(hc, [.79, 1.73, s * .078], .048, V(.35, .25, s), { iris: '#4a2c1d' }));
+    const ear = group(hc, [.66, 1.9, s * .055], [s * -.25, 0, -.15]); add(ear, new THREE.ConeGeometry(.04, .15, 12), F, [0, .06, 0], [0, 0, 0], [1, 1, .7]);
+    add(ear, new THREE.ConeGeometry(.024, .11, 10), std('#4a2c1d'), [.012, .05, 0], [0, 0, 0], [1, 1, .6]); });
+  ball(hc, mane, [.7, 1.88, 0], [.06, .045, .05]); ball(hc, mane, [.76, 1.82, 0], [.035, .06, .04]).rotation.z = -.6;   // forelock
+  // tail: long dark hair
+  const [tail, tc] = piv(rig, [-.66, 1.2, 0]);
+  loft(tc, [[-.64, 1.2], [-.78, 1.13], [-.86, .92], [-.87, .62], [-.83, .42]], [.05, .09, .1, .08, .035], mane, { sz: .55 });
+  const a = { root, rig, body, legs, neck, head, tail: [tail], eyes };
+  return animalApi(topOf(a), { tailSway: .1 });
 }
-function makeGiraffe() {
-  const T = coat('#f2c46d', '#a0522d', 'giraffe', [2, 2]), F = phy('#ffffff', { map: T, roughness: .7, sheen: .4, sheenColor: new THREE.Color('#ffe6a8') }), plain = fur('#f2c46d'), dark = fur('#6b3a1f', .2);
-  const TN = coat('#f2c46d', '#a0522d', 'giraffe', [1, 3]), NM = phy('#ffffff', { map: TN, roughness: .7 });
-  const a = quad({ mat: plain, bodyMat: F, neckMat: NM, legLen: 1.36, legR: .055, hoofH: .07, bodyR: .26, bodyLen: .62, bodyTilt: .14, neckR: .09, neckLen: 1.45, neckTilt: .3, neckFwd: .05, neckUp: .25, legSpread: .5, rearUp: -.08, tailR: .028, tailSeg: .14, tailN: 4, tailAng: 2.85 });
-  const h = a.head; ball(h, plain, [0, 0, 0], [.14, .11, .1]); add(h, cap(.07, .16), plain, [.13, -.04, 0], [0, 0, Math.PI / 2 - .3]); ball(h, std('#e9c58e'), [.23, -.08, 0], [.065, .055, .065]);
-  a.eyes = [-1, 1].map(s => eye(h, [.04, .045, s * .085], .042, V(.4, .2, s), { iris: '#3b2416' }));
-  for (const s of [-1, 1]) { add(h, cyl(.016, .02, .13, 8), plain, [-.05, .14, s * .04], [s * .2, 0, -.15]); ball(h, dark, [-.06, .21, s * .05], .028); add(h, new THREE.ConeGeometry(.035, .12, 8), plain, [-.07, .07, s * .11], [s * 1.2, 0, 0]); }
-  for (let i = 0; i < 12; i++) ball(a.neck, dark, [-.08, .1 + i * .11, 0], [.03, .06, .02]);
-  ball(a.tail[a.tail.length - 1], dark, [0, .16, 0], [.05, .09, .05]);
-  a.root.userData.top = 3.25; return animalApi(a, { tailSway: .2 });
-}
+
+/* ---------- cow: Holstein, boxy deep body, long face pointing down, horns, sideways ears, bell ---------- */
 function makeCow() {
-  const T = coat('#ffffff', '#1f1f24', 'cow', [1.5, 1]), F = phy('#ffffff', { map: T, roughness: .72, sheen: .4, sheenColor: new THREE.Color('#ffffff') }), white = fur('#f8fafc'), pink = std('#f9a8c4', { roughness: .5 });
-  const a = quad({ mat: white, bodyMat: F, legLen: .56, legR: .1, hoofH: .1, bodyR: .5, bodyLen: .78, bodySZ: 1.18, bodySY: 1.02, neckR: .22, neckLen: .16, neckTilt: 1.15, neckFwd: .05, neckUp: .25, legSpread: .5, tailR: .03, tailSeg: .15, tailN: 5, tailAng: 2.9 });
-  const h = a.head; ball(h, white, [0, 0, 0], [.26, .22, .22]); ball(h, std('#1f1f24', { roughness: .7 }), [-.02, .1, .1], [.13, .1, .1]);
-  ball(h, pink, [.2, -.08, 0], [.15, .12, .17]); for (const s of [-1, 1]) ball(h, std('#7f1d4d'), [.33, -.06, s * .06], [.02, .03, .022]);
-  a.eyes = [-1, 1].map(s => eye(h, [.13, .08, s * .13], .06, V(.55, .2, s), { iris: '#3b2416' }));
-  for (const s of [-1, 1]) { add(h, new THREE.ConeGeometry(.04, .17, 10), std('#fef3c7', { roughness: .4 }), [-.04, .22, s * .14], [s * .6, 0, .2]); ball(h, white, [-.08, .1, s * .26], [.05, .1, .14]); ball(h, pink, [-.07, .1, s * .27], [.03, .07, .1]); }
-  const bell = group(a.neck, [.05, .02, 0]); add(bell, new THREE.TorusGeometry(.24, .025, 8, 28), std('#dc2626'), [0, .05, 0], [Math.PI / 2, 0, 0]);
-  add(bell, new THREE.CylinderGeometry(.045, .09, .13, 18), phy('#facc15', { metalness: .9, roughness: .25 }), [.22, -.12, 0]);
-  ball(a.body, pink, [-.05, -.42, 0], [.18, .13, .2]); for (let i = 0; i < 4; i++) add(a.body, cyl(.02, .018, .08, 8), pink, [-.1 + (i % 2) * .1, -.55, (i < 2 ? -1 : 1) * .07]);
-  ball(a.tail[a.tail.length - 1], std('#1f1f24'), [0, .17, 0], [.05, .09, .05]);
-  a.girthR = .5 * 1.2; a.root.userData.top = 1.6; return animalApi(a, { tailSway: .3 });
+  const T = coat('#ffffff', '#1f1f24', 'cow', [.75, .75]), F = phy('#ffffff', { map: T, roughness: .75, sheen: .3, sheenColor: new THREE.Color('#ffffff') });
+  const white = fur('#f7f7f5', .3), black = fur('#202026', .25), pink = std('#f2b6ad', { roughness: .55 }), hoofM = gloss('#2a2a30', { roughness: .45 }), horn = gloss('#f3e7c4', { roughness: .35 });
+  const root = new THREE.Group(), rig = group(root), [body, bc] = piv(rig, [0, .98, 0]);
+  add(bc, new RoundedBoxGeometry(1.22, .62, .62, 5, .24), F, [-.02, .98, 0]);
+  mirror(s => ball(bc, white, [-.46, 1.24, s * .19], [.1, .07, .08]));               // hip bones
+  ball(bc, white, [-.6, 1.2, 0], [.06, .06, .07]);                                    // tail head
+  ball(bc, pink, [-.24, .67, 0], [.16, .11, .16]);                                    // udder
+  for (let i = 0; i < 4; i++) add(bc, cyl(.022, .018, .08, 10), pink, [-.29 + (i % 2) * .1, .56, (i < 2 ? -1 : 1) * .07]);
+  const legs = [];
+  for (const [front, s] of [[1, -1], [1, 1], [0, -1], [0, 1]]) { const z = s * .19, l = group(rig);
+    const P = front ? [[.4, .86], [.41, .55], [.41, .4], [.4, .16], [.41, .09]] : [[-.42, .95], [-.47, .62], [-.5, .44], [-.47, .16], [-.46, .09]];
+    const R = front ? [.11, .078, .072, .06, .066] : [.15, .092, .07, .06, .066];
+    loft(l, P.map(p => [p[0], p[1], z]), R, white, { sz: .9, cap0: false });
+    add(l, cyl(.066, .074, .09, 18), hoofM, [P[4][0], .045, z]); legs.push(l); }
+  // neck, dewlap, bell collar
+  const [neck, nc] = piv(rig, [.5, 1.05, 0]);
+  loft(nc, [[.4, 1.02], [.58, 1.08], [.72, 1.16]], [.28, .23, .19], white, { sz: .82, cap0: false });
+  ball(nc, white, [.6, .9, 0], [.12, .11, .07]);
+  const bell = group(nc, [.56, 1.05, 0], [0, 0, .4]); add(bell, new THREE.TorusGeometry(.215, .026, 10, 36), std('#dc2626', { roughness: .5 }), [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, .82]);
+  add(bell, new THREE.CylinderGeometry(.04, .075, .12, 20), phy('#facc15', { metalness: .9, roughness: .25 }), [0, -.27, 0]); ball(bell, phy('#a16207', { metalness: .8, roughness: .3 }), [0, -.335, 0], .022);
+  // head: long, broad face pointing down to a wide pink nose
+  const [head, hc] = piv(nc, [.74, 1.18, 0]);
+  loft(hc, [[.74, 1.36], [.85, 1.2], [.95, 1.03]], [.155, .13, .115], white, { sz: 1.05 });
+  ball(hc, pink, [.985, .97, 0], [.1, .095, .135]);                                   // broad nose
+  mirror(s => { ball(hc, std('#7a3b34', { roughness: .5 }), [1.07, .99, s * .06], [.016, .022, .03]).rotation.x = s * .5; });
+  const eyes = []; mirror(s => { if (s > 0) ball(hc, black, [.82, 1.25, s * .1], [.09, .08, .07]);   // patch round one eye
+    eyes.push(eye(hc, [.83, 1.25, s * .12], .052, V(.35, .2, s), { iris: '#3b2416' }));
+    loft(hc, [[.74, 1.42, s * .09], [.75, 1.47, s * .19], [.79, 1.58, s * .24]], [.034, .027, .01], horn, { sz: 1, cap1: false });
+    const ear = group(hc, [.74, 1.33, s * .19], [s * .35, 0, 0]); ball(ear, black, [0, 0, s * .1], [.06, .035, .12]); ball(ear, pink, [.02, 0, s * .11], [.035, .02, .085]); });
+  // tail with a black tuft
+  const [tail, tc] = piv(rig, [-.62, 1.24, 0]);
+  loft(tc, [[-.62, 1.25], [-.69, 1.12], [-.7, .85], [-.68, .6]], [.03, .025, .02, .018], white, { sz: 1 });
+  ball(tc, black, [-.68, .54, 0], [.045, .09, .045]);
+  const a = { root, rig, body, legs, neck, head, tail: [tail], eyes }; a.girthR = .44;
+  return animalApi(topOf(a), { tailSway: .25 });
+}
+
+/* ---------- giraffe: sloping back, very long legs and neck, ossicones ---------- */
+function makeGiraffe() {
+  const mk = (rep) => phy('#ffffff', { map: coat('#f3c76f', '#a3542a', 'giraffe', rep), roughness: .7, sheen: .35, sheenColor: new THREE.Color('#ffe6a8') });
+  const Fb = mk([1.2, 2]), Fn = mk([1.7, 1]), Fl = mk([1.8, 1]), plain = fur('#f3c76f', .4), pale = fur('#f6dcae', .3), dark = fur('#6b3a1f', .2), hoofM = gloss('#3a2a20', { roughness: .45 });
+  const root = new THREE.Group(), rig = group(root), [body, bc] = piv(rig, [0, 1.78, 0]);
+  loft(bc, [[-.46, 1.66], [-.22, 1.72], [.1, 1.8], [.34, 1.88]], [.22, .27, .28, .25], Fb, { sz: .78, segs: 40 });
+  const legs = [];
+  for (const [front, s] of [[1, -1], [1, 1], [0, -1], [0, 1]]) { const z = s * .13, l = group(rig);
+    const P = front ? [[.3, 1.8], [.33, 1.38], [.34, .92], [.33, .52], [.33, .14], [.34, .08]] : [[-.38, 1.72], [-.45, 1.36], [-.51, 1.0], [-.46, .55], [-.42, .14], [-.41, .08]];
+    const R = front ? [.11, .062, .052, .04, .042, .045] : [.15, .08, .052, .04, .042, .045];
+    loft(l, P.map(p => [p[0], p[1], z]).slice(0, 3), R.slice(0, 3), Fl, { sz: .85, cap0: false, cap1: false, segs: 20 });
+    loft(l, P.map(p => [p[0], p[1], z]).slice(2), R.slice(2), pale, { sz: .85, cap0: false, segs: 24 });
+    ball(l, pale, [P[2][0], P[2][1], z], [R[2], R[2], R[2] * .85]);
+    add(l, cyl(.046, .058, .075, 16), hoofM, [P[5][0], .038, z]); legs.push(l); }
+  const [neck, nc] = piv(rig, [.36, 1.95, 0]);
+  loft(nc, [[.24, 1.84], [.44, 2.3], [.57, 2.75], [.65, 3.02]], [.21, .125, .088, .078], Fn, { sz: .7, cap0: false });
+  loft(nc, [[.17, 2.02], [.33, 2.36], [.47, 2.8], [.55, 3.08]], [.025, .035, .035, .028], dark, { sz: .45 });   // short mane
+  const [head, hc] = piv(nc, [.66, 3.04, 0]);
+  loft(hc, [[.6, 3.1], [.74, 3.04], [.88, 2.94]], [.1, .085, .066], plain, { sz: .8 });
+  ball(hc, pale, [.92, 2.92, 0], [.078, .066, .062]);
+  mirror(s => ball(hc, std('#3b2416'), [.985, 2.935, s * .03], [.012, .016, .012]));
+  add(hc, new THREE.TorusGeometry(.035, .007, 6, 14, Math.PI * .8), std('#5b3a22'), [.95, 2.885, 0], [0, Math.PI / 2, Math.PI * 1.1]);
+  const eyes = []; mirror(s => { eyes.push(eye(hc, [.69, 3.11, s * .07], .045, V(.35, .25, s), { iris: '#3b2416' }));
+    add(hc, cyl(.017, .022, .14, 10), plain, [.6, 3.23, s * .045], [s * .18, 0, .15]); ball(hc, dark, [.59, 3.3, s * .052], .03);       // ossicones
+    const ear = group(hc, [.6, 3.14, s * .09], [s * -1.15, 0, 0]); add(ear, new THREE.ConeGeometry(.035, .13, 12), plain, [0, .06, 0], [0, 0, 0], [1, 1, .6]); });
+  const [tail, tc] = piv(rig, [-.62, 1.72, 0]);
+  loft(tc, [[-.62, 1.74], [-.7, 1.56], [-.72, 1.28], [-.7, 1.14]], [.025, .022, .018, .015], plain, { sz: 1 });
+  ball(tc, dark, [-.7, 1.07, 0], [.045, .1, .045]);
+  const a = { root, rig, body, legs, neck, head, tail: [tail], eyes }; a.girthR = .32;
+  return animalApi(topOf(a), { tailSway: .2 });
 }
 function makeSheep() {
   const root = new THREE.Group(), rig = group(root), wool = phy('#fbfaf7', { roughness: 1, sheen: 1, sheenColor: new THREE.Color('#ffffff') }), dark = std('#2b2b30', { roughness: .6 });
@@ -421,7 +499,7 @@ export const CMP_SCENES = {
     function measure() { if (cur < 0) return; resetTools(); toolOn = true; const it = ITEMS[cur], a = A[it.a], b = A[it.b], g = G(); if (!g) return;
       if (it.tool === 'height') { [a, b].forEach((x, k) => { const r = rulers[k], side = k ? 1 : -1, h = topOf(x) - PY; r.g.position.set(x.root.position.x + side * .92, PY, -.15); r.set(.001); r.g.visible = true;
           const o = { h: .001 }; g.to(o, { h, duration: 1.2, delay: k * .5, ease: 'power3.out', onUpdate: () => r.set(o.h), onStart: () => sfx('measure') }); }); }
-      if (it.tool === 'girth') { [[a, .62], [b, .3]].forEach(([x, rad], k) => { const ring = makeRing(rad); x.body.add(ring); rings.push(ring); ring.scale.setScalar(.001); g.to(ring.scale, { x: 1, y: 1, z: 1, duration: .7, delay: k * .6, ease: 'back.out(2)', onStart: () => sfx('measure') }); });
+      if (it.tool === 'girth') { [a, b].forEach((x, k) => { const ring = makeRing(x.girthR || .3); x.body.add(ring); rings.push(ring); ring.scale.setScalar(.001); g.to(ring.scale, { x: 1, y: 1, z: 1, duration: .7, delay: k * .6, ease: 'back.out(2)', onStart: () => sfx('measure') }); });
         g.to(A.cow.body.scale, { y: 1.12, z: 1.12, duration: .35, delay: 1.4, yoyo: true, repeat: 3, ease: 'sine.inOut' }); later(() => voice('cow'), 1500); }
       if (it.tool === 'legs' || it.tool === 'eyes') { const eyes = it.tool === 'eyes';
         [a, b].forEach((x, k) => { const m = mags[k]; m.visible = true; const p = x.root.position, y = eyes ? topOf(x) - .14 : PY + .18; const side = k ? -1 : 1;
