@@ -144,6 +144,7 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .it.ok .pi img{opacity:1;animation:pop .6s}
 .it .pi:before{content:"?";position:absolute;left:calc(50% + 30px);bottom:10px;width:180px;height:180px;margin-left:-90px;border:5px dashed #C9D3E6;border-radius:30px;display:grid;place-items:center;font:600 110px/1 'Fredoka',sans-serif;color:#C9D3E6;transition:opacity .3s}
 .it.ok .pi:before{opacity:0}
+.it .pi-orange img{max-height:150px}
 .it .st{margin-top:20px;font-size:52px}
 .it .gp2{min-width:140px}
 .it .fst{transition:color .3s}
@@ -349,7 +350,7 @@ const t2=el(`<section class="slide fl2" data-lab="Task 2"><div class="paper"></d
    <div class="st"><span class="n">${d.n}</span>${gap(d,d.w)}<span>${d.rest}</span></div></div>`; }).join('')}</div>
  ${BANK(Object.keys(W4),20)}</section>`);
 const t3=el(`<section class="slide fl3" data-lab="Task 3"><div class="paper"></div>${H3}
- <div class="g3">${T3.map(d=>`<div class="it${d.ex?' ok':''}"><div class="pi">${pic(d.k)}</div>
+ <div class="g3">${T3.map(d=>`<div class="it${d.ex?' ok':''}"><div class="pi pi-${d.k}">${pic(d.k)}</div>
    <div class="st"><span class="n">${d.n}</span>${gap(d,d.w2)}<span><span class="fst"${d.ex?' style="color:var(--aD)"':''}>${d.w[0]}</span>${d.w.slice(1)}</span></div></div>`).join('')}</div>
  ${BANK(['a','an'],10)}</section>`);
 function hint2(w,it){ const a=W4[w], b=W4[it.ok], p=[];
