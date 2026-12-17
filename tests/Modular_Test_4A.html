@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Modular Test 4A</title>
-<meta name="claude:search" content="Interactive English test deck for an iPad lesson: Modular Test 4A, Units 7 and 8. Task 1 Look, read and match: the child matches eleven colour pictures of toys and furniture (a–k) to words. Task 2 This, That, These or Those with a pointing hand, task 3 a or an, each laid out like the printed sheet; words are tapped or dragged into dotted gaps. Marks out of 30, Apple Pencil writes red ink.">
+<meta name="claude:search" content="Interactive English test deck for an iPad lesson: Modular Test 4A, Units 7 and 8. Task 1 Look, read and match: the child matches eleven colour pictures of toys and furniture (a–k) to words. Task 2 This, That, These or Those with a pointing hand, task 3 a or an, where each picture appears once the right article is in place, each laid out like the printed sheet; words are tapped or dragged into dotted gaps. Marks out of 30, Apple Pencil writes red ink.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
@@ -138,11 +138,15 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .it{display:flex;flex-direction:column}
 .it .pi{height:226px;display:flex;align-items:flex-end;justify-content:center;padding-left:60px}
 .it .pi img{max-width:250px;max-height:214px;filter:drop-shadow(0 10px 10px rgba(30,55,100,.2))}
-.it.ok .pi img{animation:hop .8s}
+.it .pi{position:relative}
+.it .pi img{opacity:0}
+.it.ok .pi img{opacity:1;animation:pop .6s}
+.it .pi:before{content:"?";position:absolute;left:calc(50% + 30px);bottom:10px;width:180px;height:180px;margin-left:-90px;border:5px dashed #C9D3E6;border-radius:30px;display:grid;place-items:center;font:600 110px/1 'Fredoka',sans-serif;color:#C9D3E6;transition:opacity .3s}
+.it.ok .pi:before{opacity:0}
 .it .st{margin-top:20px;font-size:52px}
 .it .gp2{min-width:140px}
 .it .fst{transition:color .3s}
-.slide.on .cell .ob img,.slide.on .it .pi img{animation:pop .55s both}
+.slide.on .cell .ob img{animation:pop .55s both}
 
 /* finish */
 .fin .fh{position:absolute;left:90px;right:90px;top:136px;display:flex;align-items:center;gap:34px}
