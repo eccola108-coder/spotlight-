@@ -239,21 +239,24 @@ const D1={title:'Dialogue 1', sub:'Making an appointment', lines:[
  {o:['after','before'],ok:0,k:'time',h:'Урок английского до 11 — значит встречаемся ПОСЛЕ'},
  {o:['Shall we say','Shall we go'],ok:0,k:'plan',h:'«Договоримся на…?» = Shall we say'},
  {o:['Sure','No'],ok:0,k:'yes',h:'Кейт соглашается: «See you there»'}]};
-/* Dialogue 2 — cancelling (written for this deck, same girls, continues Dialogue 1) */
+/* Dialogue 2 — cancelling (modelled on the book's Rob & Dan dialogue: Jane is ill and cancels the cinema) */
 const D2={title:'Dialogue 2', sub:'Cancelling an appointment', lines:[
  {w:'A',t:['Hello?']},
- {w:'B',t:['Hi, Kate, it’s Jane. ',{g:0},', but I can’t meet you tomorrow.']},
- {w:'A',t:['Oh! What’s the matter?']},
- {w:'B',t:['My grandma is coming to visit us. ',{g:1},' another day?']},
- {w:'A',t:[{g:2},'. How about Saturday?']},
- {w:'B',t:['Saturday is ',{g:3},'. Same time, same place?']},
- {w:'A',t:['OK. See you on Saturday at 12:00!']},
+ {w:'B',t:['Hi Kate, it’s Jane.']},
+ {w:'A',t:['Hi Jane, how are you?']},
+ {w:'B',t:['I’m not that well, actually. I’ve got a bad cold.']},
+ {w:'A',t:['Oh, ',{g:0},'.']},
+ {w:'B',t:[{g:1},' I have to cancel the cinema tomorrow.']},
+ {w:'A',t:[{g:2},', we can go some other time.']},
+ {w:'B',t:[{g:3},' next weekend then?']},
+ {w:'A',t:[{g:4},'. Hope you get better soon.']},
  {w:'B',t:['Thanks, Kate. Bye!']}],
  gaps:[
- {o:['I’m sorry','I’m happy'],ok:0,k:'no',h:'Джейн отменяет встречу — она извиняется'},
- {o:['Can we make it','Can we take it'],ok:0,k:'plan',h:'«Можем перенести на…?» = Can we make it…'},
- {o:['No problem','No, thanks'],ok:0,k:'yes',h:'Кейт не обижается: «Ничего страшного!»'},
- {o:['fine','busy'],ok:0,k:'yes',h:'Джейн согласна на субботу'}]};
+ {o:['I’m sorry to hear that','I’m glad to hear that'],ok:0,k:'yes',h:'Джейн заболела — Кейт сочувствует: «Мне жаль это слышать»'},
+ {o:['I’m afraid','I’m happy'],ok:0,k:'no',h:'Джейн отменяет кино: «Боюсь, мне придётся…»'},
+ {o:['Don’t worry about it','Don’t talk about it'],ok:0,k:'yes',h:'Кейт не обижается: «Не переживай!»'},
+ {o:['How about','How old','How much'],ok:0,k:'plan',h:'Предложить другое время: «Как насчёт…?»'},
+ {o:['That sounds great','That sounds bad'],ok:0,k:'yes',h:'Кейт согласна на следующие выходные'}]};
 const SORT=[
  {t:'Are you free tomorrow?',k:'plan'},{t:'Definitely!',k:'yes'},{t:'I’m sorry, I can’t make it.',k:'no'},
  {t:'How about 10 o’clock?',k:'plan'},{t:'That’s a great idea.',k:'yes'},{t:'I’m afraid I can’t.',k:'no'},
@@ -324,16 +327,16 @@ const d1=dialogueSlide(D1,'d1',`<h3>${ICO.clock} When?</h3>
     if(g===3){ $('.t10',s).classList.add('x'); $('.t10 span:last-child',s).textContent='busy'; $('.t11',s).classList.add('show'); }
     if(g===4) $('.t12',s).classList.add('show'); },
   reset:s=>{ $$('.tm',s).forEach(t=>t.classList.remove('show','x')); $('.t10 span:last-child',s).textContent='?'; }},'shop');
-/* side card, dialogue 2: the calendar */
+/* side card, dialogue 2: the plan changes */
 const d2=dialogueSlide(D2,'d2',`<h3>${ICO.cal} The plan</h3>
-  <div class="tm c1 show"><span class="ic">📅</span><b>Tomorrow</b><span>12:00</span></div>
-  <div class="tm c2"><span class="ic">👵</span><b style="color:var(--muted)">Grandma</b><span>visit</span></div>
-  <div class="tm c3"><span class="ic">📅</span><b>Saturday</b><span>12:00</span></div>`,
- {gap:(g,s)=>{ if(g===0){ $('.c1',s).classList.add('x'); }
-    if(g===1) $('.c2',s).classList.add('show');
-    if(g===2) $('.c3',s).classList.add('show');
-    if(g===3) $('.c3',s).classList.add('ok'); },
-  reset:s=>{ $('.c1',s).classList.remove('x'); $$('.c2,.c3',s).forEach(t=>t.classList.remove('show','ok')); }},'shop');
+  <div class="tm c1 show"><span class="ic">🎬</span><b>Tomorrow</b><span>cinema</span></div>
+  <div class="tm c2"><span class="ic">🤧</span><b style="color:var(--muted)">Jane</b><span>a bad cold</span></div>
+  <div class="tm c3"><span class="ic">🎬</span><b>Next weekend</b><span>cinema</span></div>`,
+ {line:(i,s)=>{ if(i===3) $('.c2',s).classList.add('show'); },
+  gap:(g,s)=>{ if(g===1) $('.c1',s).classList.add('x');
+    if(g===3) $('.c3',s).classList.add('show');
+    if(g===4) $('.c3',s).classList.add('ok'); },
+  reset:s=>{ $('.c1',s).classList.remove('x'); $$('.c2,.c3',s).forEach(t=>t.classList.remove('show','ok')); }},'call');
 
 /* sort slide */
 const so=el(`<section class="slide sort"><div class="hd">Useful phrases <small>Перетащи в нужную корзину</small></div><div class="cnt">0 / ${SORT.length}</div>
@@ -370,7 +373,7 @@ const yt=el(`<section class="slide yt"><div class="hd">Your turn! <small>Поз�
  <button class="spinb">Spin!</button>
  <div class="strip"><div class="p"><b>MAKE A PLAN</b>Are you free…?<br>How about…?<br>Shall we say…?</div>
   <div class="y"><b>SAY YES</b>Definitely!<br>That’s a great idea.<br>Sure. See you there.</div>
-  <div class="n"><b>CANCEL</b>I’m sorry, I can’t make it.<br>Can we make it another day?<br>No problem.</div></div></section>`);
+  <div class="n"><b>CANCEL</b>I’m afraid I have to cancel…<br>Don’t worry about it.<br>How about next weekend?</div></div></section>`);
 $('.spinb',yt).addEventListener('click',()=>{ REELS.forEach((r,i)=>{ const R=$('.r'+i,yt); R.classList.remove('ans','cn'); R.classList.add('spin');
   let n=0; const iv=setInterval(()=>{ const it=r.it[Math.floor(Math.random()*r.it.length)]; $('.em',R).textContent=it[0]; $('.v',R).textContent=it[1]; SND.tap(); },110);
   setTimeout(()=>{ clearInterval(iv); R.classList.remove('spin'); const k=Math.floor(Math.random()*r.it.length), it=r.it[k];
@@ -381,8 +384,8 @@ $('.spinb',yt).addEventListener('click',()=>{ REELS.forEach((r,i)=>{ const R=$('
 const fin=el(`<section class="slide fin"><div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="stars">${STAR}<b class="sn">0</b>&nbsp;/&nbsp;<b class="sm">0</b></span><button class="again">Play again</button></div>
  <div class="pic">${pic('shop')}</div>
  <div class="strip"><div class="p"><b>MAKE A PLAN</b>Are you free tomorrow? · How about 10 o’clock? · Shall we say 12:00?</div>
-  <div class="y"><b>SAY YES</b>Definitely! · That’s a great idea. · Sure. See you there. · No problem.</div>
-  <div class="n"><b>CANCEL</b>I’m sorry, I can’t make it. · I’m afraid I can’t. · Can we make it another day?</div></div></section>`);
+  <div class="y"><b>SAY YES</b>Definitely! · That’s a great idea. · Sure. See you there. · That sounds great.</div>
+  <div class="n"><b>CANCEL</b>I’m afraid I have to cancel… · I’m sorry, I can’t make it. · Don’t worry about it, we can go some other time.</div></div></section>`);
 
 const slides=$$('.slide');
 const NAMES=['Start','Dialogue 1','Dialogue 2','Phrases','Your turn','Finish'];
