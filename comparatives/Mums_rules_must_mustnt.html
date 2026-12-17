@@ -386,7 +386,7 @@ function mumSign(x,y,k){
 function puppet(x,y,d,z,label,r=0,extra=''){
  return at(x,y,'<g class="puppet" data-name="'+label+'"><g class="body">'+d+'</g></g>'+extra,z,r)
 }
-function mumAt(k,x=330,y=618,z=1){return puppet(x,y,mum(),z,'Mum')+mumSign(x+210,y-470*z,k)}
+function mumAt(k,x=330,y=618,z=1){return puppet(x,y,mum(),z,'Mum')}
 function stage(n){
  const k=items[n-1]?items[n-1][2]:0
  switch(n){
@@ -637,8 +637,7 @@ function feedback(){
  const i=itemOf(page),x=items[i]
  if(i===0)msg.innerHTML='<span class="ok">'+icon('check')+'</span><span>Пример: спать вовремя полезно — <b style="color:#0b6b3c">must</b>.</span>'
  else if(solved(i))msg.innerHTML='<span class="'+(x[2]?'bad':'ok')+'">'+icon(x[2]?'cross':'check')+'</span><span>'+x[3]+'<br><small style="font-size:24px;color:#6a7c7c">'+JOKES[i]+'</small></span>'
- else if(shown||mistakes[i])msg.innerHTML='<span class="idea">'+icon('tip')+'</span>'+(mistakes[i]?'Ой! Мама так не скажет. ':'')+'Полезно — <b style="color:#0b6b3c">&nbsp;must</b>, нельзя — <b style="color:#c02a20">&nbsp;mustn’t</b>.'
- else msg.innerHTML=button('hint',icon('tip')+'Подсказка','helper')+'<span>Это хорошо или плохо?</span>'
+ else msg.innerHTML=mistakes[i]?'<span>Попробуй ещё раз!</span>':''
 }
 function results(){
  const count=done(),all_=count===TASKS
