@@ -27,8 +27,11 @@ const fonts = [600, 700, 800].map(w => font('Baloo 2', `baloo-2/files/baloo-2-la
 const fontsCyr = [[600, 700], [700, 800], [800, 900]].map(([w, n]) => font('Baloo 2', `nunito/files/nunito-cyrillic-${n}-normal.woff2`, w, 'U+0400-04FF')).join('');
 
 let html = fs.readFileSync(path.join(here, PAGE), 'utf8');
+/* handwriting font (red-pen corrections) — only for pages that use it */
+const pp = `${NM}/@fontsource/playpen-sans/files/playpen-sans-latin-700-normal.woff2`;
+const fontsHand = html.includes('Playpen Sans') && fs.existsSync(pp) ? font('Playpen Sans', 'playpen-sans/files/playpen-sans-latin-700-normal.woff2', 700) : '';
 html = html.replace(/<link rel="preconnect"[^>]*>\n?/g, '').replace(/<link href="https:\/\/fonts\.googleapis[^>]*>\n?/, '')
-  .replace('<link rel="stylesheet" href="reveal.css">', `<style>${fonts}${fontsCyr}\n${fs.readFileSync(path.join(here, 'reveal.css'), 'utf8')}</style>`)
+  .replace('<link rel="stylesheet" href="reveal.css">', `<style>${fonts}${fontsCyr}${fontsHand}\n${fs.readFileSync(path.join(here, 'reveal.css'), 'utf8')}</style>`)
   .replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*><\/script>\n?/g, '').replace(/<script type="importmap">[\s\S]*?<\/script>\n?/, '')
   .replace(`<script type="module" src="./${APP}"></script>`, () => `<script>${js}</script>`);
 const dst = path.join(here, OUT); fs.writeFileSync(dst, html);
