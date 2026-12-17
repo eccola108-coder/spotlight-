@@ -916,9 +916,13 @@ function down(e){
   if(touches.size>1){tap=null;if(stroke&&!stroke.stylus){stroke=null;$('#dot').style.display='none'}}
   return
  }
+ if(e.pointerType==='pen'){
+  penAt=q.time;tap=null
+  // A palm that landed just before the Pencil: drop its stroke and let the Pencil write.
+  if(stroke&&!stroke.stylus){stroke=null;$('#dot').style.display='none'}
+ }
  if(stroke)return
  blocked=0
- if(e.pointerType==='pen')penAt=q.time
  let drawing=(e.pointerType==='pen'||inkMode)&&menu.hidden&&(!target||target.matches('.word,.puppet'))
  if(drawing){
   stroke={id:e.pointerId,points:[],stylus:e.pointerType==='pen',target}
@@ -976,6 +980,9 @@ window.addEventListener('keydown',e=>{
 for(let name of ['contextmenu','gesturestart','gesturechange','gestureend','dragstart','selectstart','dblclick'])window.addEventListener(name,e=>e.preventDefault(),{passive:false})
 document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
 document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})
+// Taps already fire on pointerup, so the native touchend is not needed: cancelling it stops double-tap zoom and the late click.
+document.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();if(!e.touches.length)touches.clear()},{passive:false})
+document.addEventListener('touchcancel',e=>{if(!e.touches.length)touches.clear()})
 window.addEventListener('resize',fit)
 window.addEventListener('scroll',()=>window.scrollTo(0,0))
 page=limit(parseInt(new URLSearchParams(location.search).get('s'))||0,0,LAST)
