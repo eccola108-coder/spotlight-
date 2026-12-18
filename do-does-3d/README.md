@@ -131,3 +131,13 @@ the body wave runs in the vertex shader, underwater parts get a tint + caustics)
 warm Mexican lagoon at sunset with a calf — and a 3D Earth where the route Arctic → Mexico draws itself and a little whale swims it month by month (tap a month).
 Slides: cover (the whale breaches) → the text in four parts (the ticket, passport and suitcase float over the sea: tap them and they sink) → the journey globe →
 questions 1–3 (three choices each; Q3 counts the months Dec→Apr) → final key with stars / 3.
+
+## Size it up! (Spotlight 4 workbook, Module 8, ex. 5 — comparatives)
+`size.html` + `size-app.js` (+ `size-build.mjs`): a sunny toy studio — a round stage edged with a measuring tape, a giant tape-measure arch,
+two podiums A and B and twelve procedural toy animals (swept bodies with vertex-coloured bellies, glossy blinking eyes, small idle moves).
+Slides: cover (all animals on a turntable, the book's title with tape-measure i's) → rule (tap big, short, tall, thin, clever, small in the
+book's order; two things on the podiums show the "-er" one) → questions 1–6 (the book's example "bigger" is pre-filled; others: pick the right
+spelling, then tap A / B or the animal itself) → final (all six completed questions with answers, stars N / 6, Play again).
+Each answer is "sized up" once: the whale grows to its true size (≈ 15 m vs ≈ 4 m), tapes along the tails, tapes rising to ≈ 5 m and ≈ 3 m,
+tape rings round the waists, the dolphin's ball trick and a lightbulb, a magnifier on the frog's and the ladybird's eyes.
+Offline: `Size_it_up_3D_offline.html` (`node size-build.mjs <node_modules>`).
