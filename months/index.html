@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Months of the Year</title>
-<meta name="claude:search" content="English lesson page about the months of the year: a sing-along months song video on the left, the textbook calendar of twelve months under it, and questions on the right such as When’s your birthday, What’s your favourite month, What comes after June, What comes before November and Name the winter months. The child answers by tapping a month; right answers turn green, season months take their season colour, and at the end the calendar puts itself in order.">
+<meta name="claude:search" content="English lesson page about the months of the year: a sing-along months song video on the left, the textbook calendar of twelve months under it, and questions on the right such as When’s your birthday, What’s your favourite month, What comes after June, What comes before November and Name the winter months. The child answers by tapping a month; right answers turn green, season months take their season colour, then the child builds month names from letter tiles, and at the end the calendar puts itself in order.">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -42,8 +42,8 @@ body{background:linear-gradient(180deg,#8fd6ff 0%,#c4eeff 60%,#8fd17a 60%,#5cb85
 
 /* questions */
 #panel{background:#fff;border-radius:26px;box-shadow:0 14px 36px rgba(20,40,80,.22);display:flex;flex-direction:column;align-items:center;padding:24px 30px;overflow:hidden;text-align:center}
-#dots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-#dots .d{width:22px;height:22px;border-radius:50%;background:#e3e8f1;border:3px solid transparent}
+#dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#dots .d{width:18px;height:18px;border-radius:50%;background:#e3e8f1;border:3px solid transparent}
 #dots .d.done{background:var(--ok)}
 #dots .d.star{background:#ffc928}
 #dots .d.cur{border-color:var(--ink)}
@@ -69,6 +69,18 @@ body{background:linear-gradient(180deg,#8fd6ff 0%,#c4eeff 60%,#8fd17a 60%,#5cb85
 .opt.bad{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .4s}
 .opt.down{transform:scale(.94)}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+#pic.low{height:130px}
+.bw{width:100%}
+.slots{display:flex;gap:8px;justify-content:center}
+.sl{width:var(--sw);height:96px;border-radius:12px;border:4px dashed #b9c2d3;font:700 min(60px,calc(var(--sw)*.95)) Fredoka,sans-serif;display:flex;align-items:center;justify-content:center}
+.sl.f{border-style:solid;border-color:#f3c8a6;background:#fff7ef;color:var(--book)}
+.sl.bad{border-color:var(--bad);background:#fde3e4;color:var(--bad);animation:shake .4s}
+.sl.ok{border-color:var(--ok);background:#e6f7ea;color:#1f8a39;animation:pop .35s}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.tile{width:80px;height:92px;border-radius:16px;background:var(--book);color:#fff;font:700 56px Fredoka,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #b4500a}
+.tile.used{visibility:hidden}
+.tile.down{transform:translateY(3px);box-shadow:0 2px 0 #b4500a}
+.m.hid{color:#9aa3b8;border:4px dashed #b9c2d3;background:#f6f8fb}
 #again{margin-top:22px;height:76px;padding:0 34px;border-radius:999px;background:#ff7a1a;color:#fff;font:800 28px Nunito,sans-serif;display:none;align-items:center;gap:10px}
 #again.show{display:flex}
 .stars{font:700 60px Fredoka,sans-serif;color:#ffb800;letter-spacing:4px}
@@ -133,15 +145,19 @@ const Q=[
  {k:'num',q:'How many months are there in the year?'},
  {k:'after',m:'June'},{k:'before',m:'November'},{k:'after',m:'January'},
  {k:'before',m:'March'},{k:'after',m:'September'},{k:'before',m:'August'},
- {k:'season',s:'winter'},{k:'season',s:'spring'},{k:'season',s:'summer'},{k:'season',s:'autumn'}
+ {k:'season',s:'winter'},{k:'season',s:'spring'},{k:'season',s:'summer'},{k:'season',s:'autumn'},
+ {k:'build',a:'April',d:'after'},{k:'build',a:'June',d:'before'},{k:'build',a:'August',d:'after'},
+ {k:'build',a:'September',d:'before'},{k:'build',a:'December',d:'after'},{k:'build',a:'January',d:'before'}
 ];
 Q.forEach(o=>{
   if(o.k==='after'){o.q=`What comes after ${o.m}?`;o.a=ORDER[ORDER.indexOf(o.m)+1]}
   if(o.k==='before'){o.q=`What comes before ${o.m}?`;o.a=ORDER[ORDER.indexOf(o.m)-1]}
   if(o.k==='season'){o.q=`Name the ${o.s} months.`}
+  if(o.k==='build'){o.q='Build the word!';o.m=ORDER[ORDER.indexOf(o.a)+(o.d==='after'?-1:1)]}
 });
 let S,qi=0,penMode=false,ready=false,mode='idle';
-function fresh(){S=Q.map(()=>({solved:false,miss:false,fill:[]}))}
+function mix(w){const a=[...w].map((c,i)=>({c,i}));do{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.every((x,i)=>x.i===i));return a.map(x=>x.i)}
+function fresh(){S=Q.map(o=>({solved:false,miss:false,fill:[],...(o.k==='build'?{mix:mix(o.a),put:Array(o.a.length).fill(null)}:{})}))}
 fresh();
 
 /* ---------- pictures ---------- */
@@ -179,7 +195,7 @@ const dots=[...document.querySelectorAll('#dots .d')];
 const me=o=>o.k==='bday'||o.k==='fav';
 function cap(s){return s[0].toUpperCase()+s.slice(1)}
 function show(i){
-  qi=i;ink.clear();
+  if(i!==qi)ink.clear();qi=i;
   const o=Q[i],st=S[i];
   dots.forEach((d,j)=>{d.className='d'+(j===i?' cur':'')+(S[j].solved?(!me(Q[j])&&!S[j].miss?' star':' done'):'')});
   $('again').classList.remove('show');
@@ -198,6 +214,15 @@ function show(i){
     const f=ORDER.filter(m=>st.fill.includes(m));
     ans=`${cap(o.s)}:`+[0,1,2].map(j=>f[j]?`<span class="slot fill ${o.s}">${f[j]}</span>`:'<span class="slot">?</span>').join('');
   }
+  if(o.k==='build'){
+    const known=`<div class="c">${o.m}</div>`,blank=st.solved?`<div class="c fill">${o.a}</div>`:`<div class="c q">?</div>`;
+    pic=`<div class="seq">${o.d==='after'?known+'<div class="ar">→</div>'+blank:blank+'<div class="ar">→</div>'+known}</div>`;
+    const n=o.a.length,sw=Math.min(84,Math.floor((PW-8*(n-1))/n));
+    ans=`<div class="bw" style="--sw:${sw}px"><div class="slots">${o.a.split('').map((_,j)=>{const t=st.put[j];return `<div class="sl${t!=null?' f':''}${st.solved?' ok':''}" data-act="unl" data-j="${j}">${t!=null?o.a[t]:''}</div>`}).join('')}</div>`+
+      (st.solved?`<div class="say" style="margin-top:14px">${o.a} comes ${o.d} ${o.m}.</div>`:`<div class="tiles">${st.mix.map(t=>`<div class="tile${st.put.includes(t)?' used':''}" data-act="tile" data-t="${t}">${o.a[t]}</div>`).join('')}</div>`)+'</div>';
+  }
+  for(const b of Q)if(b.k==='build'){const hide=b===o&&!st.solved;cells[b.a].classList.toggle('hid',hide);cells[b.a].textContent=hide?'?':b.a}
+  $('pic').classList.toggle('low',o.k==='build');
   $('pic').innerHTML=pic;$('ans').innerHTML=ans;
   nextGlow();snap();
 }
@@ -217,8 +242,16 @@ function pick(m){
     else{st.miss=true;flash(m,'bad');wrongSnd()}
   }
 }
+function checkWord(){
+  const o=Q[qi],st=S[qi];
+  if(st.put.every((t,j)=>o.a[t]===o.a[j])){solve();return}
+  st.miss=true;st.busy=true;show(qi);wrongSnd();
+  const sl=[...document.querySelectorAll('.sl')];
+  st.put.forEach((t,j)=>{if(o.a[t]!==o.a[j])sl[j].classList.add('bad')});
+  const at=qi;setTimeout(()=>{st.put=st.put.map((t,j)=>o.a[t]===o.a[j]?t:null);st.busy=false;if(qi===at)show(qi)},700);
+}
 function finish(){
-  qi=Q.length;ink.clear();
+  qi=Q.length;ink.clear();for(const b of Q)if(b.k==='build'){cells[b.a].classList.remove('hid');cells[b.a].textContent=b.a}$('pic').classList.remove('low');
   dots.forEach(d=>d.classList.remove('cur'));
   const stars=S.filter((s,i)=>!me(Q[i])&&s.solved&&!s.miss).length,max=Q.filter(o=>!me(o)).length;
   $('pic').innerHTML=`<div class="stars">★ ${stars} / ${max}</div>`;
@@ -253,6 +286,10 @@ function act(a,el){
     case'next':if(qi<Q.length-1)show(qi+1);else if(qi===Q.length-1)finish();break;
     case'prev':if(qi>=Q.length){arrange(BOOK);paintCal();show(Q.length-1)}else if(qi>0)show(qi-1);break;
     case'go':if(qi>=Q.length){arrange(BOOK);paintCal()}show(+el.dataset.i);break;
+    case'tile':{const o=Q[qi],st=S[qi];if(!o||o.k!=='build'||st.solved||st.busy)break;const t=+el.dataset.t;if(st.put.includes(t))break;
+      const j=st.put.indexOf(null);if(j<0)break;st.put[j]=t;dropSnd(440,0,.2);
+      if(!st.put.includes(null))checkWord();else show(qi);break}
+    case'unl':{const o=Q[qi],st=S[qi];if(!o||o.k!=='build'||st.solved||st.busy)break;st.put[+el.dataset.j]=null;show(qi);break}
     case'restart':restart();break;
     case'pen':penMode=!penMode;$('pen').classList.toggle('on',penMode);break;
     case'clear':ink.clear();break;
@@ -275,7 +312,7 @@ const rightSnd=()=>{dropSnd(523);dropSnd(784,.11)},wrongSnd=()=>{dropSnd(330);dr
 /* ---------- layout ---------- */
 const LAY={land:{W:1600,H:900,v:[24,24,1000,562],c:[24,610,1000,266],p:[1048,24,528,852],cols:6,mf:29,qf:56,pich:300},
            port:{W:1000,H:1500,v:[24,24,952,536],c:[24,584,952,296],p:[24,904,952,572],cols:6,mf:28,qf:54,pich:200}};
-let stageK=1;
+let stageK=1,PW=468;
 const wrap=$('wrap'),stage=$('stage');
 function fit(){
   const w=wrap.clientWidth,h=wrap.clientHeight,l=w/h<1.05?LAY.port:LAY.land;
@@ -283,6 +320,7 @@ function fit(){
   for(const[id,r]of[['vbox',l.v],['cal',l.c],['panel',l.p]])Object.assign($(id).style,{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'});
   $('grid').style.setProperty('--cols',l.cols);$('grid').style.setProperty('--mf',l.mf+'px');
   $('panel').style.setProperty('--qf',l.qf+'px');$('panel').style.setProperty('--pich',l.pich+'px');
+  PW=l.p[2]-60;if(Q[qi]&&Q[qi].k==='build')show(qi);
   stageK=Math.min(w/l.W,h/l.H);
   stage.style.transform=`translate(${(w-l.W*stageK)/2}px,${(h-l.H*stageK)/2}px) scale(${stageK})`;
   ink.measure();
