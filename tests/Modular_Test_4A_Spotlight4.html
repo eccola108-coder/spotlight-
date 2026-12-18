@@ -263,6 +263,52 @@ body.penmode .ink{pointer-events:auto;cursor:crosshair}
 .fin .fg1 .mini img{width:150px;height:130px}
 .fin .fg1 .mini i{font-style:normal;font-weight:500;flex:1}
 .fin .fg1 .mini b{font-size:46px}
+
+/* Spotlight 4 · test 4A, tasks 2–5 */
+.s2 .p2{position:absolute;left:96px;right:90px;top:210px;font:500 50px/2.05 'Fredoka',sans-serif}
+.s2 .p2 .eg{font-weight:700;margin-right:6px}
+.s2 .p2 .gn{font-weight:700;margin-right:10px}
+.s2 .p2 .cm{margin-left:-12px}
+.s2 .p2 .gp2,.s4 .gp2{display:inline-flex;vertical-align:middle;min-width:240px;height:66px;font-size:46px}
+.s2 .p2 .gp2.fill,.s4 .gp2.fill{min-width:0}
+.cal{position:absolute;left:96px;right:90px;top:560px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.mo{height:96px;border-radius:18px;display:grid;place-items:center;font:600 34px/1 'Fredoka',sans-serif;color:var(--ink)}
+.mo.win{background:#CDE8FF}.mo.spr{background:#D3F2BF}.mo.sum{background:#FFE47F}.mo.aut{background:#FFC796}
+.mo.q{background:#fff;border:4px dashed #D9C3A0;color:#C9AE86}
+.mo.pop{animation:pop .5s}
+.bank{flex-wrap:wrap}
+.s2 .bank{left:96px;top:740px;height:auto;gap:20px}
+.chip.used{opacity:0;pointer-events:none;transform:scale(.6)}
+.chip.no{animation:shake .45s}
+.two{position:absolute;left:96px;right:80px;top:214px;display:grid;grid-template-columns:1fr 1fr;column-gap:60px}
+.two .cl{display:flex;flex-direction:column;gap:34px}
+.qc,.q4s{display:grid;grid-template-columns:84px 1fr;font:500 46px/1.6 'Fredoka',sans-serif}
+.qc .n,.q4s .n{font-weight:700;font-size:40px}
+.qc.ex .n,.q4s.ex .n{font-size:36px}
+.ch{position:relative;display:inline-block;padding:0 12px;margin:0 -4px;border-radius:16px;font:600 46px/1.35 'Fredoka',sans-serif;white-space:nowrap;transition:background .2s,opacity .3s,color .3s}
+.ch .ov{position:absolute;left:-8px;right:-8px;top:-6px;bottom:-6px;width:calc(100% + 16px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+.ch .ov path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;opacity:0}
+.ch.ok{color:var(--ok)}
+.ch.ok .ov path{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .55s ease}
+.ch.no{background:var(--badSoft);color:var(--bad);animation:shake .45s}
+.ch.fade{opacity:.35}
+.qc .sl{font-weight:600;margin:0 2px}
+.qc.ex .ch{cursor:default}
+.qc.ex .ch.ok{color:var(--ink)}
+.qc.ex .ch.ok .ov path{opacity:1;stroke:var(--ink);stroke-dashoffset:0}
+.q4s b{font-weight:600}
+.s4 .two .cl{gap:40px}
+.s4 .bank{left:96px;right:420px;top:770px;height:auto;gap:20px 22px}
+.fin .fg5{position:absolute;left:90px;right:90px;top:262px;bottom:44px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:20px}
+.fin .fg5 .fc.big{grid-row:span 2}
+.fin .fg5 .mini{grid-template-columns:repeat(2,1fr);gap:16px 14px;margin-top:8px}
+.fin .fg5 .mini div{height:120px;font-size:34px}
+.fin .fg5 .mini img{width:110px;height:100px}
+.fin .fg5 .ls{gap:6px}
+.fin .fg5 .ls div{font-size:30px}
+.fin .fg5 .ls b.w{background:none;padding:0;color:var(--ok)}
+.fin .fg5 .ls .miss b.w{outline:none;color:#D9822B}
+.fin .fg5 .ft{font-size:28px}
 </style>
 </head>
 <body>
@@ -339,16 +385,169 @@ const t1=el(`<section class="slide t1" data-lab="Task 1"><div class="paper"></di
  <div class="score abs"><span class="got"></span><span>12</span></div>
 </section>`);
 
-/* ---------- finish: one card per task (more tasks are added here) ---------- */
-const TASKS=[{lab:'Vocabulary 1',max:12,get:()=>marks}];
+/* ---------- shared helpers for tasks 2–5 ---------- */
+const RING='<svg class="ov" viewBox="0 0 100 40" preserveAspectRatio="none"><path pathLength="300" d="M58 3 C86 3 99 12 97 22 C95 34 70 38 48 37 C22 37 3 32 3 21 C3 9 24 3 44 4"/></svg>';
+const head=(sec,txt)=>`<div class="head">${sec?`<span class="voc">${sec}</span>`:''}<span class="tk">${txt}</span></div>`;
+const tipBox=t=>`<div class="tip">${t}</div>`;
+const scoreHtml=m=>`<div class="score abs"><span class="got"></span><span>${m}</span></div>`;
+function sayIn(tip,t,cls){ tip.textContent=t; tip.className='tip'+(cls?' '+cls:''); if(cls) again(tip,'flash'); }
+function finished(sec){ SND.win(); if(sec.classList.contains('on')){ confetti(); $('#next').classList.add('pulse'); } }
+
+/* fill the gaps from a word bank: tap a gap then a word (or the word first), or drag the word onto the gap.
+   items: [{ok, hint(w)}] in the order of the .gp2 gaps that are not the example */
+function makeBank(sec,items,each,first,onOk){
+  const gps=$$('.gp2:not(.ex)',sec), chips=$$('.chip',sec), tip=$('.tip',sec), box=$('.score',sec), got=$('.got',box);
+  items.forEach((it,i)=>{ it.gp=gps[i]; it.solved=false; it.miss=false; });
+  const F={items,got:0,sec,done:()=>items.every(i=>i.solved)};
+  let selG=null, selC=null;
+  const col=c=>c.getAttribute('style');
+  function clear(){ if(selG) selG.gp.classList.remove('sel'); if(selC) selC.classList.remove('sel'); selG=selC=null; }
+  function put(it,c,from){ clear(); if(it.solved) return; const w=c.dataset.w;
+    if(w===it.ok){ it.solved=true; SND.pick(); c.classList.add('used');
+      fly(from,it.gp,w,()=>{ it.gp.textContent=w; it.gp.setAttribute('style',col(c)); it.gp.classList.add('fill'); SND.right();
+        if(onOk) onOk(it);
+        if(!it.miss){ F.got+=each; got.textContent=F.got; again(box,'pop'); }
+        if(F.done()){ sayIn(tip,`Готово! ${F.got} из ${each*items.length}`,'good'); finished(sec); } else sayIn(tip,'Верно!','good');
+      },getComputedStyle(c).getPropertyValue('--c'));
+    } else { it.miss=true; SND.wrong(); again(it.gp,'no'); again(c,'no'); setTimeout(()=>{ it.gp.classList.remove('no'); c.classList.remove('no'); },600);
+      sayIn(tip,it.hint(w),'bad'); }
+  }
+  items.forEach(it=>it.gp.addEventListener('click',()=>{ if(it.solved) return;
+    if(selC){ put(it,selC,centerOf(selC)); return; }
+    SND.tap(); const same=selG===it; clear(); if(!same){ selG=it; it.gp.classList.add('sel'); } }));
+  let dr=null;
+  chips.forEach(c=>{
+    c.addEventListener('pointerdown',e=>{ if(dr||c.classList.contains('used')) return; e.preventDefault(); e.stopPropagation(); try{ c.setPointerCapture(e.pointerId); }catch(_){}
+      dr={c,id:e.pointerId,x0:e.clientX,y0:e.clientY,moving:false,g:null,rects:null,hov:null}; });
+    c.addEventListener('pointermove',e=>{ if(!dr||dr.c!==c||e.pointerId!==dr.id) return;
+      if(!dr.moving){ if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)<12) return; dr.moving=true; clear(); SND.pick(); c.classList.add('lift');
+        const g=document.createElement('div'); g.className='ghost'; g.innerHTML=`<div class="gl" style="background:${getComputedStyle(c).getPropertyValue('--c')}">${c.dataset.w}</div>`; deck.appendChild(g); dr.g=g;
+        dr.rects=items.filter(i=>!i.solved).map(i=>({i,b:i.gp.getBoundingClientRect()})); }
+      const q=toDeck(e.clientX,e.clientY); dr.g.style.transform=`translate(${q.x}px,${q.y}px) rotate(-4deg)`;
+      const h=dr.rects.find(o=>e.clientX>=o.b.left-24&&e.clientX<=o.b.right+24&&e.clientY>=o.b.top-24&&e.clientY<=o.b.bottom+24);
+      const hi=h?h.i:null; if(hi!==dr.hov){ if(dr.hov) dr.hov.gp.classList.remove('hov'); if(hi) hi.gp.classList.add('hov'); dr.hov=hi; } });
+    const up=e=>{ if(!dr||dr.c!==c||e.pointerId!==dr.id) return; const d=dr; dr=null;
+      if(!d.moving){ if(selG){ put(selG,c,centerOf(c)); return; } SND.tap(); const same=selC===c; clear(); if(!same){ selC=c; c.classList.add('sel'); } return; }
+      c.classList.remove('lift'); if(d.hov) d.hov.gp.classList.remove('hov'); const q=toDeck(e.clientX,e.clientY); d.g.remove();
+      if(d.hov&&e.type==='pointerup'){ SND.drop(); put(d.hov,c,q); } };
+    c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+  });
+  F.clear=clear;
+  F.reset=()=>{ clear(); F.got=0; got.textContent=''; sayIn(tip,first,'');
+    chips.forEach(c=>c.classList.remove('used'));
+    items.forEach(it=>{ it.solved=it.miss=false; it.gp.className='gp2'; it.gp.textContent=''; it.gp.removeAttribute('style'); if(it.reset) it.reset(); }); };
+  return F;
+}
+
+/* read and choose: tap one of the two words; the right one gets a green ring like a pen circle */
+function makeChoose(sec,data,each,first){
+  const qs=$$('.qc:not(.ex)',sec), tip=$('.tip',sec), box=$('.score',sec), got=$('.got',box);
+  const items=data.filter(d=>!d.ex).map((d,i)=>({d,q:qs[i],solved:false,miss:false}));
+  const F={items,got:0,sec,done:()=>items.every(i=>i.solved),clear(){} };
+  items.forEach(it=>$$('.ch',it.q).forEach(b=>b.addEventListener('click',()=>{
+    if(it.solved||b.classList.contains('no')) return; const j=+b.dataset.j;
+    if(j===it.d.ok){ it.solved=true; b.classList.add('ok'); $$('.ch',it.q).forEach(x=>{ if(x!==b) x.classList.add('fade'); }); SND.right();
+      if(!it.miss){ F.got+=each; got.textContent=F.got; again(box,'pop'); }
+      if(F.done()){ sayIn(tip,`Готово! ${F.got} из ${each*items.length}`,'good'); finished(sec); } else sayIn(tip,'Верно!','good');
+    } else { it.miss=true; SND.wrong(); b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),700); sayIn(tip,it.d.h,'bad'); }
+  })));
+  F.reset=()=>{ F.got=0; got.textContent=''; sayIn(tip,first,'');
+    items.forEach(it=>{ it.solved=it.miss=false; $$('.ch',it.q).forEach(x=>x.classList.remove('ok','no','fade')); }); };
+  return F;
+}
+const chooseQ=d=>`<div class="qc${d.ex?' ex':''}"><span class="n">${d.n}</span><span class="tx">${d.t.replace(/\[([^\]]+)\]/,(m,s)=>s.split('/').map((o,j)=>`<button class="ch${d.ex&&j===d.ok?' ok':''}" data-j="${j}">${o}${RING}</button>`).join('<span class="sl">/</span>'))}</span></div>`;
+
+/* ---------- task 2: months ---------- */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const GAP2=[2,6,7,8,10];               /* 1) March 2) July 3) August 4) September 5) November */
+const BANK2=['November','March','August','July','September'];
+const SEASON=m=>m<2||m===11?'win':m<5?'spr':m<8?'sum':'aut';
+const MC='--c:#FFE3A6;--cd:#E0B45C';
+const p2=MONTHS.map((m,i)=>{ const g=GAP2.indexOf(i);
+  return (i===0?'<b class="eg">e.g.</b>':'')+(g<0?`<span class="mw">${m}</span>`:`<span class="gn">${g+1})</span><span class="gp2"></span>`)+(i<11?'<span class="cm">,</span>':'<span class="cm">.</span>'); }).join(' ');
+const t2=el(`<section class="slide s2" data-lab="Task 2"><div class="paper"></div>
+ ${head('','2. Read and complete. <em>(10 marks)</em>')}${tipBox('Нажми пропуск, потом месяц')}
+ <div class="p2">${p2}</div>
+ <div class="cal">${MONTHS.map((m,i)=>`<div class="mo ${SEASON(i)}${GAP2.includes(i)?' q':''}" data-i="${i}"><b>${GAP2.includes(i)?'?':m.slice(0,3)}</b></div>`).join('')}</div>
+ <div class="bank b2">${BANK2.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${MC}">${w}</button>`).join('')}</div>
+ ${scoreHtml(10)}</section>`);
+const F2=makeBank(t2,GAP2.map(i=>({ok:MONTHS[i],i,
+  hint:()=>`Нет. Какой месяц идёт после ${MONTHS[i-1]}?`,
+  reset(){ const t=$(`.mo[data-i="${i}"]`,t2); t.classList.add('q'); t.classList.remove('pop'); $('b',t).textContent='?'; }})),2,'Нажми пропуск, потом месяц',
+  it=>{ const t=$(`.mo[data-i="${it.i}"]`,t2); t.classList.remove('q'); $('b',t).textContent=it.ok.slice(0,3); again(t,'pop'); });
+
+/* ---------- task 3: present simple / present continuous ---------- */
+const T3=[
+ {n:'e.g.',t:'I always [tidy/am tidying] my room.',ok:0,ex:1},
+ {n:'1',t:'Look! She [is feeding/feeds] the lions.',ok:0,h:'Look! — это происходит сейчас → is feeding'},
+ {n:'2',t:'John never [is waking/wakes] up late.',ok:1,h:'never — так бывает всегда → wakes'},
+ {n:'3',t:'Monkeys [climb/are climbing] trees.',ok:0,h:'Так бывает всегда (это факт) → climb'},
+ {n:'4',t:'Bob and Kelly [have/are having] a piano lesson every Saturday.',ok:0,h:'every Saturday — каждую субботу → have'},
+ {n:'5',t:'Why [do you laugh/are you laughing]?',ok:1,h:'Ты смеёшься сейчас → are you laughing'}];
+const t3=el(`<section class="slide s3" data-lab="Task 3"><div class="paper"></div>
+ ${head('Grammar','3. Read and choose. <em>(15 marks)</em>')}${tipBox('Нажми правильный ответ')}
+ <div class="two"><div class="cl">${T3.slice(0,3).map(chooseQ).join('')}</div><div class="cl">${T3.slice(3).map(chooseQ).join('')}</div></div>
+ ${scoreHtml(15)}</section>`);
+const F3=makeChoose(t3,T3,3,'Нажми правильный ответ');
+
+/* ---------- task 4: comparatives ---------- */
+const T4=[
+ {n:'e.g.',a:'Elephants are',w:'fatter',b:'(fat) than tigers.',ex:1},
+ {n:'1',a:'Dolphins are',w:'cleverer',b:'(clever) than whales.',base:'clever'},
+ {n:'2',a:'Horses are',w:'taller',b:'(tall) than dogs.',base:'tall'},
+ {n:'3',a:'Cats are',w:'bigger',b:'(big) than mice.',base:'big'},
+ {n:'4',a:'Tigers are',w:'faster',b:'(fast) than dogs.',base:'fast'}];
+const BANK4=['taller','biger','cleverer','fastest','bigger','more tall','faster','cleverest'];
+const C4='--c:#CFEFC0;--cd:#86C36E';
+const q4=d=>`<div class="q4s${d.ex?' ex':''}"><span class="n">${d.n}</span><span class="tx">${d.a} <span class="gp2${d.ex?' ex fill':''}"${d.ex?` style="${C4}"`:''}>${d.ex?d.w:''}</span> <b>${d.b.replace(/^(\([a-z]+\))/,'$1</b>')}</span></div>`;
+const t4=el(`<section class="slide s4" data-lab="Task 4"><div class="paper"></div>
+ ${head('','4. Read and complete. <em>(16 marks)</em>')}${tipBox('Нажми пропуск, потом слово')}
+ <div class="two"><div class="cl">${T4.slice(0,3).map(q4).join('')}</div><div class="cl">${T4.slice(3).map(q4).join('')}</div></div>
+ <div class="bank b4">${BANK4.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${C4}">${w}</button>`).join('')}</div>
+ ${scoreHtml(16)}</section>`);
+function hint4(it,w){
+  if(w==='biger') return 'big → bigger: буква g удваивается';
+  if(w==='more tall') return 'tall — короткое слово → tall + er';
+  if(/est$/.test(w)) return '-est — это «самый». Тут than → нужно -er';
+  return `Посмотри на слово в скобках: (${it.base})`; }
+const F4=makeBank(t4,T4.filter(d=>!d.ex).map(d=>({ok:d.w,base:d.base,hint(w){ return hint4(this,w); }})),4,'Нажми пропуск, потом слово');
+
+/* ---------- task 5: must / mustn't ---------- */
+const T5=[
+ {n:'e.g.',t:'You [must/mustn’t] play soccer in your room.',ok:1,ex:1},
+ {n:'1',t:'You [must/mustn’t] eat in class.',ok:1,h:'Есть на уроке нельзя → mustn’t'},
+ {n:'2',t:'You [must/mustn’t] clean your teeth every day.',ok:0,h:'Чистить зубы нужно каждый день → must'},
+ {n:'3',t:'You [must/mustn’t] eat too much chocolate.',ok:1,h:'Много шоколада есть нельзя → mustn’t'},
+ {n:'4',t:'You [must/mustn’t] listen to your teacher.',ok:0,h:'Учителя слушать нужно → must'}];
+const t5=el(`<section class="slide s5" data-lab="Task 5"><div class="paper"></div>
+ ${head('','5. Read and choose. <em>(12 marks)</em>')}${tipBox('Нажми правильный ответ')}
+ <div class="two"><div class="cl">${T5.slice(0,3).map(chooseQ).join('')}</div><div class="cl">${T5.slice(3).map(chooseQ).join('')}</div></div>
+ ${scoreHtml(12)}</section>`);
+const F5=makeChoose(t5,T5,3,'Нажми правильный ответ');
+
+/* ---------- finish: one card per task ---------- */
+const TASKS=[{lab:'Vocabulary 1',max:12,get:()=>marks},
+ {lab:'Months 2',max:10,F:F2},{lab:'Grammar 3',max:15,F:F3},{lab:'Grammar 4',max:16,F:F4},{lab:'Grammar 5',max:12,F:F5}];
+TASKS.forEach(T=>{ if(T.F) T.get=()=>T.F.got; });
 const MAXALL=TASKS.reduce((s,t)=>s+t.max,0);
 function total(){ return TASKS.reduce((s,t)=>s+t.get(),0); }
+const ans=(T,list)=>`<div class="ls">${list.map((x,i)=>`<div data-i="${i}"><em>${x[0]}</em><b class="w">${x[1]}</b></div>`).join('')}</div>`;
+const card=(T,i,body)=>`<div class="fc" style="animation-delay:${i*.08}s"><div class="ft">${T.lab}<div class="score"><span class="got fs${i}"></span><span>${T.max}</span></div></div>${body}</div>`;
 const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></div>
  <div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="mk">${STAR}<b class="sn">0</b>&nbsp;/ ${MAXALL}</span><button class="again">Play again</button></div>
- <div class="fg1">
-  <div class="fc"><div class="ft">Vocabulary 1<div class="score"><span class="got f1"></span><span>12</span></div></div>
-   <div class="mini">${ROWS.filter(r=>!r.ex).map(r=>`<div data-k="${r.k}">${pic(r.k)}<span>${r.n}</span><i>${r.w}</i><b>${LET[r.k]}</b></div>`).join('')}</div></div>
+ <div class="fg5">
+  ${card(TASKS[0],0,`<div class="mini">${ROWS.filter(r=>!r.ex).map(r=>`<div data-k="${r.k}">${pic(r.k)}<span>${r.n}</span><b>${LET[r.k]}</b></div>`).join('')}</div>`).replace('class="fc"','class="fc big"')}
+  ${card(TASKS[1],1,ans(TASKS[1],GAP2.map((m,i)=>[`${i+1})`,MONTHS[m]])))}
+  ${card(TASKS[2],2,ans(TASKS[2],T3.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
+  ${card(TASKS[3],3,ans(TASKS[3],T4.filter(d=>!d.ex).map(d=>[d.n,d.w])))}
+  ${card(TASKS[4],4,ans(TASKS[4],T5.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
  </div></section>`);
+function fillFin(){ $('.sn',fin).textContent=total();
+  TASKS.forEach((T,i)=>{ $('.fs'+i,fin).textContent=T.get(); });
+  $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss));
+  const cards=$$('.fc',fin);
+  TASKS.forEach((T,i)=>{ if(!T.F) return; $$('.ls div',cards[i]).forEach((r,k)=>r.classList.toggle('miss',!!T.F.items[k].miss)); }); }
+
 const slides=$$('.slide');
 
 /* ---------- stage scaling ---------- */
@@ -447,15 +646,13 @@ function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); cur=i;
   $('#count').textContent=slides[i].dataset.lab||'';
   $('#prog i').style.width=(i/(slides.length-1)*100)+'%';
   $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
-  $('#next').classList.toggle('pulse', slides[i]===t1&&allDone());
-  if(slides[i]===fin){ $('.sn',fin).textContent=total(); $('.f1',fin).textContent=marks;
-    $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss));
-    setTimeout(()=>{ if(slides[cur]===fin){ confetti(); SND.win(); } },450); }
-  clearSel(); clearInk(); }
+  $('#next').classList.toggle('pulse', (slides[i]===t1&&allDone())||TASKS.some(T=>T.F&&T.F.sec===slides[i]&&T.F.done()));
+  if(slides[i]===fin){ fillFin(); setTimeout(()=>{ if(slides[cur]===fin){ confetti(); SND.win(); } },450); }
+  clearSel(); TASKS.forEach(T=>T.F&&T.F.clear()); clearInk(); }
 $('#prev').addEventListener('click',()=>{ SND.tap(); go(cur-1); });
 $('#next').addEventListener('click',()=>{ SND.tap(); go(cur+1); });
 $('.start',cover).addEventListener('click',()=>{ SND.tap(); go(1); });
-$('.again',fin).addEventListener('click',()=>{ SND.tap(); resetT1(); go(1); });
+$('.again',fin).addEventListener('click',()=>{ SND.tap(); resetT1(); TASKS.forEach(T=>T.F&&T.F.reset()); go(1); });
 document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);} });
 document.addEventListener('dragstart',e=>e.preventDefault());
 
@@ -515,7 +712,7 @@ function lift(e){
 }
 document.addEventListener('pointerup',lift,true); document.addEventListener('pointercancel',lift,true);
 /* taps act on finger lift: iPad Safari can lose or delay the click, so a short tap fires it itself (the late native click is dropped) */
-const TAPS='button,.row'; const downs=new Map(); let synth=null;
+const TAPS='button,.row,.gp2'; const downs=new Map(); let synth=null;
 document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') return; downs.set(e.pointerId,{t:e.target.closest?e.target.closest(TAPS):null,x:e.clientX,y:e.clientY,blk:blocked.has(e.pointerId)}); },true);
 document.addEventListener('pointercancel',e=>downs.delete(e.pointerId),true);
 /* a second finger, or the Pencil landing, cancels any finger tap that is still pending (a resting palm never answers) */
