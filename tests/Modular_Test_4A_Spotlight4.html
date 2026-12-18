@@ -309,6 +309,42 @@ body.penmode .ink{pointer-events:auto;cursor:crosshair}
 .fin .fg5 .ls b.w{background:none;padding:0;color:var(--ok)}
 .fin .fg5 .ls .miss b.w{outline:none;color:#D9822B}
 .fin .fg5 .ft{font-size:28px}
+
+.q6{display:grid;grid-template-columns:84px 58px 1fr;align-items:center;row-gap:4px;font:500 44px/1.3 'Fredoka',sans-serif;position:relative}
+.q6 .n{font-weight:700;font-size:38px}
+.q6.ex .n{font-size:34px}
+.q6 .ab{font-weight:700}
+.q6 .qa{padding:6px 0}
+.q6 .o4{height:60px}
+.q6.ex .o4{cursor:default}
+.q6.ex .o4.ok .ring path{stroke:var(--ink);stroke-dashoffset:0}
+.q6.ex .o4.ok{background:none}
+.s6 .two .cl{gap:40px}
+.p6{position:absolute;left:560px;top:120px;width:200px;height:190px;display:flex;align-items:flex-end;justify-content:center;opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.p6 img{max-width:200px;max-height:190px;filter:drop-shadow(0 10px 10px rgba(110,75,30,.2))}
+.q6.ok .p6{opacity:1;transform:none}
+.s7 .note{position:absolute;left:100px;top:190px;width:760px;padding:28px 36px;background:#fff;border:3px solid #CDBB9C;box-shadow:6px 8px 0 rgba(110,75,30,.12);transform:rotate(-1.6deg)}
+.s7 .note p{font:500 38px/1.6 'Fredoka',sans-serif}
+.s7 .hl{border-radius:8px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s}
+.s7 .hl.done{background:linear-gradient(transparent 55%,#FFE47F 55%)}
+.form7{position:absolute;left:920px;top:196px;display:flex;flex-direction:column;gap:10px}
+.form7 .fr{display:flex;align-items:center;gap:12px;height:66px;font:500 38px/1 'Fredoka',sans-serif;white-space:nowrap}
+.form7 .fl{min-width:236px}
+.form7 .eg,.form7 .gn{font-weight:700;min-width:50px}
+.form7 .gp2{min-width:270px;height:60px;font-size:36px}
+.form7 .gp2.fill{min-width:0}
+.s7 .gir{position:absolute;left:1320px;top:660px;height:290px;pointer-events:none;display:flex;align-items:flex-end}
+.s7 .gir img{max-height:290px;filter:drop-shadow(0 10px 10px rgba(110,75,30,.2))}
+.s7 .bank{left:100px;right:300px;top:800px;height:auto;gap:16px 18px}
+.s7 .chip{font-size:36px;height:62px;padding:0 24px}
+.s7 .score.abs{right:300px;top:900px}
+.fin .fg5{grid-template-columns:1fr 1fr 1fr 1fr}
+.fin .fg5 .mini div{height:110px;font-size:30px;gap:6px}
+.fin .fg5 .mini img{width:80px;height:80px}
+.fin .fg5 .ls div{font-size:25px;white-space:nowrap}
+.fin .fg5 .ft{font-size:24px}
+.fin .fg5 .fc{padding:14px 16px}
+.fin .fg5 .ft .score span{width:56px}
 </style>
 </head>
 <body>
@@ -403,7 +439,7 @@ function makeBank(sec,items,each,first,onOk){
   const col=c=>c.getAttribute('style');
   function clear(){ if(selG) selG.gp.classList.remove('sel'); if(selC) selC.classList.remove('sel'); selG=selC=null; }
   function put(it,c,from){ clear(); if(it.solved) return; const w=c.dataset.w;
-    if(w===it.ok){ it.solved=true; SND.pick(); c.classList.add('used');
+    if(it.oks?it.oks.includes(w):w===it.ok){ it.solved=true; SND.pick(); c.classList.add('used');
       fly(from,it.gp,w,()=>{ it.gp.textContent=w; it.gp.setAttribute('style',col(c)); it.gp.classList.add('fill'); SND.right();
         if(onOk) onOk(it);
         if(!it.miss){ F.got+=each; got.textContent=F.got; again(box,'pop'); }
@@ -525,9 +561,60 @@ const t5=el(`<section class="slide s5" data-lab="Task 5"><div class="paper"></di
  ${scoreHtml(12)}</section>`);
 const F5=makeChoose(t5,T5,3,'Нажми правильный ответ');
 
+/* ---------- task 6: communication, circle a) or b) ---------- */
+const RING6='<svg class="ring" viewBox="0 0 76 76"><path pathLength="300" d="M40 6 C64 6 72 26 68 44 C63 66 26 72 12 56 C0 42 6 16 30 8 L46 6"/></svg>';
+const T6=[
+ {n:'e.g.',q:'What’s Mum making?',o:['She’s making a cake.','She makes a cake.'],ok:0,ex:1},
+ {n:'1',q:'Look at the seal!',o:['This is a seal.','It’s clapping!'],ok:1,h:'Look! — что тюлень делает сейчас?',pic:'seal'},
+ {n:'2',q:'Do you usually listen to music in the evening?',o:['I’m listening to a CD.','Not always.'],ok:1,h:'usually — обычно. Это не «сейчас»'},
+ {n:'3',q:'When’s your birthday?',o:['I’m eight years old.','In July.'],ok:1,h:'When? — когда? Нужен месяц'}];
+const q6=d=>`<div class="q6${d.ex?' ex':''}"><span class="n">${d.n}</span><span class="ab">A:</span><span class="qa">${d.q}</span>
+  ${d.o.map((o,j)=>`<span class="n"></span><span class="ab">${j?'':'B:'}</span><span><button class="o4${d.ex&&j===d.ok?' ok':''}" data-j="${j}"><span class="lt">${'ab'[j]})${RING6}</span>${o}</button></span>`).join('')}
+  ${d.pic?`<div class="p6">${pic(d.pic)}</div>`:''}</div>`;
+const t6=el(`<section class="slide s6" data-lab="Task 6"><div class="paper"></div>
+ ${head('Communication','6. Read and choose. <em>(15 marks)</em>')}${tipBox('Нажми a) или b)')}
+ <div class="two"><div class="cl">${T6.slice(0,2).map(q6).join('')}</div><div class="cl">${T6.slice(2).map(q6).join('')}</div></div>
+ ${scoreHtml(15)}</section>`);
+const F6=(()=>{ const qs=$$('.q6:not(.ex)',t6), tip=$('.tip',t6), box=$('.score',t6), got=$('.got',box);
+  const items=T6.filter(d=>!d.ex).map((d,i)=>({d,q:qs[i],solved:false,miss:false}));
+  const F={items,got:0,sec:t6,done:()=>items.every(i=>i.solved),clear(){}};
+  items.forEach(it=>$$('.o4',it.q).forEach(b=>b.addEventListener('click',()=>{
+    if(it.solved||b.classList.contains('no')) return;
+    if(+b.dataset.j===it.d.ok){ it.solved=true; b.classList.add('ok'); it.q.classList.add('ok'); $$('.o4',it.q).forEach(x=>{ if(x!==b) x.classList.add('fade'); }); SND.right();
+      if(!it.miss){ F.got+=5; got.textContent=F.got; again(box,'pop'); }
+      if(F.done()){ sayIn(tip,`Готово! ${F.got} из 15`,'good'); finished(t6); } else sayIn(tip,'Верно!','good');
+    } else { it.miss=true; SND.wrong(); b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),700); sayIn(tip,it.d.h,'bad'); }
+  })));
+  F.reset=()=>{ F.got=0; got.textContent=''; sayIn(tip,'Нажми a) или b)','');
+    items.forEach(it=>{ it.solved=it.miss=false; it.q.classList.remove('ok'); $$('.o4',it.q).forEach(x=>x.classList.remove('ok','no','fade')); }); };
+  return F; })();
+
+/* ---------- task 7: reading — giraffes ---------- */
+const TXT7='Giraffes are very tall animals. They can be from 4 to 5.5 metres tall. They live in <s data-w="Africa">Africa</s>. Giraffes have their babies during the dry months of <s data-w="July">July</s> and <s data-w="August">August</s>. They eat <s data-w="tree leaves">tree leaves</s> and live for <s data-w="about 10–15 years">about 10–15 years</s>.';
+const G7=[
+ {l:'lives in:',n:'1)',oks:['Africa'],h:'Найди в тексте: They live in …'},
+ {l:'has babies in:',n:'2)',oks:['July','August'],h:'Найди в тексте: Giraffes have their babies …'},
+ {l:'and',n:'3)',oks:['July','August'],h:'Найди в тексте: … of July and …'},
+ {l:'eats:',n:'4)',oks:['tree leaves'],h:'Найди в тексте: They eat …'},
+ {l:'lives for:',n:'5)',oks:['about 10–15 years'],h:'Найди в тексте: … and live for …'}];
+const BANK7=['August','4 to 5.5 metres','Africa','about 10–15 years','tree leaves','July'];
+const C7='--c:#FFE47F;--cd:#D9B12C';
+const t7=el(`<section class="slide s7" data-lab="Task 7"><div class="paper"></div>
+ ${head('Reading and Writing','7. Read and complete. <em>(20 marks)</em>')}${tipBox('Прочитай и нажми пропуск, потом слово')}
+ <div class="note"><p>${TXT7.replace(/<s /g,'<span class="hl" ').replace(/<\/s>/g,'</span>')}</p></div>
+ <div class="form7"><div class="fr"><span class="fl">name:</span><b class="eg">e.g.</b><span class="gp2 ex fill" style="${C7}">giraffe</span></div>
+  ${G7.map(g=>`<div class="fr"><span class="fl">${g.l}</span><b class="gn">${g.n}</b><span class="gp2"></span></div>`).join('')}</div>
+ <div class="gir">${pic('giraffe')}</div>
+ <div class="bank b7">${BANK7.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${C7}">${w}</button>`).join('')}</div>
+ ${scoreHtml(20)}</section>`);
+const F7=makeBank(t7,G7.map(g=>({ok:g.oks[0],oks:g.oks,hint(){ return g.h; },
+  reset(){ $$('.hl',t7).forEach(s=>s.classList.remove('done')); }})),4,'Прочитай и нажми пропуск, потом слово',
+  it=>{ const s=$(`.hl[data-w="${it.gp.textContent}"]`,t7); if(s) s.classList.add('done'); });
+
 /* ---------- finish: one card per task ---------- */
 const TASKS=[{lab:'Vocabulary 1',max:12,get:()=>marks},
- {lab:'Months 2',max:10,F:F2},{lab:'Grammar 3',max:15,F:F3},{lab:'Grammar 4',max:16,F:F4},{lab:'Grammar 5',max:12,F:F5}];
+ {lab:'Months 2',max:10,F:F2},{lab:'Grammar 3',max:15,F:F3},{lab:'Grammar 4',max:16,F:F4},{lab:'Grammar 5',max:12,F:F5},
+ {lab:'Communication 6',max:15,F:F6},{lab:'Reading 7',max:20,F:F7}];
 TASKS.forEach(T=>{ if(T.F) T.get=()=>T.F.got; });
 const MAXALL=TASKS.reduce((s,t)=>s+t.max,0);
 function total(){ return TASKS.reduce((s,t)=>s+t.get(),0); }
@@ -541,8 +628,11 @@ const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></
   ${card(TASKS[2],2,ans(TASKS[2],T3.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
   ${card(TASKS[3],3,ans(TASKS[3],T4.filter(d=>!d.ex).map(d=>[d.n,d.w])))}
   ${card(TASKS[4],4,ans(TASKS[4],T5.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
+  ${card(TASKS[5],5,ans(TASKS[5],T6.filter(d=>!d.ex).map(d=>[d.n,'ab'[d.ok]+') '+d.o[d.ok]])))}
+  ${card(TASKS[6],6,'<div class="ls" data-f7></div>')}
  </div></section>`);
 function fillFin(){ $('.sn',fin).textContent=total();
+  $('[data-f7]',fin).innerHTML=F7.items.map((it,i)=>`<div><em>${i+1})</em><b class="w">${it.solved?it.gp.textContent:(i===1?'July':i===2?'August':it.ok)}</b></div>`).join('');
   TASKS.forEach((T,i)=>{ $('.fs'+i,fin).textContent=T.get(); });
   $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss));
   const cards=$$('.fc',fin);
