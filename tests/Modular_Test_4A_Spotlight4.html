@@ -265,13 +265,13 @@ body.penmode .ink{pointer-events:auto;cursor:crosshair}
 .fin .fg1 .mini b{font-size:46px}
 
 /* Spotlight 4 · test 4A, tasks 2–5 */
-.s2 .p2{position:absolute;left:96px;right:90px;top:210px;font:500 50px/2.05 'Fredoka',sans-serif}
-.s2 .p2 .eg{font-weight:700;margin-right:6px}
-.s2 .p2 .gn{font-weight:700;margin-right:10px}
-.s2 .p2 .cm{margin-left:-12px}
-.s2 .p2 .gp2,.s4 .gp2{display:inline-flex;vertical-align:middle;min-width:240px;height:66px;font-size:46px}
-.s2 .p2 .gp2.fill,.s4 .gp2.fill{min-width:0}
-.cal{position:absolute;left:96px;right:90px;top:560px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.s2 .p2{position:absolute;left:96px;right:90px;top:204px;font:500 50px/1 'Fredoka',sans-serif;display:flex;flex-direction:column;gap:22px}
+.s2 .ln2{height:76px;display:flex;align-items:center;white-space:pre-wrap}
+.s2 .p2 .eg,.s2 .p2 .gn{font-weight:700}
+.s2 .p2 .gp2{display:inline-flex;width:280px;min-width:0;height:70px;font-size:46px}
+.s4 .gp2{display:inline-flex;vertical-align:middle;min-width:240px;height:66px;font-size:46px}
+.s4 .gp2.fill{min-width:0}
+.cal{position:absolute;left:96px;right:90px;top:540px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
 .mo{height:96px;border-radius:18px;display:grid;place-items:center;font:600 34px/1 'Fredoka',sans-serif;color:var(--ink)}
 .mo.win{background:#CDE8FF}.mo.spr{background:#D3F2BF}.mo.sum{background:#FFE47F}.mo.aut{background:#FFC796}
 .mo.q{background:#fff;border:4px dashed #D9C3A0;color:#C9AE86}
@@ -499,8 +499,11 @@ const GAP2=[2,6,7,8,10];               /* 1) March 2) July 3) August 4) Septembe
 const BANK2=['November','March','August','July','September'];
 const SEASON=m=>m<2||m===11?'win':m<5?'spr':m<8?'sum':'aut';
 const MC='--c:#FFE3A6;--cd:#E0B45C';
-const p2=MONTHS.map((m,i)=>{ const g=GAP2.indexOf(i);
-  return (i===0?'<b class="eg">e.g.</b>':'')+(g<0?`<span class="mw">${m}</span>`:`<span class="gn">${g+1})</span><span class="gp2"></span>`)+(i<11?'<span class="cm">,</span>':'<span class="cm">.</span>'); }).join(' ');
+/* three steady lines (gaps keep their width, so nothing jumps when a month is put in) */
+const G=n=>`<b class="gn">${n})</b>&nbsp;<span class="gp2"></span>`;
+const p2=[`<b class="eg">e.g.</b> January, February, ${G(1)}, April, May, June,`,
+          `${G(2)}, &nbsp;${G(3)}, &nbsp;${G(4)}, October,`,
+          `${G(5)}, December.`].map(l=>`<div class="ln2">${l}</div>`).join('');
 const t2=el(`<section class="slide s2" data-lab="Task 2"><div class="paper"></div>
  ${head('','2. Read and complete. <em>(10 marks)</em>')}${tipBox('Нажми пропуск, потом месяц')}
  <div class="p2">${p2}</div>
