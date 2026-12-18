@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Arthur & Rascal · Episode 4</title>
-<meta name="claude:search" content="Video player for the Spotlight 4 cartoon Arthur and Rascal, Episode 4, with English subtitles that light up word by word and a Russian translation. After each line the cartoon stops and shows Repeat with a short countdown so a child can say the line, then it plays on. Big buttons to replay a line, go back or forward, switch pauses and translation, plus a red pen to circle words.">
+<meta name="claude:search" content="Video player for the Spotlight 4 cartoon Arthur and Rascal, Episode 4, with English subtitles that light up word by word and a Russian translation. After each line the cartoon stops and shows Repeat with a short countdown so a child can say the line, then it plays on. A few big buttons: back, replay the line, play or pause, next, plus a red pen to circle words.">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@ body{background:linear-gradient(180deg,#8fd6ff 0%,#c4eeff 58%,#78c867 58%,#4caa5
 .sep{width:2px;height:52px;background:#d5dbe6;margin:0 4px}
 #pen.on{background:#e5232b;color:#fff}
 #clr{display:none}#clr.show{display:flex}
-@media (max-width:1320px){.btn .t{display:none}.btn{padding:0;width:68px;min-width:68px;height:68px}#play{width:82px;height:82px}#bar{gap:10px}.sep{display:none}}
+@media (max-width:900px){.btn .t{display:none}.btn{padding:0;width:68px;min-width:68px;height:68px}#play{width:82px;height:82px}#bar{gap:10px}.sep{display:none}}
 #ink{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:20}
 #dot{position:fixed;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#e5232b;pointer-events:none;z-index:21;opacity:0;transition:opacity .2s}
 #dot.show{opacity:.85}
@@ -72,7 +72,7 @@ body{background:linear-gradient(180deg,#8fd6ff 0%,#c4eeff 58%,#78c867 58%,#4caa5
   <div id="panel" class="box">
     <div id="who"></div>
     <div id="en" class="title">Arthur &amp; Rascal</div>
-    <div id="ru" data-act="peek">Episode 4 · Spotlight 4, Module 4</div>
+    <div id="ru">Episode 4 · Spotlight 4, Module 4</div>
     <div id="sp"></div>
     <div id="cue"><div class="lab" data-act="hold">ПОВТОРИ!</div><div class="track"><div class="fill" id="fill"></div></div></div>
     <div id="dots"></div>
@@ -84,10 +84,6 @@ body{background:linear-gradient(180deg,#8fd6ff 0%,#c4eeff 58%,#78c867 58%,#4caa5
   <div class="btn" data-act="again" title="Повторить фразу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5v5h5"/></svg><span class="t">Ещё раз</span></div>
   <div class="btn" id="play" data-act="play" title="Смотреть / пауза"><svg viewBox="0 0 24 24" fill="currentColor"><path id="pi" d="M7 4v16l13-8z"/></svg></div>
   <div class="btn" data-act="next" title="Следующая фраза"><span class="t">Дальше</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l10-7zM15.5 5H18v14h-2.5z"/></svg></div>
-  <div class="sep"></div>
-  <div class="btn tog on" id="tpz" data-act="pauses" title="Паузы после фраз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span class="t">Паузы</span></div>
-  <div class="btn tog on" id="tru" data-act="ru" title="Перевод"><svg viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="11" fill="currentColor">RU</text></svg><span class="t">Перевод</span></div>
-  <div class="sep"></div>
   <div class="btn" id="pen" data-act="pen" title="Красная ручка"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M24 3l5 5L11 26l-8 3 3-8ZM19 8l5 5"/></svg><span class="t">Ручка</span></div>
   <div class="btn" id="clr" data-act="clear" title="Стереть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3l5 5-10 10H6l-3-3z"/><path d="M11 18h10"/></svg><span class="t">Стереть</span></div>
 </div>
@@ -184,17 +180,17 @@ function startRep(i){
   fill.style.transition='none';fill.style.transform='scaleX(1)';fill.offsetWidth;
   fill.style.transition=`transform ${L[i].P}s linear`;fill.style.transform='scaleX(0)';
   clearTimeout(repT);repT=setTimeout(()=>{endRep();play()},L[i].P*1000);
-  drop();
+  drop();icon();
 }
 function holdRep(){
   if(mode!=='rep')return;
   clearTimeout(repT);mode='hold';cue.classList.add('hold');
   const m=getComputedStyle(fill).transform;fill.style.transition='none';fill.style.transform=m;
-  cue.querySelector('.lab').textContent='Жду… нажми ▶';
+  cue.querySelector('.lab').textContent='Жду… нажми ▶';icon();
 }
 function endRep(){
   clearTimeout(repT);rep=-1;cue.classList.remove('on','hold');cue.querySelector('.lab').textContent='ПОВТОРИ!';
-  if(mode==='rep'||mode==='hold')mode='pause';
+  if(mode==='rep'||mode==='hold')mode='pause';icon();
 }
 function play(){
   if(!ready)return;
@@ -210,7 +206,7 @@ function seek(i){
 v.addEventListener('play',()=>{if(mode!=='rep'&&mode!=='hold'){endRep()}mode='play';icon()});
 v.addEventListener('pause',()=>{if(mode==='play')mode='pause';icon()});
 v.addEventListener('ended',()=>{mode='end';icon();cover.classList.remove('hide');$('covt').textContent='Сначала';done.clear()});
-function icon(){$('pi').setAttribute('d',mode==='play'?'M6 4h4.5v16H6zM13.5 4H18v16h-4.5z':'M7 4v16l13-8z')}
+function icon(){$('pi').setAttribute('d',mode==='play'||mode==='rep'?'M6 4h4.5v16H6zM13.5 4H18v16h-4.5z':'M7 4v16l13-8z')}
 function loop(){
   const t=v.currentTime||0;
   if(mode==='play'&&pausesOn)for(let i=0;i<L.length;i++){const l=L[i];if(!done.has(i)&&t>=l.cut&&t-l.cut<.7){done.add(i);startRep(i);break}}
@@ -225,7 +221,8 @@ function act(a,el){
   const base=rep>=0?rep:cur;
   switch(a){
     case'video':case'play':
-      if(mode==='rep'||mode==='hold'){endRep();play()}
+      if(mode==='rep')holdRep();
+      else if(mode==='hold'){endRep();play()}
       else if(mode==='play')v.pause();
       else if(mode==='end'){v.currentTime=0;done.clear();seen.clear();play()}
       else play();break;
@@ -234,9 +231,6 @@ function act(a,el){
     case'next':seek(base<0?0:base+1);break;
     case'go':seek(+el.dataset.i);break;
     case'hold':if(mode==='rep')holdRep();else if(mode==='hold'){endRep();play()}break;
-    case'pauses':pausesOn=!pausesOn;$('tpz').classList.toggle('on',pausesOn);if(!pausesOn&&(mode==='rep'||mode==='hold')){endRep();play()}break;
-    case'ru':ruOn=!ruOn;$('tru').classList.toggle('on',ruOn);showRu();break;
-    case'peek':if(!ruOn){peek=!peek;showRu()}break;
     case'pen':penMode=!penMode;$('pen').classList.toggle('on',penMode);break;
     case'clear':ink.clear();break;
   }
@@ -318,7 +312,7 @@ const ink=(()=>{
 /* ---------- keep the place when the page reloads ---------- */
 function snap(){try{window.claude?.hot?.snapshot?.(()=>({t:v.currentTime||0,pz:pausesOn,ru:ruOn}))}catch(e){}}
 let saved=null;
-function restore(){if(saved){pausesOn=saved.pz!==false;ruOn=saved.ru!==false;$('tpz').classList.toggle('on',pausesOn);$('tru').classList.toggle('on',ruOn);if(saved.t>1){v.currentTime=saved.t;done.clear();L.forEach((l,i)=>{if(l.cut<saved.t)done.add(i)})}}}
+function restore(){if(saved){if(saved.t>1){v.currentTime=saved.t;done.clear();L.forEach((l,i)=>{if(l.cut<saved.t)done.add(i)})}}}
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>{saved=d||null;if(ready)restore()});snap()}catch(e){}
 setInterval(snap,3000);
 
