@@ -373,6 +373,9 @@ body.penmode .ink{pointer-events:auto;cursor:crosshair}
 .bank7 .chip.sel{box-shadow:0 5px 0 #E2C9A4,0 0 0 6px #F2A04E}
 .bank7 .chip.used{opacity:.18;pointer-events:none;transform:scale(.94)}
 .toast2.t7{top:852px}
+.br{justify-self:end}
+.sndb{height:54px;padding:0 22px 0 16px;border-radius:27px;background:#fff;box-shadow:0 4px 0 #E2C9A4;display:flex;align-items:center;gap:8px;font:800 22px/1 'Nunito',sans-serif;color:#8A4A1E}
+.sndb span{font-size:24px}
 
 html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
 *{-webkit-touch-callout:none}
@@ -384,7 +387,7 @@ html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:
 <div id="stage"><div id="deck"></div></div>
 <nav id="bar">
  <div class="bl"><button id="pen" class="ib" aria-label="Красная ручка"><svg viewBox="0 0 28 28"><path d="M5 23l1.5-5.5L18 6a2.6 2.6 0 0 1 3.7 3.7L10.2 21.2z" fill="currentColor"/><path d="M4 25h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="clr"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8M12 12v7M16 12v7"/></svg>Стереть</button></div>
- <div id="count">Start</div><div></div>
+ <div id="count">Start</div><div class="br"><button id="snd" class="sndb" type="button" aria-label="Звук"></button></div>
 </nav>
 <div id="dot"></div>
 <script>
@@ -399,28 +402,47 @@ function pic(k,c){ const i=new Image(); i.src=IMG[k]; i.alt=''; i.draggable=fals
 const again=(el,c)=>{ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 function toDeck(cx,cy){ const r=deck.getBoundingClientRect(); return {x:(cx-r.left)/K,y:(cy-r.top)/K}; }
 function cr(el){ const r=el.getBoundingClientRect(), d=deck.getBoundingClientRect(); return {x:(r.left-d.left)/K+r.width/K/2,y:(r.top-d.top)/K+r.height/K/2}; }
-/* sounds: soft felt chimes in a small warm room (low-pass, gentle reverb, compressor), quiet and round */
+/* sounds: four soft instruments in a small warm room; the note button in the bottom bar switches them (or turns sound off) */
 let AC=null, BUS=null;
 function ac(){ try{ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC&&AC.state==='suspended') AC.resume().catch(()=>{}); }catch(_){ AC=null; } return AC; }
 function bus(){ const a=ac(); if(!a) return null; if(BUS) return BUS;
-  const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1500; lp.Q.value=.3;
-  const comp=a.createDynamicsCompressor(); comp.threshold.value=-24; comp.knee.value=20; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.3;
-  const master=a.createGain(); master.gain.value=.5;
-  const dry=a.createGain(); dry.gain.value=.82; const wet=a.createGain(); wet.gain.value=.3;
-  const rv=a.createConvolver(); const len=Math.floor(a.sampleRate*1.6), ir=a.createBuffer(2,len,a.sampleRate);
-  for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<a.sampleRate*.012?i/(a.sampleRate*.012):1); } }
+  const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; lp.Q.value=.3;
+  const comp=a.createDynamicsCompressor(); comp.threshold.value=-26; comp.knee.value=20; comp.ratio.value=3; comp.attack.value=.005; comp.release.value=.3;
+  const master=a.createGain(); master.gain.value=.55;
+  const dry=a.createGain(); dry.gain.value=.85; const wet=a.createGain(); wet.gain.value=.22;
+  const rv=a.createConvolver(); const len=Math.floor(a.sampleRate*1.4), ir=a.createBuffer(2,len,a.sampleRate);
+  for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.5)*(i<a.sampleRate*.01?i/(a.sampleRate*.01):1); } }
   rv.buffer=ir; lp.connect(dry); lp.connect(rv); rv.connect(wet); dry.connect(comp); wet.connect(comp); comp.connect(master); master.connect(a.destination);
   BUS=lp; return BUS; }
-/* one note: sine body + a whisper of the octave, soft 15 ms attack, long round fade */
-function bell(f,d,v,t0,f2){ const a=ac(), o0=bus(); if(!a||!o0) return; try{ const t=a.currentTime+.01+(t0||0);
-  [[1,1],[2,.08]].forEach(([m,k])=>{ const o=a.createOscillator(), g=a.createGain(); o.type='sine';
-    o.frequency.setValueAtTime(f*m,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2*m,t+d*.5);
-    const dd=d/(m*.55+.45); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*k,t+.015); g.gain.exponentialRampToValueAtTime(.0001,t+dd);
-    o.connect(g); g.connect(o0); o.start(t); o.stop(t+dd+.05); }); }catch(_){} }
-const SND={tap:()=>bell(587,.14,.03), pick:()=>bell(440,.22,.04,0,494), drop:()=>bell(392,.25,.04),
- right:()=>{ bell(523,.9,.06); bell(784,1.1,.045,.1); },
- wrong:()=>{ bell(220,.45,.05); bell(196,.6,.045,.13); }, pop:i=>bell([392,494,587,659,784][i%5],.7,.045),
- win:()=>[262,330,392,523,659,784].forEach((f,i)=>bell(f,i===5?2:1,.045,i*.13))};
+/* one partial: sine at f, peak v, attack at, decay d, optional pitch glide from f0 */
+function part(f,v,at,d,t0,f0){ const a=ac(), o0=bus(); if(!a||!o0) return; try{ const t=a.currentTime+.01+(t0||0); const o=a.createOscillator(), g=a.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(f0||f,t); if(f0) o.frequency.exponentialRampToValueAtTime(f,t+.07);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+at); g.gain.exponentialRampToValueAtTime(.0001,t+at+d);
+  o.connect(g); g.connect(o0); o.start(t); o.stop(t+at+d+.05); }catch(_){} }
+/* a plucked string (Karplus-Strong), made once per pitch */
+const KS={};
+function pluck(f,v,t0){ const a=ac(), o0=bus(); if(!a||!o0) return; try{ const sr=a.sampleRate, key=Math.round(f);
+  if(!KS[key]){ const n=Math.floor(sr*1.6), N=Math.max(2,Math.round(sr/f)), b=a.createBuffer(1,n,sr), y=b.getChannelData(0);
+    let prev=0; for(let i=0;i<N;i++){ const r=Math.random()*2-1; prev=prev*.6+r*.4; y[i]=prev; }
+    for(let i=N;i<n;i++) y[i]=.497*(y[i-N]+y[i-N+1]);
+    for(let i=0;i<n;i++) y[i]*=Math.min(1,i/(sr*.003)); KS[key]=b; }
+  const s=a.createBufferSource(), g=a.createGain(); s.buffer=KS[key]; g.gain.value=v*2.2; s.connect(g); g.connect(o0); s.start(a.currentTime+.01+(t0||0)); }catch(_){} }
+const VOICE={
+  marimba:(f,v,t0)=>{ part(f,v,.004,.55,t0); part(f*3.93,v*.18,.002,.07,t0); part(f*2,v*.08,.003,.2,t0); },
+  kalimba:(f,v,t0)=>{ part(f,v,.003,.9,t0); part(f*5.4,v*.1,.002,.05,t0); part(f*2,v*.05,.003,.3,t0); },
+  harp:(f,v,t0)=>pluck(f,v,t0),
+  drop:(f,v,t0)=>{ part(f,v,.006,.28,t0,f*1.5); } };
+const SOUNDS=[{id:'marimba',ru:'Маримба'},{id:'kalimba',ru:'Калимба'},{id:'harp',ru:'Арфа'},{id:'drop',ru:'Капельки'},{id:'off',ru:'Без звука'}];
+let sIdx=0; try{ const k=localStorage.getItem('nik4-sound'); const i=SOUNDS.findIndex(s=>s.id===k); if(i>=0) sIdx=i; }catch(_){}
+function nt(f,v,t0){ const id=SOUNDS[sIdx].id; if(id==='off') return; VOICE[id](f,v,t0); }
+const SND={tap:()=>nt(523,.035), pick:()=>nt(587,.045), drop:()=>nt(494,.045),
+ right:()=>{ nt(523,.075); nt(659,.065,.1); nt(784,.06,.2); },
+ wrong:()=>{ nt(330,.06); nt(262,.055,.16); },
+ pop:i=>nt([523,587,659,784,880][i%5],.055),
+ tick:n=>nt([392,440,494,523,587,659][n%6],.03),
+ win:()=>[392,523,659,784,1047].forEach((f,i)=>nt(f,.055,i*.14))};
+function bell(){}
+window.__SND=SND;
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 function plus(el,n){ const c=cr(el); const p=h('div','plus',n>0?'+'+n:'0'); if(!n) p.style.color='#C79A2A'; p.style.left=(c.x+40)+'px'; p.style.top=(c.y-70)+'px'; deck.appendChild(p);
  if(!p.animate){ setTimeout(()=>p.remove(),900); return; } p.animate([{transform:'scale(.5)',opacity:0},{transform:'translateY(-40px) scale(1.2)',opacity:1,offset:.3},{transform:'translateY(-120px)',opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>p.remove(); }
@@ -700,6 +722,9 @@ agn.addEventListener('click',()=>{ SND.tap(); if(!armed){ armed=1; agn.textConte
 TASKS.forEach(T=>panes.push(T.sec)); panes.push(sm);
 const LAST=NT+1;
 
+/* ---------- sound switch (bottom bar) ---------- */
+const sb=$('#snd'); function sLabel(){ sb.innerHTML=`<span>${SOUNDS[sIdx].id==='off'?'🔇':'🎵'}</span>${SOUNDS[sIdx].ru}`; }
+sb.addEventListener('click',()=>{ sIdx=(sIdx+1)%SOUNDS.length; try{ localStorage.setItem('nik4-sound',SOUNDS[sIdx].id); }catch(_){} sLabel(); SND.right(); }); sLabel();
 /* ---------- nav ---------- */
 const nav=$('#nav'); const prev=h('button','ar','‹'), next=h('button','ar','›'); prev.type=next.type='button'; nav.appendChild(prev);
 const tabs=[]; const mk=(lbl,i)=>{ const b=h('button','t',lbl); b.type='button'; b.addEventListener('click',()=>{ SND.tap(); go(i); }); nav.appendChild(b); tabs.push(b); return b; };
@@ -711,7 +736,7 @@ function poll(){ const t=total(); TASKS.forEach((T,i)=>{ $('small',tabs[i+1]).te
   tot.textContent=t+' / '+MAX; next.classList.toggle('pulse',cur>=1&&cur<=NT&&TASKS[cur-1].done()); return t; }
 let cfx=null;
 function showSummary(){ const t=poll(); rowsEl.forEach((r,i)=>{ $('span',r).textContent=TASKS[i].points(); r.classList.toggle('nd',!TASKS[i].done()); });
-  const q=$('.q',totalEl); let n=0; clearInterval(cfx); q.textContent='0'; if(t>0) cfx=setInterval(()=>{ n=Math.min(t,n+1); q.textContent=n; if(n%5===0) bell(440+n*2,.12,.02); if(n>=t) clearInterval(cfx); },50);
+  const q=$('.q',totalEl); let n=0; clearInterval(cfx); q.textContent='0'; if(t>0) cfx=setInterval(()=>{ n=Math.min(t,n+1); q.textContent=n; if(n%4===0) SND.tick(n/4); if(n>=t) clearInterval(cfx); },50);
   const ns=t>=MAX*.9?3:t>=MAX*.7?2:t>=MAX*.5?1:0; $$('span',stars).forEach((s,i)=>{ s.classList.remove('on'); if(i<ns) setTimeout(()=>{ s.classList.add('on'); SND.pop(i+2); },900+i*400); });
   if(t>0) setTimeout(()=>{ if(panes[cur]===sm){ SND.win(); confetti(); } },Math.min(3200,t*50+300)); }
 let cur=-1;
