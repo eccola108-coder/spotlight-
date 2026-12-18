@@ -403,9 +403,9 @@ function cr(el){ const r=el.getBoundingClientRect(), d=deck.getBoundingClientRec
 let AC=null, BUS=null;
 function ac(){ try{ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC&&AC.state==='suspended') AC.resume().catch(()=>{}); }catch(_){ AC=null; } return AC; }
 function bus(){ const a=ac(); if(!a) return null; if(BUS) return BUS;
-  const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2200; lp.Q.value=.3;
+  const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1500; lp.Q.value=.3;
   const comp=a.createDynamicsCompressor(); comp.threshold.value=-24; comp.knee.value=20; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.3;
-  const master=a.createGain(); master.gain.value=.75;
+  const master=a.createGain(); master.gain.value=.5;
   const dry=a.createGain(); dry.gain.value=.82; const wet=a.createGain(); wet.gain.value=.3;
   const rv=a.createConvolver(); const len=Math.floor(a.sampleRate*1.6), ir=a.createBuffer(2,len,a.sampleRate);
   for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<a.sampleRate*.012?i/(a.sampleRate*.012):1); } }
@@ -413,14 +413,14 @@ function bus(){ const a=ac(); if(!a) return null; if(BUS) return BUS;
   BUS=lp; return BUS; }
 /* one note: sine body + a whisper of the octave, soft 15 ms attack, long round fade */
 function bell(f,d,v,t0,f2){ const a=ac(), o0=bus(); if(!a||!o0) return; try{ const t=a.currentTime+.01+(t0||0);
-  [[1,1],[2,.12],[4,.025]].forEach(([m,k])=>{ const o=a.createOscillator(), g=a.createGain(); o.type='sine';
+  [[1,1],[2,.08]].forEach(([m,k])=>{ const o=a.createOscillator(), g=a.createGain(); o.type='sine';
     o.frequency.setValueAtTime(f*m,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2*m,t+d*.5);
     const dd=d/(m*.55+.45); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*k,t+.015); g.gain.exponentialRampToValueAtTime(.0001,t+dd);
     o.connect(g); g.connect(o0); o.start(t); o.stop(t+dd+.05); }); }catch(_){} }
-const SND={tap:()=>bell(1175,.12,.035), pick:()=>bell(784,.22,.05,0,880), drop:()=>bell(659,.25,.05),
- right:()=>{ bell(1047,.9,.075); bell(1568,1.2,.06,.09); },
- wrong:()=>{ bell(349,.45,.06); bell(294,.6,.055,.13); }, pop:i=>bell([784,988,1175,1319,1568][i%5],.7,.055),
- win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>bell(f,i===5?2:1,.06,i*.13))};
+const SND={tap:()=>bell(587,.14,.03), pick:()=>bell(440,.22,.04,0,494), drop:()=>bell(392,.25,.04),
+ right:()=>{ bell(523,.9,.06); bell(784,1.1,.045,.1); },
+ wrong:()=>{ bell(220,.45,.05); bell(196,.6,.045,.13); }, pop:i=>bell([392,494,587,659,784][i%5],.7,.045),
+ win:()=>[262,330,392,523,659,784].forEach((f,i)=>bell(f,i===5?2:1,.045,i*.13))};
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 function plus(el,n){ const c=cr(el); const p=h('div','plus',n>0?'+'+n:'0'); if(!n) p.style.color='#C79A2A'; p.style.left=(c.x+40)+'px'; p.style.top=(c.y-70)+'px'; deck.appendChild(p);
  if(!p.animate){ setTimeout(()=>p.remove(),900); return; } p.animate([{transform:'scale(.5)',opacity:0},{transform:'translateY(-40px) scale(1.2)',opacity:1,offset:.3},{transform:'translateY(-120px)',opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>p.remove(); }
@@ -711,7 +711,7 @@ function poll(){ const t=total(); TASKS.forEach((T,i)=>{ $('small',tabs[i+1]).te
   tot.textContent=t+' / '+MAX; next.classList.toggle('pulse',cur>=1&&cur<=NT&&TASKS[cur-1].done()); return t; }
 let cfx=null;
 function showSummary(){ const t=poll(); rowsEl.forEach((r,i)=>{ $('span',r).textContent=TASKS[i].points(); r.classList.toggle('nd',!TASKS[i].done()); });
-  const q=$('.q',totalEl); let n=0; clearInterval(cfx); q.textContent='0'; if(t>0) cfx=setInterval(()=>{ n=Math.min(t,n+1); q.textContent=n; if(n%5===0) bell(880+n*4,.12,.025); if(n>=t) clearInterval(cfx); },50);
+  const q=$('.q',totalEl); let n=0; clearInterval(cfx); q.textContent='0'; if(t>0) cfx=setInterval(()=>{ n=Math.min(t,n+1); q.textContent=n; if(n%5===0) bell(440+n*2,.12,.02); if(n>=t) clearInterval(cfx); },50);
   const ns=t>=MAX*.9?3:t>=MAX*.7?2:t>=MAX*.5?1:0; $$('span',stars).forEach((s,i)=>{ s.classList.remove('on'); if(i<ns) setTimeout(()=>{ s.classList.add('on'); SND.pop(i+2); },900+i*400); });
   if(t>0) setTimeout(()=>{ if(panes[cur]===sm){ SND.win(); confetti(); } },Math.min(3200,t*50+300)); }
 let cur=-1;
