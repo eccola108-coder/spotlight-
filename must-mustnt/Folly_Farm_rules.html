@@ -176,9 +176,9 @@ button:active{scale:.94}
 .hand{transform-box:fill-box;animation:reach 2s ease-in-out infinite;transition:translate 1s ease}
 @keyframes reach{0%,100%{translate:0 0}50%{translate:40px 4px}}
 .won .hand{animation:none;translate:-120px 0}
-.chomp{animation:chomp 1.4s ease-in-out infinite}
-@keyframes chomp{0%,40%,100%{scale:1 1}55%{scale:1.15 1.5}70%{scale:1 .6}}
-.won .chomp{animation-duration:.5s}
+.chomp{animation:chomp 2.4s ease-in-out infinite}
+@keyframes chomp{0%,50%,100%{scale:1 1}65%{scale:1.06 1.25}80%{scale:1 .8}}
+.won .chomp{animation-duration:1.2s}
 .offer{transform-box:fill-box;animation:reach 2.4s ease-in-out infinite;transition:translate 1s ease}
 .won .offer{animation:none;translate:-90px 10px}
 .carrot{transition:translate .8s cubic-bezier(.5,0,.8,.6),rotate .8s;transform-box:fill-box;transform-origin:50% 50%}
@@ -211,7 +211,13 @@ button:active{scale:.94}
 @keyframes chew{0%,100%{translate:0 0}50%{translate:3px 3px}}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
 @keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
-.art g:not(.wheel),.art text{animation:none!important}
+.art .drift,.art .snail,.art .feet,.art .carbob,.art .gate{animation:none!important}
+.arm{transform-box:fill-box;transform-origin:8% 50%;transition:rotate 1.1s cubic-bezier(.3,1.2,.5,1)}
+.won .arm{rotate:72deg}
+.tilt{transform-box:fill-box;transform-origin:50% 100%;animation:tilt 4s ease-in-out infinite}
+@keyframes tilt{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+.breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.02 1.05}}
 .art .zz{opacity:.9}
 .art .gate{transform:scaleX(.32) skewY(-14deg)}
 .art.won .gate{transform:none}
@@ -560,11 +566,20 @@ function snail(x,y,z=1){
   Ln('M62 -30L58 -56M72 -32L78 -56',DK,3)+Cc(58,-58,6,'#fff',st(2.5))+Cc(59,-58,2.8,DK)+Cc(79,-58,6,'#fff',st(2.5))+Cc(80,-58,2.8,DK)+
   Cc(0,-44,34,'url(#gShell)',st(4))+Ln('M0 -44m-20 0a20 20 0 1 0 20 -20a12 12 0 1 1 -12 12a6 6 0 1 0 6 -6','#a8551e',3.5)+Ln('M66 -18q6 4 10 0',DK,2.5),'','translate(0 0)'),'snail','translate('+x+' '+y+') scale('+z+')')
 }
-// the sleeve is long, so the arm always comes in from the card's edge
-function handArm(){
- return R(-700,-24,670,48,22,'url(#gSleeve)',st(4))+R(-48,-28,22,56,9,'#2f4fa6',st(4))+
-  Pa('M-28 -20Q8 -32 34 -24Q62 -22 64 -11Q64 -2 42 -2Q60 2 58 11Q56 19 38 17Q50 23 44 29Q38 35 22 31Q0 33 -28 21Z','url(#gSkin)',st(4))+
-  Ln('M30 -6h16M28 8h12',DK,3)
+// a child seen from the waist up, facing right; the arm is its own group so it can drop down when the rule is solved
+function kid(x,y,extra=''){
+ const sk='url(#gSkin)'
+ const arm=R(-16,-22,46,44,20,'#ffb02e',st(4))+R(24,-13,66,26,13,sk,st(4))+
+  Pa('M82 -20Q118 -32 144 -24Q172 -22 174 -11Q174 -2 152 -2Q170 2 168 11Q166 19 148 17Q160 23 154 29Q148 35 132 31Q110 33 82 21Z',sk,st(4))+
+  Ln('M140 -6h16M138 8h12',DK,3)+extra
+ return G(
+  Pa('M-50 0Q-54 -96 -30 -112Q0 -124 30 -112Q54 -96 50 0Z','#ffb02e',st(4))+Pa('M-16 -114Q0 -100 16 -114','none',st(3))+
+  R(-10,-132,20,22,6,sk,st(3.5))+
+  Cc(0,-168,40,sk,st(4))+El(-28,-166,8,11,sk,st(3))+
+  Pa('M-44 -166Q-50 -214 2 -212Q44 -210 42 -176Q30 -192 6 -190Q-18 -186 -30 -164Q-36 -158 -44 -166Z','#7a4320',st(4))+
+  eye(10,-166,6.5)+eye(30,-166,6.5)+Pa('M14 -146Q24 -138 34 -146','none',st(3.5))+blush(4,-152,6)+blush(36,-152,5)+
+  G(G(arm,'arm'),'','translate(30 -96)'),
+  '','translate('+x+' '+y+')')
 }
 function goat(x,y,z){
  const fur='url(#gFur)',s=st(4)
@@ -580,7 +595,7 @@ function goat(x,y,z){
   eye(-25,-40,14)+eye(25,-40,14)+
   El(0,20,22,14,'#f3c9bd',st(3))+El(-9,18,3.5,5,'#7a4a3a')+El(9,18,3.5,5,'#7a4a3a')+blush(-34,-10,7)+blush(34,-10,7)+
   G(El(0,48,24,15,'#6b2b2b',s)+R(-16,34,32,8,3,'#fff')+El(0,56,12,6,'#ff8a8a'),'chomp','','style="transform-origin:0 48px;transform-box:view-box"'),
-  '','translate('+x+' '+y+') scale('+z+')')
+  'tilt','translate('+x+' '+y+') scale('+z+')')
 }
 function cowHead(x,y,z){
  const s=st(4)
@@ -597,7 +612,7 @@ function cowHead(x,y,z){
   G(El(0,22,56,36,'#f8bdb4',s)+El(-20,16,8,11,'#c97a74')+El(20,16,8,11,'#c97a74')+Ln('M-20 40q20 10 40 0',DK,4),'chew')+
   blush(-46,-6,8)+blush(46,-6,8)+
   Pa('M-44 62Q0 80 44 62','none','stroke="#c0392b" stroke-width="10" stroke-linecap="round"')+Pa('M-14 72L14 72L18 100Q0 108 -18 100Z','#ffc93a',st(3.5))+Cc(0,104,4,DK),
-  '','translate('+x+' '+y+') scale('+z+')')
+  'tilt','translate('+x+' '+y+') scale('+z+')')
 }
 function carrot(x,y,r){return G(Pa('M0 -11L74 0L0 11Q-9 0 0 -11Z','#ff8a2a',st(3))+Ln('M20 -4l4 8M42 -2l3 5',DK,2)+Pa('M0 -4Q-26 -22 -30 -10Q-16 -6 0 0Q-24 2 -26 14Q-10 12 0 4Z','#3fae3f',st(3)),'carrot','translate('+x+' '+y+') rotate('+r+')')}
 function car(){
@@ -631,17 +646,15 @@ function artFor(i){
   return scene(
   Pa('M-10 270Q120 210 320 228T560 214L600 230Q360 240 300 270Z','url(#gDirt)')+
   G(foot(60,256,64)+foot(124,236,76)+foot(190,250,70)+foot(256,232,82)+foot(320,240,76))+
-  tree(690,214,.95)+sheep(590,246,.78,{sleep:1})+hen(722,250,.5,{sleep:1})+chick(492,252,.75,{sleep:1,cls:''})+
+  tree(690,214,.95)+sheep(590,246,.78,{sleep:1,cls:'breathe'})+hen(722,250,.5,{sleep:1})+chick(492,252,.75,{sleep:1,cls:''})+
   snail(90,232,.85)+meadow(760,248,268,7,3,true)+
   G(['Z','z','Z'].map((c,k)=>'<text class="zz" style="animation-delay:'+(-k*.9)+'s" x="'+(640+k*20)+'" y="'+(150-k*26)+'" font-family="Fredoka" font-weight="700" font-size="'+(40-k*6)+'" fill="#2f5fd0" stroke="#fff" stroke-width="5" paint-order="stroke">'+c+'</text>').join(''))+
   bubble(380,86,'Shh!',130),70)
  }
  if(i===2)return scene(
-  goat(590,150,.82)+fence(380,770,268,92)+G(handArm(),'hand','transform="translate(372 182)"')+
-  G(Ln('M352 92H226',DK,10)+Pa('M222 74L192 92L222 110Z',DK),'post')+G(Ln('M352 92H226','#2fbf5a',6)+Pa('M224 80L200 92L224 104Z','#2fbf5a'),'post'),60)
+  goat(590,150,.82)+fence(380,770,268,92)+kid(232,280),60)
  if(i===3)return scene(
-  cowHead(590,150,.82)+fence(320,770,268,92)+G(handArm()+carrot(72,0,-8),'offer','transform="translate(268 178)"')+noSign(330,140,70)+
-  hen(140,250,.55,{peck:1,brown:1})+chick(196,254,.7),60)
+  cowHead(590,150,.82)+fence(320,770,268,92)+hen(52,256,.55,{peck:1,brown:1})+kid(134,280,carrot(182,0,-8))+noSign(340,142,66),60)
  if(i===4)return scene(
   Pa('M0 228Q380 214 760 226V270H0Z','url(#gDirt)')+Ln('M20 250h60M140 248h60M260 246h60M380 246h60M500 247h60M620 248h60','#fff',5,'opacity=".7"')+
   barn(640,214,.48)+silo(724,214,.42)+fence(470,770,222,74)+R(290,148,22,80,6,'url(#gWoodV)',st(3))+R(448,148,22,80,6,'url(#gWoodV)',st(3))+
