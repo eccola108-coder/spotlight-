@@ -121,3 +121,13 @@ Recorded voice: Kokoro bm_george (British male), embedded offline for the 4 reci
 `What_for_Pudding_3D_offline.html` (sources: `pd-scenes.js`, `pd-app.js`, `pd.html`). A cosy British family dinner on a snowy December evening.
 Ex. 1: the book text — tap a sentence to open it large (read first, then 🔊 Listen with word-by-word highlight; RU toggle). Recorded voice: Kokoro, 50% bf_emma + 50% af_heart, embedded offline (sentences, ingredients, pudding names); device voice only as a fallback. + "a dessert / b dinner" — the cloche lifts to reveal the puddings. Then the 7 ingredients from the text.
 Ex. 2: for A bread pudding, B jam tart, C lemon meringue, drop at least two ingredients into Mum's mixer (cheese, onion, fish and sausage are funny traps), then "Bake it!" — the bowl flies into the oven and the pudding comes out. Final slide: answer key + "What's your favourite pudding?".
+
+## A Whale of a Time! (Spotlight 8a, ex. 4 — Read and answer the questions)
+`whale.html` + `whale-app.js` (+ `whale-tex/` Earth textures from the three.js examples), built by `whale-build.mjs` into `Whale_of_a_Time_3D_offline.html`
+(`npm i esbuild three@0.169.0 gsap canvas-confetti @fontsource/fredoka @fontsource/nunito && node whale-build.mjs ./node_modules`).
+No reveal.js: own 1600×900 stage, bottom bar (red pen, Стереть, back/next), taps fire on lift with palm / two-finger / zoom protection, soft water-drop sounds only.
+3D: Gerstner-wave ocean shader with a painted sky, a procedural grey whale (mottled skin with barnacles, knuckles on the back, flukes, friendly eyes, a smile;
+the body wave runs in the vertex shader, underwater parts get a tint + caustics), blow spout and breach splashes, three moods — open sea, Arctic ice with snow,
+warm Mexican lagoon at sunset with a calf — and a 3D Earth where the route Arctic → Mexico draws itself and a little whale swims it month by month (tap a month).
+Slides: cover (the whale breaches) → the text in four parts (the ticket, passport and suitcase float over the sea: tap them and they sink) → the journey globe →
+questions 1–3 (three choices each; Q3 counts the months Dec→Apr) → final key with stars / 3.
