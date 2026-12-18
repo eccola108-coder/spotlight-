@@ -138,7 +138,7 @@ button:active{scale:.94}
 .caption{position:absolute;background:#fff9ea;border-radius:30px;padding:16px 26px;font:700 38px/1.25 Fredoka;color:#2c3a3a;box-shadow:0 6px 0 #0000001f;text-align:center}
 .caption:before{content:'';position:absolute;left:70px;top:-22px;border:14px solid transparent;border-bottom:16px solid #fff9ea;border-top:0}
 /* final */
-.board{position:absolute;left:60px;right:60px;top:178px;bottom:140px;display:flex;flex-direction:column;justify-content:center;background:var(--paper);border-radius:40px;box-shadow:0 10px 0 #6b3d17aa;padding:26px 40px}
+.board{position:absolute;left:60px;right:60px;top:200px;bottom:140px;display:flex;flex-direction:column;justify-content:center;background:var(--paper);border-radius:40px;box-shadow:0 10px 0 #6b3d17aa;padding:26px 40px}
 .frow{display:flex;align-items:center;gap:20px;height:94px;border-radius:24px;padding:0 20px;transition:background .2s;width:100%;text-align:left;justify-content:flex-start}
 .frow+.frow{margin-top:8px}
 .frow.say{background:#fff0b3}
@@ -157,8 +157,8 @@ button:active{scale:.94}
 /* svg animation */
 .bob{transform-box:fill-box;animation:bob 2.4s ease-in-out infinite alternate}
 @keyframes bob{from{translate:0 -5px}to{translate:0 6px}}
-.drift{animation:drift 26s linear infinite alternate}
-@keyframes drift{to{translate:120px 0}}
+.drift{animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{translate:80px 0}}
 .zz{transform-box:fill-box;animation:zz 2.8s ease-in infinite;opacity:0}
 @keyframes zz{0%{translate:0 10px;opacity:0;scale:.5}25%{opacity:1}100%{translate:30px -60px;opacity:0;scale:1.25}}
 .gate{transform-box:fill-box;transform-origin:0% 50%;animation:gateIdle 3.2s ease-in-out infinite;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
@@ -383,7 +383,11 @@ const Cc=(x,y,r,f,m='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '
 const El=(x,y,rx,ry,f,m='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+m+'/>'
 const Pa=(d,f,m='')=>'<path d="'+d+'" fill="'+f+'" '+m+'/>'
 const Ln=(d,c,w,m='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+m+'/>'
-const G=(s,cls='',tr='',m='')=>'<g'+(cls?' class="'+cls+'"':'')+' '+(tr?(tr.startsWith('transform=')?tr:'transform="'+tr+'"'):'')+' '+m+'>'+s+'</g>'
+const G=(s,cls='',tr='',m='')=>{
+ const t=tr?(tr.startsWith('transform=')?tr:'transform="'+tr+'"'):''
+ if(cls&&t)return '<g '+t+'><g class="'+cls+'" '+m+'>'+s+'</g></g>'
+ return '<g'+(cls?' class="'+cls+'"':'')+' '+t+' '+m+'>'+s+'</g>'
+}
 const lin=(id,a,b,stops)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+a+'" y2="'+b+'">'+stops.map(([o,c,op])=>'<stop offset="'+o+'" stop-color="'+c+'"'+(op!=null?' stop-opacity="'+op+'"':'')+'/>').join('')+'</linearGradient>'
 const rad=(id,cx,cy,r,stops)=>'<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops.map(([o,c,op])=>'<stop offset="'+o+'" stop-color="'+c+'"'+(op!=null?' stop-opacity="'+op+'"':'')+'/>').join('')+'</radialGradient>'
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
@@ -423,19 +427,19 @@ function cloud(x,y,z,cls='drift'){
 }
 function sun(x,y,z=1){
  let rays='';for(let k=0;k<12;k++)rays+=R(-7,-96,14,34,7,'#ffd84a','transform="rotate('+k*30+')" opacity=".85"')
- return G(Cc(0,0,150,'url(#gGlow)')+G(rays,'spin')+Cc(0,0,58,'url(#gSun)')+Cc(-18,-18,14,'#fff','opacity=".45"'),'','translate('+x+' '+y+') scale('+z+')')
+ return G(Cc(0,0,150,'url(#gGlow)')+G(rays)+Cc(0,0,58,'url(#gSun)')+Cc(-18,-18,14,'#fff','opacity=".45"'),'','translate('+x+' '+y+') scale('+z+')')
 }
 function tree(x,y,z,far=false){
  const f=far?'url(#gTreeFar)':'url(#gTree)',s=far?'':st(4)
  const crown=[[-34,-104,40],[0,-132,46],[36,-102,40],[0,-90,44]]
  return G(El(0,2,50,9,'#2f6a20','opacity="'+(far?.12:.2)+'"')+Pa('M-10 0L-8 -80H8L10 0Z',far?'#9a7a5c':'#8a5a34',s)+
   (far?'':crown.map(([a,b,r])=>Cc(a,b,r,'none',st(8))).join(''))+crown.map(([a,b,r])=>Cc(a,b,r,f)).join('')+
-  (far?'':Cc(-20,-128,10,'#fff','opacity=".25"')+Cc(22,-108,5,'#ff5a4a')+Cc(-30,-92,5,'#ff5a4a')+Cc(8,-148,5,'#ff5a4a')),'sway','translate('+x+' '+y+') scale('+z+')')
+  (far?'':Cc(-20,-128,10,'#fff','opacity=".25"')+Cc(22,-108,5,'#ff5a4a')+Cc(-30,-92,5,'#ff5a4a')+Cc(8,-148,5,'#ff5a4a')),'','translate('+x+' '+y+') scale('+z+')')
 }
 function flower(x,y,c,z=1){
  return G([0,72,144,216,288].map(a=>Cc(0,-7,6,c,'transform="rotate('+a+')"')).join('')+Cc(0,0,5,'#ffcf2e'),'','translate('+x+' '+y+') scale('+z+')')
 }
-function tuft(x,y,z=1,c='#3e9a36'){return G(Pa('M-14 0Q-12 -18 -6 -26Q-6 -12 -2 0ZM-4 0Q0 -24 4 -34Q6 -16 6 0ZM4 0Q10 -16 16 -22Q12 -8 12 0Z',c),'sway','translate('+x+' '+y+') scale('+z+')')}
+function tuft(x,y,z=1,c='#3e9a36'){return G(Pa('M-14 0Q-12 -18 -6 -26Q-6 -12 -2 0ZM-4 0Q0 -24 4 -34Q6 -16 6 0ZM4 0Q10 -16 16 -22Q12 -8 12 0Z',c),'','translate('+x+' '+y+') scale('+z+')')}
 function meadow(w,y0,y1,n,seed0,only=false){
  let s='',sd=seed0;const r=()=>(sd=sd*16807%2147483647)/2147483647
  const cols=['#fff','#ffd23a','#ff8ab0','#fff','#b88cff']
@@ -658,7 +662,7 @@ function background(kind){
  if(kind==='cover')s+=
   fence(-20,1620,706,86)+
   El(640,760,120,30,'url(#gWater)',st(4))+El(612,752,60,10,'#fff','opacity=".35"')+duck(640,766,.8)+
-  pig(250,846,.95,{cls:'bob'})+hen(420,850,.8,{peck:1})+chick(480,860,.8)+chick(520,868,.7,{flip:-1})+
+  pig(250,846,.95)+hen(420,850,.8,{peck:1})+chick(480,860,.8)+chick(520,868,.7,{flip:-1})+
   cowSide(980,850,1,{nod:1})+sheep(1250,848,.95,{nod:1})+sheep(1430,866,.8,{flip:-1})+hen(1540,880,.7,{peck:1,brown:1,flip:-1})
  if(kind==='rule')s+=
   fence(780,1620,676,78)+cowSide(1010,738,.85,{nod:1})+sheep(1280,742,.8,{nod:1})+hen(1420,748,.7,{peck:1,brown:1})+chick(1480,752,.7)
@@ -666,14 +670,30 @@ function background(kind){
   fence(-20,1620,860,150)
  bgEl.innerHTML=s+'</svg>'
 }
-function arch(w,h,size){
- // the book's curved wooden sign "FOLLY FARM"
+function sunflower(x,y,z){
+ let p='';for(let k=0;k<14;k++)p+=El(0,-26,9,20,'#ffc61a',st(2.5)+' transform="rotate('+k*360/14+')"')
+ return G(Pa('M-30 30Q-44 10 -22 6Q-20 24 -30 30Z','#4fae3f',st(2.5))+Pa('M30 30Q44 10 22 6Q20 24 30 30Z','#4fae3f',st(2.5))+p+Cc(0,0,17,'#8a4b1f',st(3))+
+  [[-6,-5],[5,-6],[0,3],[-7,6],[7,5]].map(([a,b])=>Cc(a,b,2.4,'#5a2e10')).join(''),'','translate('+x+' '+y+') scale('+z+')')
+}
+function arch(w,h){
+ // the farm's gate sign: log posts, an arched two-plank board, cream letters, sunflowers and a rooster weather vane
+ const post=x=>R(x-22,150,44,150,10,'url(#gWoodV)',st(5))+El(x,150,22,9,'#f0c48a',st(4))+El(x,150,12,4.5,'none','stroke="#b57440" stroke-width="2.5"')+El(x,150,5,2,'#b57440')
+ const word='<textPath href="#apath" startOffset="50%" text-anchor="middle">FOLLY FARM</textPath>'
+ const rooster=G(Ln('M0 62V-4',DK,5)+Ln('M-46 18H46',DK,5)+Pa('M46 18L32 9V27Z',DK)+Pa('M-46 18L-58 8V28L-46 18Z',DK)+
+  Pa('M-24 0Q-30 -30 -8 -34Q-4 -52 8 -48Q18 -46 16 -36L26 -32L16 -28Q20 -6 6 0Z',DK)+Pa('M-22 -6Q-44 -18 -36 -40Q-26 -24 -18 -18Z',DK)+
+  Pa('M4 -50Q8 -60 14 -54Q18 -60 20 -50Z','#e2483a')+Cc(0,64,6,DK),'','translate(450 34)')
  return '<svg viewBox="0 0 900 300" width="'+w+'" height="'+h+'">'+
-  R(150,170,26,130,6,'url(#gWoodV)',st(4))+R(724,170,26,130,6,'url(#gWoodV)',st(4))+
-  Pa('M40 200Q450 0 860 200L820 250Q450 70 80 250Z','url(#gWood)',st(7))+
-  Ln('M110 205Q450 50 790 205','#8a521f',3,'opacity=".35"')+Cc(98,222,6,'#7a5a3a')+Cc(802,222,6,'#7a5a3a')+
-  flower(60,214,'#ff8ab0',1.6)+flower(840,214,'#fff',1.6)+
-  '<path id="ap" d="M120 214Q450 40 780 214" fill="none"/><text font-family="Fredoka" font-weight="700" font-size="'+size+'" fill="'+DK+'" letter-spacing="4"><textPath href="#ap" startOffset="50%" text-anchor="middle">FOLLY FARM</textPath></text></svg>'
+  '<defs><linearGradient id="gLetter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbef"/><stop offset="1" stop-color="#ffd97a"/></linearGradient>'+
+  '<path id="apath" d="M112 256Q450 84 788 256"/></defs>'+
+  post(126)+post(774)+rooster+
+  Pa('M26 214Q450 -14 874 214L830 296Q450 112 70 296Z','#6b3d17',st(6))+
+  Pa('M48 216Q450 6 852 216L820 280Q450 124 80 280Z','url(#gWood)')+
+  Ln('M64 248Q450 64 836 248','#8a521f',3,'opacity=".3"')+
+  Ln('M150 190q30 -12 60 -22M300 132q40 -10 70 -14M540 118q40 4 70 12M690 168q30 10 56 22','#8a521f',2.5,'opacity=".35"')+
+  Cc(250,138,5,'#4a2c14')+Cc(650,138,5,'#4a2c14')+
+  '<text font-family="Fredoka" font-weight="700" font-size="86" letter-spacing="7" fill="#3a1e0a" opacity=".45" transform="translate(0 6)">'+word+'</text>'+
+  '<text font-family="Fredoka" font-weight="700" font-size="86" letter-spacing="7" fill="url(#gLetter)" stroke="#5a2e10" stroke-width="10" stroke-linejoin="round" paint-order="stroke">'+word+'</text>'+
+  sunflower(78,256,1.1)+sunflower(822,256,1.1)+'</svg>'
 }
 // ---------- layout helpers ----------
 function boxOf(el){
@@ -701,7 +721,7 @@ function controls(nextLabel='Next',pulse=false){
 }
 function coverHTML(){
  return '<div class="cover mid">'+
-  '<div class="abs" style="left:350px;top:24px">'+arch(900,300,96)+'</div>'+
+  '<div class="abs" style="left:350px;top:24px">'+arch(900,300)+'</div>'+
   '<div class="vbox" style="left:870px;top:352px;width:620px;height:349px"></div>'+
   '<h1 style="left:96px;top:350px;width:720px">What are the Folly&nbsp;Farm rules?</h1>'+
   '<div class="sub" style="left:96px;top:518px"><span class="g">You must…</span>·<span class="r">You mustn’t…</span></div>'+
@@ -757,7 +777,7 @@ function finalHTML(){
   return btn('row'+i,'<span class="rule"><span class="mk '+(it.ok?'ok':'no')+'">'+icon(it.ok?'check':'cross')+'</span>'+it.rule+'</span><span class="ans">'+ans+'</span><span class="st">'+(i===0?'':s.done?icon(s.miss?'stargrey':'star'):'')+'</span>','frow','data-row="'+i+'"')
  }).join('')
  const all=solvedCount()===ITEMS.length-1
- return '<div class="abs" style="left:440px;top:-6px">'+arch(720,240,92)+'</div>'+
+ return '<div class="abs" style="left:500px;top:14px">'+arch(600,200)+'</div>'+
   '<div class="board">'+rows+'</div>'+
   '<div class="fin">'+btn('prev',icon('prev'),'round')+btn('pen',icon('pen'),'round pen'+(inkMode?' on':''))+btn('erase',icon('erase')+'Стереть','eraser')+
   btn('listen',icon('play')+' Listen','listen','data-play="all"')+'<div class="spacer"></div>'+
