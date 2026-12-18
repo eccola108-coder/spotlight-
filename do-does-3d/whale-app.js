@@ -57,19 +57,36 @@ if (R) { R.setPixelRatio(PR); R.toneMapping = THREE.ACESFilmicToneMapping; R.ton
 const view = { pos: new THREE.Vector3(0, 3, 26), tgt: new THREE.Vector3(0, 1, 0), fov: 36, sway: 1 };
 const G = { uDeep: { value: new THREE.Color() }, uWL: { value: 0 }, uTime: { value: 0 } };   // shared by everything under water
 
+/* ======================= the whale's flexible body ======================= */
+/* One function bends the whole body (in whale space, head at +x): a travelling swim wave that grows toward the tail,
+   flukes that pitch on their own (lagging the body), an arch (tail up / down), a sideways bend into turns and a lazy sway.
+   In front of XH the head is rigid; the eyes, smile, blowholes and flippers ride on a head pivot that copies the same pose. */
+const XH = 2.2;
+const BEND_GLSL = `const float XH = ${XH.toFixed(2)};
+  vec2 bendF(float x){ float t = clamp((XH - x) / (XH + 7.6), 0.0, 1.0); float env = .1 + .9 * pow(t, 1.4);
+    float y = uA * env * sin(uT - x * uK) + uArch * t * t * 3.2;
+    float z = uBend * t * t * 3.2 + uSway * t * sin(uT * .5 - x * .35);
+    y += max(-5.9 - x, 0.0) * uA * 1.1 * cos(uT - x * uK); return vec2(y, z); }
+  vec2 bendAt(float x){ if (x <= XH) return bendF(x); vec2 a = bendF(XH), b = bendF(XH - .1); return a + (a - b) / .1 * (x - XH); }
+`;
+function bendF(x, U) { const t = clamp((XH - x) / (XH + 7.6), 0, 1), env = .1 + .9 * Math.pow(t, 1.4), T = U.uT.value, A = U.uA.value, K = U.uK.value;
+  let y = A * env * Math.sin(T - x * K) + U.uArch.value * t * t * 3.2; const z = U.uBend.value * t * t * 3.2 + U.uSway.value * t * Math.sin(T * .5 - x * .35);
+  y += Math.max(-5.9 - x, 0) * A * 1.1 * Math.cos(T - x * K); return [y, z]; }
+function bendAt(x, U) { if (x <= XH) return bendF(x, U); const a = bendF(XH, U), b = bendF(XH - .1, U); return [a[0] + (a[0] - b[0]) / .1 * (x - XH), a[1] + (a[1] - b[1]) / .1 * (x - XH)]; }
+
 /* ======================= tint / swim shader injection ======================= */
 function waterMat(mat, U, deform) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, G, U || {});
-    let v = 'uniform float uT, uA, uK;\nvarying vec3 vWP2;\n' + sh.vertexShader, f = sh.fragmentShader;
+    let v = 'uniform float uT, uA, uK, uArch, uBend, uSway;\nvarying vec3 vWP2;\n' + (deform ? BEND_GLSL : '') + sh.vertexShader, f = sh.fragmentShader;
     if (deform) v = v.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-        float wgt = pow(1.0 - smoothstep(-7.8, 2.2, position.x), 1.5);
-        float ph = uT - position.x * uK;
-        float dfx = -uA * wgt * uK * cos(ph);
-        float ang = atan(dfx); float ca = cos(ang), sa = sin(ang);
-        objectNormal = vec3(objectNormal.x * ca - objectNormal.y * sa, objectNormal.x * sa + objectNormal.y * ca, objectNormal.z);`)
+        vec2 bnd = bendAt(position.x);
+        vec2 dbn = (bendAt(position.x + .04) - bendAt(position.x - .04)) / .08;
+        float ay = atan(dbn.x), az = atan(dbn.y);
+        objectNormal = vec3(objectNormal.x * cos(ay) - objectNormal.y * sin(ay), objectNormal.x * sin(ay) + objectNormal.y * cos(ay), objectNormal.z);
+        objectNormal = vec3(objectNormal.x * cos(az) - objectNormal.z * sin(az), objectNormal.y, objectNormal.x * sin(az) + objectNormal.z * cos(az));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        transformed.y += uA * wgt * sin(ph) - uA * .18 * sin(uT);`);
+        transformed.y += bnd.x; transformed.z += bnd.y;`);
     v = v.replace('#include <project_vertex>', '#include <project_vertex>\n  vWP2 = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     f = 'uniform vec3 uDeep; uniform float uWL, uTime; varying vec3 vWP2;\n' + f.replace('#include <opaque_fragment>', `#include <opaque_fragment>
       float dd = clamp((uWL - vWP2.y) / 2.8, 0.0, 1.0);
@@ -239,18 +256,19 @@ let SKIN = null, CALFSKIN = null;
 function makeWhale({ calf = false } = {}) {
   if (!SKIN) { SKIN = skinTex(false); CALFSKIN = skinTex(true); }
   const sk = calf ? CALFSKIN : SKIN;
-  const U = { uT: { value: rnd(0, 6) }, uA: { value: .3 }, uK: { value: .42 } };
+  const U = { uT: { value: rnd(0, 6) }, uA: { value: .3 }, uK: { value: .42 }, uArch: { value: 0 }, uBend: { value: 0 }, uSway: { value: .12 } };
   const skin = Mat({ map: sk.t, bumpMap: sk.bt, bumpScale: calf ? 0 : 3, roughness: .42, metalness: 0, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: .55 }, U, true);
   const flipM = Mat({ map: sk.t, roughness: .45, clearcoat: .5, clearcoatRoughness: .3, color: 0xdde6ee }, null, false);
   const root = new THREE.Group(), tilt = new THREE.Group(); root.add(tilt);
   const body = new THREE.Mesh(mergeGeometries([bodyGeo(), flukeGeo()], false), skin);
   tilt.add(body);
+  const headPiv = new THREE.Group(), head = new THREE.Group(); headPiv.position.x = XH; head.position.x = -XH; headPiv.add(head); tilt.add(headPiv);
   // flippers
   const fl = [];
   for (const s of [1, -1]) { const piv = new THREE.Group(), p = surf(.72, Math.PI * .66, -.06); piv.position.set(p.x, p.y, p.z * s);
     const m = new THREE.Mesh(flipperGeo(), flipM); m.rotation.set(-Math.PI / 2, 0, 0); const holder = new THREE.Group(); holder.add(m);
     const tip = new THREE.Vector3(-.5, -.42, .76 * s).normalize(); holder.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), tip);
-    holder.rotateX(s * .45); piv.add(holder); tilt.add(piv); fl.push(piv); piv.userData.base = piv.rotation.clone(); piv.userData.s = s; }
+    holder.rotateX(s * .45); piv.add(holder); head.add(piv); fl.push(piv); piv.userData.base = piv.rotation.clone(); piv.userData.s = s; }
   // eyes: friendly, glossy, with a lid that blinks
   const eyes = [], eR = calf ? .3 : .25;
   const scl = new THREE.MeshPhysicalMaterial({ color: 0xf5f8fc, roughness: .25, clearcoat: 1 }), iris = new THREE.MeshPhysicalMaterial({ color: 0x1b2330, roughness: .08, clearcoat: 1 }),
@@ -264,31 +282,34 @@ function makeWhale({ calf = false } = {}) {
     const hi2 = new THREE.Mesh(new THREE.SphereGeometry(eR * .08, 8, 6), hiM); hi2.position.set(-eR * .05, -eR * .2, eR * .72); lid.add(hi2);
     // a soft brow ridge above the eye
     const br = new THREE.Mesh(new THREE.TorusGeometry(eR * 1.05, eR * .2, 8, 20, Math.PI * .9), flipM); br.rotation.z = Math.PI * .05; br.position.z = -eR * .05; br.scale.set(1, .95, .6); g.add(br);
-    tilt.add(g); eyes.push(lid); }
+    head.add(g); eyes.push(lid); }
   // the smile: a dark line from the snout back, curling up at the corner
   for (const s of [1, -1]) { const pts = []; for (let i = 0; i <= 30; i++) { const k = i / 30, u = .992 - k * .17, th = Math.PI * (.64 - .07 * Math.pow(k, 2.2));
     const p = surf(u, th, .006); pts.push(new THREE.Vector3(p.x, p.y, p.z * s)); }
-    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, calf ? .03 : .034, 6), new THREE.MeshStandardMaterial({ color: 0x1e2935, roughness: .5 })); tilt.add(m);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, calf ? .03 : .034, 6), new THREE.MeshStandardMaterial({ color: 0x1e2935, roughness: .5 })); head.add(m);
     const cheek = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf2a7b8, roughness: .8, transparent: true, opacity: .45 }));
-    const cp = surf(.83, Math.PI * .62, .005); cheek.position.set(cp.x, cp.y, cp.z * s); cheek.scale.set(1, .6, .15); if (calf) tilt.add(cheek); }
+    const cp = surf(.83, Math.PI * .62, .005); cheek.position.set(cp.x, cp.y, cp.z * s); cheek.scale.set(1, .6, .15); if (calf) head.add(cheek); }
   // blowholes
   const bh = new THREE.MeshStandardMaterial({ color: 0x1f2a36, roughness: .6 });
-  for (const s of [1, -1]) { const p = surf(.83, 0, -.03); const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), bh); m.position.set(p.x, p.y + .02, s * .1); m.scale.set(1.6, .4, .55); m.rotation.y = s * .35; tilt.add(m); }
-  const blow = new THREE.Object3D(); const bp = surf(.83, 0); blow.position.set(bp.x, bp.y + .15, 0); tilt.add(blow);
+  for (const s of [1, -1]) { const p = surf(.83, 0, -.03); const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), bh); m.position.set(p.x, p.y + .02, s * .1); m.scale.set(1.6, .4, .55); m.rotation.y = s * .35; head.add(m); }
+  const blow = new THREE.Object3D(); const bp = surf(.83, 0); blow.position.set(bp.x, bp.y + .15, 0); head.add(blow);
   // 3D barnacles on the head
   if (!calf) { const geo = new THREE.IcosahedronGeometry(.05, 0), mat = new THREE.MeshStandardMaterial({ color: 0xe9e2d0, roughness: .95, flatShading: true });
     const n = 70, im = new THREE.InstancedMesh(geo, mat, n), d = new THREE.Object3D(), col = new THREE.Color();
     for (let i = 0; i < n; i++) { const u = rnd(.8, .975), th = (Math.random() < .5 ? 1 : -1) * Math.pow(Math.random(), 1.3) * Math.PI * .4, p = surf(u, th, -.01);
       d.position.copy(p); d.scale.setScalar(rnd(.6, 1.6)); d.scale.y *= .55; d.lookAt(p.clone().add(new THREE.Vector3(0, Math.cos(th), Math.sin(th)))); d.rotateX(Math.PI / 2); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
       im.setColorAt(i, col.set(Math.random() < .2 ? 0xd9a777 : 0xefe9da)); }
-    tilt.add(im); }
+    head.add(im); }
   if (calf) root.scale.setScalar(.42);
   const W = { root, tilt, body, U, blow, fl, eyes, calf, wave: 0, blinkT: rnd(1, 4), speed: 1.5,
+    lift: 0, pitch: 0, roll: 0, yawX: 0, pk: 1, ph: 0, turn: 0, path: null, base: null, busy: false,
+    point(x, y, z) { const b = bendAt(x, U); return tilt.localToWorld(new THREE.Vector3(x, y + b[0], z + b[1])); },
     update(dt, t) {
       U.uT.value += dt * this.speed;
+      const a = bendF(XH, U), b = bendF(XH - .1, U); headPiv.position.set(XH, a[0], a[1]); headPiv.rotation.set(0, -Math.atan((a[1] - b[1]) / .1), Math.atan((a[0] - b[0]) / .1));
       this.blinkT -= dt; if (this.blinkT < 0) { this.blinkT = rnd(2.5, 5.5); eyes.forEach(e => gsap.to(e.scale, { y: .08, duration: .09, yoyo: true, repeat: 1, ease: 'power1.in' })); }
       const ph = U.uT.value;
-      fl.forEach(f => { const s = f.userData.s; f.rotation.x = s * (.12 * Math.sin(ph + 1.2)) - s * this.wave * (.9 + .35 * Math.sin(t * 9)); f.rotation.z = .05 * Math.sin(ph); });
+      fl.forEach(f => { const s = f.userData.s; f.rotation.x = s * (.22 * Math.sin(ph + 1.2) + s * this.turn * 1.4) - s * this.wave * (.9 + .35 * Math.sin(t * 9)); f.rotation.z = .12 * Math.sin(ph + .6); f.rotation.y = .1 * Math.sin(ph); });
     } };
   return W;
 }
@@ -424,35 +445,61 @@ function buildOcean() {
     if (pmrem) { if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, 0, .1, 100); scene.environment = envRT.texture; } };
   S.setMood('day');
 
-  /* whale behaviours */
+  /* whale behaviours: actions tween offsets (lift, pitch, roll, yaw, arch); update() composes them with the swim path */
   const W = whale;
-  S.place = (x, y, z, yaw) => { TLS.splice(0).forEach(tl => tl.kill()); W.wave = 0; gsap.killTweensOf(W.root.position); gsap.killTweensOf(W.root.rotation); gsap.killTweensOf(W.tilt.rotation); W.root.position.set(x, y, z); W.root.rotation.set(0, yaw, 0); W.tilt.rotation.set(0, 0, 0); W.base = { x, y, z, yaw }; W.busy = false; };
+  const fig8 = (cx, cz, A, B, w) => ({ w, at: th => [cx + A * Math.sin(th), cz + B * Math.sin(2 * th)] });
+  const offs = w => { w.lift = w.pitch = w.roll = w.yawX = w.wave = 0; w.pk = 1; w.U.uArch.value = 0; w.U.uBend.value = 0; };
+  S.place = (x, y, z, yaw, path) => { TLS.splice(0).forEach(tl => tl.kill()); [W, W.U.uArch, W.U.uBend, W.U.uA, W.root.position, W.root.rotation, W.tilt.rotation].forEach(o => gsap.killTweensOf(o));
+    offs(W); W.base = { x, y, z, yaw }; W.path = path || null; W.ph = rnd(0, 6); W.busy = false; W.lastYaw = null; W.turn = 0; W.tilt.rotation.set(0, 0, 0); W.root.rotation.set(0, yaw, 0); W.root.position.set(x, y, z); };
   S.blowNow = (w = W, big = 1) => { w.root.updateMatrixWorld(true); const p = new THREE.Vector3(); w.blow.getWorldPosition(p); S.spray.blow(p, w.root.rotation.y, big * (w.calf ? .45 : 1)); };
-  S.surfaceBlow = (w = W) => { if (w.busy) return; w.busy = true; const b = w.base || { y: -.8 };
-    track(gsap.timeline({ onComplete: () => w.busy = false })).to(w.root.position, { y: b.y + .45, duration: 1.1, ease: 'sine.inOut' }).add(() => S.blowNow(w)).to(w.root.position, { y: b.y, duration: 1.6, ease: 'sine.inOut' }, '+=.9'); };
-  S.waveHello = () => { track(gsap.timeline()).to(W.tilt.rotation, { x: -.38, duration: .8, ease: 'sine.inOut' }).to(W, { wave: 1, duration: .4 }, '<.3').to(W, { wave: 0, duration: .4 }, '+=1.6').to(W.tilt.rotation, { x: 0, duration: 1, ease: 'sine.inOut' }, '<'); };
-  S.breach = (onDone) => { if (W.busy) return; W.busy = true; const b = W.base; const p = { k: 0 }; let s1 = false, s2 = false; const D = 13, H = 11;
-    const yaw = b.yaw, dir = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    W.speed = 3.2; W.U.uA.value = .45;
-    track(gsap.timeline({ onComplete: () => { W.busy = false; W.speed = 1.5; W.U.uA.value = .3; S.place(b.x, b.y, b.z, b.yaw); gsap.from(W.root.position, { y: -6, duration: 2.6, ease: 'power2.out' }); onDone && onDone(); } }))
-      .to(p, { k: 1, duration: 3.4, ease: 'sine.inOut', onUpdate: () => { const k = p.k, y = -7.5 + 4 * H * k * (1 - k), x = (k - .5) * D;
-        W.root.position.set(b.x + dir.x * x, y, b.z + dir.z * x); W.tilt.rotation.z = Math.atan2(4 * H * (1 - 2 * k), D) * .95; W.tilt.rotation.x = -smooth((k - .35) / .45) * 1.35;
+  S.surfaceBlow = (w = W) => { if (w.busy) return; w.busy = 'act';
+    track(gsap.timeline({ onComplete: () => w.busy = false })).to(w, { lift: .45, pitch: .06, duration: 1.1, ease: 'sine.inOut' }).add(() => S.blowNow(w)).to(w, { lift: 0, pitch: 0, duration: 1.6, ease: 'sine.inOut' }, '+=.9'); };
+  S.waveHello = () => { if (W.busy) return; W.busy = 'act'; track(gsap.timeline({ onComplete: () => W.busy = false })).to(W, { pk: .25, roll: -.5, lift: .25, duration: .8, ease: 'sine.inOut' }).to(W, { wave: 1, duration: .4 }, '<.3')
+    .to(W, { wave: 0, duration: .4 }, '+=1.8').to(W, { pk: 1, roll: 0, lift: 0, duration: 1, ease: 'sine.inOut' }, '<'); };
+  S.spyhop = () => { if (W.busy) return; W.busy = 'act'; const U = W.U;   // the grey whale pokes its head straight up and looks around
+    track(gsap.timeline({ onComplete: () => W.busy = false }))
+      .to(W, { pk: 0, duration: .8 }).to(W, { lift: -1.4, duration: .8, ease: 'sine.in' }, 0)
+      .to(W, { pitch: 1.32, lift: -2.2, duration: 1.8, ease: 'power2.out' }, .7).to(U.uArch, { value: -.25, duration: 1.8 }, .7).to(W, { speed: 2.4, duration: .6 }, .7)
+      .add(() => { const p = W.root.position.clone(); S.rings.ring(p, 9); S.spray.splash(p.setY(0), 1.2, .45); }, 1.4)
+      .to(W, { yawX: .45, duration: 1.1, ease: 'sine.inOut' }, 2.6).to(W, { yawX: -.4, duration: 1.4, ease: 'sine.inOut' }).to(W, { yawX: 0, duration: .9, ease: 'sine.inOut' })
+      .to(W, { pitch: 0, lift: -1.2, duration: 1.7, ease: 'power2.inOut' }).to(U.uArch, { value: 0, duration: 1.7 }, '<').add(() => S.rings.ring(W.root.position, 12), '<.4')
+      .to(W, { lift: 0, pk: 1, speed: 1.5, duration: 1.6, ease: 'sine.out' }); };
+  S.flukeUp = () => { if (W.busy) return; W.busy = 'act'; const U = W.U; let drip = null;   // dives head first, the tail rises out of the water and waves
+    track(gsap.timeline({ onComplete: () => { W.busy = false; clearInterval(drip); } }))
+      .to(W, { lift: .35, pitch: .1, duration: .9, ease: 'sine.inOut' }).to(W, { pk: .35, duration: .9 }, 0)
+      .to(W, { pitch: -.95, lift: -2.4, duration: 1.6, ease: 'power2.in' }).to(U.uArch, { value: .5, duration: 1.6, ease: 'power1.in' }, '<')
+      .add(() => { drip = setInterval(() => { const p = W.point(-7, .3, rnd(-1.4, 1.4)); if (p.y > .3) for (let k = 0; k < 6; k++) S.spray.emit(p, new THREE.Vector3(rnd(-.4, .4), rnd(-.5, .5), rnd(-.4, .4)), { life: rnd(.6, 1.1), size: rnd(.05, .1), grow: .12, g: 9, drag: .2, a: .8 }); }, 90); }, '-=.5')
+      .to(U.uA, { value: .55, duration: .5 }, '-=.6').to(W, { speed: 2.6, duration: .5 }, '<')
+      .to(W, { pitch: -1.25, lift: -3.4, duration: 2.0, ease: 'sine.inOut' })
+      .add(() => { clearInterval(drip); const p = W.point(-6.5, 0, 0).setY(0); S.spray.splash(p, 1.5, .55); S.rings.ring(p, 11); })
+      .to(U.uArch, { value: 0, duration: 1.4 }).to(U.uA, { value: .3, duration: 1.4 }, '<').to(W, { speed: 1.5, duration: 1.4 }, '<')
+      .to(W, { pitch: .18, lift: -1.5, duration: 1.6, ease: 'sine.inOut' }, '<').to(W, { pitch: 0, lift: 0, pk: 1, duration: 1.8, ease: 'sine.out' }); };
+  S.breach = (onDone) => { if (W.busy) return; W.busy = 'breach'; const U = W.U; const st = W.root.position.clone(); const p = { k: 0 }; let s1 = false, s2 = false; const D = 13, H = 11;
+    const yaw = W.root.rotation.y, dir = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)); st.addScaledVector(dir, -D * .3);
+    W.speed = 3.4; U.uA.value = .5;
+    track(gsap.timeline({ onComplete: () => { W.busy = false; W.speed = 1.5; U.uA.value = .3; W.tilt.rotation.set(0, 0, 0); W.lift = -6; track(gsap.to(W, { lift: 0, duration: 2.8, ease: 'power2.out' })); onDone && onDone(); } }))
+      .to(U.uArch, { value: -.35, duration: 1.2, ease: 'sine.out' }, .3).to(U.uArch, { value: .3, duration: 1.0, ease: 'sine.inOut' }, 1.5).to(U.uArch, { value: 0, duration: .8 }, 2.6)
+      .to(U.uBend, { value: .25, duration: 1.2, ease: 'sine.inOut' }, .8).to(U.uBend, { value: 0, duration: 1 }, 2.2)
+      .to(p, { k: 1, duration: 3.4, ease: 'sine.inOut', onUpdate: () => { const k = p.k, y = -7.5 + 4 * H * k * (1 - k), x = k * D;
+        W.root.position.set(st.x + dir.x * x, y, st.z + dir.z * x); W.root.rotation.y = yaw; W.tilt.rotation.z = Math.atan2(4 * H * (1 - 2 * k), D) * .95; W.tilt.rotation.x = -smooth((k - .35) / .45) * 1.35;
         const nose = W.root.position.clone().addScaledVector(dir, Math.cos(W.tilt.rotation.z) * 5);
         if (!s1 && k > .17) { s1 = true; S.spray.splash(nose.setY(0), 1.6, .7); S.rings.ring(nose, 10); }
-        if (!s2 && k > .8) { s2 = true; const c = W.root.position.clone().setY(0); S.spray.splash(c, 4, 1.35); S.rings.ring(c, 22, 3); setTimeout(() => S.rings.ring(c, 14, 2.4), 300); } } }); };
-  S.calfPlay = () => { const c = calf; track(gsap.timeline()).to(c.root.position, { y: c.base.y + .5, duration: .8, ease: 'sine.out' }).add(() => S.blowNow(c, .8)).to(c.root.position, { y: c.base.y, duration: 1.2, ease: 'sine.inOut' }, '+=.6'); };
+        if (!s2 && k > .8) { s2 = true; const c = W.root.position.clone().setY(0); S.spray.splash(c, 4, 1.35); S.rings.ring(c, 22, 3); later(() => S.rings.ring(c, 14, 2.4), 300); } } }, 0); };
+  S.calfPlay = () => { const c = calf; if (c.busy) return; c.busy = 'act'; track(gsap.timeline({ onComplete: () => c.busy = false })).to(c, { lift: .5, pitch: .25, roll: .3, duration: .8, ease: 'sine.out' }).add(() => S.blowNow(c, .8))
+    .to(c, { lift: 0, pitch: -.15, roll: -.2, duration: 1.0, ease: 'sine.inOut' }, '+=.5').to(c, { pitch: 0, roll: 0, duration: .8 }); };
+  const cycle = list => { let k = 0; return () => { const f = list[k++ % list.length]; f(); }; };
 
   S.setMode = mode => {   // where the whale is and what it does on each slide
-    S.mode = mode; spray.clear(); clearInterval(S.auto); S.auto = null; TM.splice(0).forEach(clearTimeout); gsap.killTweensOf(calf.root.position); things.visible = mode === 'items'; snow.visible = mode === 'arctic';
-    W.speed = 1.5; W.U.uA.value = .3; W.wave = 0; const calm = mode.startsWith('q');
-    if (mode === 'cover' || mode === 'final') { S.place(5.5, -.5, 1, -.35); every(() => S.breach(), 9500); later(() => S.breach(), mode === 'final' ? 600 : 2200); }
-    else if (mode === 'hello') { S.place(1.2, -.3, -2, -.62); later(() => S.waveHello(), 1200); every(() => { S.surfaceBlow(); later(() => S.waveHello(), 3600); }, 8000); }
-    else if (mode === 'arctic') { S.place(1, -.5, -3, .35); later(() => S.surfaceBlow(), 1500); every(() => S.surfaceBlow(), 7000); }
-    else if (mode === 'mexico') { S.place(-.5, -.5, -4, -.25); calf.root.position.set(1.2, -.35, -.6); calf.root.rotation.set(0, -.25, 0); calf.base = { y: -.35 };
-      later(() => S.calfPlay(), 1500); later(() => S.surfaceBlow(), 3800); every(() => { S.calfPlay(); later(() => S.surfaceBlow(), 2600); }, 7500); }
-    else if (mode === 'items') { S.place(3, -.5, -7, .5); TH.forEach(o => { o.userData.gone = false; o.visible = true; o.userData.cross.visible = false; o.position.copy(o.userData.home); o.rotation.set(0, 0, 0); }); every(() => S.surfaceBlow(), 9000); }
-    else if (calm) { const m = { q1: [1.4, -.12, -3, -.45], q2: [1, -.15, -3, .35], q3: [-.5, -.2, -4, -.25] }[mode]; S.place(...m); W.speed = 1.1; W.U.uA.value = .22;
-      if (mode === 'q3') { calf.root.position.set(1.2, -.35, -.6); calf.root.rotation.set(0, -.25, 0); calf.base = { y: -.35 }; } }
+    S.mode = mode; spray.clear(); clearInterval(S.auto); S.auto = null; TM.splice(0).forEach(clearTimeout); gsap.killTweensOf(calf); offs(calf); calf.busy = false;
+    things.visible = mode === 'items'; snow.visible = mode === 'arctic';
+    W.speed = 1.5; W.U.uA.value = .32; W.U.uSway.value = .14; const calm = mode.startsWith('q');
+    if (mode === 'cover' || mode === 'final') { S.place(2.4, -.5, -2.5, -.15); every(() => S.breach(), 9500); later(() => S.breach(), mode === 'final' ? 600 : 2200); }
+    else if (mode === 'hello') { S.place(1.5, -.35, -3, 0, fig8(1, -2.5, 1.6, 2.4, .2)); const go = cycle([S.waveHello, S.surfaceBlow, S.spyhop, S.waveHello, S.flukeUp]); later(go, 1200); every(go, 7000); }
+    else if (mode === 'arctic') { S.place(1, -.45, -5, 0, fig8(.8, -2.5, 1.6, 2.4, .19)); const go = cycle([S.surfaceBlow, S.flukeUp, S.spyhop]); later(go, 1500); every(go, 7500); }
+    else if (mode === 'mexico') { S.place(-.5, -.45, -4, 0, fig8(.6, -2.5, 1.5, 2.2, .16)); const go = cycle([() => { S.calfPlay(); later(() => S.surfaceBlow(), 1600); }, S.spyhop, S.calfPlay, S.flukeUp]); later(go, 1500); every(go, 7500); }
+    else if (mode === 'items') { S.place(3, -.45, -9, 0, fig8(6.5, -11.5, 1.6, 2.4, .19)); TH.forEach(o => { o.userData.gone = false; o.visible = true; o.userData.cross.visible = false; o.position.copy(o.userData.home); o.rotation.set(0, 0, 0); });
+      const go = cycle([S.surfaceBlow, S.spyhop, S.flukeUp]); later(go, 2500); every(go, 8500); }
+    else if (calm) { const m = { q1: [1.4, -.12, -3, -.45], q2: [1, -.15, -3, .35], q3: [-.5, -.2, -4, -.25] }[mode]; S.place(...m); W.speed = 1.2; W.U.uA.value = .26; W.U.uSway.value = .1; }
   };
   S.cheer = () => { if (S.mode === 'q3') { S.calfPlay(); later(() => S.surfaceBlow(), 1200); } else S.surfaceBlow(); };
   S.tapThing = (o, onAll) => { const u = o.userData; if (u.gone) return false; u.gone = true; u.cross.visible = true; SND.tap();
@@ -461,14 +508,24 @@ function buildOcean() {
       .to(o.position, { y: -.2, duration: 1.0, ease: 'power2.in', onComplete: () => { u.cross.visible = false; S.spray.splash(o.position.clone().setY(0), 1, .5); S.rings.ring(o.position, 6); } }, 0)
       .to(o.position, { y: -5, duration: 2.5, ease: 'power1.out', onComplete: () => o.visible = false });
     if (TH.every(t => t.userData.gone)) later(() => { S.surfaceBlow(); onAll && onAll(); }, 1800); return true; };
-
   S.update = (dt, t) => {
     S.t = t; SU.uTimeS.value = t; G.uTime.value = t; const calm = S.mode.startsWith('q');
     ocean.material.uniforms.uT.value += dt * (calm ? .45 : .7);
     sky.position.copy(cam.position);
-    for (const w of [whale, calf]) { if (!w.root.visible) continue; w.update(dt, t);
-      if (!w.busy && w.base && !w.calf) { w.root.position.y = w.base.y + .1 * Math.sin(t * .55); w.tilt.rotation.z = .025 * Math.sin(t * .55 + 1); }
-      if (w.calf && !gsap.isTweening(w.root.position)) { w.root.position.y = (w.base ? w.base.y : -.35) + .08 * Math.sin(t * .9); } }
+    if (W.busy !== 'breach' && W.base) {   // compose: swim path + bob + action offsets; bend and bank into turns
+      const b = W.base; let x = b.x, z = b.z, yaw = b.yaw;
+      if (W.path) { W.ph += dt * W.path.w * W.pk; const p0 = W.path.at(W.ph), p1 = W.path.at(W.ph + .02); x = p0[0]; z = p0[1]; yaw = Math.atan2(-(p1[1] - p0[1]), p1[0] - p0[0]);
+        let d = W.lastYaw == null ? 0 : yaw - W.lastYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); W.lastYaw = yaw; W.turn += ((dt > 0 ? d / dt : 0) - W.turn) * (1 - Math.exp(-dt * 2)); }
+      else W.turn = .05 * Math.sin(t * .23);   // in place: a slow, lazy curl of the body
+      if (!gsap.isTweening(W.U.uBend)) W.U.uBend.value += (clamp(-W.turn * 1.9, -.38, .38) - W.U.uBend.value) * (1 - Math.exp(-dt * 3));
+      W.root.position.set(x, b.y + .1 * Math.sin(t * .55) + W.lift, z); W.root.rotation.y = yaw + W.yawX;
+      W.tilt.rotation.set(W.roll + clamp(-W.turn * 1.3, -.3, .3) + .03 * Math.sin(t * .4), 0, W.pitch + .03 * Math.sin(t * .55 + 1)); }
+    if (calf.root.visible) {   // the calf keeps close to its mother: at her side, a little ahead, copying her turns
+      const hy = W.root.rotation.y - W.yawX, off = new THREE.Vector3(1.4, 0, 2.6).applyAxisAngle(new THREE.Vector3(0, 1, 0), hy);
+      calf.root.position.set(W.root.position.x + off.x, -.3 + .1 * Math.sin(t * 1.1) + calf.lift, W.root.position.z + off.z);
+      calf.root.rotation.y = hy + .15 * Math.sin(t * .7); calf.U.uBend.value = W.U.uBend.value * 1.2 + .1 * Math.sin(t * .9);
+      calf.tilt.rotation.set(calf.roll + .05 * Math.sin(t * 1.3), 0, calf.pitch + .05 * Math.sin(t * 1.1)); }
+    for (const w of [whale, calf]) if (w.root.visible) w.update(dt, t);
     if (ice.visible) ice.children.forEach((b, i) => { b.rotation.z = calm ? 0 : .015 * Math.sin(t * .5 + b.userData.ph); });
     if (snow.visible) { const p = snow.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (.9 + (i % 7) * .12); if (y < -1) y = 26; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t * .7 + i) * dt * .3); } p.needsUpdate = true; }
     if (things.visible) TH.forEach(o => { if (o.userData.gone) return; const ph = o.userData.ph; o.position.y = o.userData.home.y + .25 * Math.sin(t * 1.3 + ph); o.rotation.set(.12 * Math.sin(t * .9 + ph), .5 * Math.sin(t * .5 + ph), .1 * Math.sin(t * 1.1 + ph)); });
@@ -593,8 +650,8 @@ const fin = mk('fin', `<div class="card"><div class="ftop"><h2>Well done!</h2><s
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const CAMS = {
   cover: { pos: V3(-1, 2.8, 25), tgt: V3(3, 3, -4), fov: 40 }, final: { pos: V3(-1, 2.8, 25), tgt: V3(3, 3, -4), fov: 40 },
-  hello: { pos: V3(-4.5, 4.2, 17), tgt: V3(1.2, .2, -2), fov: 36 }, arctic: { pos: V3(-3, 4.4, 21), tgt: V3(1, .4, -4), fov: 38 },
-  mexico: { pos: V3(-4, 3.6, 17.5), tgt: V3(.2, .2, -3), fov: 38 }, items: { pos: V3(-1, 3.6, 21), tgt: V3(1, 2.4, 2), fov: 40 },
+  hello: { pos: V3(-3.5, 5.6, 20.5), tgt: V3(1, .1, -3), fov: 38 }, arctic: { pos: V3(-3, 4.4, 21), tgt: V3(1, .4, -4), fov: 38 },
+  mexico: { pos: V3(-3.5, 4.2, 20.5), tgt: V3(.6, .3, -3.5), fov: 38 }, items: { pos: V3(-1, 3.6, 21), tgt: V3(1, 2.4, 2), fov: 40 },
   q1: { pos: V3(-4, 5.2, 17), tgt: V3(1.4, -.2, -3), fov: 36 }, q2: { pos: V3(-3, 5.4, 20), tgt: V3(1, 0, -3), fov: 38 }, q3: { pos: V3(-4, 4.6, 17.5), tgt: V3(.2, -.1, -3), fov: 38 }
 };
 
