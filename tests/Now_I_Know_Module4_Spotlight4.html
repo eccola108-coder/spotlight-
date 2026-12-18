@@ -387,7 +387,7 @@ html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:
 <div id="stage"><div id="deck"></div></div>
 <nav id="bar">
  <div class="bl"><button id="pen" class="ib" aria-label="Красная ручка"><svg viewBox="0 0 28 28"><path d="M5 23l1.5-5.5L18 6a2.6 2.6 0 0 1 3.7 3.7L10.2 21.2z" fill="currentColor"/><path d="M4 25h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="clr"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h18M11 8V5.5h6V8M8 8l1.2 15h9.6L20 8M12 12v7M16 12v7"/></svg>Стереть</button></div>
- <div id="count">Start</div><div class="br"><button id="snd" class="sndb" type="button" aria-label="Звук"></button></div>
+ <div id="count">Start</div><div></div>
 </nav>
 <div id="dot"></div>
 <script>
@@ -433,7 +433,7 @@ const VOICE={
   harp:(f,v,t0)=>pluck(f,v,t0),
   drop:(f,v,t0)=>{ part(f,v,.006,.28,t0,f*1.5); } };
 const SOUNDS=[{id:'drop',ru:'Капельки'},{id:'marimba',ru:'Маримба'},{id:'kalimba',ru:'Калимба'},{id:'harp',ru:'Арфа'},{id:'off',ru:'Без звука'}];
-let sIdx=0; try{ const k=localStorage.getItem('nik4-sound2'); const i=SOUNDS.findIndex(s=>s.id===k); if(i>=0) sIdx=i; }catch(_){}
+let sIdx=0;   /* water drops only */
 function nt(f,v,t0){ const id=SOUNDS[sIdx].id; if(id==='off') return; VOICE[id](f,v,t0); }
 const SND={tap:()=>nt(523,.035), pick:()=>nt(587,.045), drop:()=>nt(494,.045),
  right:()=>{ nt(523,.075); nt(659,.065,.1); nt(784,.06,.2); },
@@ -722,9 +722,6 @@ agn.addEventListener('click',()=>{ SND.tap(); if(!armed){ armed=1; agn.textConte
 TASKS.forEach(T=>panes.push(T.sec)); panes.push(sm);
 const LAST=NT+1;
 
-/* ---------- sound switch (bottom bar) ---------- */
-const sb=$('#snd'); function sLabel(){ sb.innerHTML=`<span>${SOUNDS[sIdx].id==='off'?'🔇':'🎵'}</span>${SOUNDS[sIdx].ru}`; }
-sb.addEventListener('click',()=>{ sIdx=(sIdx+1)%SOUNDS.length; try{ localStorage.setItem('nik4-sound2',SOUNDS[sIdx].id); }catch(_){} sLabel(); SND.right(); }); sLabel();
 /* ---------- nav ---------- */
 const nav=$('#nav'); const prev=h('button','ar','‹'), next=h('button','ar','›'); prev.type=next.type='button'; nav.appendChild(prev);
 const tabs=[]; const mk=(lbl,i)=>{ const b=h('button','t',lbl); b.type='button'; b.addEventListener('click',()=>{ SND.tap(); go(i); }); nav.appendChild(b); tabs.push(b); return b; };
