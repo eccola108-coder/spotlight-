@@ -266,9 +266,9 @@ body.penmode .ink{pointer-events:auto;cursor:crosshair}
 
 /* Spotlight 4 · test 4A, tasks 2–5 */
 .s2 .p2{position:absolute;left:96px;right:90px;top:204px;font:500 50px/1 'Fredoka',sans-serif;display:flex;flex-direction:column;gap:22px}
-.s2 .ln2{height:76px;display:flex;align-items:center;white-space:pre-wrap}
+.s2 .ln2{height:76px;line-height:76px;white-space:nowrap}
 .s2 .p2 .eg,.s2 .p2 .gn{font-weight:700}
-.s2 .p2 .gp2{display:inline-flex;width:280px;min-width:0;height:70px;font-size:46px}
+.s2 .p2 .gp2{display:inline-flex;vertical-align:middle;width:280px;min-width:0;height:70px;font-size:46px}
 .s4 .gp2{display:inline-flex;vertical-align:middle;min-width:240px;height:66px;font-size:46px}
 .s4 .gp2.fill{min-width:0}
 .cal{position:absolute;left:96px;right:90px;top:540px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
@@ -493,16 +493,99 @@ function makeChoose(sec,data,each,first){
 }
 const chooseQ=d=>`<div class="qc${d.ex?' ex':''}"><span class="n">${d.n}</span><span class="tx">${d.t.replace(/\[([^\]]+)\]/,(m,s)=>s.split('/').map((o,j)=>`<button class="ch${d.ex&&j===d.ok?' ok':''}" data-j="${j}">${o}${RING}</button>`).join('<span class="sl">/</span>'))}</span></div>`;
 
-/* ---------- variant B: finish (task 1 so far; more tasks are added here) ---------- */
-const TASKS=[{lab:'Vocabulary 1',max:12,get:()=>marks}];
+/* ---------- task 2: months ---------- */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const GAP2=[3,4,8,9,11];               /* 1) April 2) May 3) September 4) October 5) December */
+const BANK2=['October','April','December','May','September'];
+const SEASON=m=>m<2||m===11?'win':m<5?'spr':m<8?'sum':'aut';
+const MC='--c:#FFE3A6;--cd:#E0B45C';
+/* three steady lines (gaps keep their width, so nothing jumps when a month is put in) */
+const G=n=>`<b class="gn">${n})</b>&nbsp;<span class="gp2"></span>`;
+const p2=[`January, <b class="eg">e.g.</b> <b>February</b>, March, ${G(1)}, &nbsp;${G(2)},`,
+          `June, July, August, ${G(3)}, &nbsp;${G(4)},`,
+          `November, ${G(5)}.`].map(l=>`<div class="ln2">${l}</div>`).join('');
+const t2=el(`<section class="slide s2" data-lab="Task 2"><div class="paper"></div>
+ ${head('','2. Read and complete. <em>(10 marks)</em>')}${tipBox('Нажми пропуск, потом месяц')}
+ <div class="p2">${p2}</div>
+ <div class="cal">${MONTHS.map((m,i)=>`<div class="mo ${SEASON(i)}${GAP2.includes(i)?' q':''}" data-i="${i}"><b>${GAP2.includes(i)?'?':m.slice(0,3)}</b></div>`).join('')}</div>
+ <div class="bank b2">${BANK2.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${MC}">${w}</button>`).join('')}</div>
+ ${scoreHtml(10)}</section>`);
+const F2=makeBank(t2,GAP2.map(i=>({ok:MONTHS[i],i,
+  hint:()=>`Нет. Какой месяц идёт после ${MONTHS[i-1]}?`,
+  reset(){ const t=$(`.mo[data-i="${i}"]`,t2); t.classList.add('q'); t.classList.remove('pop'); $('b',t).textContent='?'; }})),2,'Нажми пропуск, потом месяц',
+  it=>{ const t=$(`.mo[data-i="${it.i}"]`,t2); t.classList.remove('q'); $('b',t).textContent=it.ok.slice(0,3); again(t,'pop'); });
+
+/* ---------- task 3: present simple / present continuous ---------- */
+const T3=[
+ {n:'e.g.',t:'I always [tidy/am tidying] my room.',ok:0,ex:1},
+ {n:'1',t:'Koalas [climb/are climbing] trees.',ok:0,h:'Так бывает всегда (это факт) → climb'},
+ {n:'2',t:'Why [do you run/are you running]?',ok:1,h:'Ты бежишь сейчас → are you running'},
+ {n:'3',t:'Mary never [is waking/wakes] up late.',ok:1,h:'never — так бывает всегда → wakes'},
+ {n:'4',t:'Sue and Bob [have/are having] a guitar lesson every Saturday.',ok:0,h:'every Saturday — каждую субботу → have'},
+ {n:'5',t:'Look! She [is dancing/dances]!',ok:0,h:'Look! — это происходит сейчас → is dancing'}];
+const t3=el(`<section class="slide s3" data-lab="Task 3"><div class="paper"></div>
+ ${head('Grammar','3. Read and choose. <em>(15 marks)</em>')}${tipBox('Нажми правильный ответ')}
+ <div class="two"><div class="cl">${T3.slice(0,3).map(chooseQ).join('')}</div><div class="cl">${T3.slice(3).map(chooseQ).join('')}</div></div>
+ ${scoreHtml(15)}</section>`);
+const F3=makeChoose(t3,T3,3,'Нажми правильный ответ');
+
+/* ---------- task 4: comparatives ---------- */
+const T4=[
+ {n:'e.g.',a:'Elephants are',w:'fatter',b:'(fat) than tigers.',ex:1},
+ {n:'1',a:'Giraffes are',w:'taller',b:'(tall) than elephants.',base:'tall'},
+ {n:'2',a:'Monkeys are',w:'cleverer',b:'(clever) than hippos.',base:'clever'},
+ {n:'3',a:'Snakes are',w:'longer',b:'(long) than lizards.',base:'long'},
+ {n:'4',a:'Dogs are',w:'bigger',b:'(big) than birds.',base:'big'}];
+const BANK4=['longer','cleverest','taller','biger','longest','bigger','more tall','cleverer'];
+const C4='--c:#CFEFC0;--cd:#86C36E';
+const q4=d=>`<div class="q4s${d.ex?' ex':''}"><span class="n">${d.n}</span><span class="tx">${d.a} <span class="gp2${d.ex?' ex fill':''}"${d.ex?` style="${C4}"`:''}>${d.ex?d.w:''}</span> <b>${d.b.replace(/^(\([a-z]+\))/,'$1</b>')}</span></div>`;
+const t4=el(`<section class="slide s4" data-lab="Task 4"><div class="paper"></div>
+ ${head('','4. Read and complete. <em>(16 marks)</em>')}${tipBox('Нажми пропуск, потом слово')}
+ <div class="two"><div class="cl">${T4.slice(0,3).map(q4).join('')}</div><div class="cl">${T4.slice(3).map(q4).join('')}</div></div>
+ <div class="bank b4">${BANK4.map(w=>`<button class="chip nodrag-swipe" data-w="${w}" style="${C4}">${w}</button>`).join('')}</div>
+ ${scoreHtml(16)}</section>`);
+function hint4(it,w){
+  if(w==='biger') return 'big → bigger: буква g удваивается';
+  if(w==='more tall') return 'tall — короткое слово → tall + er';
+  if(/est$/.test(w)) return '-est — это «самый». Тут than → нужно -er';
+  return `Посмотри на слово в скобках: (${it.base})`; }
+const F4=makeBank(t4,T4.filter(d=>!d.ex).map(d=>({ok:d.w,base:d.base,hint(w){ return hint4(this,w); }})),4,'Нажми пропуск, потом слово');
+
+/* ---------- task 5: must / mustn't ---------- */
+const T5=[
+ {n:'e.g.',t:'You [must/mustn’t] eat in class.',ok:1,ex:1},
+ {n:'1',t:'You [must/mustn’t] always do your homework.',ok:0,h:'Домашнее задание нужно делать всегда → must'},
+ {n:'2',t:'You [must/mustn’t] talk in class.',ok:1,h:'Болтать на уроке нельзя → mustn’t'},
+ {n:'3',t:'You [must/mustn’t] put your rubbish in the bin.',ok:0,h:'Мусор нужно бросать в ведро → must'},
+ {n:'4',t:'You [must/mustn’t] listen to music in class.',ok:1,h:'Слушать музыку на уроке нельзя → mustn’t'}];
+const t5=el(`<section class="slide s5" data-lab="Task 5"><div class="paper"></div>
+ ${head('','5. Read and choose. <em>(12 marks)</em>')}${tipBox('Нажми правильный ответ')}
+ <div class="two"><div class="cl">${T5.slice(0,3).map(chooseQ).join('')}</div><div class="cl">${T5.slice(3).map(chooseQ).join('')}</div></div>
+ ${scoreHtml(12)}</section>`);
+const F5=makeChoose(t5,T5,3,'Нажми правильный ответ');
+
+/* ---------- finish: one card per task ---------- */
+const TASKS=[{lab:'Vocabulary 1',max:12,get:()=>marks},
+ {lab:'Months 2',max:10,F:F2},{lab:'Grammar 3',max:15,F:F3},{lab:'Grammar 4',max:16,F:F4},{lab:'Grammar 5',max:12,F:F5}];
+TASKS.forEach(T=>{ if(T.F) T.get=()=>T.F.got; });
 const MAXALL=TASKS.reduce((s,t)=>s+t.max,0);
 function total(){ return TASKS.reduce((s,t)=>s+t.get(),0); }
+const ans=(T,list)=>`<div class="ls">${list.map((x,i)=>`<div data-i="${i}"><em>${x[0]}</em><b class="w">${x[1]}</b></div>`).join('')}</div>`;
+const card=(T,i,body)=>`<div class="fc" style="animation-delay:${i*.08}s"><div class="ft">${T.lab}<div class="score"><span class="got fs${i}"></span><span>${T.max}</span></div></div>${body}</div>`;
 const fin=el(`<section class="slide fin" data-lab="Finish"><div class="paper"></div>
  <div class="fh"><h2>Well done!</h2><span class="sp"></span><span class="mk">${STAR}<b class="sn">0</b>&nbsp;/ ${MAXALL}</span><button class="again">Play again</button></div>
- <div class="fg1"><div class="fc"><div class="ft">Vocabulary 1<div class="score"><span class="got fs0"></span><span>12</span></div></div>
-   <div class="mini">${ROWS.filter(r=>!r.ex).map(r=>`<div data-k="${r.k}">${pic(r.k)}<span>${r.n}</span><i>${r.w}</i><b>${LET[r.k]}</b></div>`).join('')}</div></div></div></section>`);
-function fillFin(){ $('.sn',fin).textContent=total(); TASKS.forEach((T,i)=>{ $('.fs'+i,fin).textContent=T.get(); });
-  $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss)); }
+ <div class="fg5" style="grid-template-columns:repeat(3,1fr)">
+  ${card(TASKS[0],0,`<div class="mini">${ROWS.filter(r=>!r.ex).map(r=>`<div data-k="${r.k}">${pic(r.k)}<span>${r.n}</span><b>${LET[r.k]}</b></div>`).join('')}</div>`).replace('class="fc"','class="fc big"')}
+  ${card(TASKS[1],1,ans(TASKS[1],GAP2.map((m,i)=>[`${i+1})`,MONTHS[m]])))}
+  ${card(TASKS[2],2,ans(TASKS[2],T3.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
+  ${card(TASKS[3],3,ans(TASKS[3],T4.filter(d=>!d.ex).map(d=>[d.n,d.w])))}
+  ${card(TASKS[4],4,ans(TASKS[4],T5.filter(d=>!d.ex).map(d=>[d.n,d.t.match(/\[([^\]]+)\]/)[1].split('/')[d.ok]])))}
+ </div></section>`);
+function fillFin(){ $('.sn',fin).textContent=total();
+  TASKS.forEach((T,i)=>{ $('.fs'+i,fin).textContent=T.get(); });
+  $$('.mini div',fin).forEach(c=>c.classList.toggle('miss',st[c.dataset.k].miss));
+  const cards=$$('.fc',fin);
+  TASKS.forEach((T,i)=>{ if(!T.F) return; $$('.ls div',cards[i]).forEach((r,k)=>r.classList.toggle('miss',!!T.F.items[k].miss)); }); }
 
 const slides=$$('.slide');
 
