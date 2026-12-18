@@ -408,7 +408,7 @@ function ac(){ try{ if(!AC){ const C=window.AudioContext||window.webkitAudioCont
 function bus(){ const a=ac(); if(!a) return null; if(BUS) return BUS;
   const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; lp.Q.value=.3;
   const comp=a.createDynamicsCompressor(); comp.threshold.value=-26; comp.knee.value=20; comp.ratio.value=3; comp.attack.value=.005; comp.release.value=.3;
-  const master=a.createGain(); master.gain.value=.55;
+  const master=a.createGain(); master.gain.value=.3;
   const dry=a.createGain(); dry.gain.value=.85; const wet=a.createGain(); wet.gain.value=.22;
   const rv=a.createConvolver(); const len=Math.floor(a.sampleRate*1.4), ir=a.createBuffer(2,len,a.sampleRate);
   for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.5)*(i<a.sampleRate*.01?i/(a.sampleRate*.01):1); } }
@@ -432,8 +432,8 @@ const VOICE={
   kalimba:(f,v,t0)=>{ part(f,v,.003,.9,t0); part(f*5.4,v*.1,.002,.05,t0); part(f*2,v*.05,.003,.3,t0); },
   harp:(f,v,t0)=>pluck(f,v,t0),
   drop:(f,v,t0)=>{ part(f,v,.006,.28,t0,f*1.5); } };
-const SOUNDS=[{id:'marimba',ru:'Маримба'},{id:'kalimba',ru:'Калимба'},{id:'harp',ru:'Арфа'},{id:'drop',ru:'Капельки'},{id:'off',ru:'Без звука'}];
-let sIdx=0; try{ const k=localStorage.getItem('nik4-sound'); const i=SOUNDS.findIndex(s=>s.id===k); if(i>=0) sIdx=i; }catch(_){}
+const SOUNDS=[{id:'drop',ru:'Капельки'},{id:'marimba',ru:'Маримба'},{id:'kalimba',ru:'Калимба'},{id:'harp',ru:'Арфа'},{id:'off',ru:'Без звука'}];
+let sIdx=0; try{ const k=localStorage.getItem('nik4-sound2'); const i=SOUNDS.findIndex(s=>s.id===k); if(i>=0) sIdx=i; }catch(_){}
 function nt(f,v,t0){ const id=SOUNDS[sIdx].id; if(id==='off') return; VOICE[id](f,v,t0); }
 const SND={tap:()=>nt(523,.035), pick:()=>nt(587,.045), drop:()=>nt(494,.045),
  right:()=>{ nt(523,.075); nt(659,.065,.1); nt(784,.06,.2); },
@@ -724,7 +724,7 @@ const LAST=NT+1;
 
 /* ---------- sound switch (bottom bar) ---------- */
 const sb=$('#snd'); function sLabel(){ sb.innerHTML=`<span>${SOUNDS[sIdx].id==='off'?'🔇':'🎵'}</span>${SOUNDS[sIdx].ru}`; }
-sb.addEventListener('click',()=>{ sIdx=(sIdx+1)%SOUNDS.length; try{ localStorage.setItem('nik4-sound',SOUNDS[sIdx].id); }catch(_){} sLabel(); SND.right(); }); sLabel();
+sb.addEventListener('click',()=>{ sIdx=(sIdx+1)%SOUNDS.length; try{ localStorage.setItem('nik4-sound2',SOUNDS[sIdx].id); }catch(_){} sLabel(); SND.right(); }); sLabel();
 /* ---------- nav ---------- */
 const nav=$('#nav'); const prev=h('button','ar','‹'), next=h('button','ar','›'); prev.type=next.type='button'; nav.appendChild(prev);
 const tabs=[]; const mk=(lbl,i)=>{ const b=h('button','t',lbl); b.type='button'; b.addEventListener('click',()=>{ SND.tap(); go(i); }); nav.appendChild(b); tabs.push(b); return b; };
