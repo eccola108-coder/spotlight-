@@ -750,7 +750,7 @@ F3.push(()=>{let el,step=0,guess=null;const dline=(li,o={})=>`<div class="dl" da
     <image href="${IMG.witch}" x="0" y="0" width="160" height="246" preserveAspectRatio="xMidYMid meet"/>
     <path d="M150 110 Q230 40 312 110" stroke="#a985f2" stroke-width="6" fill="none" stroke-dasharray="4 14" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="72" to="0" dur="1.2s" repeatCount="2"/></path>
     <g transform="translate(212 52)"><circle r="26" fill="#fff" stroke="#e6dcf6" stroke-width="3"/><text y="11" text-anchor="middle" font-size="30" class="em">📞</text></g>
-    <clipPath id="pc"><circle cx="370" cy="110" r="70"/></clipPath><image href="${IMG.peteface}" x="300" y="40" width="140" height="140" clip-path="url(#pc)"/><circle cx="370" cy="110" r="70" fill="none" stroke="#bcd6ff" stroke-width="5"/>
+    <clipPath id="pc"><circle cx="370" cy="110" r="70"/></clipPath><g clip-path="url(#pc)"><image href="${IMG.peteface}" x="300" y="40" width="140" height="140" transform="translate(740 0) scale(-1 1)"/></g><circle cx="370" cy="110" r="70" fill="none" stroke="#bcd6ff" stroke-width="5"/>
     <text x="370" y="214" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="#3b82f6">Pete</text><text x="80" y="274" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="#9b5de5">Tess</text></svg>
     <div class="cap">They’re talking on the phone.</div>`;
    art.classList.add('show');step=2;updateBar()},2300)}
@@ -856,7 +856,7 @@ F3.push(()=>{let el,i=0;const done=WORDS.map(()=>false),miss=WORDS.map(()=>false
 F3.push(()=>{let el,i=0;const done=WHO.map(()=>false),miss=WHO.map(()=>false);return{build(e){el=e;
  el.innerHTML=hdr('3','Who says it? Pete or Tess?','b)','<b class="ci">1</b> / 6')+
  `<div class="wsq card"><div class="qm1">“</div><div class="qm2">”</div><div class="tx"></div><div class="sig"></div></div>
- <div class="wbtns"><div class="wb P" data-s="P"><div class="av"><img src="${IMG.peteface}" alt=""></div><div class="nmw">Pete</div><i class="tick">✓</i></div><div class="wb T" data-s="T"><div class="av"><img src="${IMG.tessface}" alt=""></div><div class="nmw">Tess</div><i class="tick">✓</i></div></div>`;
+ <div class="wbtns"><div class="wb P" data-s="P"><div class="av"><img src="${IMG.peteface}" alt=""></div><div class="nmw">Pete</div><i class="tick">✓</i></div><div class="wb T" data-s="T"><div class="av"><img src="${IMG.tessface}" alt="" style="transform:scaleX(-1)"></div><div class="nmw">Tess</div><i class="tick">✓</i></div></div>`;
  $$('.wb',el).forEach(b=>tap(b,()=>pick(b)));tap($('.wsq',el),()=>{if(done[i])say()});render()},
  enter(dir){if(dir<0)i=WHO.length-1;render()},
  next(){if(i<WHO.length-1){i++;stopVoice();render(true);return true}return false},
