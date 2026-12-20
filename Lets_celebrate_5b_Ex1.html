@@ -158,9 +158,9 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .arrow i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#9FD0FF,#7A55E0,#E5487D,#F08A24)}
 .pool{position:absolute;left:50px;right:50px;top:566px;display:flex;gap:20px}
 .hc{width:236px;height:330px;flex:none;border-radius:26px;background:#fff;box-shadow:0 8px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;border-bottom:10px solid var(--c);text-align:center;transition:opacity .3s}
-.hc img{width:100%;height:190px;object-fit:cover}
-.hc b{font:700 29px/1.05 'Fredoka','Nunito';color:var(--c);padding:12px 8px 4px}
-.hc span{font:800 22px/1.1 'Nunito';color:var(--ink)}
+.hc img{width:100%;height:176px;object-fit:cover}
+.hc b{font:700 33px/1.02 'Fredoka','Nunito';color:var(--c);padding:10px 6px 4px}
+.hc span{font:800 25px/1.1 'Nunito';color:var(--ink)}
 .hc.no{animation:shake .45s}
 .hc.ghost{opacity:0;pointer-events:none}
 .slot .hc{animation:pop .45s both}
@@ -172,45 +172,45 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .ac{height:300px;border-radius:30px;background:#fff;box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 16px;text-align:center;position:relative;transition:transform .15s}
 .ac:active{transform:scale(.97)}
 .ac .e{font-size:110px}
-.ac b{font:600 38px/1.05 'Fredoka','Nunito';color:#2F5FB8}
-.ac span{font:800 25px/1.15 'Nunito';color:var(--ok);opacity:0;transition:opacity .3s}
+.ac b{font:600 42px/1.05 'Fredoka','Nunito';color:#2F5FB8}
+.ac span{font:800 28px/1.15 'Nunito';color:var(--ok);opacity:0;transition:opacity .3s}
 .ac.seen span{opacity:1}
 .ac.seen:after{content:'✓';position:absolute;right:14px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--ok);color:#fff;font:800 26px/40px 'Nunito';text-align:center}
 .ac.go{animation:hop .6s}
 .acts .ac:nth-child(5){grid-column:1/span 1}
 
 /* 3. match */
-.grid6{position:absolute;left:40px;top:150px;width:1080px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 20px}
+.grid6{position:absolute;left:36px;top:150px;width:1040px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 20px}
 .pc{height:330px;border-radius:24px;background:#fff;box-shadow:0 7px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:box-shadow .2s}
-.pc img{width:100%;height:176px;object-fit:cover}
+.pc img{width:100%;height:158px;object-fit:cover}
 .pc .lt{position:absolute;left:12px;top:12px;width:50px;height:50px;border-radius:50%;background:#fff;color:var(--ink);font:700 32px/50px 'Fredoka','Nunito';text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.pc .nm{padding:6px 12px 0;font:700 26px/1.1 'Fredoka','Nunito';color:var(--c)}
-.pc .dt{padding:2px 12px 0;font:800 20px/1.1 'Nunito';color:var(--muted)}
+.pc .nm{padding:6px 12px 0;font:700 31px/1.08 'Fredoka','Nunito';color:var(--c)}
+.pc .dt{padding:2px 12px 0;font:800 24px/1.1 'Nunito';color:var(--muted)}
 .pc .ans{margin:auto 10px 10px;min-height:66px;border-radius:16px;border:4px dashed #D9CBB8;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;padding:4px}
 .pc.full .ans{border:none;padding:0}
 .pc.tgt{box-shadow:0 0 0 6px #FFC531,0 7px 0 var(--line)}
 .pc.no{animation:shake .45s}
-.pc .ans .ch{font-size:24px;height:auto;min-height:52px;padding:6px 14px;background:var(--c);color:#fff;box-shadow:none;border:none;pointer-events:none}
-.pc.two .ans .ch{font-size:19px;min-height:40px;padding:4px 10px}
-.chips{position:absolute;left:1150px;right:40px;top:150px;display:flex;flex-direction:column;gap:12px}
-.ch{min-height:80px;border-radius:22px;background:#fff;box-shadow:0 6px 0 var(--line);border:4px solid #E4DCEF;font:700 30px/1.1 'Fredoka','Nunito';color:var(--ink);padding:6px 18px;text-align:left;touch-action:none;transition:opacity .25s,transform .15s}
+.pc .ans .ch{font-size:27px;height:auto;min-height:52px;padding:6px 14px;background:var(--c);color:#fff;box-shadow:none;border:none;pointer-events:none}
+.pc.two .ans .ch{font-size:22px;min-height:40px;padding:4px 12px}
+.chips{position:absolute;left:1104px;right:30px;top:150px;display:flex;flex-direction:column;gap:12px}
+.ch{min-height:80px;border-radius:22px;background:#fff;box-shadow:0 6px 0 var(--line);border:4px solid #E4DCEF;font:700 34px/1.1 'Fredoka','Nunito';color:var(--ink);padding:6px 18px;text-align:left;touch-action:none;transition:opacity .25s,transform .15s}
 .ch.sel{border-color:#FFC531;animation:ring 1.2s infinite;transform:scale(1.03)}
 .ch.drag{position:relative;z-index:50;box-shadow:0 18px 30px rgba(0,0,0,.25);transition:none}
 .ch.used{opacity:0;pointer-events:none;height:0;min-height:0;padding:0;margin-top:-12px;border-width:0;overflow:hidden}
 .ch.no{animation:shake .45s}
-.mt .hint{position:absolute;left:1150px;right:40px;top:796px;font-size:24px;line-height:1.25}
+.mt .hint{position:absolute;left:1104px;right:30px;top:796px;font-size:24px;line-height:1.25}
 
 /* 4. ask and answer */
 .qa .ph{position:absolute;left:50px;top:170px;width:600px;height:540px;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
 .qa .ph img{width:100%;height:420px;object-fit:cover}
-.qa .ph b{display:block;padding:14px 22px 0;font:700 42px/1 'Fredoka','Nunito';color:var(--c)}
-.qa .ph span{display:block;padding:8px 22px 0;font:800 28px/1 'Nunito';color:var(--muted)}
+.qa .ph b{display:block;padding:14px 22px 0;font:700 46px/1 'Fredoka','Nunito';color:var(--c)}
+.qa .ph span{display:block;padding:8px 22px 0;font:800 31px/1 'Nunito';color:var(--muted)}
 .chat{position:absolute;left:690px;right:50px;top:170px;display:flex;flex-direction:column;gap:16px}
 .bub{display:flex;align-items:center;gap:14px;opacity:.25;transition:opacity .3s}
 .bub.on{opacity:1}
 .bub .av{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:48px;flex:none}
 .bub.A .av{background:#FFE1EC}.bub.B .av{background:#E1ECFF}
-.bub p{border-radius:26px;padding:16px 22px;font:600 36px/1.2 'Fredoka','Nunito';flex:1}
+.bub p{border-radius:26px;padding:14px 22px;font:600 41px/1.2 'Fredoka','Nunito';flex:1}
 .bub.A p{background:#FFE9F1;border-top-left-radius:6px}
 .bub.B{flex-direction:row-reverse}
 .bub.B p{background:#E9F1FF;border-top-right-radius:6px}
@@ -219,31 +219,49 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .gap{display:inline-block;min-width:200px;border-bottom:5px dashed #9AB3E0;color:var(--c);padding:0 6px}
 .gap.f{border-bottom:none;animation:pop .4s}
 .opts{position:absolute;left:690px;right:50px;top:632px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.opt{min-height:76px;border-radius:38px;background:#fff;box-shadow:0 6px 0 var(--line);border:4px solid #CFE0FA;padding:8px 26px;font:700 30px/1.1 'Fredoka','Nunito'}
+.opt{min-height:76px;border-radius:38px;background:#fff;box-shadow:0 6px 0 var(--line);border:4px solid #CFE0FA;padding:8px 26px;font:700 36px/1.1 'Fredoka','Nunito'}
 .opt.no{animation:shake .45s;background:var(--bad-s)}
 .qa .hint{position:absolute;left:690px;right:50px;top:578px;text-align:center}
 .qa .acts2{position:absolute;left:690px;right:50px;top:650px;display:flex;gap:16px;justify-content:center}
-.say{height:76px;padding:0 30px;border-radius:38px;background:#fff;box-shadow:0 6px 0 var(--line);font:700 30px/1 'Fredoka','Nunito';display:none;align-items:center;gap:10px}
+.say{height:82px;padding:0 32px;border-radius:41px;background:#fff;box-shadow:0 6px 0 var(--line);font:700 34px/1 'Fredoka','Nunito';display:none;align-items:center;gap:10px}
 .say svg{width:32px;height:32px}
 .say.nx{background:#3D7BE0;color:#fff;box-shadow:0 6px 0 #2556A8}
 .qa.done .say{display:inline-flex}
 
 /* 5. rockets */
 .rk{background:#120F2A}
-.rk .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}
+.rk .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
 .rk .ttl,.rk .ttl small{color:#fff}
 .rk .part{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .rk .rnd i{background:rgba(255,255,255,.25)}
-.clue{position:absolute;left:50%;top:180px;transform:translateX(-50%);background:#fff;border-radius:30px;padding:18px 26px;display:flex;align-items:center;gap:20px;box-shadow:0 0 50px rgba(255,200,80,.35);white-space:nowrap;z-index:4}
-.clue p{font:700 46px/1.1 'Fredoka','Nunito'}
-.pad{position:absolute;left:50px;right:50px;top:560px;height:290px;display:flex;justify-content:space-around;align-items:flex-end;z-index:3}
-.rkt{width:220px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
-.rkt svg{width:110px;height:200px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transition:transform 1s cubic-bezier(.5,0,.8,.4),opacity .3s}
-.rkt b{font:700 27px/1.05 'Fredoka','Nunito';color:#fff;text-align:center;background:var(--c);border-radius:16px;padding:8px 12px;min-height:66px;display:flex;align-items:center}
-.rkt.no svg{animation:shake .45s}
-.rkt.fly svg{transform:translateY(-520px) scale(.7);opacity:0}
+.clue{position:absolute;left:50%;top:172px;transform:translateX(-50%);background:#fff;border-radius:32px;padding:16px 30px 16px 20px;display:flex;align-items:center;gap:20px;box-shadow:0 0 50px rgba(255,200,80,.35);white-space:nowrap;z-index:4}
+.clue p{font:700 56px/1.1 'Fredoka','Nunito'}
+.pad{position:absolute;left:30px;right:30px;top:440px;height:446px;display:flex;justify-content:space-around;align-items:flex-end;z-index:3}
+.rkt{width:244px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.rkt .rw{transition:transform 1s cubic-bezier(.5,0,.75,.45),opacity .35s ease .7s}
+.rkt.nt .rw{transition:none}
+.rkt .rs{width:152px;height:304px;display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));animation:bob 2.6s ease-in-out infinite}
+.rkt:nth-child(2) .rs{animation-delay:-.5s}.rkt:nth-child(3) .rs{animation-delay:-1s}.rkt:nth-child(4) .rs{animation-delay:-1.5s}.rkt:nth-child(5) .rs{animation-delay:-2s}.rkt:nth-child(6) .rs{animation-delay:-.25s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.rkt .fl{transform-origin:70px 212px;transform:scale(.55);transition:transform .2s;animation:flick .13s infinite alternate}
+@keyframes flick{from{scale:1 .82}to{scale:1.06 1.14}}
+.rkt.ign .fl{transform:scale(1.45)}
+.rkt.ign .rw{animation:rumble .07s linear infinite}
+@keyframes rumble{0%{translate:-4px 0}50%{translate:4px 2px}100%{translate:-2px -2px}}
+.rkt.fly .rw{transform:translateY(-330px) scale(.55);opacity:0;animation:none}
+.rkt.fly .rs{animation:none}
+.rkt.back .rw{animation:land .5s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes land{from{transform:translateY(150px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.rkt.no .rw{animation:shake .45s}
+.rkt.no .fl{transform:scale(.12)}
+.rkt b{font:700 34px/1.05 'Fredoka','Nunito';color:#fff;text-align:center;background:var(--c);border-radius:18px;padding:8px 14px;min-height:86px;width:100%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 62%,#000)}
+.smk{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(225,220,240,.55) 60%,transparent 72%);pointer-events:none;z-index:3}
 .rk canvas.fw{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:2}
-.rk .hint{position:absolute;left:0;right:0;top:300px;text-align:center;color:#FFD0C8;z-index:4}
+.rk .hint{position:absolute;left:0;right:0;top:300px;text-align:center;color:#FFE0DA;font-size:34px;z-index:4;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.boomtxt{position:absolute;top:300px;left:800px;font:700 92px/1 'Fredoka','Nunito';color:var(--t,#fff);white-space:nowrap;pointer-events:none;z-index:4;opacity:0;
+ text-shadow:0 0 26px var(--c,#fff),0 0 60px var(--c,#fff),0 5px 0 rgba(0,0,0,.35);-webkit-text-stroke:2px rgba(255,255,255,.55)}
+.boomtxt.go{animation:nameIn 2.3s both}
+@keyframes nameIn{0%{opacity:0;transform:translateX(-50%) scale(.3)}14%{opacity:1;transform:translateX(-50%) scale(1.14)}24%{transform:translateX(-50%) scale(1)}78%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-40px) scale(1.04)}}
 
 /* final */
 .fin .fh{position:absolute;left:60px;right:60px;top:26px;height:110px;display:flex;align-items:center;gap:30px}
@@ -257,10 +275,10 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .rows{position:absolute;left:660px;right:60px;top:160px;display:flex;flex-direction:column;gap:12px}
 .row{height:100px;border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--line);border-left:14px solid var(--c);display:flex;align-items:center;gap:18px;padding-right:18px;overflow:hidden;text-align:left}
 .row img{width:130px;height:100px;object-fit:cover;flex:none}
-.row .a{width:330px;flex:none}
-.row .a b{display:block;font:700 30px/1.05 'Fredoka','Nunito';color:var(--c)}
-.row .a span{font:800 21px/1.2 'Nunito';color:var(--muted)}
-.row .b{font:600 29px/1.15 'Fredoka','Nunito'}
+.row .a{width:336px;flex:none}
+.row .a b{display:block;font:700 33px/1.05 'Fredoka','Nunito';color:var(--c)}
+.row .a span{font:800 24px/1.2 'Nunito';color:var(--muted)}
+.row .b{font:600 32px/1.15 'Fredoka','Nunito'}
 
 .cf{position:absolute;width:16px;height:24px;border-radius:4px;z-index:80;pointer-events:none}
 .ink{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:90}
@@ -312,7 +330,7 @@ body{background:#77718E}
 .opt{background:var(--card2);border-color:#4F63A8;box-shadow:0 6px 0 var(--line);color:var(--ink)}
 .say{background:var(--card2);box-shadow:0 6px 0 var(--line);color:var(--ink)}
 .say.nx{background:#3D7BE0;color:#fff;box-shadow:0 6px 0 #1E3F80}
-.rk{background:transparent}
+.rk{background:#4A4560}
 .clue{color:#22223A}
 .row{background:var(--card);box-shadow:0 5px 0 var(--line)}
 .row .a b{color:var(--t)}
@@ -373,13 +391,13 @@ const bell=(f,v=.045)=>{ tone(f,.45,'sine',v); tone(f*2,.25,'sine',v*.25); };
 const SFX={tap:()=>bell(660,.03), snap:()=>{ bell(784,.04); setTimeout(()=>bell(1047,.035),90); },
  right:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>bell(f,.05),i*80));},
  wrong:()=>{ tone(330,.18,'sine',.05,0,262); tone(262,.22,'sine',.04,.12,220); },
- whoosh:()=>tone(220,.9,'sine',.035,0,900), boom:()=>{ noise(.7,.09); tone(90,.4,'sine',.06,0,40); },
+ whoosh:()=>tone(220,.9,'sine',.035,0,900), rumble:()=>{ noise(.5,.035); tone(70,.5,'sine',.05,0,55); }, boom:()=>{ noise(.7,.09); tone(90,.4,'sine',.06,0,40); },
  win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bell(f,.05),i*110));}};
 function b64buf(d){ const s=atob(d.split(',')[1]), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; }
 document.addEventListener('pointerdown',()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)();
     Object.keys(AUD).forEach(k=>{ try{ AC.decodeAudioData(b64buf(AUD[k]),b=>BUF[k]=b,()=>{}); }catch(_){} }); }catch(_){} }
   else if(AC.state==='suspended') AC.resume(); },true);
-function stopV(){ clearTimeout(seqT); if(src){ src.onended=null; try{src.stop();}catch(_){} src=null; } if(srcBtn) srcBtn.classList.remove('go'); srcBtn=null; }
+function stopV(){ clearTimeout(seqT); document.querySelectorAll('.spk.go').forEach(b=>b.classList.remove('go')); if(src){ src.onended=null; try{src.stop();}catch(_){} src=null; } if(srcBtn) srcBtn.classList.remove('go'); srcBtn=null; }
 /* say('k') or say(['k1','k2']) — clips one after another; onDone(i) fires as each clip starts */
 function say(keys,btn,onStep){ stopV(); keys=[].concat(keys); if(!AC) return; let n=0, tries=0;
   const step=()=>{ if(n>=keys.length){ if(btn) btn.classList.remove('go'); srcBtn=null; if(onStep) onStep(-1); return; } const b=BUF[keys[n]];
@@ -387,6 +405,8 @@ function say(keys,btn,onStep){ stopV(); keys=[].concat(keys); if(!AC) return; le
     src=AC.createBufferSource(); src.buffer=b; src.connect(AC.destination); src.start(); srcBtn=btn||null; if(btn) btn.classList.add('go'); if(onStep) onStep(n);
     src.onended=()=>{ src=null; n++; seqT=setTimeout(step,n<keys.length?450:0); }; };
   step(); }
+/* a voice that starts a little later, cancelled by any newer voice or slide change */
+function sayLater(keys,btn,onStep,ms){ stopV(); seqT=setTimeout(()=>say(keys,btn,onStep),ms); }
 function confetti(){ if(RM) return; const cols=['#5BE39A','#F4A66A','#B9A2FF','#FFAD5C','#FFD84A','#FF86B0'];
   for(let i=0;i<80;i++){ const c=el('<i class="cf"></i>'); c.style.left=(800+(Math.random()-.5)*360)+'px'; c.style.top='380px'; c.style.background=cols[i%6];
     if(!c.animate){ c.remove(); continue; } const dx=(Math.random()-.5)*1400, dy=-220-Math.random()*340;
@@ -479,7 +499,7 @@ function qaRound(){ const S=T.qa, h=H[S.r]; qa.classList.remove('done'); qa.clas
   $('.ph img',qa).src=IMG[h.k]; $('.ph b',qa).textContent=h.n; $('.ph span',qa).textContent=h.L+' · '+h.d;
   $('.q1 p',qa).textContent='When is '+h.n+'?'; $$('.gap',qa).forEach(g=>{ g.textContent=''; g.className='gap'; });
   $$('.bub',qa).forEach((b,i)=>b.classList.toggle('on',i===0)); S.step=0; S.pick=null; qaDots(S.r); qaOpts(); $('.hint',qa).classList.remove('show');
-  if(qa.classList.contains('on')) setTimeout(()=>say('qw_'+h.k,$('.q1 .spk',qa)),400); }
+  if(qa.classList.contains('on')) sayLater('qw_'+h.k,$('.q1 .spk',qa),null,400); }
 function qaOpts(){ const S=T.qa, h=H[S.r]; let o;
   if(S.step===0) o=shuf([h.dd,...shuf(H.filter(x=>x!==h)).slice(0,2).map(x=>x.dd)]).map(t=>({t,ok:t===h.dd}));
   else { const wrong=shuf(ACT.map((_,i)=>i).filter(i=>!fits(h,i))).slice(0,2); o=shuf([h.act,...wrong]).map(i=>({t:ACT[i][0],ok:i===h.act,i})); }
@@ -489,48 +509,80 @@ function qaPick(b){ const S=T.qa, h=H[S.r]; if(S.lock) return; const hint=$('.hi
   if(b.dataset.ok!=='1'){ S.miss=true; SFX.wrong(); again(b,'no'); hint.textContent=S.step===0?'Посмотри на дату под картинкой':'Посмотри на картинку: что делают люди?'; hint.classList.add('show'); return; }
   hint.classList.remove('show'); if(!S.miss) S.score++; S.lock=true; SFX.right();
   const g=$$('.gap',qa)[S.step]; g.textContent=b.textContent; g.classList.add('f');
-  if(S.step===0){ say('ad_'+h.k); setTimeout(()=>{ S.step=1; S.lock=false; $('.q2',qa).classList.add('on'); $('.a1',qa).classList.add('on'); qaOpts(); if(qa.classList.contains('on')) say('qd',$('.q2 .spk',qa)); },1700); $('.a1',qa).classList.add('on'); }
-  else { $('.a2',qa).classList.add('on'); say('aa_'+h.k); $('.opts',qa).innerHTML=''; S.lock=false; qaDots(S.r,[S.r,'ok']); qa.classList.add('done');
+  if(S.step===0){ $('.a1',qa).classList.add('on'); const r0=S.r, q2s=$('.q2 .spk',qa);
+    const reveal=()=>{ if(T.qa.r!==r0||S.step!==0) return; S.step=1; S.lock=false; $('.q2',qa).classList.add('on'); qaOpts(); };
+    sayLater(['ad_'+h.k,'qd'],null,n=>{ if(n===1) reveal(); q2s.classList.toggle('go',n===1); },350);
+    setTimeout(reveal,BUF['ad_'+h.k]?4300:900); }
+  else { $('.a2',qa).classList.add('on'); sayLater('aa_'+h.k,null,null,300); $('.opts',qa).innerHTML=''; S.lock=false; qaDots(S.r,[S.r,'ok']); qa.classList.add('done');
     if(S.r===H.length-1){ $('.say.nx',qa).style.display='none'; setTimeout(()=>solve(qa),1400); } } }
 $('.q1 .spk',qa).addEventListener('click',()=>say('qw_'+H[T.qa.r].k,$('.q1 .spk',qa)));
 $('.q2 .spk',qa).addEventListener('click',()=>say('qd',$('.q2 .spk',qa)));
 $('.say.pl',qa).addEventListener('click',()=>{ const k=H[T.qa.r].k, bs=$$('.bub',qa);
   say(['qw_'+k,'ad_'+k,'qd','aa_'+k],$('.say.pl',qa),n=>bs.forEach((b,i)=>b.style.transform=i===n?'scale(1.03)':'')); });
 $('.say.nx',qa).addEventListener('click',()=>{ if(T.qa.r<H.length-1){ T.qa.r++; SFX.tap(); qaRound(); } });
-ENTER.set(qa,()=>{ if(T.qa.step===0&&!qa.classList.contains('done')) setTimeout(()=>say('qw_'+H[T.qa.r].k,$('.q1 .spk',qa)),500); });
+ENTER.set(qa,()=>{ if(T.qa.step===0&&!qa.classList.contains('done')) sayLater('qw_'+H[T.qa.r].k,$('.q1 .spk',qa),null,500); });
 STARS.push(()=>T.qa.score); TOTAL.push(H.length*2);
 RESETS.push(()=>{ Object.assign(T.qa,{r:0,step:0,miss:false,score:0,lock:false}); $('.say.nx',qa).style.display=''; qa.classList.remove('solved'); qaDots(-1); qaRound(); });
 qaRound();
 
 /* ================= 5. Launch the rocket! ================= */
 const RK_N=10;
+const RKSVG=h=>`<svg class="rs" viewBox="0 0 140 280"><defs><clipPath id="cp-${h.k}"><circle cx="70" cy="104" r="26"/></clipPath><linearGradient id="bd-${h.k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#F3F0F8"/><stop offset="1" stop-color="#C4BDD6"/></linearGradient></defs>`
+ +`<g class="fl"><path d="M46 212Q70 304 94 212Z" fill="#FFC531"/><path d="M55 212Q70 270 85 212Z" fill="#FF6B3D"/><path d="M63 212Q70 246 77 212Z" fill="#FFF6D0"/></g>`
+ +`<path d="M38 140L6 202l7 12 31-18z" fill="var(--c)"/><path d="M102 140l32 62-7 12-31-18z" fill="var(--c)"/>`
+ +`<path d="M70 6C100 34 113 80 111 146l-4 62H33l-4-62C27 80 40 34 70 6z" fill="url(#bd-${h.k})"/>`
+ +`<path d="M70 6c18 17 30 38 35 60H35c5-22 17-43 35-60z" fill="var(--c)"/><circle cx="70" cy="30" r="5" fill="#fff" opacity=".8"/>`
+ +`<rect x="31" y="158" width="78" height="13" fill="var(--c)" opacity=".85"/><rect x="31" y="176" width="78" height="5" fill="var(--c)" opacity=".5"/>`
+ +`<rect x="65" y="172" width="10" height="46" rx="5" fill="var(--c)"/><path d="M55 206h30l4 12H51z" fill="#5E5870"/>`
+ +`<circle cx="70" cy="104" r="34" fill="var(--c)"/><circle cx="70" cy="104" r="29" fill="#fff"/>`
+ +`<image href="${IMG[h.k]}" x="42" y="76" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${h.k})"/>`
+ +`<path d="M52 93a22 22 0 0 1 17-13" stroke="#fff" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/></svg>`;
 const rk=el(`<section class="slide rk"><img class="bgimg" src="${IMG.frame}" alt="" draggable="false"><canvas class="fw" width="1600" height="900"></canvas>
   <div class="part">Game</div><div class="ttl">Launch the rocket!<small>послушай — какой это праздник? Запусти его ракету!</small></div>
-  <div class="clue"><button class="spk">${SPK}</button><p></p></div><div class="hint"></div>
-  <div class="pad">${H.map(h=>`<button class="rkt h-${h.k}" data-k="${h.k}"><svg viewBox="0 0 110 200"><path d="M55 4c22 22 32 52 30 92H25C23 56 33 26 55 4z" fill="var(--c)"/><path d="M55 4c10 10 17 22 22 36H33c5-14 12-26 22-36z" fill="#fff" opacity=".9"/><circle cx="55" cy="66" r="13" fill="#fff"/><circle cx="55" cy="66" r="8" fill="#9FD8FF"/><path d="M25 96l-18 34 22-8zM85 96l18 34-22-8z" fill="var(--c)"/><rect x="25" y="94" width="60" height="16" rx="5" fill="#fff" opacity=".85"/><path d="M40 112h30l-15 40z" fill="#FFC531"/><path d="M47 112h16l-8 24z" fill="#FF6B3D"/></svg><b>${esc(h.n)}</b></button>`).join('')}</div></section>`);
+  <div class="clue"><button class="spk">${SPK}</button><p></p></div><div class="hint"></div><div class="boomtxt"></div>
+  <div class="pad">${H.map(h=>`<button class="rkt h-${h.k}" data-k="${h.k}"><div class="rw">${RKSVG(h)}</div><b>${esc(h.n)}</b></button>`).join('')}</div></section>`);
 const rkDots=dots(rk,RK_N);
 /* clues: the date answer or the activity answer, as in Ex. 1b */
 const CLUES=H.flatMap(h=>[{k:h.k,a:'ad_'+h.k,t:'It is on '+h.dd+'.'},{k:h.k,a:'aa_'+h.k,t:'They '+ACT[h.act][0]+'.'}]);
 T.rk={q:[],i:0,miss:false,score:0,lock:false};
 function rkRound(){ const S=T.rk, c=S.q[S.i]; $('.clue p',rk).textContent=c.t; $('.hint',rk).classList.remove('show');
-  $$('.rkt',rk).forEach(r=>r.classList.remove('fly')); S.miss=false; S.lock=false; rkDots(S.i);
-  if(rk.classList.contains('on')) setTimeout(()=>say(c.a,$('.clue .spk',rk)),400); }
+  $$('.rkt',rk).forEach(r=>{ const was=r.classList.contains('fly'); r.classList.add('nt'); r.classList.remove('fly','ign'); void r.offsetWidth; r.classList.remove('nt'); if(was) again(r,'back'); });
+  S.miss=false; S.lock=false; rkDots(S.i);
+  if(rk.classList.contains('on')) sayLater(c.a,$('.clue .spk',rk),null,450); }
+const rkPos=r=>{ const b=$('.rw',r).getBoundingClientRect(), d=deck.getBoundingClientRect(); return {x:(b.left+b.width/2-d.left)/K, y:(b.bottom-d.top)/K}; };
+function puff(r,n,big){ if(RM) return; const p=rkPos(r);
+  for(let i=0;i<n;i++){ const sm=el('<i class="smk"></i>',rk), z=(big?56:30)+Math.random()*34; sm.style.cssText=`left:${p.x-z/2}px;top:${p.y-20-z/2}px;width:${z}px;height:${z}px`;
+    if(!sm.animate){ sm.remove(); continue; } const dx=(Math.random()-.5)*(big?300:120), dy=-Math.random()*(big?50:60);
+    sm.animate([{transform:'scale(.4)',opacity:.95},{transform:`translate(${dx}px,${dy}px) scale(1.7)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>sm.remove(); } }
+function trail(r,ms){ if(RM) return; const t0=performance.now(); const f=()=>{ const p=rkPos(r);
+    for(let i=0;i<4;i++) parts.push({x:p.x+(Math.random()-.5)*14,y:p.y-30,vx:(Math.random()-.5)*1.6,vy:1+Math.random()*2.5,life:26+Math.random()*14,max:40,c:['#FFC531','#FF8A3D','#FFF3C4'][i%3],s:2.5+Math.random()*2.5,g:.03});
+    if(!fwOn){ fwOn=true; requestAnimationFrame(fwTick); } if(performance.now()-t0<ms) requestAnimationFrame(f); }; f(); }
+function showName(h,x){ const b=$('.boomtxt',rk); b.textContent=h.n+'!'; b.className='boomtxt h-'+h.k; b.style.left=Math.max(440,Math.min(1160,x))+'px'; void b.offsetWidth; b.classList.add('go'); }
 $$('.rkt',rk).forEach(r=>r.addEventListener('click',()=>{ const S=T.rk; if(S.lock||S.i>=RK_N) return; const c=S.q[S.i];
-  if(r.dataset.k!==c.k){ S.miss=true; SFX.wrong(); again(r,'no'); const h=HK[r.dataset.k]; const hint=$('.hint',rk);
+  if(r.dataset.k!==c.k){ S.miss=true; SFX.wrong(); again(r,'no'); puff(r,4,false); const h=HK[r.dataset.k], hint=$('.hint',rk);
     hint.textContent=`${h.n} — ${h.d}, people ${ACT[h.act][0]}`; hint.classList.add('show'); return; }
-  S.lock=true; if(!S.miss) S.score++; rkDots(S.i,[S.i,S.miss?'miss':'ok']); $('.hint',rk).classList.remove('show');
-  r.classList.add('fly'); SFX.whoosh(); const rb=r.getBoundingClientRect(), db=deck.getBoundingClientRect();
-  const x=(rb.left+rb.width/2-db.left)/K; setTimeout(()=>{ burst(x,170+Math.random()*120,getComputedStyle(r).getPropertyValue('--c').trim()); SFX.boom(); say('nm_'+c.k); },900);
-  setTimeout(()=>{ if(!rk.classList.contains('on')) return; S.i++; if(S.i<RK_N) rkRound(); else { rkDots(-2); $('.clue p',rk).textContent='Well done! 🎆'; solve(rk); } },2600); }));
+  S.lock=true; if(!S.miss) S.score++; rkDots(S.i,[S.i,S.miss?'miss':'ok']); $('.hint',rk).classList.remove('show'); stopV();
+  const h=HK[c.k], col=getComputedStyle(r).getPropertyValue('--c').trim(), x=rkPos(r).x;
+  r.classList.add('ign'); SFX.rumble(); puff(r,12,true);
+  let done=false; const next=ms=>{ if(done) return; done=true; setTimeout(()=>{ S.i++; if(S.i<RK_N) rkRound(); else { rkDots(-2); $('.clue p',rk).textContent='Well done! 🎆'; solve(rk); } },ms); };
+  setTimeout(()=>{ r.classList.add('fly'); SFX.whoosh(); trail(r,950); },500);
+  setTimeout(()=>{ bigBurst(x,330,col); SFX.boom(); showName(h,x);
+    if(rk.classList.contains('on')) say('nm_'+c.k,null,n=>{ if(n===-1) next(900); });
+    setTimeout(()=>next(0),3400); },1450); }));
 $('.clue .spk',rk).addEventListener('click',()=>{ const S=T.rk; if(S.i<RK_N) say(S.q[S.i].a,$('.clue .spk',rk)); });
 /* canvas fireworks */
 const fw=$('canvas.fw',rk), fx=fw.getContext('2d'); let parts=[], fwOn=false;
-function burst(x,y,col){ if(RM) return; const cols=[col,'#FFFFFF','#FFD66B']; for(let i=0;i<110;i++){ const a=Math.random()*Math.PI*2, v=2+Math.random()*7;
-  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*40,c:cols[i%3]}); } if(!fwOn){ fwOn=true; requestAnimationFrame(fwTick); } }
-function fwTick(){ fx.globalCompositeOperation='destination-out'; fx.fillStyle='rgba(0,0,0,.22)'; fx.fillRect(0,0,1600,900); fx.globalCompositeOperation='lighter';
-  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.08; p.vx*=.985; p.vy*=.985; p.life--; fx.globalAlpha=Math.max(0,p.life/100); fx.fillStyle=p.c; fx.beginPath(); fx.arc(p.x,p.y,3,0,7); fx.fill(); });
+function burst(x,y,col,n=110,sp=7,sz=3){ if(RM) return; const cols=[col,'#FFFFFF','#FFD66B'];
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+Math.random()*.2, v=sp*(.55+Math.random()*.45);
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:70+Math.random()*40,max:110,c:cols[i%3],s:sz*(.7+Math.random()*.6),g:.07,tw:Math.random()<.35}); }
+  if(!fwOn){ fwOn=true; requestAnimationFrame(fwTick); } }
+function bigBurst(x,y,col){ burst(x,y,col,170,9,3.6); burst(x,y,'#FFFFFF',50,4,2.4);
+  setTimeout(()=>burst(Math.max(160,x-220),y+70,col,80,5.5,2.8),260); setTimeout(()=>burst(Math.min(1440,x+220),y+40,'#FFD66B',80,5.5,2.8),480); setTimeout(()=>SFX.boom(),480); }
+function fwTick(){ fx.globalCompositeOperation='destination-out'; fx.fillStyle='rgba(0,0,0,.2)'; fx.fillRect(0,0,1600,900); fx.globalCompositeOperation='lighter';
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.985; p.vy*=.985; p.life--; if(p.tw&&Math.random()<.3) return;
+    fx.globalAlpha=Math.max(0,p.life/p.max); fx.fillStyle=p.c; fx.beginPath(); fx.arc(p.x,p.y,p.s,0,7); fx.fill(); });
   fx.globalAlpha=1; parts=parts.filter(p=>p.life>0); if(parts.length) requestAnimationFrame(fwTick); else { fwOn=false; fx.clearRect(0,0,1600,900); } }
-ENTER.set(rk,()=>{ if(T.rk.i<RK_N&&!T.rk.lock) setTimeout(()=>say(T.rk.q[T.rk.i].a,$('.clue .spk',rk)),500); });
+ENTER.set(rk,()=>{ if(T.rk.i<RK_N&&!T.rk.lock) sayLater(T.rk.q[T.rk.i].a,$('.clue .spk',rk),null,500); });
 STARS.push(()=>T.rk.score); TOTAL.push(RK_N);
 RESETS.push(()=>{ Object.assign(T.rk,{q:shuf(CLUES).slice(0,RK_N),i:0,score:0}); rk.classList.remove('solved'); rkDots(-1); rkRound(); });
 T.rk.q=shuf(CLUES).slice(0,RK_N); rkRound();
@@ -538,7 +590,7 @@ T.rk.q=shuf(CLUES).slice(0,RK_N); rkRound();
 /* ================= final ================= */
 const fin=el(`<section class="slide fin"><div class="fh"><h2>Happy holidays!</h2><span class="sp2"></span><span class="stars">${STAR}<b class="sn">0</b>&nbsp;/ <i class="st"></i></span><button class="againb">Play again</button></div>
   <div class="fr"><img src="${IMG.frame}" alt="" draggable="false"></div>
-  <div class="rows">${H.map(h=>`<button class="row h-${h.k}" data-k="${h.k}"><img src="${IMG[h.k]}" alt="" draggable="false"><div class="a"><b>${h.L} · ${esc(h.n)}</b><span>${esc(h.d)}</span></div><div class="b">${esc(ACT[h.act][0])}${h.alt!=null?' · '+esc(ACT[h.alt][0]):''}</div></button>`).join('')}</div></section>`);
+  <div class="rows">${H.map(h=>`<button class="row h-${h.k}" data-k="${h.k}"><img src="${IMG[h.k]}" alt="" draggable="false"><div class="a"><b>${h.L} · ${esc(h.n)}</b><span>${esc(h.d)}</span></div><div class="b">${esc(ACT[h.act][0])}${h.alt!=null?',<br>'+esc(ACT[h.alt][0]):''}</div></button>`).join('')}</div></section>`);
 $$('.row',fin).forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.k; say(['hol_'+k,'aa_'+k]); }));
 $('.st',fin).textContent=TOTAL.reduce((a,b)=>a+b,0);
 
