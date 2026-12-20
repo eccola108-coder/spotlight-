@@ -21,7 +21,7 @@ body.gd-pen #stage{cursor:crosshair}
 (function(){
 'use strict';
 let muted=false; try{ muted=localStorage.getItem('gd-muted')==='1'; }catch(_){}
-const CTX=[], SRC=new Set();
+const CTX=[], SRC=new Set(); let quiet=0;
 const Orig=window.AudioContext||window.webkitAudioContext;
 if(Orig){
   const Patched=function(...a){ const c=new Orig(...a); const g=c.createGain(); g.gain.value=muted?0:1; g.connect(c.destination);
@@ -31,8 +31,12 @@ if(Orig){
   window.AudioContext=Patched; if(window.webkitAudioContext) window.webkitAudioContext=Patched;
 }
 if(window.AudioBufferSourceNode){ const st=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...a){ SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
-function stopAll(){ SRC.forEach(s=>{ try{ s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); try{ speechSynthesis.cancel(); }catch(_){} }
+  AudioBufferSourceNode.prototype.start=function(...a){ /* right after Stop, a queued next phrase must stay silent */
+    if(performance.now()<quiet&&this.buffer&&this.buffer.duration>0.9) return;
+    SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
+function stopAll(){ quiet=performance.now()+700;
+  try{ window.dispatchEvent(new Event('gd-stop')); }catch(_){}   /* the deck's own stop: clears queued phrases and playing buttons */
+  SRC.forEach(s=>{ try{ s.onended=null; s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); try{ speechSynthesis.cancel(); }catch(_){} }
 function setMute(m){ muted=m; CTX.forEach(({c,g})=>{ try{ g.gain.setTargetAtTime(m?0:1,c.currentTime,.03); }catch(_){ g.gain.value=m?0:1; } });
   document.querySelectorAll('audio,video').forEach(x=>x.muted=m); try{ localStorage.setItem('gd-muted',m?'1':'0'); }catch(_){} }
 
@@ -46,6 +50,7 @@ function fake(type,e){ const s=document.getElementById('stage'); if(!s) return;
   s.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:'pen',isPrimary:true,
     clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pressure:type==='pointerup'?0:.5,buttons:type==='pointerup'?0:1,button:0})); }
 window.addEventListener('pointerdown',e=>{ const now=performance.now();
+  if(!e.isTrusted) return;   /* our own finger-drawing events are not a real pencil */
   if(e.pointerType==='pen'){ penDown=true; lastPen=now; lastDown='pen'; return; }
   lastDown=e.pointerType;
   if(e.pointerType==='touch'){
@@ -57,6 +62,7 @@ window.addEventListener('pointerdown',e=>{ const now=performance.now();
   if(pen&&stageOf(e.target)){ drawing.add(e.pointerId); kill(e); fake('pointerdown',e); }
 },true);
 ['pointermove','pointerup','pointercancel'].forEach(type=>window.addEventListener(type,e=>{
+  if(!e.isTrusted) return;
   if(e.pointerType==='pen'){ lastPen=performance.now(); if(type!=='pointermove') penDown=false; return; }
   if(type!=='pointermove') touches.delete(e.pointerId);
   if(blocked.has(e.pointerId)){ if(type!=='pointermove') blocked.delete(e.pointerId); kill(e); return; }
@@ -160,7 +166,7 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .cc{height:198px;border-radius:24px;background:var(--card);box-shadow:0 7px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:center;position:relative;transition:opacity .35s,transform .35s}
 .cc img,.cc .em{width:100%;height:116px;object-fit:cover;flex:none}
 .cc .em{display:grid;place-items:center;font-size:66px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 75%,#fff),var(--c))}
-.cc b{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 10px 8px;font:700 27px/1.04 'Fredoka','Nunito';color:#fff}
+.cc b{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 10px 8px;font:700 31px/1.04 'Fredoka','Nunito';color:#fff}
 .cc:active{transform:scale(.97)}
 .cc.used{opacity:0;transform:scale(.7);pointer-events:none}
 .cc.no{animation:shake .45s}
@@ -177,29 +183,29 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .it{display:flex;align-items:center;gap:14px;width:100%;animation:pop .45s both}
 .it .th{width:92px;height:62px;border-radius:12px;overflow:hidden;flex:none;border:3px solid var(--c);display:grid;place-items:center;font-size:38px;background:var(--c)}
 .it .th img{width:100%;height:100%;object-fit:cover}
-.it b{display:block;font:700 28px/1.05 'Fredoka','Nunito';color:var(--t)}
-.it span{font:800 21px/1.2 'Nunito';color:var(--muted)}
+.it b{display:block;font:700 31px/1.05 'Fredoka','Nunito';color:var(--t)}
+.it span{font:800 23px/1.2 'Nunito';color:var(--muted)}
 .ls .hint{position:absolute;left:36px;width:950px;top:808px;text-align:center}
 
 /* 2. what do people do */
 .big{position:absolute;left:46px;top:160px;width:830px;border-radius:30px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);border:5px solid var(--c)}
 .big img{width:100%;height:466px;object-fit:cover}
 .big .cap{display:flex;align-items:baseline;gap:18px;padding:10px 22px 12px}
-.big .cap b{font:700 40px/1 'Fredoka','Nunito';color:var(--t)}
-.big .cap span{font:800 26px/1 'Nunito';color:var(--muted)}
+.big .cap b{font:700 44px/1 'Fredoka','Nunito';color:var(--t)}
+.big .cap span{font:800 29px/1 'Nunito';color:var(--muted)}
 .say2{position:absolute;left:46px;width:830px;top:712px;min-height:120px;border-radius:26px;background:var(--card2);padding:14px 22px;display:none;align-items:center;gap:18px;animation:pop .45s both}
-.say2 p{font:600 33px/1.22 'Fredoka','Nunito'}
+.say2 p{font:600 37px/1.22 'Fredoka','Nunito'}
 .w2.done .say2{display:flex}
-.w2 .hint{position:absolute;left:46px;width:830px;top:716px;font-size:29px}
+.w2 .hint{position:absolute;left:46px;width:830px;top:716px;font-size:31px}
 .w2.done .hint{display:none}
 .o7{position:absolute;left:910px;right:40px;top:160px;display:flex;flex-direction:column;gap:10px}
-.a7{height:70px;border-radius:22px;background:var(--card2);box-shadow:0 6px 0 var(--line);border:4px solid transparent;display:flex;align-items:center;gap:14px;padding:0 18px;font:700 32px/1 'Fredoka','Nunito';text-align:left;transition:background .2s,border-color .2s,opacity .3s}
+.a7{height:70px;border-radius:22px;background:var(--card2);box-shadow:0 6px 0 var(--line);border:4px solid transparent;display:flex;align-items:center;gap:14px;padding:0 18px;font:700 35px/1 'Fredoka','Nunito';text-align:left;transition:background .2s,border-color .2s,opacity .3s}
 .a7 .e{font-size:38px;width:44px;text-align:center}
 .a7.sel{border-color:#FFC531;background:#6B5F8E}
 .a7.no{animation:shake .45s;background:var(--bad-s)}
 .a7.ok{background:var(--ok);border-color:#9BF0BE;color:#fff}
 .a7.also{background:#2A8C57;border-color:#9BF0BE;color:#fff}
-.a7.also:after{content:'тоже можно';margin-left:auto;font:800 19px/1 'Nunito';background:rgba(255,255,255,.22);border-radius:12px;padding:6px 10px}
+.a7.also:after{content:'тоже можно';margin-left:auto;font:800 21px/1 'Nunito';background:rgba(255,255,255,.22);border-radius:12px;padding:6px 10px}
 .a7.dim{opacity:.35}
 .chk,.nx2{position:absolute;left:910px;right:40px;top:736px;height:86px;border-radius:43px;font:700 38px/1 'Fredoka','Nunito'}
 .chk{background:#FFC531;color:#3A2600;box-shadow:0 7px 0 #C98F00}
@@ -242,35 +248,36 @@ img{-webkit-user-drag:none;user-select:none;display:block}
 .sum p i{font-style:normal;margin-right:10px}
 
 /* 4. talk about it */
-.st1{position:absolute;left:46px;top:150px;font:700 30px/1 'Fredoka','Nunito';color:#FFD84A}
+.st1{position:absolute;left:46px;top:150px;font:700 33px/1 'Fredoka','Nunito';color:#FFD84A}
 .cels{position:absolute;left:46px;width:960px;top:194px;display:flex;gap:16px}
 .cel{flex:1;height:176px;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 6px 0 var(--line);border:5px solid transparent;display:flex;flex-direction:column;transition:transform .15s}
 .cel img{width:100%;height:108px;object-fit:cover}
-.cel b{flex:1;display:flex;align-items:center;justify-content:center;font:700 22px/1.02 'Fredoka','Nunito';color:var(--t);padding:2px 6px;text-align:center}
+.cel b{flex:1;display:flex;align-items:center;justify-content:center;font:700 23px/1.02 'Fredoka','Nunito';color:var(--t);padding:2px 3px;text-align:center}
 .cel.sel{border-color:var(--c);transform:translateY(-6px);box-shadow:0 0 0 4px #FFC531,0 6px 0 var(--line)}
-.st2{position:absolute;left:46px;top:396px;font:700 30px/1 'Fredoka','Nunito';color:#FFD84A}
+.st2{position:absolute;left:46px;top:396px;font:700 33px/1 'Fredoka','Nunito';color:#FFD84A}
 .tcs{position:absolute;left:46px;width:960px;top:438px;display:flex;flex-wrap:wrap;gap:12px}
-.tc{height:64px;border-radius:32px;background:var(--card2);box-shadow:0 5px 0 var(--line);border:4px solid transparent;padding:0 20px;font:700 29px/1 'Fredoka','Nunito';display:flex;align-items:center;gap:10px;transition:opacity .25s,background .2s}
-.tc .e{font-size:32px}
+.tc{height:64px;border-radius:32px;background:var(--card2);box-shadow:0 5px 0 var(--line);border:4px solid transparent;padding:0 20px;font:700 32px/1 'Fredoka','Nunito';display:flex;align-items:center;gap:10px;transition:opacity .25s,background .2s}
+.tc .e{font-size:35px}
 .tc.off{opacity:.3}
 .tc.sel{background:var(--ok);border-color:#9BF0BE;color:#fff}
 .tc.no{animation:shake .45s}
 .bx{position:absolute;left:46px;width:960px;top:676px;min-height:150px;border-radius:28px;background:var(--card);border:4px dashed rgba(255,255,255,.3);padding:16px 22px;display:flex;align-items:center;gap:18px}
 .bx.done{border:4px solid #FFD84A;box-shadow:0 0 30px rgba(255,216,74,.35)}
-.bx p{font:600 38px/1.25 'Fredoka','Nunito'}
+.bx p{font:600 41px/1.25 'Fredoka','Nunito'}
 .bx .g{color:var(--t,#FFD84A);border-bottom:4px dashed rgba(255,255,255,.4);padding:0 4px}
 .bx .g.f{border-bottom:none;color:#FFD84A}
-.tk .hint{position:absolute;left:46px;width:960px;top:838px;font-size:26px;text-align:center}
+.tk .hint{position:absolute;left:46px;width:960px;top:838px;font-size:29px;text-align:center}
 .mdl{position:absolute;left:1040px;right:36px;top:150px;bottom:40px;border-radius:30px;background:var(--card);box-shadow:var(--shadow);padding:24px 26px;display:flex;flex-direction:column;gap:14px}
-.mdl h3{font:700 34px/1 'Fredoka','Nunito';color:#FFD84A}
-.mdl p{font:600 29px/1.3 'Fredoka','Nunito'}
+.mdl h3{font:700 38px/1 'Fredoka','Nunito';color:#FFD84A}
+.mdl p{font:600 33px/1.28 'Fredoka','Nunito'}
 .mdl p b{color:#9CE6FF}
 .mdl .say{display:inline-flex;margin-top:auto;align-self:center}
 .say{height:80px;padding:0 32px;border-radius:40px;background:var(--card2);box-shadow:0 6px 0 var(--line);font:700 32px/1 'Fredoka','Nunito';display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
 .say svg{width:30px;height:30px}
 
 
-.fin .rows{gap:9px!important}.fin .rows .row{height:94px}.fin .row img{height:94px}.fin .row .a{width:300px}.fin .row .a b{font-size:28px}.fin .row .b{font-size:23px;line-height:1.1}
+.fin .rows{gap:9px!important}.fin .rows .row{height:94px}.fin .row img{height:94px}.fin .row .a{width:300px}.fin .row .a b{font-size:31px}.fin .row .b{font-size:25px;line-height:1.08}
+.ttl{font-size:58px}.ttl small{font-size:31px}
 /* final */
 .fin .fh{position:absolute;left:60px;right:60px;top:26px;height:110px;display:flex;align-items:center;gap:30px}
 .fin h2{font:700 84px/1 'Fredoka','Nunito'}
@@ -397,6 +404,7 @@ function b64buf(d){ const s=atob(d.split(',')[1]), u=new Uint8Array(s.length); f
 document.addEventListener('pointerdown',()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)();
     Object.keys(AUD).forEach(k=>{ try{ AC.decodeAudioData(b64buf(AUD[k]),b=>BUF[k]=b,()=>{}); }catch(_){} }); }catch(_){} }
   else if(AC.state==='suspended') AC.resume(); },true);
+window.addEventListener('gd-stop',()=>{ try{ stopV(); }catch(_){} });
 function stopV(){ clearTimeout(seqT); document.querySelectorAll('.spk.go').forEach(b=>b.classList.remove('go')); if(src){ src.onended=null; try{src.stop();}catch(_){} src=null; } if(srcBtn) srcBtn.classList.remove('go'); srcBtn=null; }
 /* say('k') or say(['k1','k2']) — clips one after another; onDone(i) fires as each clip starts */
 function say(keys,btn,onStep){ stopV(); keys=[].concat(keys); if(!AC) return; let n=0, tries=0;
@@ -504,7 +512,7 @@ function tkDraw(){ const S=T.tk, out=$('.bx',tk), p=$('.bx p',tk), k=S.k;
 $$('.cel',tk).forEach(c=>c.addEventListener('click',()=>{ const S=T.tk; SFX.tap(); S.k=c.dataset.k; S.sel=[]; $('.hint',tk).classList.remove('show'); stopV(); tkDraw(); }));
 $$('.tc',tk).forEach(t=>t.addEventListener('click',()=>{ const S=T.tk, i=+t.dataset.i, hint=$('.hint',tk);
   if(!S.k){ hint.textContent='Сначала выбери праздник 👆'; hint.classList.add('show'); again(t,'no'); SFX.wrong(); return; }
-  if(!okOf(S.k).includes(i)){ hint.textContent=`${RK[S.k].ru}: «${ACT[i][0]}» — на картинке этого нет, выбери другое.`; hint.classList.add('show'); again(t,'no'); SFX.wrong(); return; }
+  if(!okOf(S.k).includes(i)){ hint.textContent=`«${ACT[i][0]}» — этого нет на картинке. Выбери другое.`; hint.classList.add('show'); again(t,'no'); SFX.wrong(); return; }
   hint.classList.remove('show'); SFX.tap();
   if(S.sel.includes(i)) S.sel=S.sel.filter(x=>x!==i); else { S.sel.push(i); if(S.sel.length>2) S.sel.shift(); }
   tkDraw();
@@ -555,6 +563,7 @@ function seg(a,b){ g.lineWidth=b.w; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b
 function clearInk(){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,3200,1800); g.setTransform(2,0,0,2,0,0); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#E5232B'; g.fillStyle='#E5232B'; $('#clr').classList.remove('show'); }
 /* the pencil writes everywhere: a tap still presses a card or a button, a stroke draws  */
 let pend=null, killClick=0;
+window.addEventListener('pointerdown',()=>{ killClick=0; },true);   /* a new touch is a real tap: only the stroke's own click is swallowed */
 function startInk(e,p){ pid=e.pointerId; try{ stage.setPointerCapture(pid);}catch(_){} stroke=[p]; g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); $('#clr').classList.add('show'); }
 stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen') return; pend=null;
   if(e.target.closest('button')){ pend={id:e.pointerId,x:e.clientX,y:e.clientY,p:Pt(e)}; return; }

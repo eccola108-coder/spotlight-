@@ -17,7 +17,7 @@ body.gd-pen #stage{cursor:crosshair}
 (function(){
 'use strict';
 let muted=false; try{ muted=localStorage.getItem('gd-muted')==='1'; }catch(_){}
-const CTX=[], SRC=new Set();
+const CTX=[], SRC=new Set(); let quiet=0;
 const Orig=window.AudioContext||window.webkitAudioContext;
 if(Orig){
   const Patched=function(...a){ const c=new Orig(...a); const g=c.createGain(); g.gain.value=muted?0:1; g.connect(c.destination);
@@ -27,8 +27,12 @@ if(Orig){
   window.AudioContext=Patched; if(window.webkitAudioContext) window.webkitAudioContext=Patched;
 }
 if(window.AudioBufferSourceNode){ const st=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...a){ SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
-function stopAll(){ SRC.forEach(s=>{ try{ s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); try{ speechSynthesis.cancel(); }catch(_){} }
+  AudioBufferSourceNode.prototype.start=function(...a){ /* right after Stop, a queued next phrase must stay silent */
+    if(performance.now()<quiet&&this.buffer&&this.buffer.duration>0.9) return;
+    SRC.add(this); this.addEventListener('ended',()=>SRC.delete(this)); return st.apply(this,a); }; }
+function stopAll(){ quiet=performance.now()+700;
+  try{ window.dispatchEvent(new Event('gd-stop')); }catch(_){}   /* the deck's own stop: clears queued phrases and playing buttons */
+  SRC.forEach(s=>{ try{ s.onended=null; s.stop(); }catch(_){} }); SRC.clear(); document.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(_){} }); try{ speechSynthesis.cancel(); }catch(_){} }
 function setMute(m){ muted=m; CTX.forEach(({c,g})=>{ try{ g.gain.setTargetAtTime(m?0:1,c.currentTime,.03); }catch(_){ g.gain.value=m?0:1; } });
   document.querySelectorAll('audio,video').forEach(x=>x.muted=m); try{ localStorage.setItem('gd-muted',m?'1':'0'); }catch(_){} }
 
@@ -42,6 +46,7 @@ function fake(type,e){ const s=document.getElementById('stage'); if(!s) return;
   s.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:'pen',isPrimary:true,
     clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pressure:type==='pointerup'?0:.5,buttons:type==='pointerup'?0:1,button:0})); }
 window.addEventListener('pointerdown',e=>{ const now=performance.now();
+  if(!e.isTrusted) return;   /* our own finger-drawing events are not a real pencil */
   if(e.pointerType==='pen'){ penDown=true; lastPen=now; lastDown='pen'; return; }
   lastDown=e.pointerType;
   if(e.pointerType==='touch'){
@@ -53,6 +58,7 @@ window.addEventListener('pointerdown',e=>{ const now=performance.now();
   if(pen&&stageOf(e.target)){ drawing.add(e.pointerId); kill(e); fake('pointerdown',e); }
 },true);
 ['pointermove','pointerup','pointercancel'].forEach(type=>window.addEventListener(type,e=>{
+  if(!e.isTrusted) return;
   if(e.pointerType==='pen'){ lastPen=performance.now(); if(type!=='pointermove') penDown=false; return; }
   if(type!=='pointermove') touches.delete(e.pointerId);
   if(blocked.has(e.pointerId)){ if(type!=='pointermove') blocked.delete(e.pointerId); kill(e); return; }
