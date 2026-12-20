@@ -110,6 +110,7 @@ img{-webkit-user-drag:none;user-select:none}
 .hand{font-family:'Playpen Sans','Nunito',sans-serif;font-weight:500}
 .F{font-family:'Fredoka','Nunito',sans-serif}
 #stage{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage,#stage *:not(input):not(textarea){touch-action:none}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 #bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(1200px 700px at 80% 0%,#FFE9D2,transparent),linear-gradient(180deg,var(--bg),var(--bg2))}
 #bg::before{content:"";position:absolute;left:-10%;right:-10%;top:-6px;height:70px;background:
@@ -553,13 +554,21 @@ function P(e){ const r=deck.getBoundingClientRect(), pr=e.pressure||.5; return {
 function seg(a,b){ g.lineWidth=b.w; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); }
 function setup(){ g.setTransform(2,0,0,2,0,0); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#E5232B'; g.fillStyle='#E5232B'; }
 function clearInk(){ STROKES=[]; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,3200,1800); setup(); $('#clr').classList.remove('show'); }
-stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen'||e.target.closest('.drag,button')) return;
-  e.preventDefault(); e.stopPropagation(); pid=e.pointerId; try{ stage.setPointerCapture(pid);}catch(_){}
-  const p=P(e); stroke=[p]; STROKES.push(stroke); g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); $('#clr').classList.add('show'); },true);
-stage.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
-  evs.forEach(ev=>{ const p=P(ev); seg(stroke[stroke.length-1],p); stroke.push(p); }); });
-const penUp=e=>{ if(e.pointerId===pid){ pid=null; stroke=null; } };
-stage.addEventListener('pointerup',penUp); stage.addEventListener('pointercancel',penUp);
+/* the pencil writes everywhere: a tap still presses a card or a button, a stroke draws */
+let pend=null, killClick=0;
+function startInk(e,p){ pid=e.pointerId; try{ stage.setPointerCapture(pid);}catch(_){} stroke=[p]; STROKES.push(stroke); g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); $('#clr').classList.add('show'); }
+stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen') return; pend=null;
+  if(e.target.closest('.drag')) return;
+  if(e.target.closest('button')){ pend={id:e.pointerId,x:e.clientX,y:e.clientY,p:P(e)}; return; }
+  e.preventDefault(); e.stopPropagation(); startInk(e,P(e)); },true);
+stage.addEventListener('pointermove',e=>{
+  if(pend&&e.pointerId===pend.id&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>10*Math.max(K,.5)){ const p0=pend.p; pend=null; startInk(e,p0); }
+  if(e.pointerId!==pid||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
+  evs.forEach(ev=>{ const p=P(ev); seg(stroke[stroke.length-1],p); stroke.push(p); }); },true);
+const penUp=e=>{ if(pend&&e.pointerId===pend.id) pend=null;
+  if(e.pointerId===pid){ if(stroke&&stroke.length>1) killClick=performance.now()+450; pid=null; stroke=null; } };
+stage.addEventListener('pointerup',penUp,true); stage.addEventListener('pointercancel',penUp,true);
+window.addEventListener('click',e=>{ if(performance.now()<killClick&&stage.contains(e.target)){ killClick=0; e.stopImmediatePropagation(); e.preventDefault(); } },true);
 $('#clr').addEventListener('click',clearInk);
 
 window.addEventListener('resize',fit);

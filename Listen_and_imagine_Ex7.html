@@ -109,6 +109,7 @@ body{background:#14183A;color:var(--ink);font-family:'Nunito',system-ui,sans-ser
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 img{-webkit-user-drag:none;user-select:none}
 #stage{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage,#stage *:not(input):not(textarea){touch-action:none}
 #deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 #bg{position:absolute;inset:0;background:radial-gradient(800px 520px at 85% 5%,rgba(47,179,221,.22),transparent 70%),radial-gradient(900px 600px at 5% 100%,rgba(229,72,125,.2),transparent),linear-gradient(180deg,#1F2552,#121534)}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(48px);z-index:1;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s linear .5s}
@@ -512,13 +513,20 @@ const g=ink.getContext('2d'); let stroke=null, pid=null;
 function Pt(e){ const r=deck.getBoundingClientRect(), pr=e.pressure||.5; return {x:(e.clientX-r.left)/K,y:(e.clientY-r.top)/K,w:3+7*pr}; }
 function seg(a,b){ g.lineWidth=b.w; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); }
 function clearInk(){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,3200,1800); g.setTransform(2,0,0,2,0,0); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#E5232B'; g.fillStyle='#E5232B'; $('#clr').classList.remove('show'); }
-stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen'||e.target.closest('button,.zone,.pic')) return;
-  e.preventDefault(); e.stopPropagation(); pid=e.pointerId; try{ stage.setPointerCapture(pid);}catch(_){}
-  const p=Pt(e); stroke=[p]; g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); $('#clr').classList.add('show'); },true);
-stage.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
-  evs.forEach(ev=>{ const p=Pt(ev); seg(stroke[stroke.length-1],p); stroke.push(p); }); });
-const penUp=e=>{ if(e.pointerId===pid){ pid=null; stroke=null; } };
-stage.addEventListener('pointerup',penUp); stage.addEventListener('pointercancel',penUp);
+/* the pencil writes everywhere: a tap still presses a card or a button, a stroke draws */
+let pend=null, killClick=0;
+function startInk(e,p){ pid=e.pointerId; try{ stage.setPointerCapture(pid);}catch(_){} stroke=[p]; g.beginPath(); g.arc(p.x,p.y,p.w/2,0,7); g.fill(); $('#clr').classList.add('show'); }
+stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='pen') return; pend=null;
+  if(e.target.closest('button,.zone,.pic')){ pend={id:e.pointerId,x:e.clientX,y:e.clientY,p:Pt(e)}; return; }
+  e.preventDefault(); e.stopPropagation(); startInk(e,Pt(e)); },true);
+stage.addEventListener('pointermove',e=>{
+  if(pend&&e.pointerId===pend.id&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>10*Math.max(K,.5)){ const p0=pend.p; pend=null; startInk(e,p0); }
+  if(e.pointerId!==pid||!stroke) return; let evs=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!evs.length) evs=[e];
+  evs.forEach(ev=>{ const p=Pt(ev); seg(stroke[stroke.length-1],p); stroke.push(p); }); },true);
+const penUp=e=>{ if(pend&&e.pointerId===pend.id) pend=null;
+  if(e.pointerId===pid){ if(stroke&&stroke.length>1) killClick=performance.now()+450; pid=null; stroke=null; } };
+stage.addEventListener('pointerup',penUp,true); stage.addEventListener('pointercancel',penUp,true);
+window.addEventListener('click',e=>{ if(performance.now()<killClick&&stage.contains(e.target)){ killClick=0; e.stopImmediatePropagation(); e.preventDefault(); } },true);
 $('#clr').addEventListener('click',clearInk);
 
 window.addEventListener('resize',fit);
