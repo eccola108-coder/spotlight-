@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#5F9F9A}canvas{display:block}</style><canvas id=cv></canvas>
+<script src="../src/glyphs.js"></script><script src="../src/core.js"></script><script src="../src/draw.js"></script><script src="../src/type.js"></script><script src="../src/kid.js"></script><script src="../src/poses.js"></script>
+<script>
+const q=new URLSearchParams(location.search);const names=(q.get('p')||Object.keys(POSES).join()).split(',');const cols=+(q.get('c')||8);const sc=+(q.get('z')||.42);
+const cw=600*sc,ch=760*sc,rows=Math.ceil(names.length/cols)*(q.get('one')?1:2);
+const cv=document.getElementById('cv');cv.width=cw*cols;cv.height=ch*rows;c=cv.getContext('2d');
+const bg=['#5F9F9A','#E3B55E','#7E6A9E','#92B085','#6D8FBD'];
+let n=0;const ids=q.get('one')?[q.get('one')]:['A','B'];
+for(const id of ids)for(let i=0;i<names.length;i++){
+ const kid=new Kid(id,300,id==='A'?1:-1);const acc=names[i]==='cool';
+ pose(kid,names[i]);if(q.get('hat'))kid.hatOn(q.get('hat').split(',')[i%q.get('hat').split(',').length]);
+ for(let k=0;k<+(q.get('t')||95);k++){T+=1/60;stepTimers();stepTweens(1/60);kid.step(1/60)}
+ if(acc)kid.shades=1;if(names[i]==='stars')kid.stars=1;
+ const r=Math.floor(i/cols)+(id==='B'&&ids.length>1?Math.ceil(names.length/cols):0),x=(i%cols)*cw,y=r*ch;
+ c.save();c.beginPath();c.rect(x,y,cw,ch);c.clip();c.fillStyle=bg[(i+r)%5];c.fillRect(x,y,cw,ch);c.translate(x,y);c.scale(sc,sc);c.translate(0,-215);kid.draw();c.fillStyle='#35304E';c.font='600 40px sans-serif';c.fillText(names[i],16,262);c.restore();
+}
+</script>

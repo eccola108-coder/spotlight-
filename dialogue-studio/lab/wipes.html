@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Studio;src:url(../fonts/mona.woff2);font-weight:200 900;font-stretch:75% 125%}body{margin:0;background:#222}canvas{display:block}</style><canvas id=cv></canvas>
+<script src="../src/glyphs.js"></script><script src="../src/core.js"></script><script src="../src/draw.js"></script><script src="../src/type.js"></script><script src="../src/kid.js"></script><script src="../src/poses.js"></script><script src="../src/props.js"></script><script src="../src/worlds.js"></script><script src="../src/say.js"></script><script src="../src/worlds2.js"></script><script src="../src/fx.js"></script>
+<script>
+document.fonts.load('900 40px Studio').then(()=>{
+const names=Object.keys(WIPE), qs=[.2,.4,.6,.8], z=.2, cv=document.getElementById('cv');cv.width=1600*z*4;cv.height=1000*z*names.length;c=cv.getContext('2d');
+names.forEach((n,r)=>qs.forEach((q,i)=>{c.save();c.beginPath();c.rect(i*1600*z,r*1000*z,1600*z,1000*z);c.clip();c.translate(i*1600*z,r*1000*z);c.scale(z,z);
+ const w=ORDER[r%5],v=ORDER[(r+1)%5],s={k:1,a:0,m:0,t:0,T:9};WORLDS[w].back(s);wipeLayers(n,q,{x:800,y:474},WORLDS[v].accent,()=>WORLDS[v].back(s));if(r===0)clapper(800,600,1.2,1-i/3,i<2?'Action!':'Cut!');c.restore();}));
+});
+</script>

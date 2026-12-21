@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Studio;src:url(../fonts/mona.woff2);font-weight:200 900;font-stretch:75% 125%}body{margin:0;background:#222}canvas{display:block}</style><canvas id=cv></canvas>
+<script src="../src/glyphs.js"></script><script src="../src/core.js"></script><script src="../src/draw.js"></script><script src="../src/type.js"></script><script src="../src/kid.js"></script><script src="../src/poses.js"></script><script src="../src/props.js"></script><script src="../src/worlds.js"></script><script src="../src/say.js"></script><script src="../src/worlds2.js"></script>
+<script>
+// ?w=music,food  &s=still:0,pos:1,neg:-1  &z=.4  &tray=1  &t=2.2 &k=1
+const q=new URLSearchParams(location.search), ws=(q.get('w')||'music,food,costumes,activities,guests').split(','), st=(q.get('s')||'0:0,1:1').split(',').map(x=>x.split(':').map(Number)), z=+(q.get('z')||.4), tr=+(q.get('tray')||0), k=+(q.get('k')||1), tt=+(q.get('t')||2.2);
+const cv=document.getElementById('cv');cv.width=1600*z*st.length;cv.height=1000*z*ws.length;c=cv.getContext('2d');
+document.fonts.load('900 40px Studio').then(()=>{
+const t0=performance.now();
+ws.forEach((w,r)=>st.forEach(([a,m],i)=>{
+  const W=WORLDS[w], A=new Kid('A',300,1), B=new Kid('B',1300,-1);
+  pose(A,a?(m>0?'clap':m<0?'shock':'shrug'):'idle');pose(B,a?(m>0?'joy':m<0?'yuck':'shrug'):'idle');if(W.hats[0]){A.hat=W.hats[0];A.hatK=1}if(W.hats[1]){B.hat=W.hats[1];B.hatK=1}
+  for(let n=0;n<100;n++){T+=1/60;stepTimers();stepTweens(1/60);A.step(1/60);B.step(1/60)}
+  const s={k,a,m,t:a?tt:0,T:+(q.get('T')||6)};
+  c.save();c.beginPath();c.rect(i*1600*z,r*1000*z,1600*z,1000*z);c.clip();c.translate(i*1600*z,r*1000*z);c.scale(z,z);
+  W.back(s);const [x,y]=DISC[w];W.under&&W.under(s,x,y,1);ringsAt(x,y,RINGS[w]);W.over(s,x,y,1);W.front(s);if(w==='one'){A.x=706;B.x=894;A.resetTail()}if(w==='meter'){A.x=170;B.x=800;A.resetTail()}if(w!=='reel'){A.draw();B.draw();}
+  if(tr){rr(0,TOP,1600,400,0,'#FCF7ED');rr(48,36,740,220,40,'#fff');rr(812,36,740,220,40,'#fff')}
+  c.restore();
+}));
+document.title=(performance.now()-t0).toFixed(0);console.log('ms',document.title);
+});
+</script>
