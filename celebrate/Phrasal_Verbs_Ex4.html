@@ -431,7 +431,7 @@ const dot=$('#dot');
 function showDot(e){dot.style.display='block';dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px'}
 const touches=new Set();let penDown=false,penSeen=-1e9,act=null;
 const now=()=>performance.now();
-function fingerBlocked(){return penDown||now()-penSeen<500}
+function fingerBlocked(){return (penDown&&now()-penSeen<3000)||now()-penSeen<500}
 function cancelAct(){
  if(act&&act.mode==='link'){const b=$('#band',stage);if(b)b.setAttribute('d','')}
  act=null;
@@ -449,6 +449,7 @@ addEventListener('pointerdown',e=>{
   if(fingerBlocked())return;
  }
  if(e.pointerType==='pen'){penDown=true;penSeen=now();showDot(e);if(act&&act.type!=='pen')cancelAct()}
+ if(act&&(act.type===e.pointerType&&e.pointerType!=='touch'||act.type==='pen'&&e.pointerType!=='pen'||now()-act.t0>4000)){if(act.type==='pen')penDown=false;cancelAct()} // a lost pointerup must never freeze the deck
  if(act)return;
  audio();
  const t=targetOf(e);
@@ -456,11 +457,11 @@ addEventListener('pointerdown',e=>{
  if(t&&t.classList.contains('node')&&!busy)mode='link';
  else if(t)mode='tap';
  else if(canInk(e)){mode='ink';beginInk(e.clientX,e.clientY)}
- act={id:e.pointerId,type:e.pointerType,t,mode,sx:e.clientX,sy:e.clientY,moved:false,ink:canInk(e)};
+ act={id:e.pointerId,type:e.pointerType,t,mode,sx:e.clientX,sy:e.clientY,moved:false,ink:canInk(e),t0:now()};
  try{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)}catch(_){}
 },true);
 addEventListener('pointermove',e=>{
- if(e.pointerType==='pen'){penSeen=now();showDot(e)}
+ if(e.pointerType==='pen'){penSeen=now();showDot(e);if(!e.buttons&&penDown){penDown=false;if(act&&act.type==='pen')cancelAct()}}
  if(!act||act.id!==e.pointerId)return;
  if(act.type==='touch'&&touches.size>=2){cancelAct();return}
  const d=Math.hypot(e.clientX-act.sx,e.clientY-act.sy);
