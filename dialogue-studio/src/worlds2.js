@@ -45,7 +45,7 @@ Object.assign(WORLDS, {
           ktext(l.s, 0, yy, { size: z, ax: i => { const g = E.el(clamp((t - .75 - (i + j0) * .07) / 1.1)), wv = t > 3 ? .5 + .5 * sin(t * 1.5 - (i + j0) * .55) : 0; return { w: lerp(1.6, l.ax.w, g) - wv * .22, k: lerp(-1, 1, clamp(g)) - wv * .16 }; }, col: n === 2 ? '#B9543E' : C.ink, tf: (i, g) => { const p = clamp((t - .75 - (i + j0) * .07) / .5); return { a: clamp(p * 3), y: (1 - E.back(p)) * 150, sy: lerp(.2, 1, E.back(p)), sx: 1, r: g.ch === '?' ? sin(t * 2.2) * .07 : 0 }; } }); yy += z * .13;
         });
         // the topics go round like small planets
-        for (let i = 0; i < 5; i++) { const g = E.back(clamp((t - 1.5 - i * .12) / .6)); if (g <= 0) continue; const b = -PI / 2 + (i - 2) * .5 + t * 0 + sin(t * .7) * .05 - (1 - clamp(g)) * 1.4; const R = 348; token(ORDER[i], cos(b) * R, sin(b) * R, 52 * g, C.mus, sin(t * 1.4 + i) * .09); }
+        for (let i = 0; i < 5; i++) { const g = E.back(clamp((t - 1.5 - i * .12) / .6)); if (g <= 0) continue; const b = -PI / 2 + (i - 2) * .44 + sin(t * .7) * .05 - (1 - clamp(g)) * 1.4; const R = 348; token(ORDER[i], cos(b) * R, sin(b) * R, 52 * g, C.mus, sin(t * 1.4 + i) * .09); }
       }, 0, q);
     },
     front(s) {

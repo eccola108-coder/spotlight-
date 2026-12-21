@@ -20,7 +20,7 @@ function bubblePts(w, h, f, t, seed = 0) {
     if (f.jag) o += f.jag * (hash(i * 1.7 + Math.floor(t * 13) * 3.1 + seed) - .4);
     x += nx * o; y += ny * o;
     if (f.sag) { const u = 1 - (x / (w / 2)) ** 2; if (y < 0) y += f.sag * Math.max(0, u); else y += f.sag * .22 * Math.max(0, u); x *= 1 + f.sag / h * .16; }
-    if (f.drip && y > 0) { let d = 0; for (let j = 0; j < 9; j++) { const xj = (j - 4) * w * .108 + (hash(j + 3) - .5) * 30, wj = 15 + hash(j * 3) * 15, u = (x - xj) / wj; d = Math.max(d, Math.exp(-u * u) * (30 + hash(j * 5 + 1) * 86)); } y += d * f.drip * clamp((y / (h / 2) - .35) * 2.4); }
+    if (f.drip && y > 0) { let d = 0; for (let j = 0; j < 9; j++) { const xj = (j - 4) * w * .108 + (hash(j + 3) - .5) * 30, wj = 15 + hash(j * 3) * 15, u = (x - xj) / wj; d = Math.max(d, Math.exp(-u * u) * (30 + hash(j * 5 + 1) * 86)); } y += d * f.drip * Math.min(1, h / 340) * clamp((y / (h / 2) - .35) * 2.4); }
     if (f.skew) x -= y * f.skew;
     out.push(x, y);
   }
@@ -114,7 +114,7 @@ function sayPhrase(id, words, x, y, w, h, t) {
 }
 /* what surrounds the bubble of an answer */
 function sayAura(id, x, y, w, h, t, k) {
-  if (id === 'brilliant') for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .06, q = .5 + .5 * sin(t * 5 - i * 1.9), r0 = 1.13, r1 = 1.2 + .14 * q, X = cos(a) * w * .55, Y = sin(a) * h * .62; line(x + X * r0, y + Y * r0, x + X * r1 * k, y + Y * r1 * k, i % 2 ? C.musL : C.paper, 9); }
+  if (id === 'brilliant') for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .06, q = .5 + .5 * sin(t * 5 - i * 1.9), r0 = 1.13, r1 = 1.2 + .14 * q, X = cos(a) * w * .5, Y = sin(a) * h * .6; line(x + X * r0, y + Y * r0, x + X * r1 * k, y + Y * r1 * k, i % 2 ? C.musL : C.paper, 9); }
   if (id === 'terrible') for (let i = 0; i < 2; i++) { const on = hash(Math.floor(t * 5) + i * 9) > .55; if (on && t > .3) at(x + (i ? .58 : -.56) * w, y - h * .42, () => poly([0, -70, 34, -70, 12, -14, 40, -14, -22, 84, -4, 10, -30, 10], C.musL), i ? .2 : -.2); }
 }
 function sayOver(id, x, y, w, h, t) {

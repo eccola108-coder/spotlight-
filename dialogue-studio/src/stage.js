@@ -12,7 +12,7 @@ const G = {
   clap: null, box: 0, sub: null, pan: 0, flash: 0, extra: null           // clapper, letterbox, subtitle, whip pan, a drawing of the slide
 };
 const EDIT = { A: { x: 418, y: 146, w: 746, h: 228, tail: [398, 356] }, B: { x: 1182, y: 146, w: 746, h: 228, tail: [1202, 356] } };
-const POS = { cover: [[276, 1], [1324, 1]], one: [[684, .96], [916, .96]], meter: [[-330, 1], [540, .86]], reel: [[-330, 1], [1930, 1]] };
+const POS = { cover: [[276, .92], [1324, .92]], one: [[684, .96], [916, .96]], meter: [[-330, 1], [540, .86]], reel: [[-330, 1], [1930, 1]] };
 const posOf = id => POS[id] || [[300, 1], [1300, 1]];
 
 class Show {
@@ -55,7 +55,7 @@ function drawAsk(f, tail) {
 function drawTalk(b, tail) {
   if (!b || b.k <= .01) return; const s = Math.min(1.05, b.k);
   sayAura(b.id, b.x, b.y, b.w, b.h, b.t, b.k); bubble({ x: b.x, y: b.y, w: b.w, h: b.h, tail, base: b.base, f: b.id ? ACT[b.id].f(b.t) : { wave: 6 }, k: b.k }, T);
-  if (b.id) { sayOver(b.id, b.x, b.y, b.w * s, b.h * s, b.t); at(b.x, b.y, () => sayPhrase(b.id, b.words, 0, 0, b.w - (SAYS[b.id] ? b.w * .2 : 130), b.h - 90, b.t), 0, s); }
+  if (b.id) { sayOver(b.id, b.x, b.y, b.w * s, b.h * s, b.t); at(b.x, b.y, () => sayPhrase(b.id, b.words, 0, 0, b.w - (SAYS[b.id] ? b.w * .2 : Math.min(130, b.w * .2)), b.h - Math.min(90, b.h * .34), b.t), 0, s); }
   else for (let i = 0; i < 3; i++) circ(b.x + (i - 1) * 74, b.y - Math.max(0, sin(b.t * 7 - i * .9)) * 26, 21 * s, C.ink2); // thinking
 }
 function drawFilm() { if (G.ask) drawAsk(G.ask, scr(KA.mouthAt())); if (G.talk) drawTalk(G.talk, G.talk.tail || scr(KB.mouthAt())); }

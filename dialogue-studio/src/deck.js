@@ -33,7 +33,7 @@ const ENTER = {
   async cover() {
     pose(KA, 'idle'); pose(KB, 'idle'); await wait(1); pose(KA, 'ask'); KA.talk = 1; await wait(1.5); KA.talk = 0; pose(KB, 'wave'); await wait(1.6);
     const L = ['fantastic', 'awful', 'cool', 'nothing', 'brilliant', 'terrible']; for (let i = 0; ; i++) {
-      const id = L[i % L.length], md = MOOD[id], b = G.talk = { id, words: ACT[id].L.length ? ['It’s', id + '.'] : [], x: 1350, y: 156, w: 380, h: 200, tail: [1312, 318], k: 0, t: 0 }; tw(b, { k: 1 }, .45, E.back); act(KB, id, md.pose); pose(KA, md.other); await wait(3.1);
+      const id = L[i % L.length], md = MOOD[id], b = G.talk = { id, words: ACT[id].L.length ? ['It’s', id + '.'] : [], x: 1350, y: 154, w: 384, h: 208, tail: [1316, 346], k: 0, t: 0 }; tw(b, { k: 1 }, .45, E.back); act(KB, id, md.pose); pose(KA, md.other); await wait(3.1);
       tw(b, { k: 0 }, .22, E.in); calm(KB); pose(KB, 'idle'); pose(KA, 'idle'); await wait(1.1);
     }
   },
@@ -99,7 +99,7 @@ async function opine(id, word) {
   if (!TRAY || ED.busy) return; const key = word || id, md = MOOD[key], z = md.m <= -.9 ? 0 : md.m < -.1 ? 1 : md.m < .3 ? 2 : md.m < .7 ? 3 : 4, s = G.show.s, my = opine.n = (opine.n || 0) + 1;
   for (const x of $$('.sel', TRAY)) x.classList.remove('sel'); const b = $(`.brick[data-id="${id}"]`, TRAY), u = word && $(`u[data-w="${word}"]`, b); (u || b).classList.add('sel');
   act(KB, key, md.pose); KB.talk = 1; s.on = z; killTweens(s); s.k = 1; tw(s, { v: (z - 2) / 2 }, .95, E.el); moodSound(md.m);
-  const o = G.talk, n = { id: key, words: id === 'dont' ? ['like it.'] : ['It’s', key + '.'], x: 1262, y: 344, w: 592, h: 460, tail: [892, 478], base: [-268, 74], k: 0, t: 0 }; if (o) { tw(o, { k: 0 }, .12, E.in); await wait(.13); if (my !== opine.n) return; } G.talk = n; tw(n, { k: 1 }, .5, E.back);
+  const o = G.talk, n = { id: key, words: id === 'dont' ? ['like it.'] : ['It’s', key + '.'], x: 1248, y: 344, w: 580, h: 452, tail: [886, 478], base: [-268, 74], k: 0, t: 0 }; if (o) { tw(o, { k: 0 }, .12, E.in); await wait(.13); if (my !== opine.n) return; } G.talk = n; tw(n, { k: 1 }, .5, E.back);
   if (md.m > .7) confetti(540, 560, 20, .8); if (!ST.met[id]) { ST.met[id] = 1; b.append(el('<i class="tick"></i>')); if (isSolved('meter')) solved(); }
   await wait(.9); if (my === opine.n) KB.talk = 0; await wait(2.6); if (my === opine.n) pose(KB, 'idle');
 }

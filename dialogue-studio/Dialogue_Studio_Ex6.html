@@ -1148,7 +1148,7 @@ function bubblePts(w, h, f, t, seed = 0) {
     if (f.jag) o += f.jag * (hash(i * 1.7 + Math.floor(t * 13) * 3.1 + seed) - .4);
     x += nx * o; y += ny * o;
     if (f.sag) { const u = 1 - (x / (w / 2)) ** 2; if (y < 0) y += f.sag * Math.max(0, u); else y += f.sag * .22 * Math.max(0, u); x *= 1 + f.sag / h * .16; }
-    if (f.drip && y > 0) { let d = 0; for (let j = 0; j < 9; j++) { const xj = (j - 4) * w * .108 + (hash(j + 3) - .5) * 30, wj = 15 + hash(j * 3) * 15, u = (x - xj) / wj; d = Math.max(d, Math.exp(-u * u) * (30 + hash(j * 5 + 1) * 86)); } y += d * f.drip * clamp((y / (h / 2) - .35) * 2.4); }
+    if (f.drip && y > 0) { let d = 0; for (let j = 0; j < 9; j++) { const xj = (j - 4) * w * .108 + (hash(j + 3) - .5) * 30, wj = 15 + hash(j * 3) * 15, u = (x - xj) / wj; d = Math.max(d, Math.exp(-u * u) * (30 + hash(j * 5 + 1) * 86)); } y += d * f.drip * Math.min(1, h / 340) * clamp((y / (h / 2) - .35) * 2.4); }
     if (f.skew) x -= y * f.skew;
     out.push(x, y);
   }
@@ -1242,7 +1242,7 @@ function sayPhrase(id, words, x, y, w, h, t) {
 }
 /* what surrounds the bubble of an answer */
 function sayAura(id, x, y, w, h, t, k) {
-  if (id === 'brilliant') for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .06, q = .5 + .5 * sin(t * 5 - i * 1.9), r0 = 1.13, r1 = 1.2 + .14 * q, X = cos(a) * w * .55, Y = sin(a) * h * .62; line(x + X * r0, y + Y * r0, x + X * r1 * k, y + Y * r1 * k, i % 2 ? C.musL : C.paper, 9); }
+  if (id === 'brilliant') for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .06, q = .5 + .5 * sin(t * 5 - i * 1.9), r0 = 1.13, r1 = 1.2 + .14 * q, X = cos(a) * w * .5, Y = sin(a) * h * .6; line(x + X * r0, y + Y * r0, x + X * r1 * k, y + Y * r1 * k, i % 2 ? C.musL : C.paper, 9); }
   if (id === 'terrible') for (let i = 0; i < 2; i++) { const on = hash(Math.floor(t * 5) + i * 9) > .55; if (on && t > .3) at(x + (i ? .58 : -.56) * w, y - h * .42, () => poly([0, -70, 34, -70, 12, -14, 40, -14, -22, 84, -4, 10, -30, 10], C.musL), i ? .2 : -.2); }
 }
 function sayOver(id, x, y, w, h, t) {
@@ -1311,7 +1311,7 @@ Object.assign(WORLDS, {
           ktext(l.s, 0, yy, { size: z, ax: i => { const g = E.el(clamp((t - .75 - (i + j0) * .07) / 1.1)), wv = t > 3 ? .5 + .5 * sin(t * 1.5 - (i + j0) * .55) : 0; return { w: lerp(1.6, l.ax.w, g) - wv * .22, k: lerp(-1, 1, clamp(g)) - wv * .16 }; }, col: n === 2 ? '#B9543E' : C.ink, tf: (i, g) => { const p = clamp((t - .75 - (i + j0) * .07) / .5); return { a: clamp(p * 3), y: (1 - E.back(p)) * 150, sy: lerp(.2, 1, E.back(p)), sx: 1, r: g.ch === '?' ? sin(t * 2.2) * .07 : 0 }; } }); yy += z * .13;
         });
         // the topics go round like small planets
-        for (let i = 0; i < 5; i++) { const g = E.back(clamp((t - 1.5 - i * .12) / .6)); if (g <= 0) continue; const b = -PI / 2 + (i - 2) * .5 + t * 0 + sin(t * .7) * .05 - (1 - clamp(g)) * 1.4; const R = 348; token(ORDER[i], cos(b) * R, sin(b) * R, 52 * g, C.mus, sin(t * 1.4 + i) * .09); }
+        for (let i = 0; i < 5; i++) { const g = E.back(clamp((t - 1.5 - i * .12) / .6)); if (g <= 0) continue; const b = -PI / 2 + (i - 2) * .44 + sin(t * .7) * .05 - (1 - clamp(g)) * 1.4; const R = 348; token(ORDER[i], cos(b) * R, sin(b) * R, 52 * g, C.mus, sin(t * 1.4 + i) * .09); }
       }, 0, q);
     },
     front(s) {
@@ -1510,7 +1510,7 @@ const G = {
   clap: null, box: 0, sub: null, pan: 0, flash: 0, extra: null           // clapper, letterbox, subtitle, whip pan, a drawing of the slide
 };
 const EDIT = { A: { x: 418, y: 146, w: 746, h: 228, tail: [398, 356] }, B: { x: 1182, y: 146, w: 746, h: 228, tail: [1202, 356] } };
-const POS = { cover: [[276, 1], [1324, 1]], one: [[684, .96], [916, .96]], meter: [[-330, 1], [540, .86]], reel: [[-330, 1], [1930, 1]] };
+const POS = { cover: [[276, .92], [1324, .92]], one: [[684, .96], [916, .96]], meter: [[-330, 1], [540, .86]], reel: [[-330, 1], [1930, 1]] };
 const posOf = id => POS[id] || [[300, 1], [1300, 1]];
 
 class Show {
@@ -1553,7 +1553,7 @@ function drawAsk(f, tail) {
 function drawTalk(b, tail) {
   if (!b || b.k <= .01) return; const s = Math.min(1.05, b.k);
   sayAura(b.id, b.x, b.y, b.w, b.h, b.t, b.k); bubble({ x: b.x, y: b.y, w: b.w, h: b.h, tail, base: b.base, f: b.id ? ACT[b.id].f(b.t) : { wave: 6 }, k: b.k }, T);
-  if (b.id) { sayOver(b.id, b.x, b.y, b.w * s, b.h * s, b.t); at(b.x, b.y, () => sayPhrase(b.id, b.words, 0, 0, b.w - (SAYS[b.id] ? b.w * .2 : 130), b.h - 90, b.t), 0, s); }
+  if (b.id) { sayOver(b.id, b.x, b.y, b.w * s, b.h * s, b.t); at(b.x, b.y, () => sayPhrase(b.id, b.words, 0, 0, b.w - (SAYS[b.id] ? b.w * .2 : Math.min(130, b.w * .2)), b.h - Math.min(90, b.h * .34), b.t), 0, s); }
   else for (let i = 0; i < 3; i++) circ(b.x + (i - 1) * 74, b.y - Math.max(0, sin(b.t * 7 - i * .9)) * 26, 21 * s, C.ink2); // thinking
 }
 function drawFilm() { if (G.ask) drawAsk(G.ask, scr(KA.mouthAt())); if (G.talk) drawTalk(G.talk, G.talk.tail || scr(KB.mouthAt())); }
@@ -1970,7 +1970,7 @@ const ENTER = {
   async cover() {
     pose(KA, 'idle'); pose(KB, 'idle'); await wait(1); pose(KA, 'ask'); KA.talk = 1; await wait(1.5); KA.talk = 0; pose(KB, 'wave'); await wait(1.6);
     const L = ['fantastic', 'awful', 'cool', 'nothing', 'brilliant', 'terrible']; for (let i = 0; ; i++) {
-      const id = L[i % L.length], md = MOOD[id], b = G.talk = { id, words: ACT[id].L.length ? ['It’s', id + '.'] : [], x: 1350, y: 156, w: 380, h: 200, tail: [1312, 318], k: 0, t: 0 }; tw(b, { k: 1 }, .45, E.back); act(KB, id, md.pose); pose(KA, md.other); await wait(3.1);
+      const id = L[i % L.length], md = MOOD[id], b = G.talk = { id, words: ACT[id].L.length ? ['It’s', id + '.'] : [], x: 1350, y: 154, w: 384, h: 208, tail: [1316, 346], k: 0, t: 0 }; tw(b, { k: 1 }, .45, E.back); act(KB, id, md.pose); pose(KA, md.other); await wait(3.1);
       tw(b, { k: 0 }, .22, E.in); calm(KB); pose(KB, 'idle'); pose(KA, 'idle'); await wait(1.1);
     }
   },
@@ -2036,7 +2036,7 @@ async function opine(id, word) {
   if (!TRAY || ED.busy) return; const key = word || id, md = MOOD[key], z = md.m <= -.9 ? 0 : md.m < -.1 ? 1 : md.m < .3 ? 2 : md.m < .7 ? 3 : 4, s = G.show.s, my = opine.n = (opine.n || 0) + 1;
   for (const x of $$('.sel', TRAY)) x.classList.remove('sel'); const b = $(`.brick[data-id="${id}"]`, TRAY), u = word && $(`u[data-w="${word}"]`, b); (u || b).classList.add('sel');
   act(KB, key, md.pose); KB.talk = 1; s.on = z; killTweens(s); s.k = 1; tw(s, { v: (z - 2) / 2 }, .95, E.el); moodSound(md.m);
-  const o = G.talk, n = { id: key, words: id === 'dont' ? ['like it.'] : ['It’s', key + '.'], x: 1262, y: 344, w: 592, h: 460, tail: [892, 478], base: [-268, 74], k: 0, t: 0 }; if (o) { tw(o, { k: 0 }, .12, E.in); await wait(.13); if (my !== opine.n) return; } G.talk = n; tw(n, { k: 1 }, .5, E.back);
+  const o = G.talk, n = { id: key, words: id === 'dont' ? ['like it.'] : ['It’s', key + '.'], x: 1248, y: 344, w: 580, h: 452, tail: [886, 478], base: [-268, 74], k: 0, t: 0 }; if (o) { tw(o, { k: 0 }, .12, E.in); await wait(.13); if (my !== opine.n) return; } G.talk = n; tw(n, { k: 1 }, .5, E.back);
   if (md.m > .7) confetti(540, 560, 20, .8); if (!ST.met[id]) { ST.met[id] = 1; b.append(el('<i class="tick"></i>')); if (isSolved('meter')) solved(); }
   await wait(.9); if (my === opine.n) KB.talk = 0; await wait(2.6); if (my === opine.n) pose(KB, 'idle');
 }
