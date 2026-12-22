@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>UI gallery — Are you dancing?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/ui.css">
+<style>#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#menu{position:fixed;left:8px;top:8px;z-index:99;display:flex;flex-direction:column;gap:3px;font:500 13px/1.2 sans-serif;max-height:90vh;overflow:auto}#menu button{background:rgba(255,255,255,.85);padding:5px 9px;border-radius:6px}</style></head>
+<body><canvas id="still"></canvas><div id="ui"></div><div id="menu" hidden></div>
+<script type="module">
+// Gallery of every interface state over a painted stand-in for the 3D frame (or a real screenshot: ?still=/path.png).
+//   ?s=cards  one state    ?bg=mime|party    ?menu=1 buttons    window.go('state') from tests
+import {createUI} from '../js/ui/ui.js';
+const Q=new URLSearchParams(location.search),still=document.getElementById('still'),ui=createUI(document.getElementById('ui'));window.ui=ui;
+let bg=Q.get('bg')||'mime',people=[],img=null;
+const rnd=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+1|0,((s^s>>>13)>>>0)/4294967296);
+
+function paint(){
+  const W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1),g=still.getContext('2d'),party=bg==='party',R=rnd(5);still.width=W*d;still.height=H*d;g.scale(d,d);
+  if(img){const k=Math.max(W/img.width,H/img.height);g.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);return}
+  const hz=H*.72,G=(x0,y0,x1,y1,...s)=>{const q=g.createLinearGradient(x0,y0,x1,y1);s.forEach(([o,c])=>q.addColorStop(o,c));return q},Rr=(x,y,r,...s)=>{const q=g.createRadialGradient(x,y,0,x,y,r);s.forEach(([o,c])=>q.addColorStop(o,c));return q};
+  g.filter='blur('+Math.round(H/160)+'px)';
+  g.fillStyle=party?G(0,0,0,hz,[0,'#8a6b52'],[1,'#c49a72']):G(0,0,0,hz,[0,'#3d3a4c'],[1,'#6a5f66']);g.fillRect(-20,-20,W+40,H+40);
+  const n=Math.max(3,Math.round(W/H*3.6)),ww=W/n;
+  for(let i=0;i<n;i++){const x=i*ww+ww*.17,w=ww*.66,t=H*.13,r=w/2;g.beginPath();g.moveTo(x,hz-20);g.lineTo(x,t+r);g.arc(x+r,t+r,r,Math.PI,0);g.lineTo(x+w,hz-20);g.fillStyle=party?G(0,t,0,hz,[0,'#27334f'],[1,'#5b6484']):G(0,t,0,hz,[0,'#54688f'],[.7,'#8f9dbb'],[1,'#b9a9ab']);g.fill();
+    g.strokeStyle=party?'#a88454':'#5c4f4c';g.lineWidth=H*.007;g.beginPath();g.moveTo(x+r,t);g.lineTo(x+r,hz-20);for(let k=1;k<4;k++){g.moveTo(x,t+r+k*(hz-t-r)/4);g.lineTo(x+w,t+r+k*(hz-t-r)/4)}g.stroke()}
+  g.fillStyle=party?G(0,hz-20,0,H,[0,'#a77d56'],[1,'#6d4a34']):G(0,hz-20,0,H,[0,'#5b4a48'],[1,'#33292f']);g.fillRect(-20,hz-20,W+40,H);
+  const cx=innerWidth>innerHeight?W*.36:W*.5,ch=innerWidth>innerHeight?H*.72:H*.5,fy=innerWidth>innerHeight?H*.875:H*.56;
+  g.fillStyle=Rr(cx,fy,H*.42,[0,party?'rgba(255,214,150,.75)':'rgba(255,205,140,.55)'],[1,'rgba(255,200,130,0)']);g.fillRect(0,0,W,H);
+  if(party){for(let i=0;i<70;i++){const x=R()*W,y=R()*H*.62,r=H*(.008+R()*.02);g.fillStyle=`rgba(255,${200+R()*40|0},${130+R()*60|0},${.25+R()*.5})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+  g.filter='none';
+  const fig=(x,f,h,c)=>{const hd=h/7,sk='#d9a98c';g.fillStyle='rgba(30,18,16,.35)';g.beginPath();g.ellipse(x,f,h*.17,h*.03,0,0,7);g.fill();
+    g.strokeStyle=sk;g.lineCap='round';g.lineWidth=h*.045;g.beginPath();g.moveTo(x-h*.035,f-h*.28);g.lineTo(x-h*.04,f-h*.02);g.moveTo(x+h*.035,f-h*.28);g.lineTo(x+h*.045,f-h*.02);g.stroke();
+    g.fillStyle=G(x-h*.1,0,x+h*.12,0,[0,c[0]],[1,c[1]]);g.beginPath();g.moveTo(x-h*.085,f-h*.83);g.quadraticCurveTo(x-h*.05,f-h*.62,x-h*.155,f-h*.27);g.quadraticCurveTo(x,f-h*.24,x+h*.155,f-h*.27);g.quadraticCurveTo(x+h*.05,f-h*.62,x+h*.085,f-h*.83);g.fill();
+    g.lineWidth=h*.034;g.beginPath();g.moveTo(x-h*.085,f-h*.79);g.lineTo(x-h*.15,f-h*.6);g.lineTo(x-h*.1,f-h*.45);g.moveTo(x+h*.085,f-h*.79);g.lineTo(x+h*.16,f-h*.62);g.lineTo(x+h*.13,f-h*.47);g.stroke();
+    g.fillStyle=c[2];g.beginPath();g.ellipse(x,f-h*.925,hd*.52,hd*.62,0,0,7);g.fill();g.fillStyle=sk;g.beginPath();g.ellipse(x,f-h*.905,hd*.36,hd*.47,0,0,7);g.fill()};
+  const C={lily:['#c98a90','#94525d','#6d3a24'],ava:['#9fb49d','#5f7a68','#211c20'],ben:['#f0e6d6','#b8694a','#241a18'],max:['#4b3f63','#2e2740','#33231c']};
+  people=[];const add=(id,x,f,h)=>{fig(x,f,h,C[id]);people.push({id,x,y:f-h*.885,r:h/7*.62})};
+  const L=innerWidth>innerHeight;
+  if(scene==='duo'){add('lily',W*.5,L?H*.8:H*.62,L?H*.56:H*.36);add('ava',W*.2,L?H*.95:H*.8,L?H*.66:H*.42);add('ben',W*.8,L?H*.95:H*.8,L?H*.66:H*.42)}
+  else if(scene==='four'){const o=L?.13:.2;add('ava',W*o*.75,L?H*.86:H*.5,L?H*.55:H*.34);add('ben',W*(L?.215:.4),L?H*.8:H*.47,L?H*.48:H*.3);add('lily',W*(L?.33:.62),L?H*.84:H*.5,L?H*.53:H*.33);add('max',W*(L?.45:.86),L?H*.86:H*.5,L?H*.55:H*.34)}
+  else if(scene==='none'){}
+  else if(scene==='cover')add('lily',L?W*.64:W*.5,L?H*.9:H*.52,L?H*.68:H*.42);
+  else add('lily',cx,fy,ch);
+}
+let scene='solo';const at=id=>()=>{const p=people.find(q=>q.id===id);return p?{x:p.x,y:p.y,r:p.r,visible:true}:{x:0,y:0,visible:false}};
+const set=(s,b)=>{scene=s;if(b)bg=b;paint()};
+const BIRTH=[['blow_candles','Are you blowing out the candles?'],['open_present','Are you opening a present?'],['eat_cake','Are you eating cake?'],['take_photos','Are you taking photos?']].map(([id,text])=>({id,text}));
+const NY=[['decorate_tree','Are you decorating the tree?'],['watch_fireworks','Are you watching the fireworks?'],['make_speech','Are you making a speech?'],['dance','Are you dancing?']].map(([id,text])=>({id,text}));
+const VERBS=[['dance','dance','dancing',''],['sing','sing','singing',''],['take_photos','take','taking','photos'],['eat_cake','eat','eating','cake'],['blow_candles','blow out','blowing out','the candles'],['open_present','open','opening','a present'],['make_speech','make','making','a speech'],['play_guitar','play','playing','the guitar'],['put_on_mask','put on','putting on','a mask']].map(([id,verb,ing,rest])=>({id,verb:verb.split(' ')[0],ing:ing.split(' ')[0],rest:[verb.split(' ')[1],rest].filter(Boolean).join(' ')}));
+const EVENTS=[['birthday','A birthday party'],['wedding','A wedding'],['concert','A school concert'],['costume','A costume party'],['newyear','New Year’s Eve']].map(([id,title])=>({id,title}));
+const bar=(o={})=>ui.bar.set({back:true,again:true,next:true,progress:.4,...o}),W=ms=>new Promise(r=>setTimeout(r,ms));
+export const STATES={
+  async loading(){ui.bar.set({back:false,again:false,next:false,progress:0});ui.loading.show(.62)},
+  async cover(){set('cover','party');ui.bar.set({back:false,again:false,next:false,progress:0});await ui.cover.show({kicker:'A guessing game for two teams',title:'Are you dancing?',sub:'One Leader mimes. Everyone guesses!',button:'Start'})},
+  async how(){set('duo','mime');bar({progress:.15});await ui.caption.show({text:'Imagine you are attending a special event. The class in teams try to guess what you are doing there.',step:1,steps:4});await ui.bubble.show('l',{text:'I’m at a party.',who:'leader',label:'Leader',anchor:at('lily'),side:'right'})},
+  async how2(){await STATES.how();await ui.bubble.show('a',{text:'Are you dancing?',who:'a',anchor:at('ava'),side:'right'});await ui.bubble.show('b',{text:'Are you singing?',who:'b',anchor:at('ben'),side:'left'})},
+  async invite(){set('none','mime');bar();await ui.invite.show({event:'A birthday party',line:'I’m at a birthday party.'});await W(500)},
+  async invite2(){set('none','mime');bar();await ui.invite.show({event:'New Year’s Eve',line:'I’m at a New Year’s party.'});await W(500)},
+  async cards(){set('solo','mime');bar({next:false});await ui.score.show({a:2,b:1,turn:'a'});ui.bubble.show('l',{text:'I’m at a birthday party.',who:'leader',label:'Lily',anchor:at('lily'),side:'left'});await ui.cards.show(BIRTH,{turn:'a'})},
+  async wrong(){await STATES.cards();await ui.bubble.hide('l');await ui.cards.mark('open_present','wrong');ui.score.set({turn:'b'});await ui.bubble.show('l',{text:'No, I’m not.',who:'leader',label:'Lily',anchor:at('lily'),side:'left'});await W(500)},
+  async right(){await STATES.wrong();ui.bubble.hide('l');set('solo','party');await ui.cards.mark('blow_candles','right');ui.score.set({b:2});await ui.bubble.show('l',{text:'Yes, I am!',who:'leader',label:'Lily',anchor:at('lily'),side:'left'});ui.bar.set({next:'pulse'})},
+  async cards2(){set('solo','mime');bar({next:false});ui.score.show({a:3,b:3,turn:'b'});await ui.cards.show(NY,{turn:'b'})},
+  async verbs(){set('solo','party');bar();await ui.verbs.show(VERBS)},
+  async verb1(){await STATES.verbs();await ui.verbs.build('dance');await ui.verbs.answer('yes')},
+  async verb2(){await STATES.verbs();await ui.verbs.build('put_on_mask');await ui.verbs.answer('no')},
+  async verb3(){await STATES.verbs();await ui.verbs.build('blow_candles')},
+  async leader(){set('none','mime');bar();await ui.leader.show({events:EVENTS})},
+  async secret(){await STATES.leader();ui.leader.choose('wedding');await ui.leader.secret({text:'throwing petals'});ui.leader.timer(60);await W(600)},
+  async peek(){await STATES.secret();document.querySelector('.sc').classList.add('is-open');document.querySelector('.pt-minus').classList.remove('is-gone');await W(600)},
+  async writing(){set('four','party');bar();await ui.writing.show({frames:['I’m at …','It’s …','… is …ing.','… is …ing.','We are …'],people:['ava','ben','lily','max'].map(id=>({id,name:id[0].toUpperCase()+id.slice(1),anchor:()=>{const a=at(id)();a.y-=a.r*2.6;return a}}))});await ui.writing.sentence('I’m at a party in a big hall.');await ui.writing.sentence('It’s seven o’clock.');await ui.writing.sentence('Ava is taking photos.')},
+  async final(){set('cover','party');bar({next:false,progress:1});await ui.final.show({a:4,b:2})},
+  async draw(){set('cover','party');bar({next:false,progress:1});await ui.final.show({a:3,b:3})},
+};
+async function go(name,b){window.READY=0;if(b)bg=b;await Promise.all([ui.cover,ui.caption,ui.invite,ui.cards,ui.verbs,ui.leader,ui.writing,ui.final,ui.score].map(p=>p.hide()).concat(ui.bubble.hideAll(),name==='loading'?0:ui.loading.hide()));ui.pen.clear(true);await STATES[name]();await W(350);window.READY=1}
+window.go=go;window.STATES=Object.keys(STATES);window.at=at;
+const loop=()=>{ui.update();requestAnimationFrame(loop)};loop();addEventListener('resize',paint);
+for(const ev of ['next','back','again','start','pick','verb','event','peek','point','person'])ui.on(ev,(...a)=>{(window.LOG=window.LOG||[]).push([ev,...a])});
+if(Q.get('menu')){const m=document.getElementById('menu');m.hidden=false;for(const s in STATES){const b=document.createElement('button');b.textContent=s;ui.tap(b,()=>go(s));m.append(b)}}
+if(Q.get('still')){img=new Image();img.src=Q.get('still');await img.decode().catch(()=>{img=null})}
+await document.fonts.load('600 40px "Party Serif"');await document.fonts.ready;paint();await go(Q.get('s')||'cover');
+</script></body></html>

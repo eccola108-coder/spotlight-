@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>rig — character test page</title>
+<!-- Test page of the character runtime. URL parameters (all optional):
+     char=lily,max   base=/disk/abs/dir/{name}/   clips=/disk/abs/x.glb[,…]   alias=stand:idle_a,…   clip=idle_a  face=smile  look=camera|none
+     cam=x,y,z  target=x,y,z  fov=30  ui=0  live=0 (no own loop: window.sim(seconds) steps the time)  engine=1&set=hall&state=party (real engine)
+     For tests: C (first character), cast, sim(seconds,fps,each), view(cam,target,fov), draw(), check() -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#b8aea5;font:14px/1.35 system-ui,sans-serif;color:#3d3552}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#p{position:fixed;right:0;top:0;bottom:0;width:236px;overflow:auto;background:#fbf7f1ee;padding:10px 12px;box-sizing:border-box}#p h3{font-size:12px;margin:12px 0 5px;letter-spacing:.04em}#p button{font:inherit;font-size:13px;border:1px solid #3d355233;background:#fff;color:inherit;border-radius:7px;padding:3px 8px;margin:0 4px 4px 0;cursor:pointer}#p button.on{background:#3d3552;color:#fff}#i{font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<canvas id="c"></canvas><div id="p"></div>
+<script type="module">
+import * as T from 'three';
+import { loadCharacter, preloadClips, library, ACTIONS, FACES } from '../js/engine/character.js';
+import { studio } from './studio.js';
+import { devClips, Overlay } from './rigtools.js';
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.get(k) || d).split(',').map(Number), names = (Q.get('char') || 'lily').split(','), canvas = document.getElementById('c');
+let engine = null, world = null;
+try {
+  if (Q.get('engine')) { const m = await import('../js/engine/engine.js'); engine = await m.createEngine({ canvas, quality: Q.get('quality') || 'mid' }); if (Q.get('set')) await engine.show(Q.get('set'), { state: Q.get('state') || 'party', camera: Q.get('camera') || 'play', transition: 'none' }); }
+  else { world = studio(canvas, { bg: Q.get('bg') || '#b8aea5', dpr: +(Q.get('dpr') || Math.min(2, devicePixelRatio)) }); engine = { cameraObject: world.camera, renderer: world.renderer, scene: world.scene, fx: { sparkle() {} } }; }
+  const cam = engine.cameraObject;
+  window.view = (c, t, f) => { cam.position.set(...c); if (f) { cam.fov = f; cam.updateProjectionMatrix(); } cam.lookAt(...t); cam.updateMatrixWorld(true); };
+  view(num('cam', '0.5,1.35,3.4'), num('target', '0,0.88,0'), +(Q.get('fov') || 30));
+  await preloadClips().catch(() => {}); for (const u of (Q.get('clips') || '').split(',').filter(Boolean)) { const { loadGLB } = await import('../js/engine/gltf.js'); library.add((await loadGLB(u)).animations); }
+  for (const a of (Q.get('alias') || '').split(',').filter(Boolean)) { const [x, y] = a.split(':'), c = library.src.get(x); if (c && !library.has(y)) { const d = c.clone(); d.name = y; library.add([d]); } }
+  const base = Q.get('base'), cast = []; for (const n of names) cast.push(await loadCharacter(n, { engine, ...(base ? { base: base.replace('{name}', n) } : {}) })); devClips(library, cast[0]);
+  cast.forEach((c, i) => { const x = (i - (cast.length - 1) / 2) * .85; if (engine.add) engine.add(c, { pos: [x, 0, 0], rotY: 0 }); else { c.object.position.set(x, 0, 0); world.scene.add(c.object); } if (!c.layers.base) c.play('idle_a', { fade: 0 }); if (Q.get('clip')) c.play(Q.get('clip'), { fade: 0, at: +(Q.get('t') || 0) }); if (Q.get('look') !== 'none') c.look(Q.get('look') || 'camera'); if (Q.get('face')) c.face(Q.get('face'), { fade: .01 }); });
+  const C = cast[0], over = new Overlay(world?.scene || engine.scene, cast); let dbg = null, speed = 1, paused = Q.get('live') === '0', T0 = performance.now(), js = 0;
+  const step = dt => { for (const c of cast) if (!engine.add || !engine.running) c.update(dt); }, draw = () => { over.update(dbg); world ? world.render() : engine.render?.(); };
+  Object.assign(window, { C, cast, T, library, engine, world, draw, over, dbg: v => (dbg = v), wait: ms => new Promise(r => setTimeout(r, ms)),
+    /** advance the time without rendering, `each(t)` after every step */
+    sim(sec, fps = 60, each) { const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) { step(1 / fps); if (each) { world?.scene.updateMatrixWorld(); each((i + 1) / fps, i); } } if (world) world.scene.updateMatrixWorld(); draw(); return C.info; } });
+  const loop = t => { const dt = Math.min(.1, (t - T0) / 1000) * speed; T0 = t; if (!paused) { const a = performance.now(); step(dt); js += (performance.now() - a - js) * .05; draw(); info.textContent = JSON.stringify(C.info, null, 1).replace(/[{}"]/g, '') + `\nJS ${js.toFixed(2)} ms`; } requestAnimationFrame(loop); };
+  // ---- panel
+  const p = document.getElementById('p'), info = Object.assign(document.createElement('div'), { id: 'i' }); if (Q.get('ui') === '0') p.style.display = 'none';
+  const group = (title, l) => { const h = document.createElement('h3'); h.textContent = title; p.append(h); for (const [t, f] of l) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => f(b); p.append(b); } }, all = f => () => cast.forEach(f);
+  const actions = new Set(Object.values(ACTIONS).map(a => a.clip));
+  group('Clip', library.names().filter(n => !actions.has(n)).map(n => [n, all(c => c.play(n))])); group('Action (mime)', Object.keys(ACTIONS).filter(a => library.has(a)).map(a => [a, all(c => c.action(a, { props: false }))]));
+  group('Props', [['show', all(c => c.showProps(true))], ['hide', all(c => c.showProps(false))]]); group('Overlay', ['nod_yes', 'shake_no'].map(n => [n + ' head', all(c => c.overlay(n, { mask: 'head' }))]).concat([['clap upper', all(c => c.overlay('clap', { mask: 'upper' }))], ['wave right', all(c => c.overlay('wave', { mask: 'right' }))]]));
+  group('Face', Object.keys(FACES).map(n => [n, all(c => c.face(n))]).concat([['(clip)', all(c => c.face(null))]])); group('Look', [['camera', all(c => c.look('camera'))], ['clip / free', all(c => c.look(null))], ['left', all(c => c.look(new T.Vector3(3, 1.2, 1)))], ['right', all(c => c.look(new T.Vector3(-3, 1.8, 1.5)))], ['down', all(c => c.look(new T.Vector3(0, .1, .6)))], ['neighbour', () => cast.forEach((c, i) => c.look(cast[(i + 1) % cast.length]))]]);
+  group('Say', ['No, I’m not.', 'Yes, I am!', 'I’m at a birthday party.', 'Are you blowing out the candles?'].map(s => [s, all(c => c.say(s))])); group('Test', [['reset', all(c => c.resetPose())], ['pause', () => (paused = !paused)], ['¼ speed', b => { speed = speed === 1 ? .25 : 1; b.classList.toggle('on'); }], ['skeleton', () => (dbg = dbg === 'bones' ? null : 'bones')], ['springs', () => (dbg = dbg === 'springs' ? null : 'springs')], ['5 s gap', all(c => c.update(5))]]); p.append(info);
+  // drag = orbit, wheel = distance
+  const orb = { a: Math.atan2(cam.position.x, cam.position.z), h: cam.position.y, d: Math.hypot(cam.position.x, cam.position.z), t: new T.Vector3(...num('target', '0,0.88,0')) }, put = () => { cam.position.set(Math.sin(orb.a) * orb.d, orb.h, Math.cos(orb.a) * orb.d); cam.lookAt(orb.t); }; let drag = null; canvas.onpointerdown = e => (drag = [e.clientX, e.clientY]); onpointerup = () => (drag = null); onpointermove = e => { if (!drag || !world) return; if (e.shiftKey) orb.t.y += (e.clientY - drag[1]) * .002; else { orb.a -= (e.clientX - drag[0]) * .008; orb.h += (e.clientY - drag[1]) * .008; } drag = [e.clientX, e.clientY]; put(); }; canvas.onwheel = e => { orb.d = Math.min(12, Math.max(.35, orb.d * (1 + e.deltaY * .001))); put(); };
+  step(1 / 60); if (world) world.scene.updateMatrixWorld(); draw(); window.INFO = { clips: library.names(), info: C.info, bones: C.rig.n, meshes: C.meshes.map(m => m.userData.matName + ':' + m.geometry.attributes.position.count), morphs: C.face_.real, faces: library.faces.size }; if (!paused) requestAnimationFrame(loop);
+} catch (e) { console.error(e); window.INFO = { error: String(e.stack || e) }; }
+window.READY = 1;
+</script></html>

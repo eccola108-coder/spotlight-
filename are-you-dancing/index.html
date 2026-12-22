@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Are you dancing?</title>
+<meta name="claude:search" content="A 3D classroom guessing game for English learners (Present Continuous). A teenage character mimes a party action without props, two teams ask questions such as Are you dancing?, and the right question switches the party lights on. Five event places, a question builder, a turn for a real student, a scene to describe, team scores and a red pen. Real-time three.js characters and rooms in warm evening light.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#efe3d4">
+<link rel="stylesheet" href="./css/ui.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="world" aria-label="3D scene"></canvas>
+<div id="ui">
+  <!-- first words, visible before any script has loaded; js/ui replaces them -->
+  <div class="first-words" id="first-words"><p>Are you dancing?</p></div>
+</div>
+<noscript>This lesson is a real-time 3D page and needs JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

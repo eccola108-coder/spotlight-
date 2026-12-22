@@ -1,0 +1,11 @@
+/* studio.js — neutral photo studio for test pages: warm soft key, cool rim, soft room light (no engine needed). */
+import * as T from 'three';
+export function studio(canvas, { bg = '#b8aea5', dpr = 1 } = {}) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(dpr); renderer.toneMapping = T.AgXToneMapping; renderer.toneMappingExposure = 1.2; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+  const scene = new T.Scene(); scene.background = new T.Color(bg); const camera = new T.PerspectiveCamera(30, 1, .05, 60);
+  const room = new T.Scene(), wall = (c, i, w, h, p, l) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(...p); m.lookAt(...(l || [0, 1, 0])); room.add(m); }; room.background = new T.Color('#6f6862').multiplyScalar(.55); wall('#ffe9d2', 9, 2.4, 2.4, [3, 3.4, 3]); wall('#cfe0ff', 5, 2, 3, [-4, 2, -2.5]); wall('#fff4e6', 1.6, 6, 6, [0, 5, 0]); wall('#8a7a6c', .7, 9, 9, [0, -.4, 0], [0, 5, 0]);
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, .05).texture; scene.environmentIntensity = .75;
+  const key = new T.SpotLight('#ffe0c0', 26, 14, .5, .7, 2); key.position.set(1.7, 2.9, 2.6); key.target.position.set(0, 1, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0003; key.shadow.normalBias = .01; key.shadow.radius = 5; key.shadow.camera.near = 1; key.shadow.camera.far = 8; scene.add(key, key.target);
+  const rim = new T.SpotLight('#a9c4ff', 20, 14, .6, .8, 2); rim.position.set(-1.9, 2.6, -2.2); rim.target.position.set(0, 1.2, 0); scene.add(rim, rim.target); const floor = new T.Mesh(new T.CircleGeometry(7, 72).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#a69a90', roughness: .8 })); floor.receiveShadow = true; scene.add(floor);
+  const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; size(); addEventListener('resize', size); return { renderer, scene, camera, key, rim, floor, render: () => renderer.render(scene, camera) };
+}
