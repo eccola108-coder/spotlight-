@@ -7,7 +7,7 @@ export const WORDS = [
   { id: 'santa', en: 'Santa Claus', ipa: 'ˈsæntə klɔːz', ru: 'Санта Клаус', s: 'Children write letters to *Santa Claus*.', t: 'Дети пишут письма Санта Клаусу.', c: 'berry' },
   { id: 'gifts', en: 'gifts', ipa: 'ɡɪfts', ru: 'подарки', s: 'I have got amazing *gifts* this year.', t: 'У меня в этом году потрясающие подарки.', c: 'rose' },
   { id: 'countdown', en: 'countdown', ipa: 'ˈkaʊntˌdaʊn', ru: 'обратный отсчёт', s: 'The *countdown* started at 10.', t: 'Обратный отсчёт начался с 10.', c: 'blue' },
-  { id: 'midnight', en: 'midnight', ipa: 'ˈmɪdˌnaɪt', ru: 'полночь', s: 'We made a toast at *midnight*.', t: 'Мы произнесли тост в полночь.', c: 'blue' },
+  { id: 'midnight', en: 'midnight', ipa: 'ˈmɪdˌnaɪt', ru: 'полночь', s: 'We watched the fireworks at *midnight*.', t: 'Мы смотрели фейерверк в полночь.', c: 'blue' },
   { id: 'celebrate', en: 'celebrate', ipa: 'ˈselɪbreɪt', ru: 'праздновать', s: 'We *celebrate* with family and friends.', t: 'Мы празднуем с семьёй и друзьями.', c: 'rose' },
   { id: 'carols', en: 'carols', ipa: 'ˈkærəlz', ru: 'рождественские песни', s: 'We sang *carols* by the fireplace.', t: 'Мы пели рождественские песни у камина.', c: 'pine' },
   { id: 'decorations', en: 'decorations', ipa: 'ˌdekəˈreɪʃənz', ru: 'украшения', s: 'The *decorations* were beautiful this year.', t: 'Украшения в этом году были красивыми.', c: 'clay' },
@@ -41,7 +41,7 @@ export const QUIZ = [
   { a: 'dinner', pic: 1, o: ['fireworks', 'dinner', 'snowflake'] },
   { a: 'snowflake', gap: '___ were falling all evening.', o: ['stockings', 'gifts', 'snowflake'], txt: { stockings: 'Stockings', gifts: 'Gifts', snowflake: 'Snowflakes' } },
   { a: 'eve', gap: 'We celebrate ___ with friends.', o: ['santa', 'snowman', 'eve'] },
-  { a: 'midnight', gap: 'We made a toast at ___.', o: ['midnight', 'decorations', 'tradition'] }
+  { a: 'midnight', gap: 'We watched the fireworks at ___.', o: ['midnight', 'decorations', 'tradition'] }
 ];
 /* the child's own globe */
 export const MINE = ['tree', 'fireworks', 'santa', 'gifts', 'midnight', 'carols', 'decorations', 'snowman', 'snowflake'];
