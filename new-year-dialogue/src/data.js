@@ -1,4 +1,4 @@
-/* The dialogue, word for word and in the order of the teacher's slides.
+/* The dialogue, in the order and the words of the teacher's slides (line 7 without the champagne, as the teacher asked).
    {phrase|world} – while the friend talks, the globe shows this little world; tap the phrase to see it again. */
 export const LINES = [
   { who: 'A', en: '{Merry Christmas!|meet} How was your holiday?', ru: 'С Рождеством! Как прошли праздники?', tag: 'Merry Christmas!' },
@@ -7,7 +7,7 @@ export const LINES = [
   { who: 'B', en: 'Yes, we did! {My little sister sang|solo} so beautifully. How about you? How was your Christmas?', ru: 'Да, пели! Моя младшая сестра пела так красиво. А у тебя как прошло Рождество?', tag: 'Yes, we did!' },
   { who: 'A', en: 'It was lovely. We {baked cookies|cookies}, {decorated the house|house}, and {watched a Christmas movie|movie} together.', ru: 'Это было прекрасно. Мы испекли печенье, украсили дом и смотрели рождественский фильм вместе.', tag: 'It was lovely.' },
   { who: 'B', en: 'That sounds cozy! What are your {plans for New Year’s Eve|plans}?', ru: 'Звучит уютно! Какие планы на канун Нового года?', tag: 'What are your plans?' },
-  { who: 'A', en: 'We’re going to a {party with friends|party}. There will be music, {fireworks|sky}, and {champagne|toast}.', ru: 'Мы идём на вечеринку с друзьями. Будет музыка, фейерверки и шампанское.', tag: 'a party with friends' },
+  { who: 'A', en: 'We’re going to a {party with friends|party}. There will be music and {fireworks|sky}.', ru: 'Мы идём на вечеринку с друзьями. Будут музыка и фейерверки.', tag: 'a party with friends' },
   { who: 'B', en: 'That’s great! I’m planning to stay home and {watch the countdown on TV|tv}.', ru: 'Здорово! Я планирую остаться дома и смотреть обратный отсчёт по телевизору.', tag: 'I’m planning to stay home' },
   { who: 'A', en: 'That’s nice too! Have you made any {New Year’s resolutions|list}?', ru: 'Это тоже хорошо! Ты уже дала новогодние обещания?', tag: 'New Year’s resolutions' },
   { who: 'B', en: 'Yes, I have! I want to {travel more|travel} and start {learning a new skill|skate}.', ru: 'Да! Я хочу больше путешествовать и начать изучать что-то новое.', tag: 'I want to travel more' },
@@ -15,7 +15,7 @@ export const LINES = [
 ];
 LINES.forEach((l, i) => { l.n = i + 1; l.id = String(i + 1).padStart(2, '0'); l.txt = l.en.replace(/\{(.+?)\|.+?\}/g, '$1'); l.sc = [...l.en.matchAll(/\{(.+?)\|(.+?)\}/g)].map(m => m[2]); });
 /* the words on the brass plate */
-export const PLATE = { meet: 'Merry Christmas!', dinner: 'family dinner', unwrap: 'gifts', songbook: 'carols', solo: 'my little sister', cookies: 'cookies', house: 'our house', movie: 'Christmas movie', plans: 'New Year’s Eve', party: 'party', sky: 'fireworks', toast: 'champagne', tv: 'countdown', list: 'resolutions', travel: 'travel more', skate: 'a new skill', peak: 'a great idea!' };
+export const PLATE = { meet: 'Merry Christmas!', dinner: 'family dinner', unwrap: 'gifts', songbook: 'carols', solo: 'my little sister', cookies: 'cookies', house: 'our house', movie: 'Christmas movie', plans: 'New Year’s Eve', party: 'party', sky: 'fireworks', tv: 'countdown', list: 'resolutions', travel: 'travel more', skate: 'a new skill', peak: 'a great idea!' };
 
 /* game 1 – who says it? The globe is frozen and opens after the right answer */
 export const WHO = [
@@ -35,7 +35,7 @@ export const REPLY = [
 export const GAPS = [
   { l: 2, t: 'We _had_ a big family dinner and _opened_ gifts by the Christmas tree.', ru: 'У нас был большой семейный ужин, и мы открывали подарки у ёлки.', x: ['sang'], w: 'unwrap' },
   { l: 5, t: 'We _baked_ cookies, _decorated_ the house, and _watched_ a Christmas movie together.', ru: 'Мы испекли печенье, украсили дом и смотрели рождественский фильм вместе.', x: ['made'], w: 'cookies' },
-  { l: 7, t: 'We’re going to a _party_ with friends. There will be _music_, _fireworks_, and champagne.', ru: 'Мы идём на вечеринку с друзьями. Будет музыка, фейерверки и шампанское.', x: ['carols'], w: 'sky' },
+  { l: 7, t: 'We’re going to a _party_ with friends. There will be _music_ and _fireworks_.', ru: 'Мы идём на вечеринку с друзьями. Будут музыка и фейерверки.', x: ['carols'], w: 'sky' },
   { l: 8, t: 'I’m planning to _stay_ home and _watch_ the _countdown_ on TV.', ru: 'Я планирую остаться дома и смотреть обратный отсчёт по телевизору.', x: ['sing'], w: 'tv' },
   { l: 10, t: 'I want to _travel_ more and start _learning_ a new _skill_.', ru: 'Я хочу больше путешествовать и начать изучать что-то новое.', x: ['party'], w: 'skate' },
   { l: 11, t: 'That’s a great _idea_! I _hope_ you _achieve_ everything you wish for.', ru: 'Это отличная идея! Надеюсь, у тебя всё получится.', x: ['plan'], w: 'peak' }
