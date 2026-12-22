@@ -4,7 +4,7 @@ import { FlatGlobe } from './flat.js';
 import { Frost } from './frost.js';
 import { WORLDS, YEAR } from './worlds.js';
 import { WORDS, W, FROST, BULBS, QUIZ, MINE } from './data.js';
-import { listen, tap, dragger, tool } from './input.js';
+import { listen, tap, soft, dragger, tool } from './input.js';
 import { snd, wake } from './sound.js';
 import PICS from 'virtual:thumbs';
 
@@ -40,8 +40,11 @@ const lines = s => { const i = s.lastIndexOf(' '); return port || i < 0 || s.len
 const word = w => ({ theme: w.c, name: w.id, build(r) {
   r.classList.add('wordy'); r.style.setProperty('--c', `var(--${w.c})`);
   r.innerHTML = `<div class="slot"></div><div class="side"><h2 class="word">${lines(w.en).map(p => `<span>${[...p].map(c => `<b>${c}</b>`).join('')}</span>`).join('<br>')}</h2><p class="ipa">${IPA(w)}</p><p class="ru">${w.ru}</p><div class="rule"></div><p class="sen">${mark(w.s)}</p><p class="tr">${w.t}</p></div>`;
-  fit($('.word', r), 124); gsap.fromTo($$('.word b', r), { opacity: 0, y: -34, rotation: () => Math.random() * 24 - 12 }, { opacity: 1, y: 0, rotation: 0, duration: .55, stagger: .035, delay: .3, ease: 'back.out(1.8)', clearProps: 'transform' }); rise([$('.ipa', r), $('.ru', r), $('.rule', r), $('.sen', r), $('.tr', r)], .62); },
-  enter() { globe.show(w.id, { plate: w.en }); }, again: () => { snd.shake(); globe.replay(); } });
+  soft($('.word', r), () => this.speak()); fit($('.word', r), 124); gsap.fromTo($$('.word b', r), { opacity: 0, y: -34, rotation: () => Math.random() * 24 - 12 }, { opacity: 1, y: 0, rotation: 0, duration: .55, stagger: .035, delay: .3, ease: 'back.out(1.8)', clearProps: 'transform' }); rise([$('.ipa', r), $('.ru', r), $('.rule', r), $('.sen', r), $('.tr', r)], .62); },
+  enter() { globe.show(w.id, { plate: w.en }); this.after(); }, again() { snd.shake(); globe.replay(); this.after(); },
+  /* the bells ring out first, then Santa says the word; the letters nod along */
+  after() { this.t && this.t.kill(); this.t = soon(1.15, () => this.speak()); },
+  speak() { this.t && this.t.kill(); const d = snd.say(w.id), b = $$('.word b', root); if (d) gsap.fromTo(b, { y: 0 }, { keyframes: { y: [0, -12, 0] }, duration: .42, ease: 'sine.inOut', stagger: Math.min(.09, d * .55 / b.length), overwrite: 'auto', clearProps: 'transform' }); } });
 
 /* I. wipe the frozen glass, name the picture */
 const frozen = { theme: 'blue', name: 'g1', game: 'Frozen glass', rounds: FROST.length, list: () => state.frost, build(r) {
@@ -106,7 +109,7 @@ const WORLDS_LOOP = { fireworks: 1 }, NEXT_WORLD = { g1: 'stockings', g2: 'gifts
 /* ---------- moving between slides ---------- */
 const clearSoon = () => { later.forEach(c => c.kill()); later.clear(); };
 function go(i, dir = 1) {
-  if (i < 0 || i >= SL.length || i === cur) return; const old = root; clearSoon(); if (S && S.leave) S.leave(); ink.clear(); ring(false); cur = i; S = SL[i]; if (old) { gsap.killTweensOf(old.querySelectorAll('*')); gsap.to(old, { opacity: 0, x: -34 * dir, duration: .25, ease: 'power1.in', onComplete: () => old.remove() }); $$('[data-t]', old).forEach(b => b.disabled = true); }
+  if (i < 0 || i >= SL.length || i === cur) return; const old = root; clearSoon(); snd.hush(); if (S && S.leave) S.leave(); ink.clear(); ring(false); cur = i; S = SL[i]; if (old) { gsap.killTweensOf(old.querySelectorAll('*')); gsap.to(old, { opacity: 0, x: -34 * dir, duration: .25, ease: 'power1.in', onComplete: () => old.remove() }); $$('[data-t]', old).forEach(b => b.disabled = true); }
   root = el('section', 'sl'); frame.append(root); S.build(root); gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .35, delay: old ? .16 : 0 }); body.classList.toggle('evening', S.theme === 'evening'); body.classList.toggle('cov', !!S.bare); paintBg(); place(!old); S.enter(dir); if (old) snd.shake();
   $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again; bulbs(); clearInterval(go.t); go.t = setInterval(() => { if (globe.busy() || document.hidden) return; clearInterval(go.t); const n = SL[cur + 1]; if (n) globe.warm(NEXT_WORLD[n.name] || n.name); if (n && n.name === 'my') globe.warm('mine'); }, 450);
 }

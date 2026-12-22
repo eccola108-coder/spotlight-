@@ -4,6 +4,8 @@
    – a tap counts when the finger is lifted; the Pencil writes red ink wherever there is no button. */
 const taps = new WeakMap(), drags = new WeakMap();
 export const tap = (el, fn) => { el.setAttribute('data-t', ''); taps.set(el, fn); return el; };
+/* a word one may tap, but the Pencil can still underline: a dot from the Pencil counts as a tap, a stroke as ink */
+export const soft = (el, fn) => { el.setAttribute('data-soft', ''); return tap(el, fn); };
 export const dragger = (el, h) => { el.setAttribute('data-t', ''); drags.set(el, h); return el; };
 export const tool = { pen: false };
 
@@ -19,20 +21,20 @@ export function listen(hooks) {
     if (type === 'mouse' && e.button) return; if (cur) return;
     const el = e.target.closest && e.target.closest('[data-t]'); try { root.setPointerCapture(e.pointerId); } catch (_) {}
     cur = { id: e.pointerId, type, x0: x, y0: y, el: null, mode: 'none' };
-    if (el && !el.disabled) { cur.el = el; cur.h = drags.get(el); cur.mode = 'press'; el.classList.add('press'); return; }
+    if (el && !el.disabled && !(el.hasAttribute('data-soft') && (type === 'pen' || tool.pen))) { cur.el = el; cur.h = drags.get(el); cur.mode = 'press'; el.classList.add('press'); return; }
     if (hooks.modal && hooks.modal()) return;
     const pen = type === 'pen' || tool.pen, g = hooks.globe.hit(x, y);
-    if (pen && !(g && !tool.pen && hooks.globe.wipes())) { cur.mode = 'ink'; hooks.ink.start(x, y, e.pressure, type); } else if (g) { cur.mode = 'globe'; hooks.globe.down(x, y); }
+    if (pen && !(g && !tool.pen && hooks.globe.wipes())) { cur.mode = 'ink'; cur.dot = el; hooks.ink.start(x, y, e.pressure, type); } else if (g) { cur.mode = 'globe'; hooks.globe.down(x, y); }
   });
   on('pointermove', e => {
-    if (e.pointerType === 'pen') penT = when(e); if (!cur || e.pointerId !== cur.id) return; const x = e.clientX, y = e.clientY, far = Math.hypot(x - cur.x0, y - cur.y0);
+    if (e.pointerType === 'pen') penT = when(e); if (!cur || e.pointerId !== cur.id) return; const x = e.clientX, y = e.clientY, far = Math.hypot(x - cur.x0, y - cur.y0); if (far > 9) cur.dot = null;
     if (cur.mode === 'press' && cur.h && far > 9) { cur.mode = 'drag'; cur.h.start(cur.x0, cur.y0, cur.el); }
     if (cur.mode === 'drag') cur.h.move(x, y); else if (cur.mode === 'globe') hooks.globe.move(x, y, x - cur.x0, far); else if (cur.mode === 'ink') (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(q => hooks.ink.move(q.clientX, q.clientY, q.pressure));
   });
   const up = e => {
     if (e.pointerType === 'touch') { touches.delete(e.pointerId); if (!touches.size) multi = false; } if (e.pointerType === 'pen') { penDown = false; penT = when(e); } lastPt = now();
     if (!cur || e.pointerId !== cur.id) return; const c = cur; if (e.type === 'pointercancel') return cancel(); unpress(); cur = null; const x = e.clientX, y = e.clientY;
-    if (c.mode === 'press') { const over = D.elementFromPoint(x, y), hit = over && over.closest && over.closest('[data-t]'); if (hit === c.el && !c.el.disabled) { const f = taps.get(c.el); f && f(c.el, x, y); } } else if (c.mode === 'drag') c.h.end(x, y); else if (c.mode === 'ink') hooks.ink.end(); else if (c.mode === 'globe') hooks.globe.up(x, y, Math.hypot(x - c.x0, y - c.y0) < 12);
+    if (c.mode === 'press') { const over = D.elementFromPoint(x, y), hit = over && over.closest && over.closest('[data-t]'); if (hit === c.el && !c.el.disabled) { const f = taps.get(c.el); f && f(c.el, x, y); } } else if (c.mode === 'drag') c.h.end(x, y); else if (c.mode === 'ink') { if (c.dot) { hooks.ink.cancel(); taps.get(c.dot)(c.dot, x, y); } else hooks.ink.end(); } else if (c.mode === 'globe') hooks.globe.up(x, y, Math.hypot(x - c.x0, y - c.y0) < 12);
   };
   on('pointerup', up); on('pointercancel', up);
   /* the native click comes late on the iPad – only the keyboard may use it */

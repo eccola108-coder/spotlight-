@@ -22,7 +22,7 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 /* a word */
 .wordy .side>*{flex:none}
 .word{font-family:var(--head);font-weight:800;font-size:124px;line-height:1;color:var(--c);letter-spacing:-.01em}
-.word span{display:inline-block;white-space:nowrap}.word b{display:inline-block;font-weight:800;white-space:pre}
+.word{cursor:pointer;transform-origin:0 50%}.port .word{transform-origin:50% 50%}.word span{pointer-events:auto;display:inline-block;white-space:nowrap}.word b{display:inline-block;font-weight:800;white-space:pre}
 .ipa{font-family:'Andika',var(--body);font-weight:700;font-size:46px;line-height:1.2;margin-top:22px;color:var(--ink)}
 .ru{font-size:56px;font-weight:800;line-height:1.12;margin-top:12px}
 .rule{width:120px;height:5px;border-radius:3px;background:var(--c);opacity:.55;margin:38px 0 34px}
