@@ -10,7 +10,7 @@ export function redInk(c, show) {
   const wipe = () => { g.clearRect(0, 0, w, h); p = null; };
   see(false);
   return {
-    size(W, H) { if (W === w && H === h) return; w = W; h = H; d = Math.min(2, window.devicePixelRatio || 1); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; g.scale(d, d); L = []; p = null; see(false); show(false); },
+    size(W, H) { if (W === w && H === h) return; w = W; h = H; d = Math.min(2, window.devicePixelRatio || 1); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; g.scale(d, d); g.fillRect(0, 0, 1, 1); g.clearRect(0, 0, 1, 1); L = []; p = null; see(false); show(false); },
     clear() { if (L.length || p) wipe(); L = []; see(false); show(false); },
     start(x, y) { see(true); pen(); L.push([[x, y]]); dot(x, y); },
     move(x, y) { if (!p) return; L[L.length - 1].push([x, y]); to(x, y); },

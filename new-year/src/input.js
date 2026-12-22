@@ -8,7 +8,7 @@ export const tap = (el, fn) => { el.setAttribute('data-t', ''); taps.set(el, fn)
 /* a word one may tap, but the Pencil can still underline: a dot from the Pencil counts as a tap, a stroke as ink */
 export const soft = (el, fn) => { el.setAttribute('data-soft', ''); return tap(el, fn); };
 export const dragger = (el, h) => { el.setAttribute('data-t', ''); drags.set(el, h); return el; };
-export const tool = { pen: false };
+export const tool = { pen: false, at: -1e4 };   // at = when the glass was last touched
 
 export function listen(hooks) {
   const D = document, touches = new Set(), root = D.documentElement; let multi = false, penDown = false, penT = -1e4, cur = null, lastPt = -1e4;
@@ -17,7 +17,7 @@ export function listen(hooks) {
   const palm = () => { multi = true; if (cur && cur.type !== 'pen') cancel(); }, fingers = e => [...e.touches].filter(t => t.touchType !== 'stylus').length;
   function cancel() { if (!cur) return; unpress(); const c = cur; cur = null; if (c.mode === 'drag') c.h.cancel && c.h.cancel(); else if (c.mode === 'ink') hooks.ink.cancel(); else if (c.mode === 'globe') hooks.globe.cancel(); }
   on('pointerdown', e => {
-    lastPt = now(); hooks.wake && hooks.wake(); const type = e.pointerType, x = e.clientX, y = e.clientY;
+    lastPt = tool.at = now(); hooks.wake && hooks.wake(); const type = e.pointerType, x = e.clientX, y = e.clientY;
     if (type === 'touch') { touches.add(e.pointerId); if (touches.size > 1) { palm(); return; } if (multi || penNear(e)) return; }
     if (type === 'pen') { penDown = true; penT = when(e); if (cur && cur.type === 'touch') cancel(); }
     if (type === 'mouse' && e.button) return; if (cur) return;
@@ -29,7 +29,9 @@ export function listen(hooks) {
     if (pen && !(g && !tool.pen && hooks.globe.wipes())) { cur.mode = 'ink'; cur.dot = el; hooks.ink.start(x, y, e.pressure, type); } else if (g) { cur.mode = 'globe'; hooks.globe.down(x, y); }
   });
   on('pointermove', e => {
-    if (e.pointerType === 'pen') penT = when(e); if (!cur || e.pointerId !== cur.id) return; const x = e.clientX, y = e.clientY, far = Math.hypot(x - cur.x0, y - cur.y0); if (far > 9) cur.dot = null;
+    if (e.pointerType === 'pen') penT = when(e); if (!cur || e.pointerId !== cur.id) return; tool.at = now(); const x = e.clientX, y = e.clientY, far = Math.hypot(x - cur.x0, y - cur.y0); if (far > 9) cur.dot = null;
+    /* a line that begins on a card or a button is a line, not a tap */
+    if (cur.mode === 'press' && !cur.h && far > 18 && (cur.type === 'pen' || tool.pen) && !cur.el.closest('#bar,#list')) { unpress(); cur.mode = 'ink'; hooks.ink.start(cur.x0, cur.y0, e.pressure, cur.type); }
     if (cur.mode === 'press' && cur.h && far > 9) { cur.mode = 'drag'; cur.h.start(cur.x0, cur.y0, cur.el); }
     if (cur.mode === 'drag') cur.h.move(x, y); else if (cur.mode === 'globe') hooks.globe.move(x, y, x - cur.x0, far); else if (cur.mode === 'ink') (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(q => hooks.ink.move(q.clientX, q.clientY, q.pressure));
   });

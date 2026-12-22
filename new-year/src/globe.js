@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { U, M, C, V, G, Gold, ring, paint, rng, sleigh, deer, put, HEAD } from './toys.js';
 import { WORLDS, MOOD } from './worlds.js';
+import { tool } from './input.js';
 
 const { PI, sin, cos } = Math, SPAN = 2.52, CAM = V(0, 1.2, 7.1), AIM = V(0, -.155, 0), DIST = CAM.distanceTo(AIM), TAN = SPAN / 2 / DIST;
 export const GLASS = Math.tan(Math.asin(1 / DIST)) / TAN / 2;                 // glass radius as a part of the slot size
@@ -95,7 +96,7 @@ export class Globe {
 
   /* ---------- worlds ---------- */
   make(id) { if (this.cache[id]) return this.cache[id]; const g = new THREE.Group(); g.visible = false; const w = WORLDS[id](g); w.g = g; w.id = id; if (w.loop) w.tl.repeat(-1).repeatDelay(w.loop); this.world.add(g); return this.cache[id] = w; }
-  /* Worlds are made ahead of time, one by one and only in quiet moments: never while a page turns or somebody speaks.
+  /* Worlds are made ahead of time, one by one and only in quiet moments: never while a page turns, somebody speaks or a hand writes.
      Each is drawn once, tiny and unseen (the real frame follows at once), so later nothing is left to send to the graphics chip. */
   prepare(ids, first) { ids = [...new Set(ids)].filter(id => WORLDS[id] && !this.ready.has(id)); this.todo = first ? [...ids, ...this.todo.filter(id => !ids.includes(id))] : [...this.todo.filter(id => !ids.includes(id)), ...ids]; }
   prime(id) {
@@ -103,7 +104,7 @@ export class Globe {
     try { w.g.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } }); if (c) c.g.visible = false; gr.wood.visible = w.ground === 'wood'; gr.snow.visible = !gr.wood.visible; r.setViewport(0, 0, 16, 16); r.shadowMap.needsUpdate = true; r.render(this.s, this.cam); } catch (e) {}
     off.forEach(o => { o.visible = false; }); w.g.visible = false; if (c) c.g.visible = true; gr.wood.visible = a; gr.snow.visible = b; r.setViewport(0, 0, this.W, this.H); this.fr = 0;
   }
-  calm(now) { return now > this.rest0 && !this.held && !(this.sw && this.sw.isActive()) && !gsap.isTweening(this.slotR) && ((this.fly && this.fly.visible) || !((this.extra && this.extra.live) || this.energy > .3 || (this.cur && this.cur.tl.isActive()))); }
+  calm(now) { return now > this.rest0 && performance.now() - tool.at > 900 && !this.held && !(this.sw && this.sw.isActive()) && !gsap.isTweening(this.slotR) && ((this.fly && this.fly.visible) || !((this.extra && this.extra.live) || this.energy > .3 || (this.cur && this.cur.tl.isActive()))); }
   mood(name) { const m = MOOD[name]; this.sky.top.value.set(m.top); this.sky.low.value.set(m.low); this.sky.stars.value = m.stars || 0; this.sky.room.value = m.room || 0; this.key.color.set(m.key); this.key.intensity = m.kp; this.hemi.color.set(m.hs); this.hemi.groundColor.set(m.hg); this.hemi.intensity = m.hp; this.night = !!m.stars; }
   put(id, at = 0) { const w = this.make(id); if (this.cur && this.cur !== w) { this.cur.g.visible = false; this.cur.tl.pause(); } this.cur = w; this.id = id; this.ready.add(id); this.fr = 0; w.g.visible = true; this.mood(w.mood); const wood = w.ground === 'wood'; this.ground.wood.visible = wood; this.ground.snow.visible = !wood; this.falling = !wood; w.tl.pause(at === 'end' ? w.tl.duration() : at); return w; }
   /* shake → blizzard → another world */
@@ -136,7 +137,7 @@ export class Globe {
     requestAnimationFrame(this.loop); if (this.stop || document.hidden) { this.last = now; this.still0 = true; return; }
     const raw = now - this.last, busy = this.busy(); if (raw < (busy ? 11 : 30)) return; this.last = now;                                    // 60 pictures a second at most (also on a 120 Hz iPad), 30 when all is quiet
     if (busy && !this.still0) this.pace(raw); this.still0 = !busy;
-    if (this.todo.length && this.calm(now)) { this.prime(this.todo.shift()); this.rest0 = performance.now() + 140; this.still0 = true; }
+    if (this.todo.length && this.calm(now)) { this.prime(this.todo.shift()); this.rest0 = performance.now() + (this.fly && this.fly.visible ? 60 : 140); this.still0 = true; }
     const dt = Math.min(.05, raw / 1000), n = this.fr++, sh = this.r.shadowMap; this.step(dt); sh.needsUpdate = n < 2 || n % 2 === 0; this.r.render(this.s, this.cam);   // shadows take turns: the globe, then the friends
     if (this.extra) { sh.needsUpdate = n < 2 || n % 2 === 1; this.extra.draw(this.r, dt); }                                                    // part 2: the two friends stand next to the globe
   }
