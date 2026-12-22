@@ -18,22 +18,22 @@ export const MOOD = {
   frost: { top: '#43598a', low: '#a9bdd8', key: '#eaf1ff', kp: 2, hs: '#c9d9ee', hg: '#b9c3d8', hp: 1.25 },
   rose: { top: '#c79ab0', low: '#fae0cd', key: '#ffe6d2', kp: 2.4, hs: '#f4dbe2', hg: '#e3bfae', hp: 1.25 }
 };
-const TL = () => gsap.timeline({ paused: true });
-const pop = (tl, o, at, d = .5, s = 1) => tl.fromTo(o.scale, { x: .0001, y: .0001, z: .0001 }, { x: s, y: s, z: s, duration: d, ease: 'back.out(1.7)' }, at);
-const jump = (tl, o, at, n = 2, h = .09, d = .24) => tl.to(o.position, { y: '+=' + h, duration: d, ease: 'power2.out', yoyo: true, repeat: n * 2 - 1 }, at);
-const lift = (tl, g, l, r, at, d = .35) => { tl.to(g.userData.armL.rotation, { z: -l, duration: d, ease: 'back.out(1.6)' }, at); tl.to(g.userData.armR.rotation, { z: r, duration: d, ease: 'back.out(1.6)' }, at); return tl; };
+export const TL = () => gsap.timeline({ paused: true });
+export const pop = (tl, o, at, d = .5, s = 1) => tl.fromTo(o.scale, { x: .0001, y: .0001, z: .0001 }, { x: s, y: s, z: s, duration: d, ease: 'back.out(1.7)' }, at);
+export const jump = (tl, o, at, n = 2, h = .09, d = .24) => tl.to(o.position, { y: '+=' + h, duration: d, ease: 'power2.out', yoyo: true, repeat: n * 2 - 1 }, at);
+export const lift = (tl, g, l, r, at, d = .35) => { tl.to(g.userData.armL.rotation, { z: -l, duration: d, ease: 'back.out(1.6)' }, at); tl.to(g.userData.armR.rotation, { z: r, duration: d, ease: 'back.out(1.6)' }, at); return tl; };
 /* the globe owns two real point lights; a world only says where they stand (so shaders never recompile) */
-const lamp = (g, x, y, z, c = '#ffc27a', p = 1.2, d = 1.6) => { const l = { position: V(x, y, z), color: new THREE.Color(c), intensity: p, distance: d }; (g.userData.lamps = g.userData.lamps || []).push(l); return l; };
-const pines = (g, list) => { const b = G(g); list.forEach(([x, z, h]) => { const t = tree(h, { tiers: 3, wide: .36, pot: false }); t.position.set(x, -.01, z); b.add(t); }); return bake(b); };
-const moon = (g, x, y, z, r = .1) => { const m = ball(g, r, Flat('#f8ecd0'), x, y, z); m.castShadow = m.receiveShadow = false; return m; };
-const rug = (g, r, c1, c2, x = 0, z = .12) => { cyl(g, r, r, .012, M(c1, { roughness: 1 }), x, .008, z, 48).castShadow = false; cyl(g, r * .82, r * .82, .014, M(c2, { roughness: 1 }), x, .009, z, 48).castShadow = false; cyl(g, r * .74, r * .74, .016, M(c1, { roughness: 1 }), x, .0095, z, 48).castShadow = false; };
-const KID = [
+export const lamp = (g, x, y, z, c = '#ffc27a', p = 1.2, d = 1.6) => { const l = { position: V(x, y, z), color: new THREE.Color(c), intensity: p, distance: d }; (g.userData.lamps = g.userData.lamps || []).push(l); return l; };
+export const pines = (g, list) => { const b = G(g); list.forEach(([x, z, h]) => { const t = tree(h, { tiers: 3, wide: .36, pot: false }); t.position.set(x, -.01, z); b.add(t); }); return bake(b); };
+export const moon = (g, x, y, z, r = .1) => { const m = ball(g, r, Flat('#f8ecd0'), x, y, z); m.castShadow = m.receiveShadow = false; return m; };
+export const rug = (g, r, c1, c2, x = 0, z = .12) => { cyl(g, r, r, .012, M(c1, { roughness: 1 }), x, .008, z, 48).castShadow = false; cyl(g, r * .82, r * .82, .014, M(c2, { roughness: 1 }), x, .009, z, 48).castShadow = false; cyl(g, r * .74, r * .74, .016, M(c1, { roughness: 1 }), x, .0095, z, 48).castShadow = false; };
+export const KID = [
   { h: .4, coat: C.sky, hat: C.berry, scarf: C.gold, hair: C.hairB },
   { h: .39, coat: C.rose, style: 'pony', scarf: C.pineL, hair: C.hairR },
   { h: .4, coat: C.gold, style: 'curly', skin: C.skin3, hair: C.hairD, scarf: C.berry },
   { h: .4, coat: C.pineL, style: 'bob', hair: C.hairD, skin: C.skin2, scarf: C.cream }
 ];
-const MUM = { h: .54, coat: C.plum, style: 'long', hair: C.hairB, buttons: C.cream }, DAD = { h: .58, coat: C.pine, hair: C.hairD, scarf: C.gold, skin: C.skin1 },
+export const MUM = { h: .54, coat: C.plum, style: 'long', hair: C.hairB, buttons: C.cream }, DAD = { h: .58, coat: C.pine, hair: C.hairD, scarf: C.gold, skin: C.skin1 },
   GRAN = { h: .49, coat: C.rose, style: 'bun', hair: C.grey, glasses: true, buttons: C.cream }, GRANDAD = { h: .54, coat: C.blue, hair: C.grey, glasses: true, scarf: C.berry };
 
 export const WORLDS = {

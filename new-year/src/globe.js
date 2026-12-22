@@ -123,11 +123,11 @@ export class Globe {
     if (this.fly) { this.fly.visible = true; gsap.killTweensOf(this.fly.scale); gsap.to(this.fly.scale, { x: on ? 1 : .001, y: on ? 1 : .001, z: on ? 1 : .001, duration: .6, ease: on ? 'back.out(1.3)' : 'power2.in', onComplete: () => { this.fly.visible = on; } }); }
   }
 
-  busy() { return this.held || this.energy > .02 || Math.abs(this.vr) + Math.abs(this.vt) > .02 || (this.sw && this.sw.isActive()) || (this.cur && this.cur.tl.isActive()) || gsap.isTweening(this.slotR) || (this.fly && this.fly.visible); }
+  busy() { return this.held || (this.extra && this.extra.busy()) || this.energy > .02 || Math.abs(this.vr) + Math.abs(this.vt) > .02 || (this.sw && this.sw.isActive()) || (this.cur && this.cur.tl.isActive()) || gsap.isTweening(this.slotR) || (this.fly && this.fly.visible); }
   loop(now) {
     requestAnimationFrame(this.loop); if (this.stop || document.hidden) { this.last = now; return; } const raw = now - this.last; if (!this.busy() && raw < 30) return; this.last = now;
     if (raw > 34 && raw < 200 && this.busy()) { this.lag = (this.lag || 0) + 1; if (this.lag > 70 && this.slow < 1 && this.dpr > 1.05) { this.lag = 0; this.slow += .35; this.resize(this.W, this.H); } } else if (this.lag) this.lag = Math.max(0, this.lag - .5);
-    this.step(Math.min(.05, raw / 1000)); this.r.render(this.s, this.cam);
+    this.step(Math.min(.05, raw / 1000)); this.r.render(this.s, this.cam); this.extra && this.extra.draw(this.r, Math.min(.05, raw / 1000));   // part 2: the two friends stand next to the globe
   }
   step(dt) {
     this.t += dt; this.storm.t.value = this.t; const goal = this.held ? this.pull : 0; this.vr += ((goal - this.rot) * (this.held ? 160 : 46) - this.vr * (this.held ? 22 : 7.5)) * dt; this.rot += this.vr * dt; this.vt += (-this.tilt * 170 - this.vt * 9) * dt; this.tilt += this.vt * dt; this.spin.rotation.y = this.rot; this.body.rotation.z = this.tilt; this.shadow.scale.setScalar(1 - Math.abs(this.tilt) * .5);
