@@ -1,15 +1,19 @@
 /* Builds ONE self-contained page (works offline): 3D engine, fonts, pictures and code inside.
    node build.mjs <node_modules with three gsap esbuild @fontsource/{shantell-sans,nunito,andika}>   (pyftsubset must be installed)
-   Voice: put 01.mp3 … 11.mp3 (one file per line of the dialogue) into voice/ and build again – mouths and words follow the recording. */
+   Voice: voice/01.mp3 … 11.mp3, one file per line of the dialogue; speech.json says when every word starts (w) and how wide the mouth is (m).
+   ElevenLabs, eleven_v4, slowed down for children: A = "Lottie - Young British Narrator", B = "Emmaline - young British girl".
+   For other recordings empty speech.json to {}: words and mouths then simply spread over the length of each file. */
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { createRequire } from 'module'; import { execFileSync } from 'child_process';
 const here = path.dirname(new URL(import.meta.url).pathname), NM = path.resolve(process.argv[2] || path.join(here, 'node_modules')), OUT = path.join(here, 'New_Year_Snow_Globe_2_Dialogue_offline.html');
 const esbuild = createRequire(path.join(NM, 'x.js'))('esbuild'), src = f => path.join(here, 'src', f), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nyfonts-'));
 const pics = {}; const td = path.join(here, 'thumbs'); if (fs.existsSync(td)) for (const f of fs.readdirSync(td)) if (f.endsWith('.webp')) pics[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(td, f)).toString('base64');
 const voice = {}, vd = path.join(here, 'voice'); if (fs.existsSync(vd)) for (const f of fs.readdirSync(vd)) if (f.endsWith('.mp3')) voice[f.slice(0, -4)] = fs.readFileSync(path.join(vd, f)).toString('base64');
+const sj = path.join(vd, 'speech.json'), speech = fs.existsSync(sj) ? JSON.parse(fs.readFileSync(sj, 'utf8')) : {};
 const plug = { name: 'deck', setup(b) {
   b.onResolve({ filter: /^three$/ }, () => ({ path: `${NM}/three/build/three.module.js` })); b.onResolve({ filter: /^three\/addons\// }, a => ({ path: `${NM}/three/examples/jsm/${a.path.slice(13)}` })); b.onResolve({ filter: /^gsap$/ }, () => ({ path: `${NM}/gsap/index.js` }));
   b.onResolve({ filter: /^virtual:thumbs$/ }, () => ({ path: 'thumbs', namespace: 'v' })); b.onLoad({ filter: /.*/, namespace: 'v' }, () => ({ contents: JSON.stringify(pics), loader: 'json' }));
-  b.onResolve({ filter: /^virtual:voice$/ }, () => ({ path: 'voice', namespace: 'w' })); b.onLoad({ filter: /.*/, namespace: 'w' }, () => ({ contents: JSON.stringify(voice), loader: 'json' })); } };
+  b.onResolve({ filter: /^virtual:voice$/ }, () => ({ path: 'voice', namespace: 'w' })); b.onLoad({ filter: /.*/, namespace: 'w' }, () => ({ contents: JSON.stringify(voice), loader: 'json' }));
+  b.onResolve({ filter: /^virtual:speech$/ }, () => ({ path: 'speech', namespace: 'x' })); b.onLoad({ filter: /.*/, namespace: 'x' }, () => ({ contents: JSON.stringify(speech), loader: 'json' })); } };
 const js = (await esbuild.build({ entryPoints: [src('app.js')], bundle: true, loader: { '.mp3': 'binary' }, minify: true, format: 'iife', write: false, plugins: [plug], target: 'safari15', legalComments: 'none' })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const cyr = 'U+0400-045F,U+2116', lat = 'U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018-201E,U+2026';
 const face = (fam, file, w, uni, i) => { const o = path.join(tmp, i + '.woff2'); execFileSync('pyftsubset', [`${NM}/@fontsource/${file}`, '--unicodes=' + uni, '--flavor=woff2', '--layout-features=*', '--output-file=' + o]); return `@font-face{font-family:'${fam}';font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(o).toString('base64')}) format('woff2');unicode-range:${uni}}`; };

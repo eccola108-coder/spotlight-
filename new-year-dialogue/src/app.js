@@ -9,7 +9,7 @@ import { WORLDS } from './scenes.js';
 import { YEAR } from '../../new-year/src/worlds.js';
 import { Cast, FlatCast } from './cast.js';
 import { LINES, PLATE, WHO, REPLY, GAPS, MINE } from './data.js';
-import PICS from 'virtual:thumbs';
+import PICS from 'virtual:thumbs'; import SPEECH from 'virtual:speech';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -55,10 +55,13 @@ function openRu(b, quiet) { const q = $('.rus', b); if (!q || q.classList.contai
 const setRu = b => { fitText($('.tr', b), 31, 26, port ? 2 : 1); tap($('.rus button', b), () => openRu(b)); };
 /* the biggest letters that still give `rows` lines */
 function fitText(e, max, min, rows) { let s = max; e.style.fontSize = s + 'px'; while (s > min && e.offsetHeight > rows * s * 1.25 + 4) { s -= 1; e.style.fontSize = s + 'px'; } }
-/* the friend says it: the words come one by one (or nod, if they are already there) */
+/* when every word starts in the recording; a game may show only a part of the line */
+const bare = t => t.toLowerCase().replace(/[^a-z]/g, '');
+function timing(id, words) { const s = SPEECH[id]; if (!s) return null; const all = LINES[+id - 1].txt.split(' ').map(bare), me = words.map(w => bare(w.textContent)), k = all.findIndex((_, i) => me.every((w, j) => all[i + j] === w)); return k < 0 || s.w.length !== all.length ? null : s.w.slice(k, k + me.length).map(t => Math.max(0, t - .05)); }
+/* the friend says it: the words come together with the voice (or nod, if they are already there) */
 function speak(who, words, { id = null, first = true, n = 0 } = {}) {
-  const d = (id && snd.say(id)) || .3 + words.length * .21, st = d * .9 / Math.max(1, words.length); cast.talk(who, d, n); const ph = words.map(w => w.parentNode).filter((q, i, a) => q.classList.contains('ph') && a.indexOf(q) === i); gsap.killTweensOf([...words, ...ph]); gsap.set(ph, { opacity: 1 }); if (first) ph.forEach(q => gsap.fromTo(q, { opacity: 0 }, { opacity: 1, duration: .2, delay: words.indexOf(q.firstElementChild) * st, clearProps: 'opacity' }));
-  if (first) gsap.fromTo(words, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3, stagger: st, ease: 'power2.out', clearProps: 'transform,opacity' }); else gsap.fromTo(words, { opacity: 1, y: 0 }, { keyframes: { y: [0, -9, 0] }, duration: .34, stagger: st, ease: 'sine.inOut', clearProps: 'transform,opacity' }); return d;
+  const v = id ? snd.say(id) : 0, d = v || .3 + words.length * .21, T = v ? timing(id, words) : null, at = i => T ? T[i] : i * d * .9 / Math.max(1, words.length); cast.talk(who, d, n, v && SPEECH[id] ? SPEECH[id].m : ''); const ph = words.map(w => w.parentNode).filter((q, i, a) => q.classList.contains('ph') && a.indexOf(q) === i); gsap.killTweensOf([...words, ...ph]); gsap.set(ph, { opacity: 1 }); if (first) ph.forEach(q => gsap.fromTo(q, { opacity: 0 }, { opacity: 1, duration: .2, delay: at(words.indexOf(q.firstElementChild)), clearProps: 'opacity' }));
+  if (first) gsap.fromTo(words, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3, stagger: at, ease: 'power2.out', clearProps: 'transform,opacity' }); else gsap.fromTo(words, { opacity: 1, y: 0 }, { keyframes: { y: [0, -9, 0] }, duration: .34, stagger: at, ease: 'sine.inOut', clearProps: 'transform,opacity' }); return d;
 }
 const lead = id => snd.has(id) ? 1.15 : .5;                                        // a recorded voice waits until the bells have rung out
 /* invisible places over the friends: tap = she does something, the Pencil can still draw there */
@@ -75,7 +78,8 @@ const line = l => ({ theme: l.who === 'A' ? 'pine' : 'rose', name: 'l' + l.n, la
   r.classList.add('say'); const b = this.b = bubble(l.who, `<p class="en">${text(l.en)}</p>${rus(l.ru)}`); r.append(b); fitText($('.en', b), port ? 54 : 56, 42, port ? 5 : 2); setRu(b); $$('.ph', b).forEach(p => soft(p, () => this.scene(p.dataset.w, true)));
   gsap.set($$('.w,.ph', b), { opacity: 0 }); gsap.fromTo(b, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .45, delay: .15, ease: 'back.out(1.5)', transformOrigin: `${l.who === 'A' ? 15 : 85}% ${port ? 0 : 100}%`, clearProps: 'transform' }); rise($('.rus', b), .9); },
   enter() { zones(id => id === l.who ? this.say(false) : (snd.tap(), cast.to(id, { nod: .16, duration: .18, yoyo: true, repeat: 3 }))); cast.rest(other(l.who)); this.run(true); },
-  run(fresh) { clearSoon(); this.scene(l.sc[0]); soon(lead(l.id), () => this.say(fresh)); let t = 0; l.sc.slice(1).forEach((w, i) => { t += Math.min(7.6, Math.max(4, globe.make(l.sc[i]).tl.duration() + 1.2)); soon(t, () => this.scene(w)); }); },
+  run(fresh) { clearSoon(); this.scene(l.sc[0]); soon(lead(l.id), () => this.say(fresh)); const ws = $$('.en .w', this.b), T = snd.has(l.id) && timing(l.id, ws); let t = 0;
+    l.sc.slice(1).forEach((w, i) => { t += Math.min(7.6, Math.max(4, globe.make(l.sc[i]).tl.duration() + 1.2)); if (T) t = Math.max(t, lead(l.id) + T[ws.indexOf($(`.ph[data-w="${w}"]`, this.b).firstElementChild)] - .2); soon(t, () => this.scene(w)); }); },
   say(fresh) { speak(l.who, $$('.en .w', this.b), { id: l.id, first: fresh, n: l.n }); },
   scene(w, own) { if (own) { clearSoon(); const q = $$('.w,.ph', this.b); gsap.killTweensOf(q); gsap.set(q, { opacity: 1, y: 0 }); snd.shake(); } this.w = w; $$('.ph', this.b).forEach(p => p.classList.toggle('on', p.dataset.w === w && (own || l.sc.length > 1))); globe.show(w, { plate: PLATE[w] }); },
   again() { snd.shake(); this.run(false); }, touch() { snd.shake(); globe.replay(); } });

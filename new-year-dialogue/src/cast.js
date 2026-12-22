@@ -69,14 +69,15 @@ export class Cast {
   /* ---------- acting ---------- */
   to(id, o) { this.stir((o.duration || .4) + (o.delay || 0) + .4); return gsap.to(this.f[id].st, { overwrite: 'auto', duration: .4, ease: 'power2.out', ...o }); }
   rest(id) { const f = this.f[id]; gsap.killTweensOf(f.st); this.to(id, { l: .3, lx: 0, r: .3, rx: 0, turn: 0, nod: 0, tilt: 0, lean: 0, up: 0, sq: 0, say: 0, glad: 0, duration: .45 }); }
-  /* she speaks for `d` seconds: the mouth moves, the hand near the listener explains */
-  talk(id, d, how = 0) {
-    const o = id === 'A' ? 'B' : 'A', f = this.f[id], near = id === 'A' ? 'r' : 'l', far = id === 'A' ? 'l' : 'r', sg = id === 'A' ? 1 : -1; this.quiet(); this.live = id; const st = f.st, n = Math.max(1, Math.round(d / .9));
+  /* she speaks for `d` seconds: the mouth follows the recording (lips: 25 numbers a second, 0 shut … 9 wide), the hand near the listener explains */
+  talk(id, d, how = 0, lips = '') {
+    const o = id === 'A' ? 'B' : 'A', f = this.f[id], near = id === 'A' ? 'r' : 'l', far = id === 'A' ? 'l' : 'r', sg = id === 'A' ? 1 : -1; this.quiet(); this.live = id; this.lips = lips; this.from = performance.now(); const st = f.st, n = Math.max(1, Math.round(d / .9));
     this.tl = gsap.timeline({ onComplete: () => { this.live = null; this.stir(2); } }); this.tl.to(st, { say: 1, duration: .12 }, 0).to(st, { turn: sg * .1, tilt: -sg * .03, duration: .4 }, 0);
     for (let i = 0; i < n; i++) { const a = i * d / n, w = d / n, m = (i + how) % 3; this.tl.to(st, m === 0 ? { [near]: 1.15, [near + 'x']: -.75, [far]: .32, [far + 'x']: 0, tilt: -sg * .07, duration: w * .5, ease: 'back.out(1.4)' } : m === 1 ? { [near]: .75, [near + 'x']: -1.05, [far]: .75, [far + 'x']: -1.0, tilt: sg * .05, duration: w * .5, ease: 'back.out(1.4)' } : { [near]: 1.5, [near + 'x']: -.3, [far]: .5, [far + 'x']: -.5, tilt: -sg * .02, duration: w * .5, ease: 'back.out(1.4)' }, a).to(st, { up: .022, duration: w * .22, yoyo: true, repeat: 1, ease: 'sine.inOut' }, a); }
     this.tl.to(st, { say: 0, duration: .15 }, d).to(st, { l: .3, lx: 0, r: .3, rx: 0, tilt: 0, turn: 0, duration: .5, ease: 'power2.inOut' }, d + .1);
     const q = this.f[o].st; this.tl.to(q, { l: .3, r: .3, lx: 0, rx: 0, turn: -sg * -.0, nod: 0, glad: 0, duration: .4 }, 0); for (let i = 0; i < Math.max(1, Math.round(d / 1.7)); i++) this.tl.to(q, { nod: .13, duration: .2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, .7 + i * 1.7).to(q, { tilt: (i % 2 ? 1 : -1) * .07, duration: .5, ease: 'sine.inOut' }, .5 + i * 1.7); this.tl.to(q, { tilt: 0, duration: .4 }, d);
   }
+  mouth(t) { if (!this.lips) return .35 + .65 * Math.abs(sin(t * 8.3) * .7 + sin(t * 13.1) * .45); const k = (performance.now() - this.from) / 40, i = Math.floor(k), a = +(this.lips[i] || 0), b = +(this.lips[i + 1] || 0); return (a + (b - a) * (k - i)) / 9; }
   quiet() { if (this.tl) this.tl.kill(); this.tl = null; if (this.live) { this.f[this.live].st.say = 0; this.live = null; } }
   wave(id) { const s = id === 'A' ? 'l' : 'r', q = this.f[id].st; this.stir(2.4); gsap.killTweensOf(q); gsap.timeline().to(q, { [s]: 2.45, [s + 'x']: 0, glad: 1, tilt: id === 'A' ? -.06 : .06, duration: .35, ease: 'back.out(1.7)' }).to(q, { [s]: 2.05, duration: .17, yoyo: true, repeat: 5, ease: 'sine.inOut' }).to(q, { [s]: .3, tilt: 0, glad: 0, duration: .4, ease: 'power2.inOut' }); }
   joy(id, n = 2) { const q = this.f[id].st; this.stir(2.6); gsap.killTweensOf(q); q.say = 0; gsap.timeline().to(q, { l: 2.5, r: 2.5, lx: 0, rx: 0, glad: 1, duration: .28, ease: 'back.out(1.6)' }).to(q, { sq: .07, duration: .1 }, 0).to(q, { sq: 0, duration: .1 }, .1).to(q, { up: .13, duration: .22, ease: 'power2.out', yoyo: true, repeat: n * 2 - 1 }, .1).to(q, { l: .3, r: .3, glad: 0, nod: 0, tilt: 0, turn: 0, duration: .45, ease: 'power2.inOut' }, .35 + n * .44); }
@@ -87,7 +88,7 @@ export class Cast {
     for (const id in this.f) { const f = this.f[id], p = this.p[id], q = f.st, v = this.v.set(p.x / W * 2 - 1, 1 - p.y / H * 2, .5).unproject(c).sub(c.position), k = -c.position.z / v.z; v.multiplyScalar(k).add(c.position); f.g.position.copy(v); const h = p.h / PPU; f.g.scale.setScalar(h);
       const t = this.t + (id === 'A' ? 0 : 2.3), br = sin(t * 1.7); f.k.position.y = q.up; f.k.scale.set(1 + q.sq * .5, 1 - q.sq + br * .0035, 1 + q.sq * .5); f.k.rotation.set(0, f.home + q.turn * .5, q.lean + sin(t * .8) * .008); f.hd.rotation.set(q.nod + sin(t * .9) * .012, q.turn * .9 + f.home * .12, q.tilt + sin(t * .63) * .018); f.sh.scale.setScalar(1 - q.up * 1.6);
       f.L.rotation.set(q.lx, 0, -q.l - br * .012); f.R.rotation.set(q.rx, 0, q.r + br * .012);
-      const m = q.say * (.35 + .65 * Math.abs(sin(t * 8.3) * .7 + sin(t * 13.1) * .45)), big = Math.max(m, q.glad * .95); f.open.scale.set(Math.max(.001, big > .02 ? .75 + .3 * big : .001), Math.max(.001, big > .02 ? .3 + .95 * big : .001), big > .02 ? 1 : .001); f.smile.visible = big < .1;
+      const m = q.say > 0 ? q.say * this.mouth(t) : 0, big = Math.max(m, q.glad * .95); f.open.scale.set(Math.max(.001, big > .02 ? .75 + .3 * big : .001), Math.max(.001, big > .02 ? .3 + .95 * big : .001), big > .02 ? 1 : .001); f.smile.visible = big < .1;
       f.blink -= dt; if (f.blink < -.13) f.blink = 1.6 + Math.random() * 3.2; const shut = f.blink < 0 || q.glad > .6; f.eyes.forEach(e => e.visible = !shut); f.lids.forEach(e => e.visible = shut); f.brow.forEach(b => b.position.y = .2 + sin(.27) * .2335 + q.say * .004 * (1 + sin(t * 3)) + q.glad * .012); }
     r.autoClear = false; r.clearDepth(); r.render(this.s, c); r.autoClear = true;
   }
