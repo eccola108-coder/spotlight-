@@ -25,6 +25,8 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 .word{cursor:pointer;transform-origin:0 50%}.port .word{transform-origin:50% 50%}.word span{pointer-events:auto;display:inline-block;white-space:nowrap}.word b{display:inline-block;font-weight:800;white-space:pre}
 .ipa{font-family:'Andika',var(--body);font-weight:700;font-size:46px;line-height:1.2;margin-top:22px;color:var(--ink)}
 .ru{font-size:56px;font-weight:800;line-height:1.12;margin-top:12px}
+.rus{position:relative;margin-top:12px;min-height:63px;display:flex;align-items:center}.rus .ru{margin:0}.rus .ru,.wordy .tr{visibility:hidden}.side.open .ru,.side.open .tr{visibility:visible}
+.rus button{position:absolute;left:0;top:50%;margin-top:-28px;height:56px;padding:0 30px;border-radius:28px;border:1.5px solid var(--line);background:#fffdf9;box-shadow:0 3px 10px rgba(80,58,50,.07);color:var(--c);font-weight:800;font-size:31px;line-height:1;white-space:nowrap;transition:opacity .2s}.rus button::after{content:'';position:absolute;inset:-12px -18px}.port .rus{justify-content:center}.port .rus button{left:50%;margin-left:-92px;width:184px;padding:0}.side.open .rus button{opacity:0;visibility:hidden;pointer-events:none}
 .rule{width:120px;height:5px;border-radius:3px;background:var(--c);opacity:.55;margin:38px 0 34px}
 .sen{font-family:var(--head);font-weight:700;font-size:54px;line-height:1.2}
 .sen em,.q em{font-style:normal;font-weight:800;color:var(--c)}
@@ -54,7 +56,7 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 /* garland */
 .gar .slot{left:150px;top:62px;width:600px;height:600px}
 .gar .side{left:810px;top:96px;height:540px;width:740px}
-.gar .ru{font-size:84px;margin:0}.gar .ipa{font-size:60px}
+.gar .ru{font-size:64px}.gar .ipa{font-size:84px;margin-top:0}.gar .rus{min-height:72px;margin-top:18px}
 .gar .sen{font-size:50px;margin-top:30px;min-height:120px}.gar .sen.ask{font-family:var(--body);font-size:38px}
 .line{position:absolute;left:60px;top:654px;width:1480px;height:190px}.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.line path{fill:none;stroke:#6f657c;stroke-width:5;stroke-linecap:round}
 .bulb{position:absolute;width:var(--w);height:calc(var(--w)*1.3);margin-left:calc(var(--w)/-2);font-family:var(--head);font-weight:800;font-size:calc(var(--w)*.62);line-height:1;color:var(--ink);--g:#e6b65e}
@@ -103,7 +105,7 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 /* portrait */
 .port .slot{left:140px;top:74px;width:720px;height:720px}
 .port .side{left:50px;top:800px;width:900px;height:590px;align-items:center;text-align:center;justify-content:flex-start}
-.port .rule{margin:24px auto 22px}.port .ipa{margin-top:12px}.port .ru{margin-top:6px}.port .tr{margin-top:12px}
+.port .rule{margin:24px auto 22px}.port .ipa{margin-top:12px}.port .rus{margin-top:6px}.port .tr{margin-top:12px}
 .port .cover .slot{left:110px;top:520px;width:780px;height:780px}.port .cover .side{left:50px;top:110px;width:900px;height:470px}.port .cover h1{font-size:128px}.port .cover p{margin-top:16px}.port .cover .go{position:absolute;top:1196px;margin:0}
 .port .end .slot{left:180px;top:80px;width:640px;height:640px}.port .end .side{left:50px;top:730px;width:900px;height:650px}.port .end h1{font-size:82px;white-space:nowrap}.port .end h1 small{font-size:48px}.port .end .score{margin-top:24px}.port .end .go{margin-top:30px}
 .port .fro .slot{left:190px;width:620px;height:620px}.port .fro .side{top:696px;height:700px}.port .opts{margin-top:20px;gap:12px;grid-template-columns:1fr 1fr}.port .opt{justify-content:center;font-size:46px;padding:0 16px}.port .dots{margin-top:22px}
