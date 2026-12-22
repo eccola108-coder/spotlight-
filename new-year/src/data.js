@@ -5,7 +5,7 @@ export const WORDS = [
   { id: 'stockings', en: 'stockings', ipa: 'ˈstɒkɪŋz', ru: 'рождественские носки', s: 'Santa fills *stockings* with candy.', t: 'Санта наполняет носки конфетами.', c: 'clay' },
   { id: 'fireworks', en: 'fireworks', ipa: 'ˈfaɪəˌwɜːks', ru: 'фейерверки', s: 'We watched *fireworks* at midnight.', t: 'Мы смотрели фейерверки в полночь.', c: 'plum' },
   { id: 'santa', en: 'Santa Claus', ipa: 'ˈsæntə klɔːz', ru: 'Санта Клаус', s: 'Children write letters to *Santa Claus*.', t: 'Дети пишут письма Санта Клаусу.', c: 'berry' },
-  { id: 'gifts', en: 'gifts', ipa: 'ɡɪfts', ru: 'подарки', s: 'I got amazing *gifts* this year.', t: 'Я получил потрясающие подарки в этом году.', c: 'rose' },
+  { id: 'gifts', en: 'gifts', ipa: 'ɡɪfts', ru: 'подарки', s: 'I have got amazing *gifts* this year.', t: 'У меня в этом году потрясающие подарки.', c: 'rose' },
   { id: 'countdown', en: 'countdown', ipa: 'ˈkaʊntˌdaʊn', ru: 'обратный отсчёт', s: 'The *countdown* started at 10.', t: 'Обратный отсчёт начался с 10.', c: 'blue' },
   { id: 'midnight', en: 'midnight', ipa: 'ˈmɪdˌnaɪt', ru: 'полночь', s: 'We made a toast at *midnight*.', t: 'Мы произнесли тост в полночь.', c: 'blue' },
   { id: 'celebrate', en: 'celebrate', ipa: 'ˈselɪbreɪt', ru: 'праздновать', s: 'We *celebrate* with family and friends.', t: 'Мы празднуем с семьёй и друзьями.', c: 'rose' },
