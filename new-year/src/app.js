@@ -4,6 +4,7 @@ import { FlatGlobe } from './flat.js';
 import { Frost } from './frost.js';
 import { WORLDS, YEAR } from './worlds.js';
 import { WORDS, W, FROST, BULBS, QUIZ, MINE } from './data.js';
+import { redInk } from './ink.js';
 import { listen, tap, soft, dragger, tool } from './input.js';
 import { snd, wake } from './sound.js';
 import PICS from 'virtual:thumbs';
@@ -104,14 +105,14 @@ const end = { theme: 'clay', name: 'end', build(r) { const st = stars(), n = st.
   enter() { globe.show('rest', { plate: 'Merry Christmas' }); soon(1, snd.win); soon(1.2, () => sparkle($('h1', root), 40)); }, again: () => { snd.shake(); globe.replay(); } };
 
 const SL = [cover, ...WORDS.slice(0, 5).map(word), frozen, ...WORDS.slice(5, 10).map(word), garland, ...WORDS.slice(10).map(word), ten, mine, end];
-const WORLDS_LOOP = { fireworks: 1 }, NEXT_WORLD = { g1: 'stockings', g2: 'gifts', g3: 'midnight', my: 'mine', end: 'rest', cover: 'village' };
+const WORLDS_LOOP = { fireworks: 1 }, NEXT_WORLD = { g1: 'stockings', g2: 'gifts', g3: 'midnight', my: 'mine', end: 'rest', cover: 'village' }, worldsOf = i => { const n = SL[i]; return n ? [NEXT_WORLD[n.name] || n.name] : []; };
 
 /* ---------- moving between slides ---------- */
 const clearSoon = () => { later.forEach(c => c.kill()); later.clear(); };
 function go(i, dir = 1) {
   if (i < 0 || i >= SL.length || i === cur) return; const old = root; clearSoon(); snd.hush(); if (S && S.leave) S.leave(); ink.clear(); ring(false); cur = i; S = SL[i]; if (old) { gsap.killTweensOf(old.querySelectorAll('*')); gsap.to(old, { opacity: 0, x: -34 * dir, duration: .25, ease: 'power1.in', onComplete: () => old.remove() }); $$('[data-t]', old).forEach(b => b.disabled = true); }
   root = el('section', 'sl'); frame.append(root); S.build(root); gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .35, delay: old ? .16 : 0 }); body.classList.toggle('evening', S.theme === 'evening'); body.classList.toggle('cov', !!S.bare); paintBg(); place(!old); S.enter(dir); if (old) snd.shake();
-  $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again; bulbs(); clearInterval(go.t); go.t = setInterval(() => { if (globe.busy() || document.hidden) return; clearInterval(go.t); const n = SL[cur + 1]; if (n) globe.warm(NEXT_WORLD[n.name] || n.name); if (n && n.name === 'my') globe.warm('mine'); }, 450);
+  $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again; bulbs(); globe.prepare(worldsOf(cur + 1), true);
 }
 /* a quick double tap turns one page, not two */
 const page = f => { if (performance.now() < busyTill) return; f(); busyTill = performance.now() + 380; };
@@ -130,10 +131,7 @@ function bulbs(force) { const s = $('#wire'), n = SL.length; if (force || !s.chi
   $$('.l', s).forEach((c, i) => c.setAttribute('class', 'l' + (i <= cur ? ' on' : '') + (i === cur ? ' me' : ''))); $$('.h', s).forEach((c, i) => c.setAttribute('class', 'h' + (i === cur ? ' me' : ''))); }
 
 /* ---------- red ink ---------- */
-const ink = (() => { const c = $('#ink'), g = c.getContext('2d'); let d = 1, w = 0, h = 0, p = null, snap = null, has = false; const show = v => { has = v; $('#bWipe').hidden = !v; };
-  return { size(W, H) { if (W === w && H === h) return; w = W; h = H; d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; g.scale(d, d); g.lineCap = g.lineJoin = 'round'; show(false); }, clear() { g.clearRect(0, 0, w, h); show(false); },
-    start(x, y) { snap = document.createElement('canvas'); snap.width = c.width; snap.height = c.height; snap.getContext('2d').drawImage(c, 0, 0); snap.has = has; p = [x, y, x, y]; g.fillStyle = g.strokeStyle = '#cf3f3b'; g.lineWidth = 4.6; g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.fill(); },
-    move(x, y) { if (!p) return; const mx = (p[0] + x) / 2, my = (p[1] + y) / 2; g.beginPath(); g.moveTo(p[2], p[3]); g.quadraticCurveTo(p[0], p[1], mx, my); g.stroke(); p = [x, y, mx, my]; }, end() { if (!p) return; g.beginPath(); g.moveTo(p[2], p[3]); g.lineTo(p[0], p[1]); g.stroke(); p = null; snap = null; show(true); }, cancel() { if (!snap) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(snap, 0, 0); g.restore(); show(!!snap.has); p = snap = null; } }; })();
+const ink = redInk($('#ink'), v => { $('#bWipe').hidden = !v; });
 
 /* ---------- all words ---------- */
 const ICON = { g1: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.5l-2.2-2M12 6.5l2.2-2M12 17.5l-2.2 2M12 17.5l2.2 2M7.3 9.3 4.5 8.8M7.3 9.3 6.3 6.6M16.7 14.7l2.8.5M16.7 14.7l1 2.7M16.7 9.3l1-2.7M16.7 9.3l2.8-.5M7.3 14.7l-1 2.7M7.3 14.7l-2.8.5"/>', g2: '<path d="M2.5 5c5 4.5 14 4.5 19 0"/><path d="M7 8v1.8M12 8.7v1.8M17 8v1.8"/><circle cx="7" cy="12.3" r="2.4"/><circle cx="12" cy="13" r="2.4"/><circle cx="17" cy="12.3" r="2.4"/>', g3: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5V12l-1.7-4.8M12 3.5v1.2M12 19.3v1.2M3.5 12h1.2M19.3 12h1.2"/>' };
@@ -151,6 +149,6 @@ async function start() {
   const mem = navigator.deviceMemory || 8, low = mem <= 3; try { globe = new Globe($('#globe'), { low }); } catch (e) { globe = new FlatGlobe($('#globe'), PICS); } frost = new Frost($('#frost'), globe); WORLDS.onTick = () => { if (S && S.name === 'countdown') snd.tick(); };
   listen(hooks); tap(bNext, () => snd.press(next)); tap($('#bBack'), () => snd.press(prev)); tap($('#bAgain'), () => S.again && S.again()); tap($('#bList'), () => { snd.tap(); openList(); }); tap($('#bPen'), () => { tool.pen = !tool.pen; $('#bPen').classList.toggle('on', tool.pen); snd.tap(); }); tap($('#bWipe'), () => { ink.clear(); snd.tap(); }); tap($('#list'), close);
   addEventListener('keydown', e => { if (e.key === 'Escape') return close(); if (!$('#list').hidden) return; if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); wake(); next(); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); wake(); prev(); } });
-  layout(); go(0); window.__deck = { go, next, prev, globe, frost, SL, get state() { return state; }, get cur() { return cur; }, get S() { return S; } }; document.documentElement.dataset.ready = '1';
+  layout(); go(0); globe.prepare(SL.flatMap((_, i) => worldsOf(i))); window.__deck = { go, next, prev, globe, frost, SL, get state() { return state; }, get cur() { return cur; }, get S() { return S; } }; document.documentElement.dataset.ready = '1';
 }
 start();

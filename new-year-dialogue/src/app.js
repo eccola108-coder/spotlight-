@@ -4,6 +4,7 @@ import { Globe } from '../../new-year/src/globe.js';
 import { FlatGlobe } from '../../new-year/src/flat.js';
 import { Frost } from '../../new-year/src/frost.js';
 import { listen, tap, soft, dragger, tool } from '../../new-year/src/input.js';
+import { redInk } from '../../new-year/src/ink.js';
 import { snd, wake } from '../../new-year/src/sound.js';
 import { WORLDS } from './scenes.js';
 import { YEAR } from '../../new-year/src/worlds.js';
@@ -150,12 +151,14 @@ function rounds(L) { return { next() { if (this.r >= L.length - 1) return false;
 const SL = [cover, ...LINES.map(line), who, reply, gaps, role, mine, end];
 const WARM = { cover: ['village'], g1: [WHO[0].w], g2: [REPLY[0].x], g3: [GAPS[0].w], role: ['meet'], my: ['meet'], end: ['rest'] };
 
+const worldsOf = i => { const n = SL[i]; return n ? n.line ? n.line.sc : WARM[n.name] || [] : []; };
+
 /* ---------- moving between slides ---------- */
 const clearSoon = () => { later.forEach(c => c.kill()); later.clear(); };
 function go(i, dir = 1) {
   if (i < 0 || i >= SL.length || i === cur) return; const old = root; clearSoon(); snd.hush(); cast.quiet(); if (S && S.leave) S.leave(); ink.clear(); ring(false); dots(null); cur = i; S = SL[i]; if (old) { gsap.killTweensOf(old.querySelectorAll('*')); gsap.to(old, { opacity: 0, x: -34 * dir, duration: .25, ease: 'power1.in', onComplete: () => old.remove() }); $$('[data-t]', old).forEach(b => { b.disabled = true; b.removeAttribute('data-t'); }); }
   root = el('section', 'sl'); frame.append(root); S.build(root); gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .35, delay: old ? .16 : 0 }); body.classList.toggle('evening', S.theme === 'evening'); body.classList.toggle('cov', !!S.bare); paintBg(); cast.mood(S.theme === 'evening'); place(!old); if (old) snd.shake(); S.enter(dir);
-  $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again; bulbs(); clearInterval(go.t); const todo = [...(S.line ? S.line.sc.slice(1) : []), ...(SL[cur + 1] ? SL[cur + 1].line ? SL[cur + 1].line.sc.slice(0, 1) : WARM[SL[cur + 1].name] || [] : [])]; go.t = setInterval(() => { if (document.hidden || (globe.sw && globe.sw.isActive())) return; const w = todo.shift(); if (!w) return clearInterval(go.t); globe.warm(w); }, 700);
+  $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again; bulbs(); globe.prepare([...worldsOf(cur), ...worldsOf(cur + 1)], true);
 }
 /* a quick double tap turns one page, not two */
 const page = f => { if (performance.now() < busyTill) return; f(); busyTill = performance.now() + 380; };
@@ -172,10 +175,7 @@ function bulbs(force) { const s = $('#wire'), n = SL.length; if (force || !s.chi
   $$('.l', s).forEach((c, i) => c.setAttribute('class', 'l' + (i <= cur ? ' on' : '') + (i === cur ? ' me' : ''))); $$('.h', s).forEach((c, i) => c.setAttribute('class', 'h' + (i === cur ? ' me' : ''))); }
 
 /* ---------- red ink ---------- */
-const ink = (() => { const c = $('#ink'), g = c.getContext('2d'); let d = 1, w = 0, h = 0, p = null, snap = null, has = false; const show = v => { has = v; $('#bWipe').hidden = !v; };
-  return { size(W, H) { if (W === w && H === h) return; w = W; h = H; d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; g.scale(d, d); g.lineCap = g.lineJoin = 'round'; show(false); }, clear() { g.clearRect(0, 0, w, h); show(false); },
-    start(x, y) { snap = document.createElement('canvas'); snap.width = c.width; snap.height = c.height; snap.getContext('2d').drawImage(c, 0, 0); snap.has = has; p = [x, y, x, y]; g.fillStyle = g.strokeStyle = '#cf3f3b'; g.lineWidth = 4.6; g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.fill(); },
-    move(x, y) { if (!p) return; const mx = (p[0] + x) / 2, my = (p[1] + y) / 2; g.beginPath(); g.moveTo(p[2], p[3]); g.quadraticCurveTo(p[0], p[1], mx, my); g.stroke(); p = [x, y, mx, my]; }, end() { if (!p) return; g.beginPath(); g.moveTo(p[2], p[3]); g.lineTo(p[0], p[1]); g.stroke(); p = null; snap = null; show(true); }, cancel() { if (!snap) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(snap, 0, 0); g.restore(); show(!!snap.has); p = snap = null; } }; })();
+const ink = redInk($('#ink'), v => { $('#bWipe').hidden = !v; });
 
 /* ---------- all lines and games ---------- */
 const ICON = { g1: '<circle cx="8" cy="8.5" r="3.2"/><circle cx="16" cy="8.5" r="3.2"/><path d="M3 19c.4-3.4 2.4-5 5-5s4.6 1.6 5 5M13.5 14.700c.8-.5 1.6-.7 2.5-.7 2.6 0 4.6 1.6 5 5"/>', g2: '<path d="M4 5h11a1.5 1.5 0 0 1 1.5 1.500v5A1.5 1.5 0 0 1 15 13H8.500L5 16v-3H4a1.5 1.5 0 0 1-1.5-1.500v-5A1.5 1.5 0 0 1 4 5z"/><path d="M19 9.500h.5A1.5 1.5 0 0 1 21 11v5a1.5 1.5 0 0 1-1.5 1.500H19v3l-3.5-3H11"/>', g3: '<circle cx="7.5" cy="8" r="4"/><circle cx="16.5" cy="8" r="4"/><circle cx="12" cy="16" r="4"/>', role: '<path d="M3.5 5.500c3 1.2 6 1.2 9 0v5.500c0 3-1.8 5-4.5 5.5-2.7-.5-4.5-2.5-4.5-5.500z"/><path d="M6 9h1M9.5 9h1M6.3 12.300c1 .9 2.4.9 3.4 0"/><path d="M14.5 9.500c2 .6 4 .5 6-.5v5.500c0 3-1.8 5-4.5 5.5-1.3-.2-2.4-.8-3.2-1.7"/><path d="M14.8 17c1-.9 2.4-.9 3.4 0M17.5 13h1"/>' };
@@ -193,6 +193,6 @@ async function start() {
   const mem = navigator.deviceMemory || 8, low = mem <= 3; try { globe = new Globe($('#globe'), { low }); cast = new Cast(globe); } catch (e) { globe = new FlatGlobe($('#globe'), PICS); cast = new FlatCast(PICS); } frost = new Frost($('#frost'), globe);
   listen(hooks); tap(bNext, () => snd.press(next)); tap($('#bBack'), () => snd.press(prev)); tap($('#bAgain'), () => S.again && S.again()); tap($('#bList'), () => { snd.tap(); openList(); }); tap($('#bPen'), () => { tool.pen = !tool.pen; $('#bPen').classList.toggle('on', tool.pen); snd.tap(); }); tap($('#bWipe'), () => { ink.clear(); snd.tap(); }); tap($('#list'), close);
   addEventListener('keydown', e => { if (e.key === 'Escape') return close(); if (!$('#list').hidden) return; if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); wake(); next(); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); wake(); prev(); } });
-  layout(); go(0); window.__deck = { go, next, prev, globe, cast, frost, snd, SL, get state() { return state; }, get cur() { return cur; }, get S() { return S; } }; document.documentElement.dataset.ready = '1';
+  layout(); go(0); globe.prepare([...SL.flatMap((_, i) => worldsOf(i)), ...WHO.map(q => q.w), ...REPLY.map(q => q.x), ...GAPS.map(q => q.w)]); window.__deck = { go, next, prev, globe, cast, frost, snd, SL, get state() { return state; }, get cur() { return cur; }, get S() { return S; } }; document.documentElement.dataset.ready = '1';
 }
 start();

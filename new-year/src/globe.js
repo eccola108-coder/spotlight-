@@ -16,7 +16,7 @@ export class Globe {
   constructor(canvas, { low = false } = {}) {
     this.cv = canvas; this.low = low;
     const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.02; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.02; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
     const s = this.s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .42; pm.dispose();
     this.cam = new THREE.PerspectiveCamera(Math.atan(TAN) * 360 / PI, 1, 1, 20); this.cam.position.copy(CAM); this.cam.lookAt(AIM);
     this.key = new THREE.DirectionalLight('#fff', 2.4); this.key.position.set(-2.1, 3.6, 3.2); this.key.castShadow = true; const c = this.key.shadow; c.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048); Object.assign(c.camera, { left: -1.25, right: 1.25, top: 1.25, bottom: -1.25, near: 1, far: 9 }); c.bias = -.0006; c.normalBias = .012; c.radius = 5; s.add(this.key, this.key.target);
@@ -25,7 +25,7 @@ export class Globe {
     this.lamps = [0, 1].map(() => { const l = new THREE.PointLight('#fff', 0, 1.5, 1.8); this.world.add(l); return l; });
     this.buildShell(); this.buildSnow();
     this.cache = {}; this.cur = null; this.id = null; this.t = 0; this.last = 0; this.rot = 0; this.vr = 0; this.tilt = 0; this.vt = 0; this.pull = 0; this.held = false; this.boost = 0;
-    this.slotR = { x: 0, y: 0, s: 400 }; this.dpr = 1; this.slow = 0; this.white.visible = false;
+    this.slotR = { x: 0, y: 0, s: 400 }; this.dpr = 1; this.slow = 0; this.todo = []; this.ready = new Set(); this.fr = 0; this.sum = this.cnt = 0; this.still0 = true; this.rest0 = 0; this.white.visible = false;
     this.resize(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
 
@@ -95,9 +95,17 @@ export class Globe {
 
   /* ---------- worlds ---------- */
   make(id) { if (this.cache[id]) return this.cache[id]; const g = new THREE.Group(); g.visible = false; const w = WORLDS[id](g); w.g = g; w.id = id; if (w.loop) w.tl.repeat(-1).repeatDelay(w.loop); this.world.add(g); return this.cache[id] = w; }
-  warm(id) { if (!id || this.cache[id]) return; const w = this.make(id); try { const g = w.g; g.visible = true; this.r.compile(g, this.cam, this.s); g.visible = false; } catch (e) {} }
+  /* Worlds are made ahead of time, one by one and only in quiet moments: never while a page turns or somebody speaks.
+     Each is drawn once, tiny and unseen (the real frame follows at once), so later nothing is left to send to the graphics chip. */
+  prepare(ids, first) { ids = [...new Set(ids)].filter(id => WORLDS[id] && !this.ready.has(id)); this.todo = first ? [...ids, ...this.todo.filter(id => !ids.includes(id))] : [...this.todo.filter(id => !ids.includes(id)), ...ids]; }
+  prime(id) {
+    if (this.ready.has(id)) return; this.ready.add(id); const c = this.cur, w = this.make(id); if (w === c) return; const r = this.r, gr = this.ground, a = gr.wood.visible, b = gr.snow.visible, off = [];
+    try { w.g.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } }); if (c) c.g.visible = false; gr.wood.visible = w.ground === 'wood'; gr.snow.visible = !gr.wood.visible; r.setViewport(0, 0, 16, 16); r.shadowMap.needsUpdate = true; r.render(this.s, this.cam); } catch (e) {}
+    off.forEach(o => { o.visible = false; }); w.g.visible = false; if (c) c.g.visible = true; gr.wood.visible = a; gr.snow.visible = b; r.setViewport(0, 0, this.W, this.H); this.fr = 0;
+  }
+  calm(now) { return now > this.rest0 && !this.held && !(this.sw && this.sw.isActive()) && !gsap.isTweening(this.slotR) && ((this.fly && this.fly.visible) || !((this.extra && this.extra.live) || this.energy > .3 || (this.cur && this.cur.tl.isActive()))); }
   mood(name) { const m = MOOD[name]; this.sky.top.value.set(m.top); this.sky.low.value.set(m.low); this.sky.stars.value = m.stars || 0; this.sky.room.value = m.room || 0; this.key.color.set(m.key); this.key.intensity = m.kp; this.hemi.color.set(m.hs); this.hemi.groundColor.set(m.hg); this.hemi.intensity = m.hp; this.night = !!m.stars; }
-  put(id, at = 0) { const w = this.make(id); if (this.cur && this.cur !== w) { this.cur.g.visible = false; this.cur.tl.pause(); } this.cur = w; this.id = id; w.g.visible = true; this.mood(w.mood); const wood = w.ground === 'wood'; this.ground.wood.visible = wood; this.ground.snow.visible = !wood; this.falling = !wood; w.tl.pause(at === 'end' ? w.tl.duration() : at); return w; }
+  put(id, at = 0) { const w = this.make(id); if (this.cur && this.cur !== w) { this.cur.g.visible = false; this.cur.tl.pause(); } this.cur = w; this.id = id; this.ready.add(id); this.fr = 0; w.g.visible = true; this.mood(w.mood); const wood = w.ground === 'wood'; this.ground.wood.visible = wood; this.ground.snow.visible = !wood; this.falling = !wood; w.tl.pause(at === 'end' ? w.tl.duration() : at); return w; }
   /* shake → blizzard → another world */
   show(id, { plate = '', play = true, at = 0, after = null } = {}) {
     if (this.sw) this.sw.kill(); if (!this.cur) { this.put(id, play ? 0 : at); this.setPlate(plate); if (play) this.cur.tl.play(0); after && after(); return; }
@@ -110,7 +118,7 @@ export class Globe {
   /* ---------- where it stands ---------- */
   slot(x, y, s, now = false) { gsap.killTweensOf(this.slotR); if (now) { Object.assign(this.slotR, { x, y, s }); this.view(); } else gsap.to(this.slotR, { x, y, s, duration: .8, ease: 'power3.inOut', onUpdate: () => this.view() }); }
   view() { const { x, y, s } = this.slotR; this.cam.setViewOffset(s, s, -x, -y, this.W, this.H); U.px.value = s / SPAN * this.dpr; }
-  resize(W = innerWidth, H = innerHeight) { this.W = W; this.H = H; const cap = Math.sqrt((this.low ? 1.9e6 : 4.2e6) / (W * H)); this.dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, cap) - this.slow); this.r.setPixelRatio(this.dpr); this.r.setSize(W, H, false); this.cv.style.width = W + 'px'; this.cv.style.height = H + 'px'; this.view(); }
+  resize(W = innerWidth, H = innerHeight) { this.W = W; this.H = H; const cap = Math.sqrt((this.low ? 1.7e6 : 2.9e6) / (W * H)), top = Math.min(window.devicePixelRatio || 1, 2, cap); this.dpr = Math.max(1, Math.min(top, 1.2), top - this.slow); this.r.setPixelRatio(this.dpr); this.r.setSize(W, H, false); this.cv.style.width = W + 'px'; this.cv.style.height = H + 'px'; this.view(); }
   circle() { const { x, y, s } = this.slotR, v = V(0, 0, 0).applyMatrix4(this.cam.matrixWorldInverse); return { x: x + s / 2 + v.x / -v.z / TAN * s / 2, y: y + s / 2 - v.y / -v.z / TAN * s / 2, r: GLASS * s, s }; }
   px(v) { const q = v.clone().project(this.cam); return [(q.x + 1) / 2 * this.W, (1 - q.y) / 2 * this.H]; }
   /* front edge of the gold ring, in glass radii – the frost stops there */
@@ -125,15 +133,20 @@ export class Globe {
 
   busy() { return this.held || (this.extra && this.extra.busy()) || this.energy > .02 || Math.abs(this.vr) + Math.abs(this.vt) > .02 || (this.sw && this.sw.isActive()) || (this.cur && this.cur.tl.isActive()) || gsap.isTweening(this.slotR) || (this.fly && this.fly.visible); }
   loop(now) {
-    requestAnimationFrame(this.loop); if (this.stop || document.hidden) { this.last = now; return; } const raw = now - this.last; if (!this.busy() && raw < 30) return; this.last = now;
-    if (raw > 34 && raw < 200 && this.busy()) { this.lag = (this.lag || 0) + 1; if (this.lag > 70 && this.slow < 1 && this.dpr > 1.05) { this.lag = 0; this.slow += .35; this.resize(this.W, this.H); } } else if (this.lag) this.lag = Math.max(0, this.lag - .5);
-    this.step(Math.min(.05, raw / 1000)); this.r.render(this.s, this.cam); this.extra && this.extra.draw(this.r, Math.min(.05, raw / 1000));   // part 2: the two friends stand next to the globe
+    requestAnimationFrame(this.loop); if (this.stop || document.hidden) { this.last = now; this.still0 = true; return; }
+    const raw = now - this.last, busy = this.busy(); if (raw < (busy ? 11 : 30)) return; this.last = now;                                    // 60 pictures a second at most (also on a 120 Hz iPad), 30 when all is quiet
+    if (busy && !this.still0) this.pace(raw); this.still0 = !busy;
+    if (this.todo.length && this.calm(now)) { this.prime(this.todo.shift()); this.rest0 = performance.now() + 140; this.still0 = true; }
+    const dt = Math.min(.05, raw / 1000), n = this.fr++, sh = this.r.shadowMap; this.step(dt); sh.needsUpdate = n < 2 || n % 2 === 0; this.r.render(this.s, this.cam);   // shadows take turns: the globe, then the friends
+    if (this.extra) { sh.needsUpdate = n < 2 || n % 2 === 1; this.extra.draw(this.r, dt); }                                                    // part 2: the two friends stand next to the globe
   }
+  /* the iPad cannot keep up: a slightly softer picture, but smooth */
+  pace(raw) { if (raw > 150) return; this.sum += raw; if (++this.cnt < 45) return; const a = this.sum / this.cnt; this.sum = this.cnt = 0; if (a < 21 || this.dpr <= Math.min(window.devicePixelRatio || 1, 1.2)) return; this.slow += .25; this.resize(this.W, this.H); }
   step(dt) {
     this.t += dt; this.storm.t.value = this.t; const goal = this.held ? this.pull : 0; this.vr += ((goal - this.rot) * (this.held ? 160 : 46) - this.vr * (this.held ? 22 : 7.5)) * dt; this.rot += this.vr * dt; this.vt += (-this.tilt * 170 - this.vt * 9) * dt; this.tilt += this.vt * dt; this.spin.rotation.y = this.rot; this.body.rotation.z = this.tilt; this.shadow.scale.setScalar(1 - Math.abs(this.tilt) * .5);
     this.stepSnow(dt); const w = this.cur; if (w) { w.idle && w.idle(this.t, w.tl.progress() > .985); const L = w.g.userData.lamps || []; this.lamps.forEach((l, i) => { const q = L[i]; if (q) { l.position.copy(q.position); l.color.copy(q.color); l.intensity = q.intensity; l.distance = q.distance; } else l.intensity = 0; }); }
     if (this.fly && this.fly.visible) { this.train.rotation.y = this.t * .5; this.fly.position.y = .1 + sin(this.t * 1.1) * .03; this.deers.forEach((d, i) => { d.position.y = -.02 + Math.abs(sin(this.t * 4 + i * 1.2)) * .035; }); }
   }
   /* a still picture of a world, for the contents page and the picture questions */
-  still(id, size = 480) { this.stop = true; if (this.fly) this.fly.visible = false; this.slow = 0; this.resize(size, size); this.dpr = 1; this.r.setPixelRatio(1); this.r.setSize(size, size, false); this.slot(0, 0, size, true); const w = this.put(id); this.setPlate(''); this.plate.visible = this.shadow.visible = this.white.visible = false; this.energy = 0; this.rot = this.vr = this.tilt = this.vt = 0; w.tl.pause(Math.min(w.thumb || 0, w.tl.duration())); this.f.forEach((f, i) => { f.d = true; }); this.snow.visible = false; for (let i = 0; i < 3; i++) this.step(.02); this.rot = this.vr = 0; this.spin.rotation.y = 0; this.r.render(this.s, this.cam); return this.cv.toDataURL('image/png'); }
+  still(id, size = 480) { this.stop = true; if (this.fly) this.fly.visible = false; this.slow = 0; this.resize(size, size); this.dpr = 1; this.r.setPixelRatio(1); this.r.setSize(size, size, false); this.slot(0, 0, size, true); const w = this.put(id); this.setPlate(''); this.plate.visible = this.shadow.visible = this.white.visible = false; this.energy = 0; this.rot = this.vr = this.tilt = this.vt = 0; w.tl.pause(Math.min(w.thumb || 0, w.tl.duration())); this.f.forEach((f, i) => { f.d = true; }); this.snow.visible = false; for (let i = 0; i < 3; i++) this.step(.02); this.rot = this.vr = 0; this.spin.rotation.y = 0; this.r.shadowMap.needsUpdate = true; this.r.render(this.s, this.cam); return this.cv.toDataURL('image/png'); }
 }

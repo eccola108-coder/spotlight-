@@ -55,7 +55,7 @@ export function bake(root) {
     } else if (!c.isMesh) walk(c); } };
   walk(root);
   for (const list of groups.values()) { if (list.length < 2) continue;
-    const geos = list.map(m => { let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    const geos = list.map(m => { const g = m.geometry.clone(); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);   // shared corners stay shared: 4–5 times less to calculate and to keep
       for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) g.deleteAttribute(a);
       return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); });
     const geo = mergeGeometries(geos, false); if (!geo) continue;
