@@ -3,7 +3,7 @@ export const WORDS = [
   { id: 'holiday', en: 'holiday', ipa: 'ˈhɒlɪdeɪ', ru: 'праздник', s: 'Christmas is my favorite *holiday*.', t: 'Рождество — мой любимый праздник.', c: 'berry' },
   { id: 'tree', en: 'Christmas tree', ipa: 'ˈkrɪsməs triː', ru: 'рождественская ёлка', s: 'We decorated the *Christmas tree* yesterday.', t: 'Мы украсили рождественскую ёлку вчера.', c: 'pine' },
   { id: 'stockings', en: 'stockings', ipa: 'ˈstɒkɪŋz', ru: 'рождественские носки', s: 'Santa fills *stockings* with candy.', t: 'Санта наполняет носки конфетами.', c: 'clay' },
-  { id: 'fireworks', en: 'fireworks', ipa: 'ˈfaɪəˌwɜːks', ru: 'фейерверки', s: 'We watched *fireworks* at midnight.', t: 'Мы смотрели фейерверки в полночь.', c: 'plum' },
+  { id: 'fireworks', en: 'fireworks', ipa: 'ˈfaɪəˌwɜːks', ru: 'фейерверки', s: 'The *fireworks* were beautiful!', t: 'Фейерверк был красивым!', c: 'plum' },
   { id: 'santa', en: 'Santa Claus', ipa: 'ˈsæntə klɔːz', ru: 'Санта Клаус', s: 'Children write letters to *Santa Claus*.', t: 'Дети пишут письма Санта Клаусу.', c: 'berry' },
   { id: 'gifts', en: 'gifts', ipa: 'ɡɪfts', ru: 'подарки', s: 'I have got amazing *gifts* this year.', t: 'У меня в этом году потрясающие подарки.', c: 'rose' },
   { id: 'countdown', en: 'countdown', ipa: 'ˈkaʊntˌdaʊn', ru: 'обратный отсчёт', s: 'The *countdown* started at 10.', t: 'Обратный отсчёт начался с 10.', c: 'blue' },
