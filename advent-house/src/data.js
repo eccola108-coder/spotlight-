@@ -18,14 +18,14 @@ export const ELVES = [
   { id: 'wrap', she: 0, a: 1, o: ['He is reading a book.', 'He is wrapping a present.', 'He is drinking milk.'] },
   { id: 'paint', she: 1, a: 0, o: ['She is painting a toy.', 'She is singing a song.', 'She is sleeping.'] },
   { id: 'read', she: 0, a: 2, o: ['He is dancing.', 'He is painting a toy.', 'He is reading a letter.'] },
-  { id: 'eat', she: 1, a: 1, o: ['She is making a snowman.', 'She is eating a cookie.', 'She is playing the piano.'] },
-  { id: 'drum', she: 0, a: 0, o: ['He is playing the drum.', 'He is eating a cookie.', 'He is running.'] },
+  { id: 'eat', she: 1, a: 1, o: ['She is making a snowman.', 'She is eating a biscuit.', 'She is playing the piano.'] },
+  { id: 'drum', she: 0, a: 0, o: ['He is playing the drum.', 'He is eating a biscuit.', 'He is running.'] },
   { id: 'sleep', she: 0, a: 2, o: ['He is wrapping a present.', 'He is swimming.', 'He is sleeping.'] }
 ];
 /* II. must or mustn’t */
 export const RULES = [
   { id: 'bed', m: 1, t: 'go to bed early.' }, { id: 'open', m: 0, t: 'open the presents.' }, { id: 'tidy', m: 1, t: 'tidy your room.' },
-  { id: 'cookies', m: 0, t: 'eat all the cookies.' }, { id: 'letter', m: 1, t: 'write a letter to Santa.' }, { id: 'beard', m: 0, t: 'pull Santa’s beard!' }
+  { id: 'cookies', m: 0, t: 'eat all the biscuits.' }, { id: 'letter', m: 1, t: 'write a letter to Santa.' }, { id: 'beard', m: 0, t: 'pull Santa’s beard!' }
 ];
 /* III. two things side by side */
 export const PAIRS = [
