@@ -27,7 +27,7 @@ export class House {
     this.key = new THREE.DirectionalLight('#fff', 2); this.key.castShadow = true; const c = this.key.shadow; c.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048); c.radius = 5; s.add(this.key, this.key.target);
     this.hemi = new THREE.HemisphereLight('#fff', '#ccc', 1.2); s.add(this.hemi);
     this.lamps = [0, 1].map(() => { const l = new THREE.PointLight('#fff', 0, 1.5, 1.8); s.add(l); return l; });
-    this.spots = {}; this.cache = {}; this.live = []; this.cur = null; this.id = null; this.t = 0; this.last = 0; this.todo = []; this.ready = new Set(); this.fr = 0; this.sum = this.cnt = 0; this.still0 = true; this.rest0 = 0; this.slow = 0; this.dpr = 1; this.party = 0; this.flakes = 1;
+    this.spots = {}; this.cache = {}; this.live = []; this.cur = null; this.id = null; this.t = 0; this.last = 0; this.todo = []; this.ready = new Set(); this.fr = 0; this.sum = this.cnt = 0; this.still0 = true; this.rest0 = performance.now() + 900; this.slow = 0; this.dpr = 1; this.party = 0; this.flakes = 1;
     this.v = { x: 0, y: 6, z: 0, l: log(13), el: .07, az: 0, sx: 0, sy: 0, ss: 800, up: 0 }; this.m = {}; this.buildSky(); this.buildHouse(); this.buildYard(); this.buildSnow(); this.mood('dusk', 0);
     this.resize(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
@@ -42,7 +42,8 @@ export class House {
       vec2 mo=vec2(a-.166,d.y-.172);float md=length(mo*vec2(cos(d.y),1.));c=mix(c,vec3(1.,.95,.84),smoothstep(.0165,.0155,md)*(.35+.65*stars));c+=vec3(1.,.9,.75)*.22*stars*smoothstep(.09,.012,md);
       float h1=.026+.014*sin(a*9.+1.)+.006*sin(a*23.),h2=.002+.010*sin(a*12.+3.)+.004*sin(a*29.);c=mix(c,mix(low,hill,.5),smoothstep(h1+.003,h1-.003,d.y));c=mix(c,hill,smoothstep(h2+.003,h2-.003,d.y));gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
-      }` })); this.dome.renderOrder = -10; this.dome.frustumCulled = false; this.s.add(this.dome);
+      }` })); this.dome.renderOrder = 10;   // last of all: the sky is only worked out where nothing stands before it
+    this.dome.frustumCulled = false; this.s.add(this.dome);
     const g = new THREE.CircleGeometry(70, 72, 0, PI * 2); g.rotateX(-PI / 2); this.land = new THREE.Mesh(g, M('#eef1f7', { roughness: 1 })); this.land.receiveShadow = true; this.s.add(this.land);
   }
 
@@ -162,6 +163,8 @@ export class House {
   fold(id) { const s = this.spots[id]; if (s.tw) s.tw.kill(); s.open = false; if (!s.p) return this.setLeaf(s, 0); const q = { p: s.p }; s.tw = gsap.to(q, { p: 0, duration: .5, ease: 'power2.inOut', onUpdate: () => this.setLeaf(s, q.p) }); }
   blindDown(id) { const s = this.spots[id]; if (s.blind) { if (s.tw) s.tw.kill(); s.blind.scale.y = 1; } }
   shut(id, d = .45) { const s = this.spots[id]; if (s && s.blind) { if (s.tw) s.tw.kill(); s.tw = gsap.to(s.blind.scale, { y: 1, duration: d, ease: 'power2.in' }); } if (id === 'g4') gsap.to(this.door.rotation, { y: 0, duration: d }); }
+  /* the game is over: its blind comes down again, so that from afar no window is left empty */
+  rest(but) { ['g1', 'g2'].forEach(id => { if (id !== but && this.spots[id].blind.scale.y < 1) this.shut(id, .9); }); }
   closeAll() { Object.values(this.spots).forEach(s => { s.open = false; if (s.leaf) { if (s.tw) s.tw.kill(); this.setLeaf(s, 0); } if (s.blind) s.blind.scale.y = 1; }); this.door.rotation.y = 0; }
   /* an open window far away shows a picture of its little world */
   pane(s) { if (s.pane && !s.mapped) { const src = this.pics[this.inside(s.id)]; s.mapped = true; if (src) new THREE.TextureLoader().load(src, t => { t.colorSpace = THREE.SRGBColorSpace; s.pane.material.map = t; s.pane.material.color.set('#fff'); s.pane.material.needsUpdate = true; }); } }
@@ -170,8 +173,15 @@ export class House {
   /* ---------- the little worlds ---------- */
   make(id) { if (this.cache[id]) return this.cache[id]; const g = new THREE.Group(); g.visible = false; const w = WORLDS[id](g); w.g = g; w.id = id; w.spot = this.place[id]; if (w.loop != null) w.tl.repeat(-1).repeatDelay(w.loop); this.spots[w.spot].g.add(g); return this.cache[id] = w; }
   prepare(ids, first) { ids = [...new Set(ids)].filter(id => WORLDS[id] && !this.ready.has(id)); this.todo = first ? [...ids, ...this.todo.filter(id => !ids.includes(id))] : [...this.todo.filter(id => !ids.includes(id)), ...ids]; }
-  /* made ahead of time in a quiet moment and drawn once, tiny and unseen: later nothing is left to send to the graphics chip */
-  prime(id) { if (this.ready.has(id)) return; this.ready.add(id); const w = this.make(id); if (w.g.visible) return; const r = this.r, off = [], keep = [...this.s.children, ...this.root.children].filter(o => o.visible && !o.isLight && o !== this.root && o !== this.key.target), host = this.spots[w.spot].g; try { w.g.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } }); keep.forEach(o => { o.visible = o === host; }); host.visible = true; r.setViewport(0, 0, 16, 16); const fc = []; w.g.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } }); r.shadowMap.needsUpdate = true; r.render(this.s, this.cam); fc.forEach(o => { o.frustumCulled = true; }); } catch (e) {} off.forEach(o => { o.visible = false; }); w.g.visible = false; keep.forEach(o => { o.visible = true; }); r.setViewport(0, 0, this.WW, this.HH); this.fr = 0; }
+  /* made ahead of time in quiet moments, a small step at a time: first the world itself, then its parts are drawn tiny and unseen,
+     so that later nothing is left to send to the graphics chip. True when the world is ready */
+  prime(id) {
+    if (this.ready.has(id)) return true; if (!this.cache[id]) { this.make(id); return false; } const w = this.cache[id]; if (w.g.visible) { this.ready.add(id); return true; }
+    if (!w.parts) { w.parts = []; w.g.traverse(o => { if (o.isMesh || o.isPoints) w.parts.push(o); }); } const now = new Set(); for (let n = 0; w.parts.length && now.size < 45 && n < 22000;) { const o = w.parts.pop(); now.add(o); n += o.geometry.attributes.position.count; } const last = !w.parts.length;
+    const r = this.r, off = [], fc = [], ly = [], keep = [...this.s.children, ...this.root.children].filter(o => o.visible && !o.isLight && o !== this.root && o !== this.key.target), host = this.spots[w.spot].g;
+    try { w.g.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } if ((o.isMesh || o.isPoints) && !now.has(o)) { ly.push([o, o.layers.mask]); o.layers.mask = 0; } }); keep.forEach(o => { o.visible = o === host; }); host.visible = true; r.setViewport(0, 0, 16, 16); r.shadowMap.needsUpdate = true; r.render(this.s, this.cam); } catch (e) {}
+    fc.forEach(o => { o.frustumCulled = true; }); ly.forEach(([o, m]) => { o.layers.mask = m; }); off.forEach(o => { o.visible = false; }); w.g.visible = false; keep.forEach(o => { o.visible = true; }); r.setViewport(0, 0, this.WW, this.HH); this.fr = 0; if (last) { this.ready.add(id); w.parts = null; } return last;
+  }
   calm(now) { return now > this.rest0 && performance.now() - tool.at > 900 && !this.ft && !(this.cur && this.cur.tl.isActive() && this.cur.loop == null) && !(this.cur && this.cur.act && this.cur.act.isActive()); }
   put(id, at = 0) { const w = this.make(id), s = this.spots[w.spot]; this.live.forEach(o => { if (o !== w && o.spot === w.spot) this.drop(o); }); if (!this.live.includes(w)) this.live.push(w); this.ready.add(id); w.g.visible = true; s.live = w; if (s.pane) s.pane.visible = false; this.cur = w; this.id = id; this.fr = 0; if (w.act) w.act.pause(0); w.tl.pause(at === 'end' ? w.tl.duration() : at); w.reset && w.reset(); return w; }
   drop(w) { w.g.visible = false; w.tl.pause(); if (w.act) w.act.pause(); const s = this.spots[w.spot]; s.live = null; if (s.pane) { this.pane(s); s.pane.visible = s.open; } this.live = this.live.filter(o => o !== w); }
@@ -179,12 +189,14 @@ export class House {
   clear(but) { this.live.slice().forEach(w => w !== but && this.drop(w)); if (this.cur && this.cur !== but) { this.cur = null; this.id = null; } }
   replay() { const w = this.cur; if (!w) return; if (w.act) w.act.pause(0); w.reset && w.reset(); w.tl.play(0); }
 
-  busy() { return !!this.ft || this.flakes > 0 || (this.mt && this.mt.isActive()) || this.party || this.lit || this.live.some(w => w.tl.isActive() || (w.act && w.act.isActive()) || (w.busy && w.busy())) || Object.values(this.spots).some(s => s.tw && s.tw.isActive()); }
+  /* something quick is going on: 60 pictures a second. A quiet room, where someone only breathes, needs 30 */
+  busy() { return !!this.ft || this.flakes > 0 || (this.mt && this.mt.isActive()) || this.party || this.lit || this.live.some(w => w.tl.isActive() || (w.act && w.act.isActive())) || Object.values(this.spots).some(s => s.tw && s.tw.isActive()); }
   loop(now) {
     requestAnimationFrame(this.loop); if (this.stop || document.hidden) { this.last = now; this.still0 = true; return; }
-    const raw = now - this.last, busy = this.busy(); if (raw < (busy ? 11 : 30)) return; this.last = now;
-    if (busy && !this.still0) this.pace(raw); this.still0 = !busy; if (this.todo.length && this.calm(now)) { this.prime(this.todo.shift()); this.rest0 = performance.now() + 140; this.still0 = true; }
-    const dt = Math.min(.05, raw / 1000), n = this.fr++; this.step(dt); this.r.shadowMap.needsUpdate = n < 2 || !!this.ft || n % 2 === 0; this.r.render(this.s, this.cam);
+    /* while someone writes, the line goes first: fewer pictures behind it and no work on the shadows */
+    const raw = now - this.last, busy = this.busy(), pen = tool.ink || performance.now() - tool.inkT < 350; if (raw < (pen ? busy ? 30 : 62 : busy ? 11 : 30)) return; this.last = now;
+    if (busy && !pen && !this.still0) this.pace(raw); this.still0 = !busy || pen; if (this.todo.length && this.calm(now)) { if (this.prime(this.todo[0])) this.todo.shift(); this.rest0 = performance.now() + 60; this.still0 = true; }
+    const dt = Math.min(.07, raw / 1000), n = this.fr++; this.step(dt); this.r.shadowMap.needsUpdate = n < 2 || !!this.ft || (!pen && n % (this.live.length || this.fly.visible ? 2 : 6) === 0); this.r.render(this.s, this.cam);
   }
   pace(raw) { if (raw > 150) return; this.sum += raw; if (++this.cnt < 45) return; const a = this.sum / this.cnt; this.sum = this.cnt = 0; if (a < 21 || this.dpr <= Math.min(window.devicePixelRatio || 1, 1.2)) return; this.slow += .25; this.resize(this.WW, this.HH); }
   step(dt) {

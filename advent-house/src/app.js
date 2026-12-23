@@ -138,7 +138,7 @@ const worldsOf = i => { const s = SL[i]; if (!s) return []; return W[s.name] ? [
 const clearSoon = () => { later.forEach(c => c.kill()); later.clear(); };
 function go(i, dir = 1, time) {
   if (i < 0 || i >= SL.length || i === cur) return; const old = root, was = S; clearSoon(); snd.hush(); if (S && S.leave) S.leave(); ink.clear(); ring(false); cur = i; S = SL[i]; if (i > HOME) state.seen[i] = 1; if (old) { gsap.killTweensOf(old.querySelectorAll('*')); gsap.to(old, { opacity: 0, x: -34 * dir, duration: .25, ease: 'power1.in', onComplete: () => old.remove() }); $$('[data-t]', old).forEach(b => b.disabled = true); }
-  root = el('section', 'sl' + (S.sky ? ' sky' : '')); frame.append(root); S.build(root); gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .35, delay: old ? .16 : 0 }); body.classList.toggle('cov', !!S.bare); S.enter(dir); place(time != null ? time : was ? (was.sky && S.sky ? 1 : 1.55) : 0);
+  root = el('section', 'sl' + (S.sky ? ' sky' : '')); frame.append(root); S.build(root); gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .35, delay: old ? .16 : 0 }); body.classList.toggle('cov', !!S.bare); S.enter(dir); house.rest(S.spot); place(time != null ? time : was ? (was.sky && S.sky ? 1 : 1.55) : 0);
   $('#bList span').textContent = `${i} / ${SL.length - 1}`; $('#bAgain').hidden = !S.again || S === cover; house.prepare(worldsOf(cur + 1), true);
 }
 /* a quick double tap turns one page, not two */

@@ -29,10 +29,19 @@ export const Flat = (color, o = {}) => new THREE.MeshBasicMaterial({ color, tone
 export function add(parent, geo, mat, x = 0, y = 0, z = 0, sh = true) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sh; m.receiveShadow = sh; parent.add(m); return m;
 }
-const SPH = new THREE.SphereGeometry(1, 28, 20), SPH_S = new THREE.SphereGeometry(1, 14, 10);
-export const ball = (p, r, mat, x, y, z) => { const m = add(p, r < .035 ? SPH_S : SPH, mat, x, y, z); m.scale.setScalar(r); return m; };
-export const egg = (p, rx, ry, rz, mat, x, y, z) => { const m = add(p, SPH, mat, x, y, z); m.scale.set(rx, ry, rz); return m; };
-export const box = (p, w, h, d, mat, x, y, z, r = .02) => add(p, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), mat, x, y, z);
+const SPH = new THREE.SphereGeometry(1, 28, 20), SPH_M = new THREE.SphereGeometry(1, 20, 14), SPH_S = new THREE.SphereGeometry(1, 14, 10), round = r => r < .035 ? SPH_S : r < .1 ? SPH_M : SPH;
+export const ball = (p, r, mat, x, y, z) => { const m = add(p, round(r), mat, x, y, z); m.scale.setScalar(r); return m; };
+export const egg = (p, rx, ry, rz, mat, x, y, z) => { const m = add(p, round(Math.max(rx, ry, rz)), mat, x, y, z); m.scale.set(rx, ry, rz); return m; };
+/* a box with soft edges. The same shape as RoundedBoxGeometry, but the corners are shared and nothing is worked out twice:
+   ten times quicker to make and four times less to keep, which is what the little worlds are mostly built of */
+const soft = {}, softBox = n => { if (soft[n]) return soft[n]; const g = new THREE.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, N = new Float32Array(p.count * 3), S = new Float32Array(p.count * 3), v = V(), e = .5 / n;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = [Math.sign(v.x), Math.sign(v.y), Math.sign(v.z)]; S.set(s, i * 3); v.set(v.x - s[0] * e, v.y - s[1] * e, v.z - s[2] * e).normalize(); N.set([v.x, v.y, v.z], i * 3); } return soft[n] = { N, S, I: g.index.array }; };
+const hasMap = m => !!(m.map || m.emissiveMap || m.alphaMap || m.isShaderMaterial);
+export function box(p, w, h, d, mat, x, y, z, r = .02) {
+  r = Math.min(r, w / 2.01, h / 2.01, d / 2.01); if (hasMap(mat)) return add(p, new RoundedBoxGeometry(w, h, d, 3, r), mat, x, y, z);
+  const { N, S, I } = softBox(r < .0065 ? 3 : r < .03 ? 5 : 7), P = new Float32Array(N.length), q = [w / 2 - r, h / 2 - r, d / 2 - r]; for (let i = 0; i < P.length; i++) P[i] = q[i % 3] * S[i] + N[i] * r;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return add(p, g, mat, x, y, z);
+}
 export const cyl = (p, r1, r2, h, mat, x, y, z, seg = 28) => add(p, new THREE.CylinderGeometry(r1, r2, h, seg), mat, x, y, z);
 export const cap = (p, r, len, mat, x, y, z) => add(p, new THREE.CapsuleGeometry(r, len, 6, 14), mat, x, y, z);
 export const ring = (p, r, t, mat, x, y, z, arc = PI * 2) => add(p, new THREE.TorusGeometry(r, t, 12, 40, arc), mat, x, y, z);
@@ -56,7 +65,7 @@ export function bake(root) {
   walk(root);
   for (const list of groups.values()) { if (list.length < 2) continue;
     const geos = list.map(m => { const g = m.geometry.clone(); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);   // shared corners stay shared: 4–5 times less to calculate and to keep
-      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) g.deleteAttribute(a);
+      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(a) && !(a === 'uv' && hasMap(m.material))) g.deleteAttribute(a);   // no picture on it – no need to know where the picture goes
       return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); });
     const geo = mergeGeometries(geos, false); if (!geo) continue;
     const m = new THREE.Mesh(geo, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow;

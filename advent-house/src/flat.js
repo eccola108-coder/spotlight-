@@ -18,5 +18,5 @@ export class FlatHouse {
   go(id, [sx, sy, ss], d, done) { this.sl = { id, sx, sy, ss }; this.v = { ...House.prototype.shot.call(this, id), sx, sy, ss }; this.aim(); this.draw(); done && done(); return 0; }
   draw() { const { id, sx, sy, ss } = this.sl, s = this.spots[id], win = s && s.leaf, r = win || s && s.blind ? this.rect(id) : { x: sx, y: sy, w: ss, h: ss }; this.im.src = this.pics[this.id && s ? this.id : 'house'] || this.pics.house || ''; Object.assign(this.im.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: s ? '26px' : '0' }); }
   resize(w, h) { this.WW = w; this.HH = h; if (this.sl) { this.aim(); this.draw(); } }
-  replay() {} mood() {} prepare() {} open() {} shut() {} fold() {} blindDown() {} closeAll() {} fire() {} busy() { return false; }
+  replay() {} mood() {} prepare() {} open() {} shut() {} fold() {} blindDown() {} closeAll() {} rest() {} fire() {} busy() { return false; }
 }
