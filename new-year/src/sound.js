@@ -32,7 +32,7 @@ function say(id) {
   s.onended = () => { if (saying === me) saying = null; }; return s.buffer.duration;
 }
 export const snd = {
-  say, hush, has: id => !!words[id],
+  say, hush, has: id => !!words[id], recorded: id => id in VOICE,   // recorded = will sound as soon as the sound is awake
   rings: 0, press(f) { const n = snd.rings; f(); if (n === snd.rings) snd.tap(); },     // a button drops only when the globe did not ring
   tap: () => drop(330, 0, .32, .2), good: () => [523, 659, 784].forEach((f, i) => drop(f, i * .11, .5)), bad: () => [330, 262].forEach((f, i) => drop(f, i * .13, .42)),
   shake: ringBells, tick: () => drop(294, 0, .3, .18), pick: () => drop(392, 0, .3, .18), fit: () => drop(523, 0, .42),

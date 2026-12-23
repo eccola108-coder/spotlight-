@@ -57,13 +57,16 @@ const talk = '<svg viewBox="0 0 24 24"><path d="M5 5.2h14a1.8 1.8 0 0 1 1.8 1.8v
 const word = w => ({ name: w.id, title: w.en, spot: 'w' + w.n, build(r) {
   r.classList.add('wordy'); r.style.setProperty('--c', `var(--${w.c})`);
   r.innerHTML = `<div class="slot"></div><div class="side card"><h2 class="word">${lines(w.en).map(p => `<span>${[...p].map(c => `<b>${c}</b>`).join('')}</span>`).join('<br>')}</h2><p class="ipa">[${w.ipa}]</p>${rus(w.ru)}<div class="rule"></div><p class="sen">${mark(w.s)}</p><p class="tr">${w.t}</p><div class="talk">${talk}<p>${w.q}</p></div></div>`;
-  setRu($('.side', r)); soft($('.word', r), () => this.speak()); fit($('.word', r), 112); gsap.fromTo($('.card', r), { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6, delay: .55, ease: 'power2.out', clearProps: 'transform' }); },
+  setRu($('.side', r)); soft($('.word', r), () => this.speak(1)); if (snd.recorded('s_' + w.id)) soft($('.sen', r), () => this.line('s_' + w.id)); if (w.a || snd.recorded('q_' + w.id)) soft($('.talk', r), () => this.ask()); this.turn = 0; fit($('.word', r), 112); gsap.fromTo($('.card', r), { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6, delay: .55, ease: 'power2.out', clearProps: 'transform' }); },
   enter() { lively(0); house.fold('w' + w.n); const q = house.put(w.id, 0); house.mood(q.mood, 1.2); }, arrived() { this.show(); },
   show() { state.open[w.id] = 1; snd.shake(); house.open('w' + w.n, 1.1); const c = house.cur; soon(.55, () => c && c.tl.play(0)); gsap.fromTo($$('.word b', root), { opacity: .001, y: -30, rotation: () => Math.random() * 24 - 12 }, { opacity: 1, y: 0, rotation: 0, duration: .5, stagger: .035, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }); this.after(); },
   again() { if (house.ft) return; snd.shake(); house.replay(); this.after(); },
-  /* the bells first, then Santa says the word; the letters nod along */
+  /* the bells first, then Santa says the word and, if it is recorded, the sentence; the letters nod along */
   after() { this.t && this.t.kill(); this.t = soon(1.3, () => this.speak()); },
-  speak() { this.t && this.t.kill(); const d = snd.say(w.id), b = $$('.word b', root); if (d) gsap.fromTo(b, { y: 0 }, { keyframes: { y: [0, -12, 0] }, duration: .42, ease: 'sine.inOut', stagger: Math.min(.09, d * .55 / b.length), overwrite: 'auto', clearProps: 'transform' }); } });
+  line(id) { this.t && this.t.kill(); return snd.say(id); },
+  /* a tap on the question: the question itself (if it is recorded), the next tap – the answer */
+  ask() { const p = $('.talk p', root), q = snd.recorded('q_' + w.id) && !(w.a && this.turn++ % 2); if (this.line((q ? 'q_' : 'a_') + w.id) || !q) { if (!q && !$('.ans', p)) { p.insertAdjacentHTML('beforeend', `<span class="ans">${w.a}</span>`); gsap.from($('.ans', p), { opacity: 0, y: 8, duration: .4, ease: 'power2.out', clearProps: 'transform' }); } } },
+  speak(one) { this.t && this.t.kill(); const d = snd.say(w.id), b = $$('.word b', root); if (d) gsap.fromTo(b, { y: 0 }, { keyframes: { y: [0, -12, 0] }, duration: .42, ease: 'sine.inOut', stagger: Math.min(.09, d * .55 / b.length), overwrite: 'auto', clearProps: 'transform' }); if (d && !one && snd.recorded('s_' + w.id)) this.t = soon(d + .9, () => snd.say('s_' + w.id)); } });
 
 /* ---------- games with rounds: the picture changes behind a blind or in the snow ---------- */
 const rounds = o => ({ ...o, rounds: () => o.list().length,
@@ -71,13 +74,13 @@ const rounds = o => ({ ...o, rounds: () => o.list().length,
   start() { const c = house.cur; house.open(this.spot, 1); c && c.tl.play(0); if (!this.solo) snd.shake(); }, again() { if (house.ft) return; const q = this.list()[this.r]; house.replay(); if (q.done) soon(1.2, () => this.finish()); },
   /* after the right answer: the little scene goes on */
   finish() { const c = house.cur; if (!c || !c.act) return; if (c.loop != null) return void c.act.play(0); const d = c.tl.duration(); c.tl.pause(); gsap.to(c.tl, { time: d, duration: Math.min(.3, (d - c.tl.time()) * .2 + .01), ease: 'none', onComplete: () => house.cur === c && c.act.play(0) }); },
-  turn(k) { clearSoon(); this.r += k; ink.clear(); const id = this.scene(this.r); this.draw(); rise($$('.side>*', root)); if (this.blind) { house.shut(this.spot, .3); soon(.34, () => { house.put(id, 0); house.open(this.spot, .8); house.cur.tl.play(0); }); } else { house.put(id, 0); house.cur.tl.play(0); } return true; },
+  turn(k) { clearSoon(); snd.hush(); this.r += k; ink.clear(); const id = this.scene(this.r); this.draw(); rise($$('.side>*', root)); if (this.blind) { house.shut(this.spot, .3); soon(.34, () => { house.put(id, 0); house.open(this.spot, .8); house.cur.tl.play(0); }); } else { house.put(id, 0); house.cur.tl.play(0); } return true; },
   next() { return this.r < this.rounds() - 1 && this.turn(1); }, prev() { return this.r > 0 && this.turn(-1); } });
 
 /* I. What is the elf doing? */
 const elves = rounds({ name: 'elves', title: 'Santa’s workshop', pic: 'e_wrap', game: 1, spot: 'g1', blind: 1, list: () => state.elves, scene: i => 'e_' + ELVES[i].id, build(r) { r.classList.add('bay'); r.style.setProperty('--c', 'var(--pine)'); r.innerHTML = '<div class="slot"></div><div class="side card"></div>'; },
   draw() { const E = ELVES[this.r], q = state.elves[this.r], s = $('.side', root); ring(q.done); s.innerHTML = `<h2 class="h">What is the elf doing?</h2><div class="opts ${q.done ? 'done' : ''}"></div>${dots(state.elves, this.r)}`; E.o.forEach((t, i) => { const b = el('button', 'opt' + (q.done && i === E.a ? ' ok' : ''), t); $('.opts', s).append(tap(b, () => this.pick(b, i))); }); },
-  pick(b, i) { const q = state.elves[this.r]; if (q.done || house.ft) return; if (i !== ELVES[this.r].a) { q.miss = 1; return wrong(b); } q.done = 1; snd.good(); b.classList.add('ok'); $('.opts', root).classList.add('done'); sparkle(b); $('.dots', root).outerHTML = dots(state.elves, this.r); this.finish(); ring(true); } });
+  pick(b, i) { const q = state.elves[this.r], v = 'e_' + ELVES[this.r].id; if (q.done && i === ELVES[this.r].a) return snd.say(v); if (q.done || house.ft) return; if (snd.recorded(v) && i === ELVES[this.r].a) soon(.9, () => snd.say(v)); if (i !== ELVES[this.r].a) { q.miss = 1; return wrong(b); } q.done = 1; snd.good(); b.classList.add('ok'); $('.opts', root).classList.add('done'); sparkle(b); $('.dots', root).outerHTML = dots(state.elves, this.r); this.finish(); ring(true); } });
 
 /* II. must or mustn’t */
 const rules = rounds({ name: 'rules', title: 'Santa’s rules', pic: 'r_open', game: 1, spot: 'g2', blind: 1, list: () => state.rules, scene: i => 'r_' + RULES[i].id, build(r) { r.classList.add('bay', 'rul'); r.style.setProperty('--c', 'var(--berry)'); r.innerHTML = '<div class="slot"></div><div class="side card"></div>'; },

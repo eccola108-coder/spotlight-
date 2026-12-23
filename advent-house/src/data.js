@@ -1,9 +1,9 @@
-/* Words, sentences and tasks. *…* marks the word inside its sentence. */
+/* Words, sentences and tasks. *…* marks the word inside its sentence. a = the answer that comes when the question is tapped (only where it is recorded) */
 export const WORDS = [
-  { id: 'santa', en: 'Santa', ipa: 'ˈsæntə', ru: 'Санта', s: '*Santa* is reading a letter.', t: 'Санта читает письмо.', q: 'What colour is Santa’s coat?', c: 'berry' },
+  { id: 'santa', en: 'Santa', ipa: 'ˈsæntə', ru: 'Санта', s: '*Santa* is reading a letter.', t: 'Санта читает письмо.', q: 'What colour is Santa’s coat?', a: 'Red.', c: 'berry' },
   { id: 'reindeer', en: 'reindeer', ipa: 'ˈreɪndɪə', ru: 'северный олень', s: 'The *reindeer* has got a red nose.', t: 'У оленя красный нос.', q: 'Can reindeer fly?', c: 'pine' },
-  { id: 'sleigh', en: 'sleigh', ipa: 'sleɪ', ru: 'сани', s: 'The *sleigh* can fly.', t: 'Сани умеют летать.', q: 'Who is in the sleigh?', c: 'blue' },
-  { id: 'elf', en: 'elf', ipa: 'elf', ru: 'эльф', s: 'The *elf* is making a toy.', t: 'Эльф делает игрушку.', q: 'Is the elf big or small?', c: 'plum' },
+  { id: 'sleigh', en: 'sleigh', ipa: 'sleɪ', ru: 'сани', s: 'The *sleigh* can fly.', t: 'Сани умеют летать.', q: 'Who is in the sleigh?', a: 'Santa is in the sleigh.', c: 'blue' },
+  { id: 'elf', en: 'elf', ipa: 'elf', ru: 'эльф', s: 'The *elf* is making a toy.', t: 'Эльф делает игрушку.', q: 'Is the elf big or small?', a: 'The elf is small.', c: 'plum' },
   { id: 'snowman', en: 'snowman', ipa: 'ˈsnəʊmæn', ru: 'снеговик', s: 'The *snowman* is wearing my scarf!', t: 'На снеговике мой шарф!', q: 'Can you make a snowman?', c: 'clay' },
   { id: 'stocking', en: 'stocking', ipa: 'ˈstɒkɪŋ', ru: 'рождественский носок', s: 'There is a mouse in my *stocking*!', t: 'В моём носке мышка!', q: 'Have you got a Christmas stocking?', c: 'blue' },
   { id: 'present', en: 'present', ipa: 'ˈprezənt', ru: 'подарок', s: 'This *present* is for you.', t: 'Этот подарок для тебя.', q: 'What would you like for Christmas?', c: 'pine' },
