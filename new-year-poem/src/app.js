@@ -69,7 +69,7 @@ const Voice = (() => {
   let run = 0, au = null, raf = 0, ready = false; const el = new Audio(); el.preload = 'auto';
   /* the tablet lets a sound start by itself only in a player that a finger has already started: one player for everything, woken by the first tap */
   const HUSH = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
-  const wake = () => { if (ready || au || !Object.keys(VOICE).length) return; el.src = HUSH; el.play().then(() => { ready = true; }, () => {}); }; for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, true);
+  const wake = () => { if (ready || !Object.keys(VOICE).length) return; if (!au) el.src = HUSH; el.play().then(() => { ready = true; }, () => {}); }; for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, true);
    const syl = w => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '').match(/[aeiouy]+/g) || []).length);
   function plan(text) { let t = 0; return text.split(' ').map(w => { const a = t; t += .24 + .17 * syl(w) + (/[,.!]$/.test(w) ? .28 : 0); return [a, t - .05]; }); }
   function stop() { run++; cancelAnimationFrame(raf); if (au) { au.pause(); au = null; } }
@@ -79,7 +79,7 @@ const Voice = (() => {
       const tm = v && v.t || plan(text), end = tm[tm.length - 1][1]; let t0 = 0, last = -1;
       const frame = () => { if (me !== run) return done(false); const t = au ? au.currentTime : (performance.now() - t0) / 1000; let k = -1; tm.forEach((p, i) => { if (t >= p[0]) k = i; }); if (k !== last) { last = k; if (onWord) onWord(k); } if (au ? au.ended : t > end + .1) { if (onWord) onWord(tm.length); return done(true); } raf = requestAnimationFrame(frame); };
       const silent = () => { au = null; t0 = performance.now(); frame(); };
-      if (v) { au = el; el.src = v.src; el.play().then(() => { ready = true; frame(); }, () => { if (me === run) silent(); }); } else silent();
+      if (v) { au = el; el.src = v.src; const go = no => el.play().then(() => { ready = true; if (me === run) frame(); else done(false); }, () => { if (me === run) no(); else done(false); }); go(() => setTimeout(() => { if (me === run) go(silent); else done(false); }, 80)); } else silent();
     });
   }
   return { say, stop, has: id => !!VOICE[id] };
@@ -97,6 +97,7 @@ const trBtn = '<button class="btn tr-b" data-tap>Перевод</button>';
 /* ================================================================
    slides: {make() → element, enter(), leave(), next() → true if it stayed, prev(), play()}
 ================================================================ */
+const disc = (cls, label) => `<button class="disc ${cls}" aria-label="${label}"><svg viewBox="0 0 24 24"><path class="ply" d="M8 5.5v13l10.5-6.5z"/><path class="pse" d="M8.5 6v12M15.5 6v12"/></svg></button>`;
 const SLIDES = [];
 
 /* 1. cover */
@@ -110,22 +111,25 @@ SLIDES.push(() => {
   let k = 0; const seen = new Set();
   const el = html(`<section class="slide"><div class="card wcard"><h2></h2><div class="ipa"></div><div class="mean"></div><div class="trr">${trBtn}<b hidden></b></div><div class="chips">${WORDS.map((w, i) => `<button class="chip" data-k="${i}">${w[0]}</button>`).join('')}</div></div></section>`);
   const h2 = $('h2', el), b = $('b', el), tb = $('.tr-b', el);
-  function show(i, snd) { k = i; seen.add(i); const w = WORDS[i]; h2.textContent = w[0]; h2.style.fontSize = w[0].length > 10 ? '86px' : ''; $('.ipa', el).textContent = '/' + w[1] + '/'; $('.mean', el).textContent = w[2]; b.textContent = w[3]; b.hidden = true; tb.hidden = false; $$('.chip', el).forEach((c, j) => { c.classList.toggle('act', j === i); c.classList.toggle('seen', seen.has(j)); }); Paint.show(art(w[4]), { side: 1 }); if (i + 1 < WORDS.length) Paint.preload(art(WORDS[i + 1][4])); if (snd) Snd.tap(); App.playable(Voice.has('W' + String(i + 1).padStart(2, '0'))); }
-  $$('.chip', el).forEach((c, i) => tap(c, () => show(i, 1))); tap(tb, () => { b.hidden = false; tb.hidden = true; Snd.tap(); });
-  return { el, enter(back) { show(back ? WORDS.length - 1 : 0); }, next() { if (k < WORDS.length - 1) { show(k + 1); return true; } }, prev() { if (k > 0) { show(k - 1); return true; } }, async play() { await Voice.say('W' + String(k + 1).padStart(2, '0'), WORDS[k][0]); } };
+  function show(i) { k = i; seen.add(i); const w = WORDS[i]; h2.textContent = w[0]; h2.style.fontSize = w[0].length > 10 ? '86px' : ''; $('.ipa', el).textContent = '/' + w[1] + '/'; $('.mean', el).textContent = w[2]; b.textContent = w[3]; b.hidden = true; tb.hidden = false; $$('.chip', el).forEach((c, j) => { c.classList.toggle('act', j === i); c.classList.toggle('seen', seen.has(j)); }); Paint.show(art(w[4]), { side: 1 }); if (i + 1 < WORDS.length) Paint.preload(art(WORDS[i + 1][4])); }
+  const speak = () => { const id = 'W' + String(k + 1).padStart(2, '0'); if (Voice.has(id)) App.solo(() => Voice.say(id, WORDS[k][0])); else Snd.tap(); };
+  $$('.chip', el).forEach((c, i) => tap(c, () => { if (i !== k) show(i); speak(); })); tap(h2, speak); tap(tb, () => { b.hidden = false; tb.hidden = true; Snd.tap(); });
+  return { el, scene: speak, enter(back) { show(back ? WORDS.length - 1 : 0); }, next() { if (k < WORDS.length - 1) { App.stop(); show(k + 1); return true; } }, prev() { if (k > 0) { App.stop(); show(k - 1); return true; } } };
 });
 
 /* 3–7. verses */
 const dial = () => `<svg class="dial" viewBox="0 0 108 108">${Array.from({ length: 12 }, (_, i) => { const a = (i + 1) / 12 * TAU; return `<circle cx="${54 + Math.sin(a) * 44}" cy="${54 - Math.cos(a) * 44}" r="5" fill="#d9cdbb"/>`; }).join('')}<text x="54" y="69">0</text></svg>`;
 const setDial = (el, n) => { $$('circle', el).forEach((c, i) => { c.setAttribute('fill', i < n ? '#d09a3c' : '#d9cdbb'); c.setAttribute('r', i < n ? 7.5 : 5); }); $('text', el).textContent = n; };
 for (let v = 0; v < 5; v++) SLIDES.push(() => {
-  const L = LINES.slice(v * 4, v * 4 + 4); let k = 0;
-  const el = html(`<section class="slide"><div class="card poem"><header><h2>Verse ${v + 1}</h2>${dial()}</header><ol class="lines">${L.map(l => `<li class="ln ${l.i ? '' : 'two'}"><span class="en">${l.i ? spans(l.en) : spans(l.en).replace('</span> <span class="w " data-i="2">', '</span><br><span class="w " data-i="2">')}</span><span class="ru">${l.ru}</span></li>`).join('')}</ol><footer>${trBtn}</footer></div></section>`);
-  const li = $$('.ln', el), tb = $('.tr-b', el);
-  function show(i, snd) { k = i; li.forEach((x, j) => { x.classList.toggle('act', j === i); x.classList.remove('tr'); mark(x, -1); }); tb.classList.remove('sel'); setDial(el, L[i].plan); Paint.show(art(L[i].pic), { side: 1 }); const nx = LINES[L[i].i + 1]; if (nx) Paint.preload(art(nx.pic)); if (snd) Snd.tap(); App.ready(i === 3); }
-  li.forEach((x, i) => tap(x, () => { App.stop(); show(i, 1); })); tap(tb, () => { li[k].classList.toggle('tr'); tb.classList.toggle('sel', li[k].classList.contains('tr')); Snd.tap(); });
-  return { el, poke: true, playable: true, enter(back) { show(back ? 3 : 0); }, next() { if (k < 3) { App.stop(); show(k + 1); return true; } }, prev() { if (k > 0) { App.stop(); show(k - 1); return true; } },
-    async play(alive) { if (k === 3) show(0); for (let i = k; i < 4; i++) { if (i !== k) show(i); await App.pause(.45); if (!alive()) return; if (!await Voice.say(L[i].id, L[i].en, w => mark(li[i], w))) return; await App.pause(.4); if (!alive()) return; mark(li[i], -1); } } };
+  const L = LINES.slice(v * 4, v * 4 + 4); let k = 0, at = 0;
+  const el = html(`<section class="slide"><div class="card poem"><header><h2>Verse ${v + 1}</h2>${dial()}</header><ol class="lines">${L.map(l => `<li class="ln ${l.i ? '' : 'two'}"><span class="en">${l.i ? spans(l.en) : spans(l.en).replace('</span> <span class="w " data-i="2">', '</span><br><span class="w " data-i="2">')}</span><span class="ru">${l.ru}</span></li>`).join('')}</ol><footer>${trBtn}</footer></div>${disc('onpic', 'Слушать куплет')}</section>`);
+  const li = $$('.ln', el), tb = $('.tr-b', el), ds = $('.disc', el);
+  function show(i) { k = i; li.forEach((x, j) => { x.classList.toggle('act', j === i); x.classList.remove('tr'); mark(x, -1); }); tb.classList.remove('sel'); setDial(el, L[i].plan); Paint.show(art(L[i].pic), { side: 1 }); const nx = LINES[L[i].i + 1]; if (nx) Paint.preload(art(nx.pic)); App.ready(i === 3); }
+  const read = i => Voice.say(L[i].id, L[i].en, w => mark(li[i], w));
+  li.forEach((x, i) => tap(x, () => { App.stop(); at = 0; show(i); App.solo(async alive => { if (await read(i)) { await App.pause(.4); if (alive()) mark(li[i], -1); } }); })); tap(ds, () => App.play()); tap(tb, () => { li[k].classList.toggle('tr'); tb.classList.toggle('sel', li[k].classList.contains('tr')); Snd.tap(); });
+  return { el, poke: true, onplay(on) { ds.classList.toggle('playing', on); }, enter(back) { at = 0; show(back ? 3 : 0); }, next() { at = 0; if (k < 3) { App.stop(); show(k + 1); return true; } }, prev() { at = 0; if (k > 0) { App.stop(); show(k - 1); return true; } },
+    /* the whole verse from the first line; after a pause it goes on from the same line */
+    async play(alive) { for (let i = at; i < 4; i++) { at = i; if (i !== k) { show(i); await App.pause(.45); } if (!alive()) return; if (!await read(i)) return; await App.pause(.4); if (!alive()) return; mark(li[i], -1); } at = 0; } };
 });
 
 /* 8. rhymes */
@@ -180,7 +184,9 @@ SLIDES.push(() => {
 /* 10. learn by heart */
 SLIDES.push(() => {
   let v = 0, lv = 0; const NAMES = ['All words', 'Key words', 'First letters', 'Only pictures'];
-  const el = html(`<section class="slide"><div class="card heart"><h2>Learn by heart</h2><div class="tabs">${[1, 2, 3, 4, 5].map(i => `<button>${i}</button>`).join('')}<button>All</button></div><div class="hl"></div><div class="levels">${NAMES.map(n => `<button class="btn">${n}</button>`).join('')}</div></div></section>`);
+  const el = html(`<section class="slide"><div class="card heart"><h2>Learn by heart</h2>${disc('small', 'Слушать')}<div class="tabs">${[1, 2, 3, 4, 5].map(i => `<button>${i}</button>`).join('')}<button>All</button></div><div class="hl"></div><div class="levels">${NAMES.map(n => `<button class="btn">${n}</button>`).join('')}</div></div></section>`);
+  const ds = $('.disc', el); tap(ds, () => App.play());
+  const hear = e => { const l = LINES[+e.dataset.l]; App.stop(); $$('.en', box).forEach(x => mark(x, -1)); App.solo(async alive => { if (await Voice.say(l.id, l.en, k => mark(e, k))) { await App.pause(.4); if (alive()) mark(e, -1); } }); };
   const tabs = $$('.tabs button', el), lev = $$('.levels .btn', el), box = $('.hl', el);
   const word = (w, l, i) => { if (lv === 0) return `<span class="w">${w}</span>`; if (lv === 2) { const m = w.match(/^([^A-Za-z]*[A-Za-z])(.*)$/); return `<span class="w let">${m[1]}<u>${m[2]}</u></span>`; } if (lv === 1 && !KEY[l.i].includes(w)) return `<span class="w">${w}</span>`; return `<span class="w hid">${w}</span>`; };
   function build() {
@@ -190,11 +196,13 @@ SLIDES.push(() => {
     box.className = 'hl' + (all ? ' all' : ''); box.innerHTML = all ? [0, 1, 2, 3, 4].map(s => `<div class="st">${L.slice(s * 4, s * 4 + 4).map(en).join('')}</div>`).join('') : L.map(l => `<div class="hr">${thumb(l.pic)}${en(l)}</div>`).join('');
     // tap: a hidden word opens; tap again and it hides
     $$('.w.hid,.w.let', box).forEach(w => tap(w, () => { if (w.classList.contains('hid') || w.dataset.h) { w.classList.toggle('hid'); w.dataset.h = 1; } else { w.classList.toggle('let'); w.classList.toggle('open'); } Snd.tap(); }));
-    $$('.pic', box).forEach((pc, i) => tap(pc, () => { const ws = $$('.w', pc.parentNode), shut = ws.some(w => w.classList.contains('hid') || w.classList.contains('let')); ws.forEach(w => { if (lv === 2) { w.classList.toggle('let', !shut); w.classList.toggle('open', shut); } else if (w._tap) { w.classList.toggle('hid', !shut); w.dataset.h = 1; } }); Snd.tap(); }));
+    if (lv === 0) $$('.en', box).forEach(e => tap(e, () => hear(e)));
+    // the picture opens the whole line and reads it; tap again and it hides
+    $$('.pic', box).forEach((pc, i) => tap(pc, () => { if (lv === 0) return hear($('.en', pc.parentNode)); const ws = $$('.w', pc.parentNode), shut = ws.some(w => w.classList.contains('hid') || w.classList.contains('let')); ws.forEach(w => { if (lv === 2) { w.classList.toggle('let', !shut); w.classList.toggle('open', shut); } else if (w._tap) { w.classList.toggle('hid', !shut); w.dataset.h = 1; } }); if (shut) hear($('.en', pc.parentNode)); else { App.stop(); Snd.tap(); } }));
     fillPics(box);
   }
   tabs.forEach((t, i) => tap(t, () => { App.stop(); v = i; build(); Snd.tap(); })); lev.forEach((t, i) => tap(t, () => { App.stop(); lv = i; build(); Snd.tap(); }));
-  return { el, playable: true, enter() { build(); Paint.show('bg_warm', { alive: false }); }, async play(alive) { const E = $$('.en', box); for (const e of E) { const l = LINES[+e.dataset.l]; if (!await Voice.say(l.id, l.en, k => mark(e, k))) return; await App.pause(.7); if (!alive()) return; mark(e, -1); } } };
+  return { el, onplay(on) { ds.classList.toggle('playing', on); }, enter() { build(); Paint.show('bg_warm', { alive: false }); }, async play(alive) { const E = $$('.en', box); E.forEach(e => mark(e, -1)); for (const e of E) { const l = LINES[+e.dataset.l]; if (!await Voice.say(l.id, l.en, k => mark(e, k))) return; await App.pause(.7); if (!alive()) return; mark(e, -1); } } };
 });
 
 /* 11. the whole poem: a film */
@@ -202,7 +210,7 @@ SLIDES.push(() => {
   let k = 0; const el = html(`<section class="slide film"><button class="big" aria-label="Смотреть"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button><div class="card strip"><span class="en"></span></div></section>`), en = $('.strip .en', el), big = $('.big', el);
   function show(i) { k = i; const l = LINES[i]; en.innerHTML = spans(l.en); Paint.show(art(l.pic), { d: 1.15 }); if (LINES[i + 1]) Paint.preload(art(LINES[i + 1].pic)); App.ready(i === 19); }
   tap(big, () => App.play());
-  return { el, poke: true, playable: true, enter() { show(0); big.classList.remove('off'); }, onplay(on) { big.classList.toggle('off', on); }, next() { if (App.playing) { App.stop(); return true; } },
+  return { el, poke: true, enter() { show(0); big.classList.remove('off'); }, onplay(on) { big.classList.toggle('off', on); }, next() { if (App.playing) { App.stop(); return true; } },
     async play(alive) { if (k === 19) show(0); for (let i = k; i < 20; i++) { if (i !== k) show(i); await App.pause(i % 4 ? .5 : .8); if (!alive()) return; const l = LINES[i]; if (!await Voice.say(l.id, l.en, w => mark(en, w))) return; await App.pause(i % 4 === 3 ? .8 : .4); if (!alive()) return; mark(en, -1); } } };
 });
 
@@ -267,21 +275,23 @@ const App = (() => {
   function redraw() { ic.setTransform(ks, 0, 0, ks, 0, 0); ic.clearRect(0, 0, W, H); ic.lineCap = ic.lineJoin = 'round'; ic.strokeStyle = ic.fillStyle = '#c0392f'; ic.lineWidth = Math.max(3, 6.5 * k); Input.strokes.forEach(s => { const p = s.p.map(q => [ox + q[0] * k, oy + q[1] * k]); ic.beginPath(); if (p.length < 2) { ic.arc(p[0][0], p[0][1], ic.lineWidth * .8, 0, TAU); ic.fill(); return; } ic.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) ic.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); ic.lineTo(...p[p.length - 1]); ic.stroke(); }); }
   const inkChanged = () => { $('#bErase').hidden = !Input.strokes.length; };
   function wipeInk() { Input.clear(); redraw(); inkChanged(); }
-  const ready = v => $('#bNext').classList.toggle('ready', !!v), playable = v => { $('#bPlay').hidden = !v; };
-  function stop() { playTok++; Voice.stop(); if (playing) { playing = false; $('#bPlay').classList.remove('playing'); const s = S[n]; if (s && s.onplay) s.onplay(false); } }
-  async function play() { if (playing) return stop(); const s = S[n]; if (!s || !s.play) return; const me = ++playTok; playing = true; $('#bPlay').classList.add('playing'); if (s.onplay) s.onplay(true); await s.play(() => me === playTok); if (me === playTok) stop(); }
+  const ready = v => $('#bNext').classList.toggle('ready', !!v);
+  function stop() { playTok++; Voice.stop(); if (playing) { playing = false; const s = S[n]; if (s && s.onplay) s.onplay(false); } }
+  async function play() { if (playing) return stop(); const s = S[n]; if (!s || !s.play) return; stop(); const me = ++playTok; playing = true; if (s.onplay) s.onplay(true); await s.play(() => me === playTok); if (me === playTok) stop(); }
+  /* one line or one word: not a playing state, any other touch simply replaces it */
+  function solo(job) { stop(); const me = ++playTok; job(() => me === playTok); }
   const pause = s => wait(s * 1000);
-  function go(i, back) { if (i < 0 || i >= SLIDES.length || i === n) return; stop(); wipeInk(); const old = S[n], s = slide(i); if (old) { old.el.classList.remove('on'); if (old.leave) old.leave(); } n = i; ready(false); playable(!!s.playable); s.enter(back); s.el.classList.add('on'); if (s.ready === true) ready(true); $$('#dots i').forEach((d, j) => { d.className = j === n ? 'now' : j < n ? 'was' : ''; }); $('#bNext').hidden = !!s.last; $('#bBack').style.visibility = n ? '' : 'hidden'; if (SLIDES[i + 1]) setTimeout(() => slide(i + 1), 500); }
+  function go(i, back) { if (i < 0 || i >= SLIDES.length || i === n) return; stop(); wipeInk(); const old = S[n], s = slide(i); if (old) { old.el.classList.remove('on'); if (old.leave) old.leave(); } n = i; ready(false); s.enter(back); s.el.classList.add('on'); if (s.ready === true) ready(true); $$('#dots i').forEach((d, j) => { d.className = j === n ? 'now' : j < n ? 'was' : ''; }); $('#bNext').hidden = !!s.last; $('#bBack').style.visibility = n ? '' : 'hidden'; if (SLIDES[i + 1]) setTimeout(() => slide(i + 1), 500); }
   const next = () => { const s = S[n]; if (s.next && s.next()) { wipeInk(); return; } go(n + 1); }, prev = () => { const s = S[n]; if (s.prev && s.prev()) { wipeInk(); return; } go(n - 1, true); };
   function start() {
     $('#dots').innerHTML = SLIDES.map(() => '<i></i>').join(''); $('#bErase').hidden = true;
     if (!Paint.init($('#cv'), $('#fx'))) document.body.classList.add('nogl');
-    tap($('#bNext'), () => { Snd.tap(); next(); }); tap($('#bBack'), () => { Snd.tap(); prev(); }); tap($('#bPlay'), play); tap($('#bErase'), wipeInk);
+    tap($('#bNext'), () => { Snd.tap(); next(); }); tap($('#bBack'), () => { Snd.tap(); prev(); }); tap($('#bErase'), wipeInk);
     tap($('#bPen'), () => { Input.penOn = !Input.penOn; $('#bPen').classList.toggle('sel', Input.penOn); }); $$('#dots i').forEach((d, i) => tap(d, () => go(i)));
-    Input.init({ toStage: (x, y) => [(x - ox) / k, (y - oy) / k], redraw, inkChanged, wake: Snd.wake, sceneDown() {}, sceneMove() {}, sceneUp(p) { if (p && S[n] && (S[n].poke || !n)) { Paint.poke(ox + p[0] * k, oy + p[1] * k); Snd.tap(); } } });
+    Input.init({ toStage: (x, y) => [(x - ox) / k, (y - oy) / k], redraw, inkChanged, wake: Snd.wake, sceneDown() {}, sceneMove() {}, sceneUp(p) { if (p && playing) return stop(); if (p && S[n] && S[n].scene && p[0] > 780) { S[n].scene(); Paint.poke(ox + p[0] * k, oy + p[1] * k); return; } if (p && S[n] && (S[n].poke || !n)) { Paint.poke(ox + p[0] * k, oy + p[1] * k); Snd.tap(); } } });
     addEventListener('resize', layout); addEventListener('keydown', e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === ' ') { e.preventDefault(); play(); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }); layout(); go(0);
   }
-  return { start, go, next, prev, play, stop, pause, ready, playable, layout, get playing() { return playing; }, get n() { return n; }, get k() { return k; }, toClient: (x, y) => [ox + x * k, oy + y * k], reset() { S.forEach(s => s && s.reset && s.reset()); }, get slide() { return S[n]; } };
+  return { start, go, next, prev, play, solo, stop, pause, ready, layout, get playing() { return playing; }, get n() { return n; }, get k() { return k; }, toClient: (x, y) => [ox + x * k, oy + y * k], reset() { S.forEach(s => s && s.reset && s.reset()); }, get slide() { return S[n]; } };
 })();
 if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, wait(1500)]).then(App.start); else App.start();
