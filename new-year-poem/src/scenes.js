@@ -6,6 +6,8 @@
    flow : water that streams  {x,y,rx,ry, dx,dy direction, sp}
    light: lamp or window      {x,y,r, i strength, blink, flick}
    fx   : particles           [kind, options]
+   cam  : slow camera; side/far = how far the picture steps aside for the text card, tour = one walk along it
+   still: the moment shown while the child is working
 ------------------------------------------------------------------- */
 const GOLD = [1, .74, .38];
 const SCENES = {
@@ -58,7 +60,36 @@ const SCENES = {
     light: [{ x: .13, y: .6, r: .22, i: .2, c: [1, .8, .9], sp: .8 }],
     fx: [['splash', { x: .47, y: .84, w: .14, v: .26, n: 34 }], ['splash', { x: .74, y: .74, w: .2, v: .2, n: 20 }]]
   },
+  /* the camera walks along the endless arm to the cookie jar and comes back */
+  elastic: {
+    cam: { side: .001, x: .8, z1: 1.02, tour: [[0, 0], [1.7, 0], [4.6, .5], [6.8, .5], [9.6, 0]] },
+    move: [{ x: .735, y: .5, rx: .3, ry: .46, rot: .016, sp: 1.3, px: .73, py: .95 }, { x: .44, y: .41, rx: .32, ry: .24, sx: .035, sy: .06, sp: 1.7 }, { x: .88, y: .6, rx: .2, ry: .14, sy: .16, sx: .06, dy: .01, sp: 2.6, px: .78, py: .54 }, { x: .51, y: .66, rx: .2, ry: .15, flut: .17, px: .65, py: .56 }, { x: .6, y: .07, rx: .15, ry: .15, rot: .045, sp: .9, px: .6, py: -.1 }, { x: .215, y: .09, rx: .15, ry: .1, dy: .012, rot: .03, sp: 2.8, px: .27, py: .1 }],
+    light: [{ x: .6, y: .1, r: .22, i: .4, c: GOLD, flick: 1 }],
+    fx: [['sparks', { x: .2, y: .1, r: .13, up: .08, n: 12 }]]
+  },
+  /* the camera flies away, so the boy really gets smaller */
+  shrink: {
+    still: 6, cam: { side: .012, x: .76, y: .74, z0: 2.05, z1: 1.012, d: 3.6 },
+    move: [{ x: .73, y: .68, rx: .17, ry: .24, dy: .012, hop: 1, rot: .02, sp: 1.8, px: .73, py: .88 }, { x: .815, y: .69, rx: .1, ry: .09, flut: .17, px: .77, py: .63 }, { x: .635, y: .62, rx: .07, ry: .07, rot: .14, sp: 2.2, px: .68, py: .66 }, { x: .39, y: .48, rx: .13, ry: .1, rot: .09, sp: 2.4, px: .35, py: .57 }, { x: .34, y: .65, rx: .17, ry: .16, rot: .03, sp: 1.1, px: .26, py: .7 }],
+    flow: [{ x: .74, y: .13, rx: .26, ry: .15, dx: .012, dy: -.045, sp: .4, wob: 3 }],
+    light: [{ x: .49, y: .2, r: .07, i: .5, c: [1, .9, .8], sp: 1.6 }],
+    fx: [['sparks', { x: .73, y: .64, r: .2, up: .07, n: 16 }]]
+  },
+  liquid: {
+    cam: { far: .085, x: .66, z1: 1.045 },
+    move: [{ x: .665, y: .22, rx: .3, ry: .25, rot: .024, dy: .009, sp: 1.2, px: .72, py: .42 }, { x: .73, y: .53, rx: .2, ry: .2, dx: .013, sp: 1.2, ph: 1.4 }, { x: .845, y: .17, rx: .14, ry: .18, rot: .11, sp: 2.2, px: .78, py: .33 }, { x: .5, y: .54, rx: .13, ry: .12, rot: .11, sp: 1.9, px: .57, py: .5 }, { x: .45, y: .35, rx: .2, ry: .13, flut: .16, px: .6, py: .38 }],
+    flow: [{ x: .645, y: .69, rx: .17, ry: .15, dx: .008, dy: .045, sp: .55 }, { x: .745, y: .52, rx: .11, ry: .14, dx: -.008, dy: .04, sp: .5 }, { x: .6, y: .85, rx: .5, ry: .1, dx: .026, dy: .003, sp: .4, wob: 2 }],
+    fx: [['bubbles', { x: .68, y: .78, w: .5, h: .66, n: 16 }], ['splash', { x: .63, y: .8, w: .1, v: .14, n: 16, c: '#d8f3f2' }]],
+    poke: { c: ['#d8f3f2', '#9fd6d8', '#ffffff'] }
+  },
+  sink: {
+    cam: { far: .235, x: .5, z1: 1.035 },
+    move: [{ x: .47, y: .42, rx: .29, ry: .28, rot: .035, dy: .01, sp: 1.3, px: .5, py: .64 }, { x: .32, y: .46, rx: .12, ry: .12, rot: .13, sp: 2.1, px: .38, py: .47 }, { x: .605, y: .28, rx: .11, ry: .15, rot: .13, sp: 2.3, px: .57, py: .42 }, { x: .655, y: .6, rx: .14, ry: .15, rot: .06, dy: .008, sp: 2.7, px: .58, py: .66 }, { x: .855, y: .55, rx: .14, ry: .13, dy: .014, rot: .06, sp: 1.4 }],
+    flow: [{ x: .695, y: .3, rx: .036, ry: .17, dx: 0, dy: .075, sp: 1.2 }, { x: .42, y: .73, rx: .2, ry: .13, dx: .05, dy: .04, sp: .6 }, { x: .78, y: .76, rx: .15, ry: .15, dx: -.035, dy: .045, sp: .6 }, { x: .635, y: .77, rx: .12, ry: .08, dx: .012, dy: .035, sp: .7 }],
+    fx: [['bubbles', { x: .68, y: .62, w: .55, h: .55, n: 18 }], ['splash', { x: .685, y: .46, w: .035, v: .12, n: 18 }]],
+    poke: { c: ['#d8f3f2', '#9fd6d8', '#ffffff'] }
+  },
   bg_dawn: {}, bg_day: {}, bg_dusk: {}, bg_warm: {}
 };
 /* until a picture is ready, its slide shows a calm painted background */
-const SPARE = { elastic: 'bg_warm', shrink: 'bg_warm', liquid: 'bg_warm', sink: 'bg_warm', planets: 'bg_dusk', aliens: 'bg_dusk', past: 'bg_dusk', dinosaur: 'bg_day', plans: 'bg_warm', start: 'bg_day', best: 'bg_dawn', party: 'hurray', pour: 'bg_warm' };
+const SPARE = { elastic: 'bg_warm', shrink: 'bg_warm', liquid: 'bg_warm', sink: 'bg_warm', planets: 'bg_dusk', aliens: 'bg_dusk', past: 'bg_dusk', dinosaur: 'bg_day', plans: 'bg_warm', start: 'bg_day', best: 'bg_dawn', party: 'hurray', pour: 'sink' };

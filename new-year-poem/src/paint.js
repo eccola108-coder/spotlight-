@@ -23,7 +23,7 @@ uniform vec4 F[${NF}];uniform vec4 G[${NF}];uniform int nf;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform int nl;
 const float AR=${AR.toFixed(5)};
 float ell(vec2 d,vec2 r){float q=length(d/r);return 1.-smoothstep(.45,1.,q);}
-vec3 pic(sampler2D T,vec2 u){return texture2D(T,clamp(u,.002,.998)).rgb;}
+vec3 pic(sampler2D T,vec2 u){u.x=u.x<.002?.004-u.x:u.x;return texture2D(T,clamp(u,.002,.998)).rgb;}
 void main(){
   vec2 u=(s-rc.xy)/rc.zw,o=u;float edge=0.;
   if(port>.5){edge=smoothstep(-.07,.015,max(-u.y,u.y-1.));o.y=clamp(o.y,0.,1.);}
@@ -112,7 +112,9 @@ void main(){
     return out;
   }
   const pad = (a, n) => { while (a.length < n) a.push(0); return a; };
-  function camOf(sc, t) { const c = sc.cam || {}; const k = ease(seg(t, 0, c.d || 9)), z = lerp(c.z0 || 1.015, c.z1 || 1.06, k) + .004 * Math.sin(t * .35); return [c.x === undefined ? .72 : c.x, c.y === undefined ? .3 : c.y, z, (c.pan || 0) * (k - .5) - (cur && cur.sc === sc && cur.side ? Math.min(c.side || .05, spare) : 0)]; }
+  /* next to a text card the camera may walk along the picture once: [[second, shift], …] */
+  function tour(k, t) { if (!k) return 0; for (let i = 1; i < k.length; i++) if (t < k[i][0]) return lerp(k[i - 1][1], k[i][1], ease(seg(t, k[i - 1][0], k[i][0]))); return k[k.length - 1][1]; }
+  function camOf(sc, t) { const c = sc.cam || {}; const k = ease(seg(t, 0, c.d || 9)), z = lerp(c.z0 || 1.015, c.z1 || 1.06, k) + .004 * Math.sin(t * .35); return [c.x === undefined ? .72 : c.x, c.y === undefined ? .3 : c.y, z, (c.pan || 0) * (k - .5) - (cur && cur.sc === sc && cur.side ? (c.far || Math.min(c.side || .05, spare)) + tour(c.tour, t) : 0)]; }
   function draw(t) {
     if (!cur) return; const a = tex(cur.id); if (!a.ready) return; const sc = cur.sc, lt = live ? t - T0 : (cur.still || 0);
     const p = pose(sc, lt); gl.viewport(0, 0, cv.width, cv.height);
@@ -143,7 +145,7 @@ void main(){
   };
   function particles(t) {
     fc.setTransform(fxd, 0, 0, fxd, 0, 0); fc.globalAlpha = 1; fc.clearRect(0, 0, W, H); if (!cur) return;
-    const X = x => rect[0] + x * rect[2], Y = y => rect[1] + y * rect[3], S = s => s * rect[2];
+    const c = cur.cam || [0, 0, 1, 0], X = x => rect[0] + ((x - c[0] - c[3]) * c[2] + c[0]) * rect[2], Y = y => rect[1] + ((y - c[1]) * c[2] + c[1]) * rect[3], S = s => s * rect[2]; // particles stay glued to the painting
     if (live && (go >= .6 || !old)) { fc.save(); if (port) { fc.beginPath(); fc.rect(0, rect[1], W, rect[3]); fc.clip(); } const sc = cur.sc; (sc.fx || []).forEach(([k, o]) => FX[k](t - T0 + 20, o || {}, X, Y, S)); fc.restore(); }
     // bursts from taps and right answers (stay on top of everything)
     P = P.filter(p => t - p.t < p.life); P.forEach(p => { const q = (t - p.t) / p.life, d = t - p.t; put(p.c, p.x + p.vx * d * (1 - q * .4), p.y + p.vy * d + 420 * p.g * d * d, p.r * (1 - q * .4), 1 - q * q, p.f ? .3 + .7 * Math.abs(Math.sin(d * 7 + p.vx)) : 1, p.f ? d * 4 : 0); });
@@ -162,11 +164,11 @@ void main(){
   let fxClean = false;
   /* show a picture; alive=false: a quiet picture for working slides */
   function show(id, o = {}) {
-    const alive = o.alive !== false; if (cur && cur.id === id && cur.side === !!o.side && !o.force) { if (live !== alive) { live = alive; T0 = now(); } dirty = true; return tex(id).p; }
+    const alive = o.alive !== false; if (cur && cur.id === id && cur.side === !!o.side && !o.force) { if (live !== alive) { live = alive; T0 = now() - (alive ? cur.still : 0); } dirty = true; return tex(id).p; }
     if (cur && tex(cur.id).ready && !o.cut) { old = cur; go = 0; goT = 0; goD = o.d || 1.35; } else { old = null; go = 1; }
-    cur = { id, sc: SCENES[id] || {}, still: 0, side: !!o.side }; cur.cam = camOf(cur.sc, 0); live = alive; T0 = now(); hits = []; dirty = true; return tex(id).p;
+    cur = { id, sc: SCENES[id] || {}, still: (SCENES[id] || {}).still || 0, side: !!o.side }; cur.cam = camOf(cur.sc, 0); live = alive; T0 = now(); hits = []; dirty = true; return tex(id).p;
   }
-  function poke(cx, cy) { if (!cur || !live) return; const [x, y] = toPic(cx, cy); hits.push({ x, y, t: now() - T0 }); burst(cx, cy, cur.sc.poke || {}); }
+  function poke(cx, cy) { if (!cur || !live) return; const c = cur.cam || [0, 0, 1, 0], [a, b] = toPic(cx, cy), x = (a - c[0]) / c[2] + c[0] + c[3], y = (b - c[1]) / c[2] + c[1]; hits.push({ x, y, t: now() - T0 }); burst(cx, cy, cur.sc.poke || {}); }
   return {
     init(a, b) { cv = a; fx = b; fc = fx.getContext('2d'); try { if (!setup()) return false; } catch (e) { console.error('WebGL: ' + e.message); return false; } cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }); cv.addEventListener('webglcontextrestored', () => { setup(); dirty = true; }); loop(); return true; },
     size, show, poke, burst, preload: id => { if (id) return tex(id).p; }, get cur() { return cur && cur.id; }, get busy() { return go < 1; }, get fps() { return spf ? 1 / spf : 0; }, set frame(f) { onframe = f; }, get port() { return port; }, get rect() { return rect; }, wake() { dirty = true; }, get t() { return now() - T0; }

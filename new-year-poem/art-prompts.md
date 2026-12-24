@@ -1,6 +1,6 @@
 # Pictures: what is painted and what is still to paint
 
-Ready: hurray, anew, decide, kangaroo, fly, walls, invisible, waterfall (+ four quiet backgrounds made from them).
+Ready: hurray, anew, decide, kangaroo, fly, walls, invisible, waterfall, elastic, shrink, liquid, sink (+ four quiet backgrounds made from them).
 While a picture is missing, its line shows a quiet painted background (`SPARE` in `src/scenes.js`).
 
 One sheet = one 16:9 image with a grid of panels: `split_sheet.py` cuts it, `prepare_art.py panels` makes the web pictures.
@@ -10,7 +10,7 @@ Then add the movement recipe in `src/scenes.js` and the small crop (`CROP`) in `
 
 Create the next production sheet of four finished illustrations for the same children's picture book: a single 16:9 image divided into a clean 2x2 grid of four equal 16:9 panels, separated by thin plain white gutters. No text, letters, captions or labels anywhere. The attached reference is an earlier sheet of the same book. Match it exactly: hand-painted gouache technique (visible dry-brush texture, broken paint edges, soft painted shading, no ink outlines) and the same boy. THE BOY, identical in every panel: about eight years old, messy brown hair, freckles, rosy cheeks, small round nose, big open smile, gold paper crown with five points, berry-red knitted jumper, long teal knitted scarf with fringe, navy trousers, brown winter boots with cream fur cuffs. Ordinary small human ears: NO animal ears, NO tail in this sheet. Two arms, two legs, five fingers. COMPOSITION: the boy and main action in the RIGHT HALF, large and fully inside the frame with clear air above the crown; LEFT HALF quieter background with no important figures. Rich but gently muted colours: berry red, teal, warm gold, plum blue, cream. Funny, warm, never scary.
 
-## Sheet C (2x2): elastic, shrink, liquid, sink
+## Sheet C (2x2, painted): elastic, shrink, liquid, sink
 
 1. elastic: a warm kitchen; one super-stretchy, looping red-sleeved arm reaches a cookie jar on a high shelf, the other arm is a springy wave.
 2. shrink: the boy, as small as a thumb, on a wooden table among a giant teacup with steam, a gingerbread star, a red bauble, a pencil and a ladybird.
