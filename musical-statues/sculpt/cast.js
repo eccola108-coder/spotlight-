@@ -8,7 +8,7 @@ export const CAST = {
   sue() {
     const f = new Fig('sue', POSES.sue(0, 0)), sk = SK.c, hc = '#2c2532';
     f.head({ skin: sk, hair: hc, mouth: 'open', mw: .027, mh: .034, mup: .004, my: .080, teeth: .007, iris: '#5a3a2a', lash: 1, lip: '#d6736f', browW: .75 });
-    f.arm('L', { skin: sk, curl: [62, 60, 60, 58], spread: 1, thumb: [.9, .7, .1], thumb2: [.022, .012, -.012] }); f.arm('R', { skin: sk, curl: [10, 14, 18, 22], spread: 8 });
+    f.arm('L', { skin: sk, curl: [62, 60, 60, 58], spread: 1, thumb: [.9, .7, .1], thumb2: [.022, .012, -.012] }); f.arm('R', { skin: sk, curl: [58, 58, 58, 56], spread: 1, thumb: [.9, .7, .1], thumb2: [.022, .012, -.012] });
     const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.5, cw: .15, vox: .0056, tris: 10500, k: .012, tau: .05, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb(hc), rgb('#4d4258'), .55 * ss(.05, .0, abs(hypot(x, y - .15) - .155 + .02 * z)) * ss(0, .1, y - .1)); } }); f.scalp(h, { g: .018, f: [0, .100, .125, .100, .135, .110], nape: .02 });
     for (let i = 0; i < 9; i++) { const x = -.088 + i * .022; h.add('head', tube([[x * .45, .338 - abs(x) * .3, .055], [x * .95, .296 - abs(x) * .12, .118 - abs(x) * .35], [x * 1.12, .232 + abs(x) * .06 - .004 * (i % 2), .143 - abs(x) * .55]], [.012, .0165, .0075]), .010); }
     h.add('head', ell(0, .10, -.088, .118, .19, .062), .03); h.add('hair', ell(0, -.24, -.045, .112, .22, .040), .03); for (let i = 0; i < 7; i++) { const x = -.09 + i * .03; h.add('hair', tube([[x, -.10, -.035], [x * 1.02, -.32, -.045], [x * .98 + .006 * (i % 2), -.475 + .02 * abs(i - 3) - .012 * (i % 2), -.036]], [.03, .026, .008]), .014); }
@@ -19,20 +19,21 @@ export const CAST = {
     f.shoes({ col: '#d88fa6', laces: '#fbf5ea' });
     const b = f.part({ name: 'balloon', mat: MAT.gloss, vox: .010, tris: 1500, k: .02, col: '#c8463f' }); b.add('prop', (x, y, z) => { y -= .80; const r = hypot(x, z), yy = y < 0 ? y * (.80 + .10 * min(1, -y * 5)) : y; return (hypot(r, yy * .93) - .165) * .85; }).add('prop', cap([0, .60, 0], [0, .617, 0], .017, .006), .012);
     f.part({ name: 'string', mat: MAT.paper, vox: .0034, tris: 420, k: 0, col: '#8d5a58' }).add('prop', tube([[0, -.07, 0], [.004, .05, .002], [-.012, .25, .004], [.008, .45, -.003], [0, .60, 0]], .0024, 5));
-    return f;
+    f.part({ name: 'mic', mat: MAT.gloss, vox: .0032, tris: 900, k: .002, col: '#3a3648' }).add('extra', cap([0, -.022, 0], [0, -.172, 0], .0165, .0115)).add('extra', cyl(0, -.022, 0, .0205, .006, .002), .002);
+    f.part({ name: 'mesh', mat: MAT.metal, vox: .0032, tris: 900, k: .002, col: '#c3c6cd' }).add('extra', ell(0, .006, 0, .027, .029, .027)); f.loose = ['armR', 'mic', 'mesh']; return f;
   },
   sam() {
     const f = new Fig('sam', POSES.sam(0, 0)), sk = SK.a, hc = '#dba552';
-    f.head({ skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#5c7f96', browCol: '#b57f38', browY: .222 });
+    f.head({ soft: 1, skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#5c7f96', browCol: '#b57f38', browY: .222 });
     f.arm('R', { skin: sk, curl: [30, 32, 34, 36], spread: 3, thumb: [.95, .55, .35], thumb2: [.026, .006, .000] }); f.arm('L', { skin: sk, curl: [18, 22, 26, 30], spread: 3 });
     const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.4, cw: .15, vox: .0052, tris: 7000, k: .012, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb('#c08a3c'), rgb('#e9be72'), ss(.14, .36, y + .05 * noise(x * 30, y * 9, z * 30))); } }); f.scalp(h, { g: .014, f: [0, .095, .118, .118, .140, .112], nape: .004 });
     const R = rnd(5); for (let i = 0; i < 26; i++) { const u = i / 25, x = -.105 + .21 * u, j = (R() - .5) * .02; h.add('head', tube([[x * .5, .345 - abs(x) * .35, -.02 + j], [x * .86 + .02, .352 - abs(x) * .45, .062 + j], [x * 1.05 + .038, .300 - abs(x) * .30 - .012 * R(), .135 - abs(x) * .50]], [.017, .021, .004]), .009); }
     for (let i = 0; i < 18; i++) { const a = PI * (.62 + .76 * i / 17) , r = .138, y = .20 + .06 * sin(i * 2.4); h.add('head', tube([[r * .8 * sin(a), y + .10, r * .8 * cos(a) - .01], [r * 1.05 * sin(a), y + .02, r * 1.05 * cos(a) - .012], [r * 1.08 * sin(a), y - .07, r * 1.08 * cos(a) - .012]], [.02, .022, .005]), .010); } f.strands(h, .0022, 24, 5);
-    const gl = f.part({ name: 'shades', mat: MAT.gloss, vox: .0042, tris: 1700, k: .003, col: '#262330' }); for (const x of [1, -1]) { gl.add('head', rot(both(ell(0, 0, 0, .044, .034, .014), box(0, .006, 0, .05, .03, .05, .01), .008), [x * 14, -46, 0], [x * .052, .345, .078])); gl.add('head', cap([x * .094, .335, .062], [x * .142, .205, -.045], .0048, .0052)); } gl.add('head', cap([-.014, .352, .092], [.014, .352, .092], .0055));
+    const gl = f.part({ name: 'shades', mat: MAT.gloss, vox: .0042, tris: 1700, k: .003, col: '#262330' }); for (const x of [1, -1]) { gl.add('head', rot(both(ell(0, 0, 0, .044, .034, .014), box(0, .006, 0, .05, .03, .05, .01), .008), [x * 14, -46, 0], [x * .052, .345, .078])); gl.add('head', cap([x * .094, .335, .062], [x * .124, .292, .020], .0048, .0046)); } gl.add('head', cap([-.014, .352, .092], [.014, .352, .092], .0055));
     f.shirt({ col: '#4b5563', over: .074, hem: -.085, sleeve: .52, w: .006, flare: .012, sr: .053 }); f.collar({ col: '#3d4552' });
     f.trousers({ col: '#a58d6c', mat: MAT.cloth, r: [.072, .053, .047] }); f.shoes({ col: '#7a8f86', laces: '#fbf5ea' });
-    const c = f.part({ name: 'can', mat: MAT.gloss, vox: .0036, tris: 1500, k: .003, col: (X, Y, Z) => { const [x, y, z] = f.loc('prop', X, Y, Z), a = atan2(x, z); return abs(y) > .0515 ? rgb('#cfd2d6') : abs(y - .013 * sin(a * 2 + 1)) < .0075 ? rgb('#f6efe6') : rgb('#b93a37'); } }); c.add('prop', both(cyl(0, 0, 0, .032, .058, .004), (x, y, z) => hypot(x, z) - .032 + max(0, abs(y) - .046) * .55)); c.sub('prop', cyl(0, .060, 0, .0245, .004, .001), .001);
-    return f;
+    const tin = both(cyl(0, 0, 0, .032, .058, .004), (x, y, z) => hypot(x, z) - .032 + max(0, abs(y) - .046) * .55), c = f.part({ name: 'can', mat: MAT.gloss, vox: .0032, tris: 1500, k: .001, col: '#b93a37' }), w = f.part({ name: 'tin', mat: MAT.gloss, vox: .0032, tris: 1500, k: .002, col: '#aeb2ba' }); c.add('prop', both(tin, (x, y, z) => abs(y) - .0512)); w.add('prop', (x, y, z) => tin(x, y, z) + .0016); w.sub('prop', cyl(0, .060, 0, .0235, .004, .001), .001);
+    f.loose = ['armR', 'can', 'tin']; return f;
   },
   steve() {
     const f = new Fig('steve', POSES.steve(0, 0)), sk = SK.a, hc = '#d9a04c';
@@ -40,7 +41,7 @@ export const CAST = {
     f.arm('R', { skin: sk, curl: [16, 10, 12, 20], spread: 11, thumb: [.55, .5, .8] }); f.arm('L', { skin: sk, curl: [22, 26, 30, 34], spread: 5 });
     const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.3, cw: .15, vox: .0052, tris: 8000, k: .010, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb('#b57a34'), rgb('#e6b868'), ss(-.35, .45, noise(x * 26, y * 26, z * 26) + (y - .2) * 2)); } }); f.scalp(h, { g: .010, f: [0, .100, .118, .116, .140, .112], nape: .0 });
     const R = rnd(11); for (let i = 0; i < 92; i++) { const v = i / 92, y = 1 - v * 1.12, r = sqrt(max(0, 1 - y * y)), a = i * 2.39996, dx = r * cos(a), dz = r * sin(a); if (dz > .45 && y < .42) continue; const c = [dx * .132, .205 + y * .142, -.018 + dz * .146], q = .017 + .008 * R(); h.add('head', rot(tor(0, 0, 0, q * .62, q * .50, 'z', 1.5), [a * 57 + R() * 90, R() * 90, 0], c), .006); }
-    f.shirt({ col: '#bb4a3c', over: .073, hem: -.085, sleeve: .55, w: .004, flare: .010, sr: .052 }); f.collar({ col: '#5f8f6a', r: .010 }); f.trousers({ col: '#4d72a0', r: [.071, .051, .044] }); f.shoes({ col: '#c8a24e', laces: '#fbf5ea' }); return f;
+    f.shirt({ col: '#bb4a3c', over: .073, hem: -.085, sleeve: .55, w: .004, flare: .010, sr: .052 }); f.collar({ col: '#5f8f6a', r: .010 }); f.trousers({ col: '#4d72a0', r: [.071, .051, .044] }); f.shoes({ col: '#c8a24e', laces: '#fbf5ea' }); f.loose = ['armR']; return f;
   },
   liz() {
     const f = new Fig('liz', POSES.liz(0, 0)), sk = SK.c, hc = '#7a4a32';
@@ -52,7 +53,7 @@ export const CAST = {
     for (const x of [1, -1]) h.add('hair', tube([[x * .134, -.09, .105], [x * .142, -.19, .115], [x * .120, -.29, .128], [x * .124, -.37, .120]], [.025, .026, .021, .006]), .012); f.strands(h, .0030, 24, 4);
     f.part({ name: 'band', mat: MAT.felt, vox: .0046, tris: 1100, col: '#8fae4f', k: .004 }).add('head', both(shell(ell(0, .200, -.014, .150, .160, .165), .0045), rot(both((x, y, z) => abs(z) - .020, above(-.075), .004), [0, -14, 0], [0, .205, .035]), .004));
     f.shirt({ name: 'tee', col: '#f1ebe2', hem: .055, sleeve: .32, sflare: .008, sr: .049, tris: 2600 }); const v = f.part({ name: 'vest', mat: MAT.felt, vox: .0056, tris: 2600, k: .03, col: '#d07d92' }); f.torso(v, .020); v.int('hips', above(.045), .005).sub('chest', cap([0, .20, .07], [0, .40, .03], .062, .10), .008); for (const s of [1, -1]) v.sub('chest', cap([s * .115, .215, 0], [s * .3, .2, 0], .052, .08), .008); v.sub('chest', cap([0, .30, -.02], [0, .42, -.02], .055, .07), .006);
-    f.belt({ col: '#3a333f', y: .040, h: .034, g: .010, mat: MAT.cloth }); f.skirt({ col: '#8fae4f', top: .04, hem: -.185, R: .178 }); f.trousers({ col: '#735a92', mat: MAT.cloth, r: [.062, .043, .032], g: .003, hem: -.312, calf: .008, top: .02, fold: .0015 }); f.shoes({ col: '#e9e0d2', laces: '#8fae4f' }); return f;
+    f.belt({ col: '#3a333f', y: .040, h: .034, g: .010, mat: MAT.cloth }); f.skirt({ col: '#8fae4f', top: .04, hem: -.185, R: .178 }); f.trousers({ col: '#735a92', mat: MAT.cloth, r: [.062, .043, .032], g: .003, hem: -.312, calf: .008, top: .02, fold: .0015 }); f.shoes({ col: '#e9e0d2', laces: '#8fae4f' }); f.loose = ['armR']; return f;
   },
   tony() {
     const f = new Fig('tony', POSES.tony(0, 0)), sk = SK.a, hc = '#7c3b2b';
@@ -77,7 +78,7 @@ export const CAST = {
   },
   sax() {
     const f = new Fig('sax', POSES.sax(0, 0)), sk = SK.b, hc = '#6b4b36';
-    f.head({ skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#5a3a2a', browCol: '#5a3b2a', fat: .004 });
+    f.head({ soft: 1, skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#5a3a2a', browCol: '#5a3b2a', fat: .004 });
     f.arm('L', { skin: sk, curl: [34, 34, 36, 40], spread: 6, thumb: [.8, .7, .1] }); f.arm('R', { skin: sk, curl: [36, 36, 38, 42], spread: 6, thumb: [.8, .7, .1] });
     const h = f.part({ name: 'hair', mat: MAT.hair, vox: .0052, tris: 2600, k: .012, col: hc }); f.scalp(h, { g: .008, f: [0, .110, .110, .124, .160, .116], nape: -.004 }); for (const s of [1, -1]) h.add('head', tube([[s * .126, .20, .035], [s * .124, .14, .046], [s * .118, .10, .050]], [.010, .010, .003]), .008); f.strands(h, .0016, 30, 6);
     const c = f.part({ name: 'cap', mat: MAT.felt, vox: .0052, tris: 2800, k: .02, col: '#8b8f97' }); c.add('head', cut(ell(0, .262, -.012, .152, .080, .160), (x, y, z) => y - .238 + z * .10, .012)).add('head', both(ell(0, .250, .10, .105, .020, .095), (x, y, z) => .05 - z, .01), .012).add('head', sph(0, .342, -.012, .010), .006); c.disp((x, y, z) => .0022 * noise(x * 24, y * 24, z * 24));
@@ -90,7 +91,7 @@ export const CAST = {
   },
   bass() {
     const f = new Fig('bass', POSES.bass(0, 0)), sk = SK.c, hc = '#a4532f';
-    f.head({ skin: sk, hair: hc, mouth: 'smile', mw: .032, iris: '#5f7d62', lash: 1, lip: '#cf6a66', browCol: '#8a4527', browW: .8 });
+    f.head({ soft: 1, skin: sk, hair: hc, mouth: 'smile', mw: .032, iris: '#5f7d62', lash: 1, lip: '#cf6a66', browCol: '#8a4527', browW: .8 });
     f.arm('R', { skin: sk, curl: [46, 46, 48, 50], spread: 5, thumb: [-.2, .9, .4] }); f.arm('L', { skin: sk, curl: [26, 22, 26, 32], spread: 6, thumb: [.5, .8, .3] });
     const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.5, cw: .15, vox: .0056, tris: 9000, k: .012, tau: .05, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb('#8a4227'), rgb('#c67a48'), ss(-.2, .6, noise(x * 30, y * 5, z * 30) + .2)); } }); f.scalp(h, { g: .017, f: [0, .100, .125, .104, .132, .110], nape: .02 });
     for (let i = 0; i < 9; i++) { const x = -.088 + i * .022; h.add('head', tube([[x * .4 + .02, .338 - abs(x) * .3, .05], [x * .9 + .008, .300 - abs(x) * .12, .118 - abs(x) * .35], [x * 1.10 - .006, .238 + abs(x) * .06, .143 - abs(x) * .55]], [.012, .0165, .007]), .010); } h.add('head', ell(0, .09, -.085, .120, .17, .066), .03); h.add('hair', ell(0, -.16, -.040, .122, .14, .050), .03); for (let i = 0; i < 9; i++) { const x = -.12 + i * .030; h.add('hair', tube([[x, -.04, -.03], [x * 1.05, -.18, -.045], [x * 1.0, -.300 - .008 * (i % 2), -.030]], [.028, .028, .010]), .012); } for (const x of [1, -1]) { h.add('head', tube([[x * .06, .325, .03], [x * .125, .245, .055], [x * .138, .13, .045], [x * .134, .02, .040]], [.018, .024, .027, .025]), .016); h.add('hair', tube([[x * .134, -.10, .100], [x * .136, -.17, .105], [x * .122, -.255, .108]], [.025, .025, .009]), .012); } f.strands(h, .0028, 26, 3);
@@ -103,7 +104,7 @@ export const CAST = {
   },
   trumpet() {
     const f = new Fig('trumpet', POSES.trumpet(0, 0)), sk = SK.d, hc = '#2f2729';
-    f.head({ skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#4a3024', browCol: '#2f2729', fat: .010, blush: 1.25 });
+    f.head({ soft: 1, skin: sk, hair: hc, mouth: 'o', my: .080, iris: '#4a3024', browCol: '#2f2729', fat: .010, blush: 1.25 });
     f.arm('R', { skin: sk, curl: [30, 32, 34, 42], spread: 3, thumb: [.7, .8, .2] }); f.arm('L', { skin: sk, curl: [44, 46, 48, 52], spread: 3, thumb: [.7, .8, .2] });
     const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.4, cw: .15, vox: .0052, tris: 6400, k: .012, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb(hc), rgb('#574650'), .6 * ss(.0, .6, noise(x * 30, y * 7, z * 30))); } }); f.scalp(h, { g: .014, f: [0, .095, .118, .118, .148, .112], nape: .002 }); for (let i = 0; i < 20; i++) { const x = -.10 + .2 * i / 19; h.add('head', tube([[x * .9, .285 - abs(x) * .2, .115 - abs(x) * .4], [x * .85 + .01, .352 - abs(x) * .35, .085 - abs(x) * .3], [x * .8 + .012, .372 - abs(x) * .5, .01], [x * .9, .335 - abs(x) * .4, -.08]], [.010, .021, .021, .012]), .010); } f.strands(h, .0022, 22, 5);
     f.shirt({ col: '#eee9e2', hem: .035, sleeve: 1.72, w: .006, sr: .053, tris: 4600, neck: .044 }); f.points({ col: '#f2ede6' }); const v = f.part({ name: 'waistcoat', mat: MAT.felt, vox: .0056, tris: 2800, k: .03, col: '#9c3f3f' }); f.torso(v, .024, { w: .006 }); v.int('hips', above(.005), .006).sub('chest', rot(cap([0, 0, 0], [0, .20, 0], .004, .075), [0, 6, 0], [0, .10, .115]), .006); for (const s of [1, -1]) v.sub('chest', cap([s * .118, .212, 0], [s * .3, .2, 0], .056, .08), .008); v.sub('chest', cap([0, .29, -.01], [0, .42, -.01], .058, .07), .006); const bt = f.part({ name: 'buttons', mat: MAT.brass, vox: .0036, tris: 300, col: '#d9b36a', k: 0 }); for (const y of [.075, .035, -.005]) bt.add('chest', sph(0, y, .112 - abs(y - .06) * .12, .0068));

@@ -25,7 +25,7 @@ float gLive, gEdge, gMat, gH; vec3 gBase;
 float is(float m) { return step(abs(gMat - m), .5); }`)
       .replace('#include <color_fragment>', `
 if (uGone > 0.) { vec2 gp = floor(gl_FragCoord.xy); float bn = fract(52.9829189 * fract(.06711056 * gp.x + .00583715 * gp.y)); if (bn < uGone) discard; }
-gMat = floor(vMat.x + .5); float pat = floor(vMat.y + .5); vec3 c = pow(vCol.rgb, vec3(2.2)); float px = length(fwidth(vRest)) , fine = 1. - smoothstep(.0007, .0017, px);
+gMat = floor(vMat.x + .5); float pat = floor(vMat.y + .5); vec3 c = pow(max(vCol.rgb, 0.), vec3(2.2)); /* at the edge of a triangle the colour can slip below zero */ float px = length(fwidth(vRest)) , fine = 1. - smoothstep(.0007, .0017, px);
 float n1 = vn(vRest * 9.), n2 = vn(vRest * 38.), n3 = vn(vRest * 150.);
 float yarn = sin((vRest.x + vRest.z) * 1500.) * sin(vRest.y * 1500.);
 if (pat == 1.) { vec2 g = fract(vUv2 * 11.); float a = smoothstep(.0, .03, g.x) * smoothstep(.42, .39, g.x), b = smoothstep(.0, .03, g.y) * smoothstep(.42, .39, g.y), l = smoothstep(.045, .02, abs(g.x - .70)) + smoothstep(.045, .02, abs(g.y - .70)); c *= mix(1., .34, a * .55) * mix(1., .34, b * .55); c = mix(c, vec3(.80, .62, .42), .30 * min(l, 1.)); }
@@ -43,8 +43,8 @@ float e = (vRest.y + .10 * (n2 - .5) + .09 * (n1 - .5)) - mix(-.25, uTop + .25, 
 float lum = dot(c, vec3(.30, .55, .15)); vec3 stone = mix(vec3(.40, .385, .45), vec3(.80, .775, .80), pow(clamp(lum, 0., 1.), .42)) * (.93 + .12 * n2) ; if (gMat == 8.) stone = mix(vec3(.42, .40, .46), vec3(.78, .76, .78), smoothstep(.22, .30, length(vUv2)) * (.75 + .25 * smoothstep(.50, .53, length(vUv2))));
 c = mix(stone, c, gLive); rough = mix(.88, rough, gLive); met *= gLive; gBase = c; diffuseColor.rgb = c; gH = mix(n2 * .0006 + n3 * .00035, (is(1.) + is(9.) * 2. + is(2.)) * (yarn * .00022 + n3 * .0005) + is(3.) * n3 * .0003 + is(0.) * n3 * .00012, gLive) * fine;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = met;')
-      .replace('#include <normal_fragment_maps>', `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1); vec2 dh = vec2(dFdx(gH), dFdy(gH)); vec3 gr = sign(det) * (dh.x * R1 + dh.y * R2); normal = normalize(abs(det) * normal - gr); }`)
-      .replace('#include <aomap_fragment>', `float ao = vCol.a; reflectedLight.indirectDiffuse *= mix(ao, 1., .06); reflectedLight.directDiffuse *= mix(1., ao, .55); reflectedLight.indirectSpecular *= ao; reflectedLight.directSpecular *= mix(1., ao, .5);
+      .replace('#include <normal_fragment_maps>', `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1); vec2 dh = vec2(dFdx(gH), dFdy(gH)); vec3 gr = sign(det) * (dh.x * R1 + dh.y * R2); vec3 nn = abs(det) * normal - gr; float nl = dot(nn, nn); if (nl > 1e-24) normal = nn / sqrt(nl); }`)
+      .replace('#include <aomap_fragment>', `float ao = clamp(vCol.a, 0., 1.); reflectedLight.indirectDiffuse *= mix(ao, 1., .06); reflectedLight.directDiffuse *= mix(1., ao, .55); reflectedLight.indirectSpecular *= ao; reflectedLight.directSpecular *= mix(1., ao, .5);
 { float nv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.), fr = pow(1. - nv, 3.); float cl = (is(1.) + is(2.) + is(9.) * 1.5) * gLive; reflectedLight.indirectDiffuse += (gBase * .55 + .05) * fr * cl * ao * .8; reflectedLight.indirectDiffuse += gBase * vec3(.50, .15, .09) * is(0.) * gLive * (.35 + .65 * fr) * .62 * mix(ao, 1., .3);
   float ds = specks(vWp) * uSpecks * max(0., dot(inverseTransformDirection(normal, viewMatrix), normalize(uBall - vWp))); reflectedLight.directDiffuse += gBase * vec3(1., .90, .74) * ds * 1.5; }`)
       .replace('#include <opaque_fragment>', `outgoingLight += vec3(1., .62, .24) * gEdge * 1.7 + gBase * uGlow; outgoingLight *= 1. - uDim;

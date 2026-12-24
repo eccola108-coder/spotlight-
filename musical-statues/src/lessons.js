@@ -1,7 +1,7 @@
 /* Spotlight 6, Module 5b, Exercise 8 (page 49). The questions follow the student's book, the answers follow the teacher's key. */
 export const INSTR = ['Ask and answer questions about the picture.', 'Then describe the scene.'], INSTR_RU = 'Задай вопросы по картинке и ответь на них. Затем опиши сцену.';
 export const OWN = 'Ask the right question, and they will move again.', OWN_RU = 'Задай правильный вопрос – и они снова начнут двигаться.';
-export const TAGS = [['musicians', 'The Musicians', ['bass'], .56], ['clowns', 'The Clowns', ['clownA', 'clownB'], .60], ['steve', 'Steve', ['steve'], .52], ['sue', 'Sue', ['sue'], .52], ['liz', 'Liz', ['liz'], .56], ['mary', 'Mary', ['mary'], .54], ['sam', 'Sam', ['sam'], .54], ['tony', 'Tony', ['tony'], .52]];
+export const TAGS = [['musicians', 'The Musicians', ['bass'], .56], ['clowns', 'The Clowns', ['clownA', 'clownB'], .60], ['steve', 'Steve', ['steve'], .52], ['sue', 'Sue', ['sue'], .52], ['liz', 'Liz', ['liz'], .56], ['mary', 'Mary', ['mary'], -.02, -.52], ['sam', 'Sam', ['sam'], .54], ['tony', 'Tony', ['tony'], .52]];
 /* text: [line, Russian, voice] */
 export const SCENES = [
   { id: 'cover', cam: 'cover' },

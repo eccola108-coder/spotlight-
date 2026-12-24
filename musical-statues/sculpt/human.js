@@ -1,6 +1,6 @@
 /* The family of clay party people: the same body, face, hands and way of sewing clothes for everyone. */
 import { Part } from './part.js';
-import { solve, inv, at, DIM } from '../src/rig.js';
+import { solve, inv, at, DIM, TR } from '../src/rig.js';
 import { sph, ell, cap, chain, tube, curve, box, tor, cyl, rot, both, cut, uni, above, below, grow, shell, noise, ss, mix, rgb, cmix, smin, smax, clamp } from './sdf.js';
 const { abs, sin, cos, sqrt, atan2, PI, max, min, hypot } = Math;
 export const MAT = { skin: 0, cloth: 1, denim: 2, hair: 3, rubber: 4, brass: 5, gloss: 6, wood: 7, eye: 8, felt: 9, paper: 10, screen: 11, metal: 12, bulb: 13 };
@@ -15,16 +15,17 @@ export class Fig {
 
   /* ---------- head ---------- */
   head(o) {
-    const E = DIM.eye, r = DIM.eyeR, F0 = headF(o), ew = o.ew || .0375, eu = o.eu || .0290, el = o.el || .0215, tilt = o.tilt ?? .10, F = this.F = (x, y, z) => { const ax = abs(x) - E[0], q = sqrt(ax * ax + (y - E[1]) ** 2 + (z - E[2]) ** 2) - r - .0042; return smin(F0(x, y, z), q, .020); };
+    const E = DIM.eye, r = DIM.eyeR, F0 = headF(o), ew = o.ew || .0375, ei = o.ei || .0340, eu = o.eu || .0290, el = o.el || .0215, tilt = o.tilt ?? .10, F = this.F = (x, y, z) => { const ax = abs(x) - E[0], q = sqrt(ax * ax + (y - E[1]) ** 2 + (z - E[2]) ** 2) - r - .0042; /* the bridge of the nose dips beside the eye, so there is no trench between the eye and the face */
+      const v = y - E[1], b = (z - E[2] - .0050 - .70 * abs(ax) - (v < 0 ? 70 : 15) * v * v) * .72; return smin(z > 0 ? smax(F0(x, y, z), b, .034) : F0(x, y, z), q, .016); }, uOf = d => d / (d < 0 ? ei : ew);
     /* the opening between the lids: two arcs */
     const upY = u => { const v = clamp(1 - u * u); return eu * v ** .62 + tilt * u * ew * .55; }, loY = u => { const v = clamp(1 - u * u); return -el * v ** .75 + tilt * u * ew * .55; };
-    const almond = (x, y) => { const s = x < 0 ? -1 : 1, u = (abs(x) - E[0]) / ew, v = y - E[1]; if (abs(u) >= 1) return hypot((abs(u) - 1) * ew, v - tilt * (u < 0 ? -1 : 1) * ew * .55); return max(v - upY(u), loY(u) - v) * .86; };
+    const almond = (x, y) => { const s = x < 0 ? -1 : 1, u = uOf(abs(x) - E[0]), v = y - E[1]; if (abs(u) >= 1) return hypot((abs(u) - 1) * (u < 0 ? ei : ew), v - tilt * (u < 0 ? -1 : 1) * ew * .55); return max(v - upY(u), loY(u) - v) * .86; };
     const skin = rgb(o.skin), deep = cmix(skin, rgb(o.blushCol || '#cf6656'), .55), my = o.my ?? .074, w = o.mw ?? .038, H = o.mh ?? .024, up = o.mup ?? .011;
     this.surf = (x, y) => { let z = .26; for (let i = 0; i < 60; i++) { const d = F(x, y, z); if (d < .0004) break; z -= d * .8; } return z; };
     const yT = x => my + up * (x / w) ** 2, open = o.mouth === 'open', pat = (x, y) => { const ax = abs(x) / w; if (ax >= 1) return hypot((ax - 1) * w, y - yT(w)); const u = 1 - ax * ax; return max(y - yT(x), yT(x) - H * u ** .65 - y) * .8; }, D = (x, y, z) => smax(pat(x, y), .080 - z, .004);
     const line = curve([-1, -.5, 0, .5, 1].map(t => { const x = t * w, y = yT(x); return [x, y, this.surf(x, y)]; }), 5), lineF = chain(line, .0001, 0), rl = o.lip && rgb(o.lip), O = o.mouth === 'o', oc = [o.mx || 0, my, 0];
     const s = this.part({ name: 'face', mat: MAT.skin, vox: .0034, tris: o.tris || 8200, k: .012, soft: 1, col: (X, Y, Z) => {
-      const [x, y, z] = this.loc('head', X, Y, Z); let c = skin; const f = F(x, y, z), ck = hypot(abs(x) - .070, (y - .108) * 1.2, z - .088); c = cmix(c, deep, .55 * (o.blush ?? 1) * ss(.050, .012, ck)); c = cmix(c, deep, .35 * ss(.024, .006, hypot(x, y - .116, z - .140))); if (abs(x) > .118) c = cmix(c, deep, .30); if (z > .09) { const q = almond(x, y); if (q < .004) c = cmix(c, rgb('#8a4a42'), .55 * ss(.004, .0, q)); if (o.shadow && y > E[1]) c = cmix(c, rgb(o.shadow), .6 * ss(.020, .004, q)); }
+      const [x, y, z] = this.loc('head', X, Y, Z); let c = skin; const f = F(x, y, z), ck = hypot(abs(x) - .070, (y - .108) * 1.2, z - .088); c = cmix(c, deep, .55 * (o.blush ?? 1) * ss(.050, .012, ck)); c = cmix(c, deep, .35 * ss(.024, .006, hypot(x, y - .116, z - .140))); if (abs(x) > .118) c = cmix(c, deep, .30); if (z > .09) { const q = almond(x, y); if (q < .004) c = cmix(c, cmix(skin, rgb('#a4503f'), .62), .7 * ss(.004, .0, q)); if (o.shadow && y > E[1]) c = cmix(c, rgb(o.shadow), .6 * ss(.020, .004, q)); }
       if (z > .05) { if (open) { if (pat(x, y) < .003 && f < -.0035) c = rgb('#74292f'); else c = cmix(c, rl || deep, (rl ? 1 : .5) * ss(.0066, .0042, pat(x, y))); } else if (O) { const q = hypot(x - oc[0], y - oc[1]); c = q < .008 ? rgb('#6b2a2c') : cmix(c, rl || deep, .8 * ss(.021, .015, q)); } else { const q = lineF(x, y, z); if (rl) c = cmix(c, rl, ss(.012, .0085, q)); c = cmix(c, rgb('#7d3a35'), ss(.0056, .0034, q)); } }
       if (o.paint) c = o.paint(x, y, z, c, pat) || c; return c; } });
     if (open || O) s.wmix = (X, Y, Z) => { const [x, y, z] = this.loc('head', X, Y, Z); return ['jaw', ss(my + .006, my - .012, y - up * (x / w) ** 2 * .8) * ss(.0, .06, z) * ss(-.02, .02, y)]; };
@@ -42,11 +43,17 @@ export class Fig {
     }
     /* eyes: a real ball, an iris drawn by the shader, lids that open and close */
     for (const e of ['L', 'R']) this.part({ name: 'eye' + e, mat: MAT.eye, vox: .005, tris: 420, col: o.iris || '#6b4a32', uvBone: 'eye' + e, uv: q => q[2] > 0 ? [q[0] / r, q[1] / r] : [1.5, 1.5] }).add('eye' + e, sph(0, 0, 0, r));
-    const lc = o.lidCol ? rgb(o.lidCol) : o.shadow ? cmix(skin, rgb(o.shadow), .6) : cmix(skin, deep, .22), L = this.part({ name: 'lids', mat: MAT.skin, vox: .0036, tris: 900, tau: .001, k: 0, col: () => lc }), lcol = o.lashCol || (o.lash ? '#2a1c1c' : '#5a3b30'), la = this.part({ name: 'lash', mat: MAT.hair, vox: .0026, tris: o.lash ? 1500 : 800, tau: .001, k: 0, col: lcol });
-    for (const x of [1, -1]) { const b = x > 0 ? 'L' : 'R'; L.add('lid' + b, both(both(sph(0, 0, 0, r + .0026), above(0), .0015), (a, b, c) => -c - .004, .002));
-      const arc = [], q = r + .0024; for (let a = -66; a <= 66; a += 11) arc.push([q * sin(a * PI / 180), .0004, q * cos(a * PI / 180)]); la.add('lid' + b, chain(arc, o.lash ? .0026 : .0018, .001));
-      const P = [], R = [], n = 12; for (let i = 0; i <= n; i++) { const u = -.97 + 1.95 * i / n, X = E[0] + u * ew, Y = E[1] + upY(min(u, .985)) + .0006; P.push([x * X, Y, this.surf(x * X, Y) - .0004]); R.push((o.lash ? .0024 : .0015) + (o.lash ? .0024 : .0011) * sin(PI * clamp(i / n * .72 + .14))); }
-      la.add('head', chain(P, R, .001)); if (o.lash) for (const [i, l] of [[12, .017], [11, .015], [9, .012]]) { const p = P[i], d = (i - 6) / 6; la.add('head', cap(p, [p[0] + x * l * (.55 + .4 * d), p[1] + l * .62, p[2] - l * .30 * d], .0029, .0009)); } }
+    const lc = o.lidCol ? rgb(o.lidCol) : o.shadow ? cmix(skin, rgb(o.shadow), .6) : cmix(skin, deep, .22), L = this.part({ name: 'lids', mat: MAT.skin, vox: .0036, tris: 900, tau: .001, k: 0, col: () => lc }), lcol = o.lashCol || (o.lash ? '#2a1c1c' : '#5a3b30'), la = this.part({ name: 'lash', mat: MAT.hair, vox: .0022, tris: o.lash ? 1500 : 800, tau: .001, k: 0, col: lcol });
+    /* the edge of the lid is cut so that, when the eye is closed, it lies exactly on the lower lid; `soft` = a face with mostly closed eyes: the upper line is only a fold of the skin */
+    const soft = o.soft, cr = this.part({ name: 'crease', mat: MAT.skin, vox: .0021, tris: 1100, tau: .001, k: 0, col: () => cmix(skin, rgb('#8a4534'), .55) }), up2 = soft ? cr : la, ll = this.part({ name: 'lashlid', mat: MAT.hair, vox: .0022, tris: 1400, tau: .001, k: 0, col: lcol });
+    for (const x of [1, -1]) { const b = x > 0 ? 'L' : 'R', back = inv(TR(E.map((v, i) => i ? v : x * v), [x * 6, 34, 0])), q = r + .0026, edge = [];
+      for (let i = 0; i <= 16; i++) { const u = -1 + i / 8, dx = u * (u < 0 ? ei : ew), dy = loY(u) + .0010, dz = sqrt(max(1e-6, q * q - dx * dx - dy * dy)); edge.push(at(back, [x * (E[0] + dx), E[1] + dy, E[2] + dz])); }
+      edge.sort((a, b) => a[0] - b[0]); const ye = X => { const n = edge.length - 1; if (X <= edge[0][0]) return edge[0][1]; if (X >= edge[n][0]) return edge[n][1]; let k = 0; while (edge[k + 1][0] < X) k++; const t = (X - edge[k][0]) / (edge[k + 1][0] - edge[k][0]); return edge[k][1] + (edge[k + 1][1] - edge[k][1]) * t; };
+      L.add('lid' + b, both(both(sph(0, 0, 0, q), (X, Y) => (ye(X) - .0024 - Y) * .85, .0015), (a, b, c) => -c - .012, .002)); /* lashes stay thinner than the skin above, or they would prick through it when the eye opens */
+      const lr = o.lash ? .0027 : .0022; ll.add('lid' + b, chain(edge.map(p => { const g = (r + .0040 - lr) / hypot(...p); return p.map(v => v * g); }), edge.map((p, i) => lr * (1 - .45 * abs(i / 8 - 1) ** 4)), .001));
+      const P = [], R = [], n = 12; for (let i = 0; i <= n; i++) { const u = -.97 + 1.95 * i / n, sc = soft ? 1.045 : 1, X = E[0] + u * (u < 0 ? ei : ew) * sc, Y = E[1] + upY(clamp(u, -.985, .985)) * sc + .0006; P.push([x * X, Y, this.surf(x * X, Y) - (soft ? 0 : .0004)]); R.push(soft ? .0010 + .0010 * sin(PI * i / n) : (o.lash ? .0024 : .0015) + (o.lash ? .0024 : .0011) * sin(PI * clamp(i / n * .72 + .14))); }
+      up2.add('head', chain(P, R, .001)); if (o.lash) for (const [i, l] of [[12, .017], [11, .015], [9, .012]]) { if (soft) { const p = edge[x > 0 ? 16 - (12 - i) : 12 - i], m = (q + .001) / hypot(...p), a = p.map(v => v * m); ll.add('lid' + b, cap(a, [a[0] + x * l * .75, a[1] - l * .25, a[2] + l * .25], .0026, .0009)); continue; } const p = P[i], d = (i - 6) / 6; la.add('head', cap(p, [p[0] + x * l * (.55 + .4 * d), p[1] + l * .62, p[2] - l * .30 * d], .0029, .0009)); } }
+    this.parts.splice(this.parts.indexOf(soft ? la : cr), 1);
     const by = o.browY ?? .216, bt = o.browT || 0, bc = o.browCol || o.hair, br = this.part({ name: 'brows', mat: MAT.hair, vox: .003, tris: 420, col: bc || '#4a3226', k: .001 });
     for (const x of [1, -1]) br.add('head', tube([[.024, by + .002 + bt], [.052, by + .008 + bt * .2], [.088, by - .006 - bt * .6]].map(([a, b]) => [x * a, b, this.surf(x * a, b) + .0005]), [.0058 * (o.browW || 1), .0066 * (o.browW || 1), .0026]));
     return s;
