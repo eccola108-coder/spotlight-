@@ -66,7 +66,11 @@ const Snd = (() => {
 
 /* ---------------- voice: a recording if there is one, a silent pointer if not ---------------- */
 const Voice = (() => {
-  let run = 0, au = null, raf = 0; const syl = w => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '').match(/[aeiouy]+/g) || []).length);
+  let run = 0, au = null, raf = 0, ready = false; const el = new Audio(); el.preload = 'auto';
+  /* the tablet lets a sound start by itself only in a player that a finger has already started: one player for everything, woken by the first tap */
+  const HUSH = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+  const wake = () => { if (ready || au || !Object.keys(VOICE).length) return; el.src = HUSH; el.play().then(() => { ready = true; }, () => {}); }; for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, true);
+   const syl = w => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '').match(/[aeiouy]+/g) || []).length);
   function plan(text) { let t = 0; return text.split(' ').map(w => { const a = t; t += .24 + .17 * syl(w) + (/[,.!]$/.test(w) ? .28 : 0); return [a, t - .05]; }); }
   function stop() { run++; cancelAnimationFrame(raf); if (au) { au.pause(); au = null; } }
   /* calls onWord(index) as each word is spoken; resolves true when the line is finished */
@@ -75,7 +79,7 @@ const Voice = (() => {
       const tm = v && v.t || plan(text), end = tm[tm.length - 1][1]; let t0 = 0, last = -1;
       const frame = () => { if (me !== run) return done(false); const t = au ? au.currentTime : (performance.now() - t0) / 1000; let k = -1; tm.forEach((p, i) => { if (t >= p[0]) k = i; }); if (k !== last) { last = k; if (onWord) onWord(k); } if (au ? au.ended : t > end + .1) { if (onWord) onWord(tm.length); return done(true); } raf = requestAnimationFrame(frame); };
       const silent = () => { au = null; t0 = performance.now(); frame(); };
-      if (v) { au = new Audio(v.src); au.play().then(frame, silent); } else silent();
+      if (v) { au = el; el.src = v.src; el.play().then(() => { ready = true; frame(); }, () => { if (me === run) silent(); }); } else silent();
     });
   }
   return { say, stop, has: id => !!VOICE[id] };
@@ -121,7 +125,7 @@ for (let v = 0; v < 5; v++) SLIDES.push(() => {
   function show(i, snd) { k = i; li.forEach((x, j) => { x.classList.toggle('act', j === i); x.classList.remove('tr'); mark(x, -1); }); tb.classList.remove('sel'); setDial(el, L[i].plan); Paint.show(art(L[i].pic), { side: 1 }); const nx = LINES[L[i].i + 1]; if (nx) Paint.preload(art(nx.pic)); if (snd) Snd.tap(); App.ready(i === 3); }
   li.forEach((x, i) => tap(x, () => { App.stop(); show(i, 1); })); tap(tb, () => { li[k].classList.toggle('tr'); tb.classList.toggle('sel', li[k].classList.contains('tr')); Snd.tap(); });
   return { el, poke: true, playable: true, enter(back) { show(back ? 3 : 0); }, next() { if (k < 3) { App.stop(); show(k + 1); return true; } }, prev() { if (k > 0) { App.stop(); show(k - 1); return true; } },
-    async play(alive) { if (k === 3) show(0); for (let i = k; i < 4; i++) { if (i !== k) show(i); await App.pause(.55); if (!alive()) return; if (!await Voice.say(L[i].id, L[i].en, w => mark(li[i], w))) return; await App.pause(.75); if (!alive()) return; mark(li[i], -1); } } };
+    async play(alive) { if (k === 3) show(0); for (let i = k; i < 4; i++) { if (i !== k) show(i); await App.pause(.45); if (!alive()) return; if (!await Voice.say(L[i].id, L[i].en, w => mark(li[i], w))) return; await App.pause(.4); if (!alive()) return; mark(li[i], -1); } } };
 });
 
 /* 8. rhymes */
@@ -199,7 +203,7 @@ SLIDES.push(() => {
   function show(i) { k = i; const l = LINES[i]; en.innerHTML = spans(l.en); Paint.show(art(l.pic), { d: 1.15 }); if (LINES[i + 1]) Paint.preload(art(LINES[i + 1].pic)); App.ready(i === 19); }
   tap(big, () => App.play());
   return { el, poke: true, playable: true, enter() { show(0); big.classList.remove('off'); }, onplay(on) { big.classList.toggle('off', on); }, next() { if (App.playing) { App.stop(); return true; } },
-    async play(alive) { if (k === 19) show(0); for (let i = k; i < 20; i++) { if (i !== k) show(i); await App.pause(i % 4 ? .7 : 1); if (!alive()) return; const l = LINES[i]; if (!await Voice.say(l.id, l.en, w => mark(en, w))) return; await App.pause(i % 4 === 3 ? 1.5 : .9); if (!alive()) return; mark(en, -1); } } };
+    async play(alive) { if (k === 19) show(0); for (let i = k; i < 20; i++) { if (i !== k) show(i); await App.pause(i % 4 ? .5 : .8); if (!alive()) return; const l = LINES[i]; if (!await Voice.say(l.id, l.en, w => mark(en, w))) return; await App.pause(i % 4 === 3 ? .8 : .4); if (!alive()) return; mark(en, -1); } } };
 });
 
 /* 12. I will → I’ll; make / keep / break a promise */
