@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Festive Windows</title>
+<meta name="claude:search" content="An interactive English vocabulary lesson about celebrations. A wooden toy house has five shuttered windows, and behind each one is a small 3D scene. The learner chooses the correct word, A, B or C, and the scene comes to life: decorations, fireworks, a decorated house, a festive meal, two teddy bears exchanging gifts. Also has tap-to-hear words, a matching game and speaking questions. Other names: choose the correct item, festive vocabulary quiz, advent house.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<main id="stage" class="land">
+  <div id="wall"></div>
+
+  <section id="house" class="view">
+    <div id="cam">
+      <div id="hday"></div>
+      <div id="patches"></div>
+      <div id="hnight"></div>
+      <div id="shutters"></div>
+      <div id="wins"></div>
+    </div>
+    <div id="cover">
+      <h1>Five<br class="l"> Festive<br>Windows</h1>
+      <p>Vocabulary, exercise 1<br><b>Choose the correct item</b></p>
+      <button class="go" data-tap="next">Open the windows</button>
+    </div>
+    <div id="final">
+      <h1>Well done!</h1>
+      <ol id="key"></ol>
+    </div>
+  </section>
+
+  <section id="words" class="view"><h2>Tap and listen</h2><div id="wgrid"></div></section>
+
+  <section id="quiz" class="view">
+    <div id="frame" data-tap="picture"><img id="pBefore" alt=""><img id="pAfter" alt=""><canvas id="anim" width="840" height="840"></canvas><i id="plaque"></i></div>
+    <div id="task"><p id="sent"></p><div id="opts"></div><div id="ru"><button class="pill" data-tap="ru">Перевод</button><p id="ruText" lang="ru"></p></div></div>
+  </section>
+
+  <section id="match" class="view"><h2>Match the phrases and the pictures</h2><div id="mpics"></div><div id="mchips"></div></section>
+
+  <section id="talk" class="view"><h2>Now talk about you</h2><div id="tlist"></div></section>
+
+  <canvas id="fx"></canvas>
+  <canvas id="ink"></canvas>
+  <nav id="bar">
+    <button class="rnd" id="bBack" data-tap="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div id="prog" aria-label="Progress"></div>
+    <div class="right">
+      <button class="rnd play" id="bPlay" data-tap="play" aria-label="Послушать"><svg viewBox="0 0 24 24"><path class="pl" d="M8.5 5.8v12.4L18.6 12z"/><path class="ps" d="M8.7 6v12M15.3 6v12"/></svg></button>
+      <button class="rnd pen" id="bPen" data-tap="pen" aria-label="Красная ручка" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4.5 19.5 1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z"/><path d="m14.4 6.4 3.2 3.2"/></svg></button>
+      <button class="pill" id="bErase" data-tap="erase">Стереть</button>
+      <button class="pill dark" id="bNext" data-tap="next"><span>Дальше</span><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    </div>
+  </nav>
+</main>
+<script>/*DATA*/</script>
+<script>
+/*INPUT*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
