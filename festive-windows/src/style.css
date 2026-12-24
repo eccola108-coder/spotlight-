@@ -1,18 +1,19 @@
-:root{--ink:#3d3552;--berry:#9c4a54;--green:#2f7a57;--amber:#eac374;--wall:#e9e1d8;--line:rgba(61,53,82,.16);--sh:0 1px 2px rgba(61,53,82,.10),0 10px 26px rgba(61,53,82,.12);
+:root{--ink:#3d3552;--berry:#9c4a54;--green:#2f7a57;--amber:#eac374;--wall:#e2d6cc;--line:rgba(61,53,82,.16);--sh:0 1px 2px rgba(61,53,82,.10),0 10px 26px rgba(61,53,82,.12);
 --disp:"Yeseva One",Georgia,serif;--text:"Commissioner","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:var(--wall);color:var(--ink);font-family:var(--text);transition:background-color 2.4s}
-body.night{background:#232a40}
+body.night{background:#2f364b}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible{outline:4px solid #6f95a3;outline-offset:3px}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--wall);transition:background-color 2.4s}
-.night #stage{background:#232a40}
+.night #stage{background:#2f364b}
 .view,#fx,#ink,#wall{position:absolute;inset:0}
 .view{opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .view.on{opacity:1;visibility:visible;transition:opacity .45s}
 #fx,#ink{width:100%;height:100%;pointer-events:none}
-#wall{background:var(--wallpic) no-repeat;transition:opacity 2.4s}.night #wall{opacity:0}
-.port #hday,.port #hnight{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+#wall{background:var(--wallpic) no-repeat;transition:opacity 2.4s}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#39415a,#384056 42%,#2e344a 74%,#262a3b);opacity:0;transition:opacity 2.4s}.night #wall::after{opacity:1}
+.port #hday,.port #hnight{-webkit-mask-image:linear-gradient(transparent,#000 10%);mask-image:linear-gradient(transparent,#000 10%)}
 h1,h2{font-family:var(--disp);font-weight:400;line-height:1.02;letter-spacing:-.005em}
 h2{font-size:58px;text-align:center}
 
@@ -22,6 +23,7 @@ h2{font-size:58px;text-align:center}
 #hday{background-image:var(--day)}
 #hnight{background-image:var(--night);opacity:0;transition:opacity 2.6s ease-in-out}
 .night #hnight{opacity:1}
+.night #hday{opacity:0;transition:opacity 1s 1.8s}
 .patch{position:absolute;background-image:var(--open);background-repeat:no-repeat;opacity:0}
 .patch.on{opacity:1}
 .door{position:absolute;perspective:620px;visibility:hidden}

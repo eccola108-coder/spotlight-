@@ -70,10 +70,10 @@ function place(el, r, bg) {
 }
 function layout() {
   const vw = innerWidth, vh = innerHeight; port = vw < vh * 1.02;
-  if (port) { W = 900; H = Math.max(1360, Math.min(1950, 900 * vh / vw)); } else { H = 900; W = H * vw / vh; if (W < 1600) { W = 1600; H = Math.min(1250, 1600 * vh / vw); } W = Math.min(W, 1760); }
+  if (port) { H = Math.max(1360, Math.min(1950, 900 * vh / vw)); W = Math.max(900, H * vw / vh); } else { H = 900; W = H * vw / vh; if (W < 1600) { W = 1600; H = Math.min(1250, 1600 * vh / vw); } W = Math.min(W, 1960); }
   K = Math.min(vw / W, vh / H); stage.className = stage.className.replace(/\b(land|port)\b/, port ? 'port' : 'land');
   stage.style.cssText = `width:${W}px;height:${H}px;transform:translate(${(vw - W * K) / 2}px,${(vh - H * K) / 2}px) scale(${K})`;
-  HO.w = port ? 1420 : Math.max(W, H * 4 / 3); HO.x = W - HO.w;
+  HO.w = port ? Math.max(1420, W * 1.12) : Math.max(W, H * 4 / 3); HO.x = W - HO.w;
   HO.h = HO.w * .75; HO.y = port ? H - HO.h + 100 : -(HO.h - H) * .33;
   const cam = $('#cam'); cam.style.width = HO.w + 'px'; cam.style.height = HO.h + 'px'; setCam(0, 0, 1, 0);
   const ww = Math.max(W, (H - 118) / .74 * 4 / 3), wh = ww * .75; $('#wall').style.backgroundSize = `${ww}px ${wh}px`; $('#wall').style.backgroundPosition = `0 ${H - 118 - .74 * wh}px`;
