@@ -55,6 +55,22 @@ export function extrude(p, shape, depth, mat, x, y, z, bevel = .012) {
   g.translate(0, 0, -depth / 2); return add(p, g, mat, x, y, z);
 }
 
+/* many meshes of one material → one geometry, written straight into its final place (copying every part first took three times as long) */
+export function joined(list, inv) {
+  const uv = hasMap(list[0].material), use = g => ['color', 'normal', 'position', 'uv'].filter(a => g.attributes[a] && (a !== 'uv' || uv)), key = use(list[0].geometry); if (list.some(m => use(m.geometry).join() !== key.join())) return null;   // no picture on it – no need to know where the picture goes
+  let nv = 0, ni = 0; for (const { geometry: g } of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const out = {}, I = new (nv > 65535 ? Uint32Array : Uint16Array)(ni), W = new THREE.Matrix4(), N = new THREE.Matrix3(); for (const a of key) out[a] = new Float32Array(nv * list[0].geometry.attributes[a].itemSize); let v0 = 0, i0 = 0;
+  for (const m of list) {
+    const g = m.geometry, A = g.attributes, n = A.position.count, e = W.multiplyMatrices(inv, m.matrixWorld).elements, q = N.getNormalMatrix(W).elements, P = A.position.array, O = out.position;
+    for (let i = 0, o = v0 * 3; i < n * 3; i += 3, o += 3) { const x = P[i], y = P[i + 1], z = P[i + 2]; O[o] = e[0] * x + e[4] * y + e[8] * z + e[12]; O[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; O[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+    if (out.normal) { const S = A.normal.array, D = out.normal; for (let i = 0, o = v0 * 3; i < n * 3; i += 3, o += 3) { const x = S[i], y = S[i + 1], z = S[i + 2], a = q[0] * x + q[3] * y + q[6] * z, b = q[1] * x + q[4] * y + q[7] * z, c = q[2] * x + q[5] * y + q[8] * z, l = Math.sqrt(a * a + b * b + c * c) || 1; D[o] = a / l; D[o + 1] = b / l; D[o + 2] = c / l; } }
+    for (const a of ['color', 'uv']) if (out[a]) out[a].set(A[a].array, v0 * A[a].itemSize);
+    if (g.index) { const J = g.index.array; for (let i = 0; i < J.length; i++) I[i0 + i] = J[i] + v0; i0 += J.length; } else { for (let i = 0; i < n; i++) I[i0 + i] = i + v0; i0 += n; }
+    v0 += n;
+  }
+  const geo = new THREE.BufferGeometry(); for (const a of key) geo.setAttribute(a, new THREE.BufferAttribute(out[a], list[0].geometry.attributes[a].itemSize)); geo.setIndex(new THREE.BufferAttribute(I, 1)); return geo;
+}
+
 /* merge everything that never moves on its own: far fewer draw calls on the iPad */
 export function bake(root) {
   const groups = new Map(), inv = new THREE.Matrix4(); root.updateMatrixWorld(true); inv.copy(root.matrixWorld).invert();
@@ -64,10 +80,7 @@ export function bake(root) {
     } else if (!c.isMesh) walk(c); } };
   walk(root);
   for (const list of groups.values()) { if (list.length < 2) continue;
-    const geos = list.map(m => { const g = m.geometry.clone(); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);   // shared corners stay shared: 4–5 times less to calculate and to keep
-      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(a) && !(a === 'uv' && hasMap(m.material))) g.deleteAttribute(a);   // no picture on it – no need to know where the picture goes
-      return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); });
-    const geo = mergeGeometries(geos, false); if (!geo) continue;
+    const geo = joined(list, inv); if (!geo) continue;
     const m = new THREE.Mesh(geo, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow;
     list.forEach(c => c.parent.remove(c)); root.add(m);
   }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import * as T from '../../new-year/src/toys.js';
 import * as X from './kit.js';
-const { V, G, C, M, Gold, Glow, Flat, Shiny, add, box, ball, egg, cyl, cap, ring, tube, extrude, lathe, star, bake, keep, rng, paint, tree, gift, bunting, peg, flake } = T;
+const { V, G, C, M, Gold, Glow, Flat, Shiny, add, box, ball, egg, cyl, cap, ring, tube, extrude, lathe, star, bake, keep, rng, paint, gift, bunting, peg, flake } = T;
 const { K, Snow, snowy, knit, plain, striped, flakes, rib, wool, clamp, smooth, mix, cottage, icicle, Icy, Hoar, Fire, hearth, sparks, armchair, lampStand, cat, sledge, horse, ginger, Wind, Falling, Steam, Band, mitten, pompon } = X;
 const { PI, sin, cos, abs, min, max } = Math;
 
@@ -26,6 +26,8 @@ const jump = (tl, o, at, n = 2, h = .07, d = .22) => tl.to(o.position, { y: '+='
 const lift = (tl, g, l, r, at, d = .4) => { tl.to(g.userData.armL.rotation, { z: -l, duration: d, ease: 'back.out(1.5)' }, at); return tl.to(g.userData.armR.rotation, { z: r, duration: d, ease: 'back.out(1.5)' }, at); };
 const put = (p, o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; p.add(o); return o; };
 const lamp = (g, x, y, z, c = '#ffc27a', p = 1.2, d = 1.6) => { const l = { position: V(x, y, z), color: new THREE.Color(c), intensity: p, distance: d }; (g.userData.lamps = g.userData.lamps || []).push(l); return l; };
+/* one tree of each kind is grown once; the others are the same tree, larger or smaller */
+const seeds = {}, tree = (h, o) => { const k = JSON.stringify(o), t = seeds[k] || (seeds[k] = T.tree(1, o)), g = new THREE.Group(); t.children.forEach(c => { const m = c.clone(); m.position.multiplyScalar(h); m.scale.multiplyScalar(h); g.add(m); }); g.spots = t.spots.map(v => v.clone().multiplyScalar(h)); g.top = t.top * h; return g; };
 const pines = (g, list, snow = true) => { const b = G(g); list.forEach(([x, z, h]) => put(b, tree(h, { tiers: 4, wide: .34, pot: false, snowy: snow }), x, -.01, z)); return bake(b); };
 const mound = (g, list) => { const b = G(g); list.forEach(([x, z, r, h = .3]) => egg(b, r, r * h, r * .8, Snow(), x, 0, z)); return bake(b); };
 const rug = (g, r, c1, c2, x = 0, z = .1) => [[1, c1], [.84, c2], [.76, c1]].forEach(([k, c], i) => { const m = cyl(g, r * k, r * k, .012 + i * .002, wool(c, { u: 1 }), x, .008 + i * .0006, z, 48); m.castShadow = false; });
@@ -80,7 +82,7 @@ export const WORLDS = {
   },
   /* ——— 5 · the wind bends the trees and tears off Snowy’s hat ——— */
   blizzard(g) {
-    const Tn = [[-.52, -.22, .74], [-.1, -.5, .92], [.36, -.42, .78], [.66, -.12, .5], [-.72, .08, .4]].map(([x, z, h]) => { const o = G(g, x, 0, z), t = tree(h, { tiers: 5, wide: .3, pot: false }); o.add(t); return { o, bend: windy(t, h) }; }); mound(g, [[.45, .38, .26, .35], [-.42, .44, .24, .3], [0, .62, .2, .2], [.7, .1, .14, .5]]);
+    const Tn = [[-.52, -.22, .74], [-.1, -.5, .92], [.36, -.42, .78], [.66, -.12, .5], [-.72, .08, .4]].map(([x, z, h]) => { const o = G(g, x, 0, z), t = T.tree(h, { tiers: 5, wide: .3, pot: false }); o.add(t); return { o, bend: windy(t, h) }; }); mound(g, [[.45, .38, .26, .35], [-.42, .44, .24, .3], [0, .62, .2, .2], [.7, .1, .14, .5]]);
     const S = put(g, snowy({ s: .7, mouth: 'o' }), .02, 0, .22, -.25), hat = S.userData.hat, h0 = { p: hat.position.clone(), r: hat.rotation.clone() }, tail = new Band(S.userData.k, 40, striped(K.cream, K.blue, 5, .5, 4, { two: 1 }), .016), W = new Wind(g, 110), st = { k: 0, fly: 0 }, tl = TL(); S.userData.scarf.visible = false;
     /* on a windy day only the ring of the scarf stays on the neck, both ends stream away */
     const nk = keep(ring(S.userData.k, .212, .044, striped(K.cream, K.blue, 5, 6, .5), 0, .485, .005)); nk.rotation.x = PI / 2 + .04; nk.scale.z = 1.25;

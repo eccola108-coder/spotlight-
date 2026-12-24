@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 #bg .berry{--t:#ecd9d6}#bg .pine{--t:#d2e2da}#bg .clay{--t:#efdcc9}#bg .plum{--t:#dbd6e8}#bg .rose{--t:#ecd6dc}#bg .blue{--t:#c9dcea}#bg .cream{--t:#d3e1ea}
 #hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%}#hills path:nth-child(1){fill:#e3e9ef}#hills path:nth-child(2){fill:#edf1f5}#hills path:nth-child(3){fill:#f7f9fb}
 canvas{position:absolute;left:0;top:0;pointer-events:none}
-#scene{opacity:0;transition:opacity .8s}#scene.on{opacity:1}
+#scene{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}#scene.on{opacity:1;visibility:visible;transition:opacity .8s}
 #sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}#sky i{position:absolute;top:-24px;border-radius:50%;background:#fff;animation:fall linear infinite;will-change:transform}
 @keyframes fall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--x),55vh,0)}100%{transform:translate3d(0,108vh,0)}}
 #frost{opacity:0;visibility:hidden}
