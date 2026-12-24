@@ -10,7 +10,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #6f95a3;outline-
 .view,#fx,#ink,#wall{position:absolute;inset:0}
 .view{opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .view.on{opacity:1;visibility:visible;transition:opacity .45s}
-#fx,#ink{width:100%;height:100%;pointer-events:none}
+#house.on{transition:none}.s-final #house.on{transition:opacity .45s}      /* the house is already there when the slide above it fades */
+#fx,#ink{width:100%;height:100%;pointer-events:none}#fx{display:none}
 #wall{background:var(--wallpic) no-repeat;transition:opacity 2.4s}
 #wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#39415a,#384056 42%,#2e344a 74%,#262a3b);opacity:0;transition:opacity 2.4s}.night #wall::after{opacity:1}
 .port #hday,.port #hnight{-webkit-mask-image:linear-gradient(transparent,#000 10%);mask-image:linear-gradient(transparent,#000 10%)}

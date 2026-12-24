@@ -80,7 +80,7 @@ function layout() {
   const pic = port ? Math.min(804, H - 74 - 116 - 44 - 640) : Math.min(700, H - 74 - 128); stage.style.setProperty('--pic', pic + 'px');
   $$('.patch').forEach((p, i) => place(p, doorRect(i, .335), 1)); $$('.win').forEach((p, i) => place(p, doorRect(i, .1)));
   $$('.door').forEach((d, i) => { const r = doorRect(i); place(d, r); [...d.querySelectorAll('b')].forEach((b, k) => { b.style.backgroundSize = `${HO.w}px ${HO.h}px`; b.style.backgroundPosition = `${-(r.l + (k ? r.w * .498 : 0)) * HO.w}px ${-r.t * HO.h}px`; }); });
-  const f = $('#fx'), q = Math.min(1.5, K * (devicePixelRatio || 1)) || 1; f.width = W * q; f.height = H * q; FX.k = q; Input.size(W, H, K);
+  const f = $('#fx'), q = Math.min(1, K * (devicePixelRatio || 1)) || 1; f.width = W * q; f.height = H * q; FX.k = q; Input.size(W, H, K);
 }
 function setCam(x, y, s, ms = 900, e = 'cubic-bezier(.6,.02,.25,1)') { const c = $('#cam').style; c.transition = ms ? `transform ${ms}ms ${e}` : 'none'; c.transform = `translate(${HO.x + x}px,${HO.y + y}px) scale(${s})`; }
 function camTo(i, ms) {                                                  // fly until window i covers the picture frame
@@ -92,7 +92,7 @@ function camTo(i, ms) {                                                  // fly 
 /* ---------- small celebration on a canvas ---------- */
 const FX = {
   k: 1, p: [], run: false, sky: 0,
-  go() { if (!this.run) { this.run = true; this.t = performance.now(); requestAnimationFrame(t => this.tick(t)); } },
+  go() { if (!this.run) { this.run = true; $('#fx').style.display = 'block'; this.t = performance.now(); requestAnimationFrame(t => this.tick(t)); } },
   confetti(x, y, n = 30) { if (CALM) return; const c = ['#c98a86', '#deb970', '#84a8b0', '#8dab8a', '#a996bd', '#f3e6cd']; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 260 + Math.random() * 380; this.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 760, d: .985, r: 5 + Math.random() * 6, a: Math.random() * 6, w: (Math.random() - .5) * 9, l: 1.5 + Math.random() * .5, L: 2, c: c[i % 6], q: 1 }); } this.go(); },
   burst(x, y, R, c) { for (let i = 0; i < 64; i++) { const a = i * 2.39996, m = Math.sqrt((i + .5) / 64), v = R * 2.1 * m; this.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 46, d: .955, r: 2.6, l: 1.9 + Math.random() * .7, L: 2.6, c: i % 5 ? c : '#fff3d6', trail: 1 }); } this.go(); },
   show(on) { clearInterval(this.sky); this.sky = 0; if (!on || CALM) { if (!on) this.p = []; return; } let n = 0; const c = ['#f0bd6c', '#e59a92', '#94cdc7', '#bda6e6', '#f3cf96'];
@@ -105,20 +105,24 @@ const FX = {
       if (o.trail) { g.lineWidth = o.r; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0 - o.vx * .045, y0 - o.vy * .045); g.lineTo(o.x, o.y); g.stroke(); }
       else { o.a += o.w * dt; g.save(); g.translate(o.x, o.y); g.rotate(o.a); g.scale(1, Math.cos(o.a * 1.7)); g.fillRect(-o.r, -o.r * .6, o.r * 2, o.r * 1.2); g.restore(); }
     }
-    g.globalAlpha = 1; if (this.p.length || this.sky) requestAnimationFrame(q => this.tick(q)); else this.run = false;
+    g.globalAlpha = 1; if (this.p.length || this.sky) requestAnimationFrame(q => this.tick(q)); else { this.run = false; c.style.display = 'none'; }
   }
 };
 
 /* ---------- the scenes come to life: 18 rendered frames ---------- */
 const Film = (() => {
-  const cv = $('#anim'), g = cv.getContext('2d'); let have = -1, frames = [], id = 0;
-  async function load(i) {
-    if (have === i) return frames; have = i; const mine = DATA.film[i].map(async b => { const im = new Image(), u = url(b); im.src = u; await im.decode().catch(() => {}); URL.revokeObjectURL(u); return im; });
-    frames = await Promise.all(mine); return frames;
+  const cv = $('#anim'), g = cv.getContext('2d'); let have = -1, frames = Promise.resolve([]), id = 0;
+  async function bitmap(b) {                                              // fully unpacked beforehand, so showing a frame costs nothing
+    const blob = new Blob([bin(b)], { type: 'image/webp' }); try { return await createImageBitmap(blob); } catch (e) {}
+    const im = new Image(), u = URL.createObjectURL(blob); im.src = u; await im.decode().catch(() => {}); URL.revokeObjectURL(u); return im;
+  }
+  function load(i) {
+    if (have === i) return frames; have = i; const old = frames;
+    frames = (async () => { (await old).forEach(f => f.close?.()); const L = []; for (const b of DATA.film[i]) { if (have !== i) break; L.push(await bitmap(b)); } return L; })(); return frames;
   }
   async function play(i) {
     const my = ++id, F = await load(i); if (my !== id) return;
-    let k = -1; const t0 = performance.now(), step = 1000 / (i === 4 ? 9.5 : 11);
+    let k = -1; const t0 = performance.now(), step = (i === 4 ? 1900 : 1640) / F.length;
     await new Promise(done => { (function f() {
       if (my !== id) return done(); const n = Math.floor((performance.now() - t0) / step);
       if (n >= F.length) return done(); if (n !== k && F[n].width) { k = n; g.drawImage(F[n], 0, 0, cv.width, cv.height); cv.style.transition = 'none'; cv.classList.add('on'); } requestAnimationFrame(f); })(); });
@@ -159,7 +163,7 @@ function buildQuiz(i) {
   $('#sent').innerHTML = html.join(' ');
   $('#opts').innerHTML = q.o.map((w, k) => `<button class="card opt${done && k === q.a ? ' ok' : ''}" data-tap="opt" data-k="${k}"><em>${'ABC'[k]}</em>${w}</button>`).join('');
   $('#pBefore').src = U['b' + i]; $('#pAfter').src = U['a' + i]; $('#plaque').textContent = i + 1; $('#ruText').textContent = q.ru;
-  $('#quiz').classList.toggle('solved', !!done); $('#ru').classList.toggle('show', !!(done && S.ru[i])); Film.load(i);
+  $('#quiz').classList.toggle('solved', !!done); $('#ru').classList.toggle('show', !!(done && S.ru[i]));
 }
 const mark = n => $$('#sent u').forEach(u => u.classList.toggle('say', n >= +u.dataset.w && n <= +(u.dataset.e ?? u.dataset.w)));
 
@@ -173,13 +177,15 @@ function chrome() {
 }
 function view(k) { const id = k === 'cover' || k === 'final' ? 'house' : k; $$('.view').forEach(v => v.classList.toggle('on', v.id === id)); }
 function shut() { $$('.door').forEach(d => d.classList.remove('live', 'open', 'knock')); }
+let ahead; const warm = k => { ahead = new Image(); ahead.src = U[k]; ahead.decode?.().catch(() => {}); };     // unpack the next big picture before it is needed
+let calmTill = 0, navTill = 0, flyAt = 0;                                            // a double tap never turns two pages and never answers on the new one
 let skip = null;                                                          // a tap during the flight finishes it
 const beat = ms => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); r(); } if (skip === 'now') done(); else skip = done; });
 async function go(n, fly = true) {
   if (n < 0 || n >= SLIDES.length || busy) return; hush(); const from = now, a = qi(from), b = qi(n), my = ++flight; now = n; if (Input.penOn) togglePen(false); FX.show(false); save();
   if (b >= 0) buildQuiz(b); if (kind(n) === 'match') buildMatch();
   if (b >= 0 && fly && !CALM) {
-    busy = true; skip = null; Input.page('fly'); const d = $$('.door')[b]; shut();
+    busy = true; skip = null; flyAt = performance.now(); Input.page('fly'); const d = $$('.door')[b]; shut();
     chrome(); $('#bar').style.opacity = 0; stage.classList.remove('s-quiz');
     d.querySelector('img').src = U[(S.solved[b] ? 'a' : 'b') + b]; $$('.patch')[b].classList.remove('on');
     d.classList.add('live');
@@ -191,7 +197,8 @@ async function go(n, fly = true) {
     shut(); setCam(0, 0, 1, 0); chrome(); view(kind(n)); $('#bar').style.opacity = '';
     if (kind(n) === 'final') setTimeout(() => { if (now === n) { Snd.good(); FX.show(true); } }, 2100);
   }
-  Input.page(n);
+  Input.page(n); calmTill = performance.now() + 420; navTill = performance.now() + (kind(n) === 'final' ? 2600 : 600);
+  setTimeout(() => { if (my !== flight) return; if (b >= 0) { Film.load(b); warm('a' + b); } else if (kind(n) === 'words') warm('open'); else if (kind(n) === 'talk') warm('night'); }, 560);
 }
 function restart() { S.solved.fill(0); S.match.fill(0); S.ru = {}; $$('.word,.q').forEach(e => e.classList.remove('show')); Input.eraseAll(); go(0, false); }
 
@@ -247,9 +254,9 @@ const DO = {
   key(e) { hush(); voice('p' + (+e.dataset.i + 1)); },
   win(e) { const i = +e.dataset.i; if (kind(now) === 'final') return DO.key(e); if (now === 0) { const d = $$('.door')[i]; Snd.soft(294 + i * 24); d.classList.add('knock'); setTimeout(() => { d.classList.remove('knock'); d.classList.add('live'); setTimeout(() => !busy && d.classList.remove('live'), 260); }, 260); } }
 };
-Input.onTap = el => { if (busy) return; DO[el.dataset.tap]?.(el); };
+Input.onTap = el => { const t = performance.now(), k = el.dataset.tap; if (busy || t < calmTill || (t < navTill && (k === 'next' || k === 'back' || k === 'goto'))) return; DO[el.dataset.tap]?.(el); };
 Input.onInk = v => { $('#bErase').hidden = !v; };
-addEventListener('pointerup', () => { if (busy) { const s = skip; skip = 'now'; if (typeof s === 'function') s(); } }, true);
+addEventListener('pointerup', e => { if (busy && e.isPrimary && performance.now() - flyAt > 600) { const s = skip; skip = 'now'; if (typeof s === 'function') s(); } }, true);
 addEventListener('keydown', e => {
   if (busy || e.repeat) return; const o = { ArrowRight: () => now < SLIDES.length - 1 && go(now + 1), PageDown: () => now < SLIDES.length - 1 && go(now + 1), ArrowLeft: () => DO.back(), PageUp: () => DO.back(), l: listen, p: () => togglePen() }[e.key];
   if (o) { e.preventDefault(); o(); } else if (qi(now) >= 0) { const k = 'abc123'.indexOf(e.key.toLowerCase()); if (k >= 0 && e.key.length === 1) $$('.opt')[k % 3].dataset.k && answer($$('.opt')[k % 3]); }

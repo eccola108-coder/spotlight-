@@ -1,7 +1,7 @@
 """Packs everything into one offline file, Five_Festive_Windows.html
 python build.py [folder with the rendered PNGs]   (needs numpy, scipy, pillow and ffmpeg)
 Graded pictures are cached in img/ so the page can be rebuilt without rendering again."""
-import base64, io, json, os, re, subprocess, sys
+import base64, json, multiprocessing, os, subprocess, sys
 import numpy as np
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D+'/render')
@@ -18,7 +18,11 @@ def pic(src, name, size, q, bloom=.55):
     return b64(open(w, 'rb').read()) if os.path.exists(w) else None
 img = {'day': pic('day', 'day', None, 84, .25), 'open': pic('open', 'open', None, 84, .3), 'night': pic('night', 'night', None, 84, .7), 'wall': pic('wall', 'wall', None, 82, 0)}
 for i in range(5): img[f'b{i}'] = pic(f's{i+1}_before', f's{i+1}_before', None, 84); img[f'a{i}'] = pic(f's{i+1}_after', f's{i+1}_after', None, 86)
-film = [[x for x in (pic(f'a{i+1}_f{k:02d}', f'a{i+1}_{k:02d}', None, 74) for k in range(1, 19)) if x] for i in range(5)]
+FRAMES = 37                                                                # between 'before' and 'after', 22 a second
+def _frame(n): return pic(f'a{n[0]+1}_f{n[1]:02d}', f'a{n[0]+1}_{n[1]:02d}', None, 72)
+ALL = [(i, k) for i in range(5) for k in range(1, FRAMES+1)]
+with multiprocessing.get_context('fork').Pool() as pool: done = dict(zip(ALL, pool.map(_frame, ALL)))
+film = [[done[i, k] for k in range(1, FRAMES+1) if done[i, k]] for i in range(5)]
 img = {k: v for k, v in img.items() if v}
 
 # ---- voice: cut, slow down where the reading is quick, level, join
