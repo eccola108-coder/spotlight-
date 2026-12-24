@@ -2,7 +2,7 @@
 
 Everything is painted: 21 big pictures (20 lines + the word "pour"), 11 small cards and four quiet backgrounds made from the big ones.
 Sheets A–C came from ElevenLabs; all the rest came from Wellflow (GPT image model, `/v1/images/edits`, sheet A attached as the style reference, one picture per request, 1672×941).
-Retouched by hand afterwards: extra hands removed (dinosaur, football, bed, flashcard), the flag made teal.
+Retouched by hand afterwards: hands on "anew" and "walls" repainted as backs of hands (the boy is seen from behind / from his left side), extra hands removed (dinosaur, football, bed, flashcard), the flag made teal.
 A picture that is missing can borrow another one (`SPARE` in `src/scenes.js`).
 
 One sheet = one 16:9 image with a grid of panels: `split_sheet.py` cuts it, `prepare_art.py panels` makes the web pictures.
