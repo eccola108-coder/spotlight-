@@ -8,4 +8,5 @@ rhymes, missing verbs, learn by heart, the whole poem as a film, I will → I’
 - `src/scenes.js` – how each picture moves. `cam.far` / `cam.wide` move the hero out from under the text card (tablet / wide screen).
 - `src/input.js` – taps, drags, red ink, protection from accidental touches. `src/app.js` – slides and games.
 - `art/` – pictures: `split_sheet.py` cuts a painted sheet, `prepare_art.py` makes the web pictures, `art-prompts.md` keeps the briefs.
-- `voice-script.md` – text for the voice-over; recordings go to `voice/` and are built in by `node build.mjs`.
+- `voice-script.md` – text for the voice-over. Recorded: 20 lines and 12 words, ElevenLabs voice Peter (young British, eleven_v4), one take per verse.
+- `voice/takes/` – the original takes with word times; `python3 voice/takes/cut.py` cuts them into `voice/L01…L20`, `W01…W12` (about 2 words a second) and writes `timings.json`; then `node build.mjs`.
