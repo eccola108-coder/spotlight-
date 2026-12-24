@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bar .dark{background:var(--ink);color:#fff;border-color:var(--ink);padding-right:14px}
 #bar .dark.ready{animation:ring 1.6s ease-out infinite}@keyframes ring{0%{box-shadow:0 0 0 0 rgba(224,182,96,.85)}100%{box-shadow:0 0 0 16px rgba(224,182,96,0)}}
+/* listen: a little larger than its neighbours, and the finger may miss it by a few pixels */
+#bar #bPlay{position:relative;width:60px;height:60px;border-radius:50%;margin:0 6px;background:#f6e6c3;border-color:rgba(140,104,40,.32)}#bPlay:after{content:"";position:absolute;inset:-8px -9px}#bar #bPlay svg{width:29px;height:29px}#bPlay .ply{fill:currentColor}#bPlay .pse{display:none;stroke-width:2.6}#bPlay.playing .pse{display:block}#bPlay.playing .ply{display:none}#bar #bPlay.playing{background:#ecc36d}
 #bPen{color:#c0392f}#bPen.sel{background:#c0392f;color:#fff;border-color:#c0392f}[hidden]{display:none!important}
 #dots{flex:1;display:flex;justify-content:center;align-items:center;min-width:0}#dots i{width:26px;max-width:26px;flex:1 1 26px;height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer}#dots i:before{content:"";width:9px;height:9px;border-radius:9px;background:rgba(61,53,82,.22);transition:.3s}#dots i.was:before{background:#b99a5c}#dots i.now:before{width:24px;background:var(--ink)}
 @media(max-width:620px){#dots{visibility:hidden}#bar{gap:8px;padding:0 12px var(--sb)}}
@@ -38,10 +40,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ln.act{background:#f8ecd3}.ln .ru{display:block;margin-top:10px;font-size:29px;font-weight:700;color:#4f3f6c;opacity:0;transform:translateY(-6px);transition:.3s}.ln.act.tr .ru{opacity:1;transform:none}
 .w{border-radius:10px;padding:0 .06em;margin:0 -.06em;transition:background .15s,color .2s}.w.on{background:#ecc36d}.w.said{color:var(--berry)}
 .poem footer{height:120px;display:flex;align-items:center;padding:0 18px}.tr-b{height:58px;font-size:25px;padding:0 26px}
-/* the round listen button */
-.disc{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,253,249,.96);border:1.5px solid var(--line);color:var(--ink);transition:transform .15s,background .3s,opacity .3s}.disc svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.disc .ply{fill:currentColor;stroke-width:1.6}.disc .pse{display:none}.disc.playing .pse{display:block}.disc.playing .ply{display:none}
-.onpic{left:1436px;top:822px;width:128px;height:128px;box-shadow:0 14px 38px rgba(40,28,66,.32)}.onpic svg{width:62px}.onpic.playing{opacity:.78}
-.disc.small{left:500px;top:30px;width:78px;height:78px;box-shadow:0 6px 16px rgba(50,38,72,.12)}.small svg{width:40px}.small.playing{background:#f4e3bd}
 /* words */
 .wcard{left:28px;top:42px;width:742px;height:916px;padding:46px 40px}
 .wcard h2{font-size:104px;white-space:nowrap;cursor:pointer;width:max-content}.ipa{font-family:"Noto Sans",sans-serif;font-weight:600;font-size:42px;margin-top:14px;color:#4d4468}.mean{font-size:36px;font-weight:700;margin-top:18px;line-height:1.3;height:94px}

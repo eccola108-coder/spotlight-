@@ -18,12 +18,14 @@ const Input = (() => {
   function down(e) {
     if (e.pointerType === 'mouse' && e.button) return;
     const pen = e.pointerType === 'pen', touch = e.pointerType === 'touch';
+    // the first finger on an empty glass: forget a finger whose lift the tablet has lost, or nothing would answer any more
+    if (touch && e.isPrimary) { fingers.clear(); multi = false; if (act && !act.pen) kill(); }
     if (touch) { fingers.add(e.pointerId); if (fingers.size > 1) { multi = true; kill(); return; } if (multi || penBusy()) return; }
     if (pen) { penDown = true; penSeen = performance.now(); kill(); act = null; }
     if (act) return;
     H.wake();
     const el = e.target.closest && e.target.closest('[data-tap],[data-drag]'), bar = e.target.closest && e.target.closest('#bar'), [x, y] = pt(e);
-    act = { id: e.pointerId, pen, el, x0: x, y0: y, x, y, cx: e.clientX, cy: e.clientY, moved: false, pts: [[x, y]] };
+    act = { id: e.pointerId, pen, el, x0: x, y0: y, x, y, t: performance.now(), cx: e.clientX, cy: e.clientY, moved: false, pts: [[x, y]] };
     if (el && el._drag) act.kind = 'drag';
     else if (!bar && (pen || penOn)) act.kind = 'ink';
     else if (el) act.kind = 'tap';
@@ -48,20 +50,22 @@ const Input = (() => {
     const a = act; if (a && a.id === e.pointerId) {
       act = null; if (a.el) a.el.classList.remove('press');
       if (a.kind === 'ink') { if (a.stroke) H.redraw(); else if (!cancelled) { if (a.el && a.el._tap) a.el._tap(e); else { strokes.push({ p: [[a.x0, a.y0]] }); H.redraw(); } } H.inkChanged(); }
-      else if (a.kind === 'scene') H.sceneUp(cancelled || a.moved ? null : [a.x0, a.y0]);
+      else if (a.kind === 'scene') H.sceneUp(cancelled || a.moved || performance.now() - a.t > 900 ? null : [a.x0, a.y0]); // a hand resting on the picture is not a tap
       else if (a.kind === 'drag') { if (a.moved) cancelled ? a.el._drag.cancel(a) : a.el._drag.end(a); else if (!cancelled && a.el._tap) a.el._tap(e); }
       else if (!cancelled && !a.moved && a.el && a.el.isConnected && a.el._tap) a.el._tap(e);
     }
     if (!fingers.size) multi = false;
   }
   const stop = e => { if (e.cancelable) e.preventDefault(); };
+  /* the Pencil has left the glass but its pointerup never came: finish the line, let the fingers work again */
+  const lost = e => { const a = act; if (penDown && a && a.pen && [...(e.changedTouches || [])].some(t => t.touchType === 'stylus')) setTimeout(() => { if (act !== a) return; penDown = false; act = null; H.redraw(); H.inkChanged(); }, 60); };
   function init(h) {
     H = h; const o = { passive: false, capture: true };
     addEventListener('pointerdown', down, o); addEventListener('pointermove', move, o);
     addEventListener('pointerup', e => up(e, false), o); addEventListener('pointercancel', e => up(e, true), o);
     // Safari also reports the Pencil as a touch: count real fingers only
     addEventListener('touchstart', e => { const n = [...e.touches].filter(t => t.touchType !== 'stylus').length; if (n > 1) stop(e); }, o);
-    addEventListener('touchmove', stop, o); addEventListener('touchend', e => { stop(e); H.wake(); }, o);
+    addEventListener('touchmove', stop, o); addEventListener('touchend', e => { stop(e); H.wake(); lost(e); }, o); addEventListener('touchcancel', lost, o);
     ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick', 'dragstart', 'selectstart'].forEach(n => document.addEventListener(n, stop, o));
     addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-tap]'); if (e.detail === 0 && el && el._tap) el._tap(e); }, true);
     addEventListener('blur', () => { fingers.clear(); multi = false; penDown = false; kill(); });

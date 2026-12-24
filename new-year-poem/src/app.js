@@ -97,7 +97,6 @@ const trBtn = '<button class="btn tr-b" data-tap>Перевод</button>';
 /* ================================================================
    slides: {make() → element, enter(), leave(), next() → true if it stayed, prev(), play()}
 ================================================================ */
-const disc = (cls, label) => `<button class="disc ${cls}" aria-label="${label}"><svg viewBox="0 0 24 24"><path class="ply" d="M8 5.5v13l10.5-6.5z"/><path class="pse" d="M8.5 6v12M15.5 6v12"/></svg></button>`;
 const SLIDES = [];
 
 /* 1. cover */
@@ -122,12 +121,12 @@ const dial = () => `<svg class="dial" viewBox="0 0 108 108">${Array.from({ lengt
 const setDial = (el, n) => { $$('circle', el).forEach((c, i) => { c.setAttribute('fill', i < n ? '#d09a3c' : '#d9cdbb'); c.setAttribute('r', i < n ? 7.5 : 5); }); $('text', el).textContent = n; };
 for (let v = 0; v < 5; v++) SLIDES.push(() => {
   const L = LINES.slice(v * 4, v * 4 + 4); let k = 0, at = 0;
-  const el = html(`<section class="slide"><div class="card poem"><header><h2>Verse ${v + 1}</h2>${dial()}</header><ol class="lines">${L.map(l => `<li class="ln ${l.i ? '' : 'two'}"><span class="en">${l.i ? spans(l.en) : spans(l.en).replace('</span> <span class="w " data-i="2">', '</span><br><span class="w " data-i="2">')}</span><span class="ru">${l.ru}</span></li>`).join('')}</ol><footer>${trBtn}</footer></div>${disc('onpic', 'Слушать куплет')}</section>`);
-  const li = $$('.ln', el), tb = $('.tr-b', el), ds = $('.disc', el);
+  const el = html(`<section class="slide"><div class="card poem"><header><h2>Verse ${v + 1}</h2>${dial()}</header><ol class="lines">${L.map(l => `<li class="ln ${l.i ? '' : 'two'}"><span class="en">${l.i ? spans(l.en) : spans(l.en).replace('</span> <span class="w " data-i="2">', '</span><br><span class="w " data-i="2">')}</span><span class="ru">${l.ru}</span></li>`).join('')}</ol><footer>${trBtn}</footer></div></section>`);
+  const li = $$('.ln', el), tb = $('.tr-b', el);
   function show(i) { k = i; li.forEach((x, j) => { x.classList.toggle('act', j === i); x.classList.remove('tr'); mark(x, -1); }); tb.classList.remove('sel'); setDial(el, L[i].plan); Paint.show(art(L[i].pic), { side: 1 }); const nx = LINES[L[i].i + 1]; if (nx) Paint.preload(art(nx.pic)); App.ready(i === 3); }
   const read = i => Voice.say(L[i].id, L[i].en, w => mark(li[i], w));
-  li.forEach((x, i) => tap(x, () => { App.stop(); at = 0; show(i); App.solo(async alive => { if (await read(i)) { await App.pause(.4); if (alive()) mark(li[i], -1); } }); })); tap(ds, () => App.play()); tap(tb, () => { li[k].classList.toggle('tr'); tb.classList.toggle('sel', li[k].classList.contains('tr')); Snd.tap(); });
-  return { el, poke: true, onplay(on) { ds.classList.toggle('playing', on); }, enter(back) { at = 0; show(back ? 3 : 0); }, next() { at = 0; if (k < 3) { App.stop(); show(k + 1); return true; } }, prev() { at = 0; if (k > 0) { App.stop(); show(k - 1); return true; } },
+  li.forEach((x, i) => tap(x, () => { App.stop(); at = 0; show(i); App.solo(async alive => { if (await read(i)) { await App.pause(.4); if (alive()) mark(li[i], -1); } }); })); tap(tb, () => { li[k].classList.toggle('tr'); tb.classList.toggle('sel', li[k].classList.contains('tr')); Snd.tap(); });
+  return { el, poke: true, playable: true, enter(back) { at = 0; show(back ? 3 : 0); }, next() { at = 0; if (k < 3) { App.stop(); show(k + 1); return true; } }, prev() { at = 0; if (k > 0) { App.stop(); show(k - 1); return true; } },
     /* the whole verse from the first line; after a pause it goes on from the same line */
     async play(alive) { for (let i = at; i < 4; i++) { at = i; if (i !== k) { show(i); await App.pause(.45); } if (!alive()) return; if (!await read(i)) return; await App.pause(.4); if (!alive()) return; mark(li[i], -1); } at = 0; } };
 });
@@ -184,8 +183,7 @@ SLIDES.push(() => {
 /* 10. learn by heart */
 SLIDES.push(() => {
   let v = 0, lv = 0; const NAMES = ['All words', 'Key words', 'First letters', 'Only pictures'];
-  const el = html(`<section class="slide"><div class="card heart"><h2>Learn by heart</h2>${disc('small', 'Слушать')}<div class="tabs">${[1, 2, 3, 4, 5].map(i => `<button>${i}</button>`).join('')}<button>All</button></div><div class="hl"></div><div class="levels">${NAMES.map(n => `<button class="btn">${n}</button>`).join('')}</div></div></section>`);
-  const ds = $('.disc', el); tap(ds, () => App.play());
+  const el = html(`<section class="slide"><div class="card heart"><h2>Learn by heart</h2><div class="tabs">${[1, 2, 3, 4, 5].map(i => `<button>${i}</button>`).join('')}<button>All</button></div><div class="hl"></div><div class="levels">${NAMES.map(n => `<button class="btn">${n}</button>`).join('')}</div></div></section>`);
   const hear = e => { const l = LINES[+e.dataset.l]; App.stop(); $$('.en', box).forEach(x => mark(x, -1)); App.solo(async alive => { if (await Voice.say(l.id, l.en, k => mark(e, k))) { await App.pause(.4); if (alive()) mark(e, -1); } }); };
   const tabs = $$('.tabs button', el), lev = $$('.levels .btn', el), box = $('.hl', el);
   const word = (w, l, i) => { if (lv === 0) return `<span class="w">${w}</span>`; if (lv === 2) { const m = w.match(/^([^A-Za-z]*[A-Za-z])(.*)$/); return `<span class="w let">${m[1]}<u>${m[2]}</u></span>`; } if (lv === 1 && !KEY[l.i].includes(w)) return `<span class="w">${w}</span>`; return `<span class="w hid">${w}</span>`; };
@@ -202,7 +200,7 @@ SLIDES.push(() => {
     fillPics(box);
   }
   tabs.forEach((t, i) => tap(t, () => { App.stop(); v = i; build(); Snd.tap(); })); lev.forEach((t, i) => tap(t, () => { App.stop(); lv = i; build(); Snd.tap(); }));
-  return { el, onplay(on) { ds.classList.toggle('playing', on); }, enter() { build(); Paint.show('bg_warm', { alive: false }); }, async play(alive) { const E = $$('.en', box); E.forEach(e => mark(e, -1)); for (const e of E) { const l = LINES[+e.dataset.l]; if (!await Voice.say(l.id, l.en, k => mark(e, k))) return; await App.pause(.7); if (!alive()) return; mark(e, -1); } } };
+  return { el, playable: true, enter() { build(); Paint.show('bg_warm', { alive: false }); }, async play(alive) { const E = $$('.en', box); E.forEach(e => mark(e, -1)); for (const e of E) { const l = LINES[+e.dataset.l]; if (!await Voice.say(l.id, l.en, k => mark(e, k))) return; await App.pause(.7); if (!alive()) return; mark(e, -1); } } };
 });
 
 /* 11. the whole poem: a film */
@@ -276,17 +274,18 @@ const App = (() => {
   const inkChanged = () => { $('#bErase').hidden = !Input.strokes.length; };
   function wipeInk() { Input.clear(); redraw(); inkChanged(); }
   const ready = v => $('#bNext').classList.toggle('ready', !!v);
-  function stop() { playTok++; Voice.stop(); if (playing) { playing = false; const s = S[n]; if (s && s.onplay) s.onplay(false); } }
-  async function play() { if (playing) return stop(); const s = S[n]; if (!s || !s.play) return; stop(); const me = ++playTok; playing = true; if (s.onplay) s.onplay(true); await s.play(() => me === playTok); if (me === playTok) stop(); }
+  function stop() { playTok++; Voice.stop(); if (playing) { playing = false; $('#bPlay').classList.remove('playing'); const s = S[n]; if (s && s.onplay) s.onplay(false); } }
+  async function play() { if (playing) return stop(); const s = S[n]; if (!s || !s.play) return; stop(); const me = ++playTok; playing = true; $('#bPlay').classList.add('playing'); if (s.onplay) s.onplay(true); await s.play(() => me === playTok); if (me === playTok) stop(); }
   /* one line or one word: not a playing state, any other touch simply replaces it */
   function solo(job) { stop(); const me = ++playTok; job(() => me === playTok); }
   const pause = s => wait(s * 1000);
-  function go(i, back) { if (i < 0 || i >= SLIDES.length || i === n) return; stop(); wipeInk(); const old = S[n], s = slide(i); if (old) { old.el.classList.remove('on'); if (old.leave) old.leave(); } n = i; ready(false); s.enter(back); s.el.classList.add('on'); if (s.ready === true) ready(true); $$('#dots i').forEach((d, j) => { d.className = j === n ? 'now' : j < n ? 'was' : ''; }); $('#bNext').hidden = !!s.last; $('#bBack').style.visibility = n ? '' : 'hidden'; if (SLIDES[i + 1]) setTimeout(() => slide(i + 1), 500); }
+  function go(i, back) { if (i < 0 || i >= SLIDES.length || i === n) return; stop(); wipeInk(); const old = S[n], s = slide(i); if (old) { old.el.classList.remove('on'); if (old.leave) old.leave(); } n = i; ready(false); $('#bPlay').hidden = !s.playable; s.enter(back); s.el.classList.add('on'); if (s.ready === true) ready(true); $$('#dots i').forEach((d, j) => { d.className = j === n ? 'now' : j < n ? 'was' : ''; }); $('#bNext').hidden = !!s.last; $('#bBack').style.visibility = n ? '' : 'hidden'; if (SLIDES[i + 1]) setTimeout(() => slide(i + 1), 500); }
   const next = () => { const s = S[n]; if (s.next && s.next()) { wipeInk(); return; } go(n + 1); }, prev = () => { const s = S[n]; if (s.prev && s.prev()) { wipeInk(); return; } go(n - 1, true); };
   function start() {
     $('#dots').innerHTML = SLIDES.map(() => '<i></i>').join(''); $('#bErase').hidden = true;
     if (!Paint.init($('#cv'), $('#fx'))) document.body.classList.add('nogl');
     tap($('#bNext'), () => { Snd.tap(); next(); }); tap($('#bBack'), () => { Snd.tap(); prev(); }); tap($('#bErase'), wipeInk);
+    let hit = -1e9; tap($('#bPlay'), () => { const t = performance.now(); if (t - hit < 400) return; hit = t; play(); }); // a double tap is one tap
     tap($('#bPen'), () => { Input.penOn = !Input.penOn; $('#bPen').classList.toggle('sel', Input.penOn); }); $$('#dots i').forEach((d, i) => tap(d, () => go(i)));
     Input.init({ toStage: (x, y) => [(x - ox) / k, (y - oy) / k], redraw, inkChanged, wake: Snd.wake, sceneDown() {}, sceneMove() {}, sceneUp(p) { if (p && playing) return stop(); if (p && S[n] && S[n].scene && p[0] > 780) { S[n].scene(); Paint.poke(ox + p[0] * k, oy + p[1] * k); return; } if (p && S[n] && (S[n].poke || !n)) { Paint.poke(ox + p[0] * k, oy + p[1] * k); Snd.tap(); } } });
     addEventListener('resize', layout); addEventListener('keydown', e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === ' ') { e.preventDefault(); play(); } });
