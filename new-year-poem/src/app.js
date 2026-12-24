@@ -54,8 +54,8 @@ function loadImg(id) { return new Promise((ok, no) => { const go = (src, last) =
 const has = id => !!PIC[id], art = id => has(id) ? id : SPARE[id] || 'bg_day';
 /* a small picture; wide scenes are cropped around the hero on the right */
 const thumb = (id, cls = '') => has(id) ? `<div class="pic ${cls}" data-pic="${id}"></div>` : '';
-function fillPics(root) { $$('[data-pic]', root).forEach(e => { if (e.dataset.done) return; e.dataset.done = 1; const id = e.dataset.pic, small = /^(r_|p_|pour)/.test(id); e.style.backgroundImage = `url("${purl(id)}")`; e.style.backgroundSize = small ? 'cover' : e.dataset.wide ? 'cover' : 'auto 112%'; e.style.backgroundPosition = small ? 'center' : (CROP[id] || '76% 30%'); }); }
-const CROP = { hurray: '76% 25%', anew: '80% 20%', decide: '66% 30%', kangaroo: '72% 40%', fly: '78% 25%', walls: '70% 30%', invisible: '72% 35%', waterfall: '70% 35%', elastic: '100% 45%', shrink: '90% 95%', liquid: '55% 25%', sink: '50% 40%' };
+function fillPics(root) { $$('[data-pic]', root).forEach(e => { if (e.dataset.done) return; e.dataset.done = 1; const id = e.dataset.pic, small = /^(r_|p_)/.test(id); e.style.backgroundImage = `url("${purl(id)}")`; e.style.backgroundSize = small ? 'cover' : e.dataset.wide ? 'cover' : 'auto 112%'; e.style.backgroundPosition = small ? 'center' : (CROP[id] || '76% 30%'); }); }
+const CROP = { hurray: '76% 25%', anew: '80% 20%', decide: '66% 30%', kangaroo: '72% 40%', fly: '78% 25%', walls: '70% 30%', invisible: '72% 35%', waterfall: '70% 35%', elastic: '100% 45%', shrink: '90% 95%', liquid: '55% 25%', sink: '50% 40%', planets: '100% 40%', aliens: '75% 45%', past: '85% 40%', dinosaur: '55% 35%', plans: '65% 30%', start: '65% 35%', best: '80% 30%', party: '70% 40%', pour: '52% 55%' };
 
 /* ---------------- quiet water drops ---------------- */
 const Snd = (() => {

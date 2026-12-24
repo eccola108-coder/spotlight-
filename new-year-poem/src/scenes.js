@@ -89,7 +89,68 @@ const SCENES = {
     fx: [['bubbles', { x: .68, y: .62, w: .55, h: .55, n: 18 }], ['splash', { x: .685, y: .46, w: .035, v: .12, n: 18 }]],
     poke: { c: ['#d8f3f2', '#9fd6d8', '#ffffff'] }
   },
+  planets: {
+    cam: { far: .035, x: .7, z1: 1.045 },
+    move: [{ x: .73, y: .5, rx: .55, ry: .5, dy: .018, rot: .02, sp: .8 }, { x: .53, y: .23, rx: .13, ry: .14, rot: .15, sp: 2.6, px: .57, py: .32 }, { x: .5, y: .37, rx: .24, ry: .14, flut: .16, px: .63, py: .43 }, { x: .135, y: .23, rx: .28, ry: .22, rot: .03, dy: .006, sp: .5 }, { x: .085, y: .46, rx: .1, ry: .1, dy: .012, sp: .7 }],
+    flow: [{ x: .42, y: .79, rx: .36, ry: .15, dx: -.055, dy: .028, sp: .9, wob: 2 }],
+    light: [{ x: .5, y: .73, r: .15, i: .5, c: GOLD, flick: 1 }, { x: .355, y: .57, r: .06, i: .9, blink: .9, c: [1, .9, .7] }, { x: .862, y: .095, r: .06, i: .9, blink: 1.1, c: [1, .9, .7] }, { x: .297, y: .04, r: .05, i: .9, blink: 1.4, c: [1, .9, .7] }, { x: .955, y: .75, r: .05, i: .9, blink: 1.2, c: [1, .9, .7] }],
+    fx: [['comet'], ['sparks', { x: .36, y: .82, r: .13, up: -.05, n: 16 }]]
+  },
+  aliens: {
+    cam: { far: .135, wide: .1, x: .6, z1: 1.03 },
+    move: [{ x: .61, y: .38, rx: .3, ry: .38, rot: .018, dy: .008, hop: 1, sp: 1.6, px: .64, py: .88 }, { x: .48, y: .33, rx: .1, ry: .1, rot: .16, sp: 2.6, px: .52, py: .36 }, { x: .77, y: .26, rx: .1, ry: .1, rot: .16, sp: 2.6, ph: 1, px: .73, py: .3 }, { x: .51, y: .6, rx: .12, ry: .17, dy: .018, hop: 1, sp: 2 }, { x: .835, y: .54, rx: .12, ry: .2, rot: .045, sp: 1.7, px: .84, py: .76 }, { x: .935, y: .58, rx: .12, ry: .2, dy: .014, hop: 1, sp: 1.8, ph: 1 }, { x: .825, y: .8, rx: .11, ry: .13, dy: .02, hop: 1, sp: 2.3, ph: 2 }, { x: .45, y: .79, rx: .14, ry: .14, dy: .02, hop: 1, sp: 2.2, ph: .7 }],
+    light: [{ x: .12, y: .15, r: .15, i: .22, c: [1, .9, .7], sp: .6 }, { x: .3, y: .23, r: .1, i: .2, c: [.9, .85, 1], sp: .8 }],
+    fx: [['comet'], ['sparks', { x: .62, y: .34, r: .42, up: .06, n: 22 }]]
+  },
+  past: {
+    cam: { far: .05, x: .66, z1: 1.05 },
+    move: [{ x: .67, y: .55, rx: .56, ry: .52, dy: .014, rot: .016, sp: .9 }, { x: .8, y: .14, rx: .11, ry: .12, rot: .14, sp: 2.4, px: .77, py: .22 }, { x: .46, y: .28, rx: .24, ry: .14, flut: .17, px: .6, py: .3 }, { x: .19, y: .46, rx: .14, ry: .13, rot: .055, dy: .012, sp: .9 }, { x: .11, y: .22, rx: .1, ry: .11, rot: .09, dy: .014, sp: 1.1 }, { x: .215, y: .28, rx: .12, ry: .07, dy: .008, sp: .8 }],
+    flow: [{ x: .27, y: .67, rx: .34, ry: .1, dx: -.05, dy: -.03, sp: .5 }, { x: .3, y: .08, rx: .4, ry: .07, dx: .045, dy: .004, sp: .4 }, { x: .93, y: .22, rx: .08, ry: .2, dx: .008, dy: -.045, sp: .4 }],
+    light: [{ x: .2, y: .33, r: .32, i: .25, c: GOLD, sp: .8 }, { x: .875, y: .245, r: .07, i: 1, blink: 1, c: [1, .85, .6] }],
+    fx: [['swirl', { x: .2, y: .33, r: .95, n: 36, sp: .1, sq: .75 }]]
+  },
+  dinosaur: {
+    cam: { far: .215, wide: .165, x: .55, z1: 1.035 },
+    move: [{ x: .39, y: .18, rx: .21, ry: .18, rot: .045, dy: .008, sp: 1, px: .5, py: .32 }, { x: .595, y: .28, rx: .17, ry: .26, rot: .028, dy: .01, sp: 1.6, px: .6, py: .5 }, { x: .7, y: .14, rx: .1, ry: .1, rot: .17, sp: 2.8, px: .66, py: .2 }, { x: .73, y: .28, rx: .16, ry: .1, flut: .17, px: .66, py: .27 }, { x: .72, y: .6, rx: .38, ry: .2, sy: .014, dy: .004, sp: 1 }, { x: .48, y: .83, rx: .13, ry: .11, dy: .012, rot: .04, sp: 1 }, { x: .9, y: .17, rx: .2, ry: .15, rot: .03, sp: .6, px: .97, py: .28 }, { x: .16, y: .78, rx: .22, ry: .14, rot: .03, sp: .7, px: .14, py: .94 }],
+    flow: [{ x: .15, y: .14, rx: .16, ry: .13, dx: -.02, dy: -.03, sp: .35, wob: 3 }, { x: .27, y: .7, rx: .26, ry: .06, dx: .02, dy: 0, sp: .4, wob: 2 }],
+    fx: [['leaves', { n: 8 }]]
+  },
+  /* the camera walks along the wall with all his plans and comes back */
+  plans: {
+    cam: { side: .012, x: .78, z1: 1.025, tour: [[0, 0], [1.9, 0], [5.4, .43], [8.2, .43], [11.4, 0]] },
+    move: [{ x: .76, y: .36, rx: .2, ry: .2, rot: .025, sp: 1.2, px: .72, py: .55 }, { x: .55, y: .44, rx: .11, ry: .1, rot: .1, sp: 2, px: .62, py: .48 }, { x: .89, y: .78, rx: .11, ry: .1, rot: .1, sp: 1.8, px: .85, py: .74 }, { x: .87, y: .57, rx: .17, ry: .11, flut: .15, px: .78, py: .53 }, { x: .38, y: .85, rx: .2, ry: .1, sy: .035, sp: .7, px: .38, py: .93 }, { x: .21, y: .45, rx: .16, ry: .17, rot: .022, sp: 1, px: .21, py: .3 }, { x: .32, y: .16, rx: .16, ry: .13, rot: .03, sp: 1.2, ph: 1, px: .32, py: .05 }],
+    light: [{ x: .08, y: .55, r: .26, i: .38, c: GOLD, flick: 1 }],
+    fx: [['sparks', { x: .36, y: .3, r: .42, up: .05, n: 16 }]]
+  },
+  start: {
+    cam: { far: .145, x: .55, z1: 1.05, tour: [[0, -.11], [.7, -.11], [2.9, 0]] },
+    move: [{ x: .58, y: .5, rx: .42, ry: .47, dy: .016, hop: 1, rot: .012, sp: 2.6 }, { x: .43, y: .32, rx: .11, ry: .11, rot: .12, sp: 2.6, px: .47, py: .36 }, { x: .8, y: .35, rx: .24, ry: .14, flut: .16, px: .66, py: .34 }, { x: .765, y: .68, rx: .11, ry: .11, rot: .08, sp: 2.6, px: .7, py: .64 }, { x: .76, y: .14, rx: .08, ry: .11, rot: .06, sp: 1.6, px: .76, py: .04 }],
+    light: [{ x: .757, y: .15, r: .13, i: .45, c: GOLD, flick: 1 }, { x: .9, y: .35, r: .22, i: .3, c: GOLD, sp: .9 }, { x: .155, y: .31, r: .32, i: .25, c: [1, .75, .45], sp: .6 }],
+    fx: [['splash', { x: .8, y: .76, w: .16, v: .2, n: 26, c: '#ffffff' }], ['snow', { n: 24 }]]
+  },
+  best: {
+    cam: { far: .065, wide: .01, x: .62, z1: 1.05 },
+    move: [{ x: .6, y: .45, rx: .28, ry: .46, rot: .01, sp: 1.1, px: .6, py: .88 }, { x: .51, y: .2, rx: .1, ry: .13, dy: .014, rot: .05, sp: 2.4, px: .55, py: .34 }, { x: .92, y: .18, rx: .18, ry: .17, flut: .1, dy: .008, px: .74, py: .18, sp: 1.2 }, { x: .82, y: .18, rx: .15, ry: .15, dy: .008, sy: .04, sp: 2.1 }, { x: .82, y: .47, rx: .18, ry: .12, flut: .15, px: .68, py: .46 }],
+    flow: [{ x: .2, y: .87, rx: .42, ry: .11, dx: .022, dy: 0, sp: .16, wob: .4 }, { x: .9, y: .74, rx: .17, ry: .06, dx: .02, dy: 0, sp: .16, wob: .4 }],
+    light: [{ x: .258, y: .5, r: .2, i: .3, c: [1, .8, .5], sp: .7 }, { x: .258, y: .5, r: .6, i: .14, c: [1, .65, .55], sp: .5 }],
+    fx: [['sparks', { x: .6, y: .32, r: .55, up: .06, n: 26 }]]
+  },
+  /* the camera shows all the friends and comes back to the boy */
+  party: {
+    cam: { far: .2, wide: .09, x: .6, z1: 1.03, tour: [[0, 0], [3.4, 0], [6.8, -.2], [10, -.2], [13.4, 0]] },
+    move: [{ x: .55, y: .42, rx: .32, ry: .5, dy: .024, hop: 1, sp: 1.7 }, { x: .42, y: .28, rx: .1, ry: .11, rot: .15, sp: 3, px: .46, py: .34 }, { x: .65, y: .22, rx: .09, ry: .11, rot: .15, sp: 3, ph: 1, px: .62, py: .31 }, { x: .73, y: .17, rx: .17, ry: .17, rot: .045, sp: 1.2, px: .8, py: .34 }, { x: .71, y: .5, rx: .13, ry: .2, dy: .018, hop: 1, sp: 2.1, ph: 1 }, { x: .65, y: .78, rx: .11, ry: .14, dy: .018, hop: 1, sp: 2.3, ph: .5 }, { x: .845, y: .77, rx: .1, ry: .15, dy: .02, hop: 1, sp: 2.4, ph: 3 }, { x: .945, y: .79, rx: .11, ry: .15, dy: .018, hop: 1, sp: 2.2, ph: 1.8 }],
+    light: [{ x: .262, y: .08, r: .16, i: .9, blink: 1.1, c: [1, .75, .5] }, { x: .432, y: .08, r: .11, i: .9, blink: 1.5, c: [.9, .65, 1] }, { x: .34, y: .21, r: .11, i: .9, blink: 1.3, c: [.6, .95, 1] }, { x: .89, y: .09, r: .13, i: .9, blink: .9, c: [1, .65, .7] }, { x: .143, y: .23, r: .08, i: .35, c: GOLD }, { x: .27, y: .6, r: .22, i: .3, c: GOLD, flick: 1 }],
+    fx: [['snow', { n: 22 }], ['fireworks', { at: [[.52, .07], [.36, .1], [.62, .08]], r: .1 }], ['papers', { n: 26 }]],
+    poke: { c: ['#d9a441', '#a14a5f', '#4c8f88', '#8a72ad', '#fff3dc'], n: 24, f: 1 }
+  },
+  pour: {
+    cam: { far: .05, x: .6, z1: 1.04 },
+    move: [{ x: .75, y: .22, rx: .26, ry: .24, rot: .022, dy: .005, sp: 1.1, px: .72, py: .46 }, { x: .9, y: .57, rx: .2, ry: .14, flut: .1, px: .8, py: .5 }, { x: .21, y: .07, rx: .14, ry: .14, rot: .04, sp: .8, px: .2, py: 0 }, { x: .24, y: .4, rx: .12, ry: .1, rot: .03, sp: .9, px: .245, py: .5 }],
+    flow: [{ x: .603, y: .63, rx: .022, ry: .12, dx: 0, dy: .05, sp: 1.5 }, { x: .6, y: .8, rx: .05, ry: .06, dx: .004, dy: -.012, sp: 1.1, wob: 3 }],
+    light: [{ x: .32, y: .3, r: .3, i: .16, c: [1, .88, .65], sp: .5 }],
+    fx: [['splash', { x: .605, y: .735, w: .03, v: .1, n: 10, c: '#f6b13c' }]]
+  },
   bg_dawn: {}, bg_day: {}, bg_dusk: {}, bg_warm: {}
 };
-/* until a picture is ready, its slide shows a calm painted background */
-const SPARE = { elastic: 'bg_warm', shrink: 'bg_warm', liquid: 'bg_warm', sink: 'bg_warm', planets: 'bg_dusk', aliens: 'bg_dusk', past: 'bg_dusk', dinosaur: 'bg_day', plans: 'bg_warm', start: 'bg_day', best: 'bg_dawn', party: 'hurray', pour: 'sink' };
+/* a picture that is missing can borrow another one here: { name: 'other' } */
+const SPARE = {};
