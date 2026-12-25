@@ -39,7 +39,7 @@ function flatWorld() {
   const box = $('#flat'), P = {}; box.hidden = false; $('#gl').style.display = 'none';
   for (const r of [...ROUNDS, { at: 'wide' }]) if (A.has('flat-' + r.at)) { const d = document.createElement('div'); d.style.backgroundImage = `url(data:image/webp;base64,${A.text('flat-' + r.at)})`; d.style.backgroundPositionX = { next: '80%', behind: '34%' }[r.at] || '50%'; if (r.at === 'tree') d.style.backgroundPositionY = '88%'; box.append(d); P[r.at] = d; }
   const on = k => { for (const n in P) P[n].classList.toggle('on', n === k); }; let cur = 'tree';
-  return { flat: true, place(k) { cur = k; }, goto(k, t, i) { on(k); if (i) this.resize(0, innerHeight, i); return wait(500); }, jump(k) { cur = k; return wait(500); }, happy: () => wait(300), async no() { P[cur]?.classList.add('no'); await wait(520); P[cur]?.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.end ? i.bottom : 34)) + 'px'; }, gaze() {}, clearHappy() {} };
+  return { flat: true, place(k) { cur = k; }, goto(k, t, i) { on(k); if (i) this.resize(0, innerHeight, i); return wait(500); }, travel(k, i) { cur = k; return this.goto(k, 0, i); }, steps() {}, happy: () => wait(300), async no() { P[cur]?.classList.add('no'); await wait(520); P[cur]?.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.end ? i.bottom : 34)) + 'px'; }, gaze() {}, clearHappy() {} };
 }
 
 // ---------- rounds ----------
@@ -55,7 +55,7 @@ function status() {
 }
 async function show(i, first) {
   const me = ++token; S.busy = true; S.end = false; S.now = i; dot(null); Input.page('r' + i); card(); world.clearHappy(); const k = RD().at;
-  if (first) { world.place(k); await world.goto(k, 2, insets()); } else { Snd.soft(330); await Promise.all([world.jump(k, 1.9), world.goto(k, 1.9, insets())]); if (me === token) Snd.soft(262); }
+  if (first) { world.place(k); await world.goto(k, 2, insets()); } else { Snd.move(); await world.travel(k, insets()); }
   if (me !== token) return; S.busy = false; calmTill = performance.now() + 150; if (S.solved[i]) world.happy(); status();
 }
 async function answer(el) {
@@ -67,10 +67,10 @@ async function next() {
   if (performance.now() < navTill || S.busy) return; navTill = performance.now() + 600;
   if (S.end) { S.solved.fill(false); return show(0); }
   if (S.now < ROUNDS.length - 1) return show(S.now + 1);
-  const me = ++token; S.busy = true; S.end = true; Input.page('end'); card(); world.clearHappy(); Snd.soft(330); await world.goto('wide', 2.4, insets(true)); if (me !== token) return; S.busy = false; status(); world.happy();
+  const me = ++token; S.busy = true; S.end = true; Input.page('end'); card(); world.clearHappy(); Snd.move(); await world.goto('wide', 2.4, insets(true)); if (me !== token) return; S.busy = false; status(); world.happy();
 }
 const TAP = {
-  opt: answer, next, task: el => { if (+el.dataset.n === TASK) return; el.classList.remove('soon'); void el.offsetWidth; el.classList.add('soon'); Snd.soft(294); },
+  opt: answer, next, task: el => { if (+el.dataset.n === TASK) return; el.classList.remove('soon'); void el.offsetWidth; el.classList.add('soon'); Snd.soft(); },
   round: el => { const i = +el.dataset.n, open = S.solved.indexOf(false); if (S.busy || i === S.now && !S.end || i > (open < 0 ? 9 : open)) return; show(i); },
   pen: () => { const v = Input.pen(!Input.penOn); $('#bPen').classList.toggle('on', v); $('#bPen').setAttribute('aria-pressed', v); if (v) dot(null); }, erase: () => Input.erase(),
   sound: el => { const v = el.classList.toggle('off'); el.setAttribute('aria-pressed', v); Snd.mute(v); if (!v) Snd.soft(); }
@@ -98,15 +98,15 @@ addEventListener('resize', layout); addEventListener('orientationchange', () => 
 const hot = window.claude?.hot; function save() { try { hot?.snapshot?.(() => ({ now: S.now, solved: S.solved })); } catch (e) {} }
 async function start(data) {
   if (Array.isArray(data?.solved) && data.solved.length === 6) { S.solved = data.solved; S.now = Math.min(5, data.now | 0); } if (arg.has('r')) S.now = +arg.get('r');
-  await document.fonts?.load?.('700 40px Playpen').catch(() => {}); card(); layout();
+  await document.fonts?.load?.('700 40px Playpen').catch(() => {}); card(); layout(); if (A.has('bells')) Snd.load(A.bytes('bells'));
   try { if (arg.has('flat')) throw Error('flat'); world = await createWorld($('#gl'), A, progress); if (arg.has('q')) world.fix(+arg.get('q')); }
   catch (e) { console.warn('3D is not available:', e.message); world = flatWorld(); }
-  layout(); const k = RD().at;
+  world.steps(v => v === 9 ? Snd.jump() : Snd.step()); layout(); const k = RD().at;
   if (!world.flat) {
     world.place(k); await world.goto('wide', 0); await progress(.8); await world.compile(); await progress(.94); world.showAll(true); world.frame(0); await progress(.98); world.showAll(false); world.place(k); world.frame(0); await progress(1); let last = 0; const loop = t => { if (stop) return; const dt = Math.max(0, (t - last) / 1000); if (last) world.frame(Math.min(dt, .05), dt); last = t; if (!stop) requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     const flat = () => { if (stop) return; stop = true; world = lesson.world = flatWorld(); layout(); if (S.end) { ++token; S.busy = false; world.goto('wide', 0, insets(true)); status(); } else show(S.now, true); }; world.lost(e => { e.preventDefault(); flat(); }); world.slow(flat);
   } else await progress(1);
-  $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 800); show(S.now, true); window.lesson = { S, world, ROUNDS };
+  $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 800); show(S.now, true); window.lesson = { S, world, ROUNDS, Snd };
 }
 let stop = false;
 hot?.ready ? hot.ready(start) : start(hot?.data);

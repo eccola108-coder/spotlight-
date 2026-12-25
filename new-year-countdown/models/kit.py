@@ -248,7 +248,7 @@ def collect(grp):
         slot = np.array([m['i'] for m in me.materials]); mid = slot[np.minimum(mi, len(slot)-1)]; sc_ = np.array([MATS[i]['scale'] for i in mid]); off = np.random.default_rng(len(info)).random(2) if o.get('uvoff', 1) else np.zeros(2)
         uv = uv*np.repeat(sc_, 3)[:, None]+off; wp = p@Mw[:3, :3].T+Mw[:3, 3]; wn = ln[lt]@nm.T; wn /= np.linalg.norm(wn, axis=1, keepdims=True)+1e-9; wf = fl@nm.T*(-1 if flip else 1); wf /= np.linalg.norm(wf, axis=1, keepdims=True)+1e-12
         q3 = wp.reshape(-1, 3, 3); q3 = q3-q3.mean((0, 1)); ar = np.linalg.norm(fl, axis=1).sum()/2; vol = np.einsum('ij,ij->i', q3[:, 0], np.cross(q3[:, 1], q3[:, 2])).sum()/6*(-1 if flip else 1); rel = vol/max(ar, 1e-9)**1.5
-        if rel < -2e-4 or (abs(rel) <= 2e-4 and (wn[:, 2].mean() < 0)): flip = not flip; wn = -wn; wf = -wf                # inside out: turn it, or it would stay black in the baked light
+        if wn[:, 2].mean() < 0 if o.get('sheet') else rel < -2e-4 or (abs(rel) <= 2e-4 and (wn[:, 2].mean() < 0)): flip = not flip; wn = -wn; wf = -wf                # inside out: turn it, or it would stay black in the baked light
         keep = np.linalg.norm(fl, axis=1) > 1e-10
         for c in o['cull'].split(): s_ = 1 if c[0] == '+' else -1; keep &= wf['xyz'.index(c[1])*0+np.arange(T), 'xyz'.index(c[1])]*s_ < .8
         order = np.array([0, 2, 1]) if flip else np.array([0, 1, 2]); idx = (np.arange(T)[keep][:, None]*3+order).ravel()

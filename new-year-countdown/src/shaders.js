@@ -2,11 +2,12 @@
    so the graphics card only mixes it; the cat is lit live from probes baked at each of its places. */
 export const LIGHT = `
 /* AgX film curve with a little contrast, straight to the screen */
-uniform float uExp;
+uniform float uExp; uniform vec3 uVg;
 vec3 tone(vec3 c){
+  vec2 vq = gl_FragCoord.xy*uVg.xy-.5; c *= 1.-uVg.z*smoothstep(.10, .62, dot(vq, vq)*1.25);
   c = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104)*max(c*uExp, vec3(1e-6));
   c = clamp((log2(c)+12.47393)/16.5, 0., 1.); vec3 a = c*c, b = a*a; c = 15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
-  c = pow(max(c, 0.), vec3(1.18)); float l = dot(c, vec3(.2126, .7152, .0722)); c = l+1.10*(c-l);
+  c = pow(max(c, 0.), vec3(1.34)); float l = dot(c, vec3(.2126, .7152, .0722)); c = l+1.04*(c-l);
   return clamp(mat3(1.19687900512017, -.0528968517574562, -.0529716355144438, -.0980208811401368, 1.15190312990417, -.0980434501171241, -.0990297440797205, -.0989611768448433, 1.15107367264116)*c, 0., 1.);
 }
 const vec3 KEYC = vec3(1.0, .82, .60), FIREC = vec3(1.0, .36, .085), BULBC = vec3(1.0, .60, .27);
@@ -24,6 +25,8 @@ float castSh(vec3 P){
   return 1.;
   #endif
 }
+uniform vec4 uBody[2];                                                                      // body and head of the cat: they also stand in the way of the fire
+float fireSh(vec3 P){ const vec3 F = vec3(.15, .56, -2.10); vec3 d = P-F; float l = length(d), o = 1.; d /= l; for (int i = 0; i < 2; i++){ vec4 b = uBody[i]; float t = dot(b.xyz-F, d); if (t > .05 && t < l+b.w*.3) { float h = length(F+d*t-b.xyz), s = .05+.30*max(0., l-t)/t; o *= mix(1., smoothstep(b.w-s, b.w+s, h), smoothstep(-b.w*.3, b.w*.7, l-t)); } } return o; }
 float contact(vec3 P, vec3 N){ vec3 d = P-uCat.xyz; float r = length(d.xz)/uCat.w; return 1.-uCatK.x*smoothstep(1.15, .3, r)*smoothstep(.42, .0, abs(d.y))*smoothstep(-.3, .6, N.y+.45); }
 `;
 export const roomVS = `
@@ -67,6 +70,7 @@ void main(){
   vec3 rest = vRest, kfb = vKFB;
   #endif
   float sh = kfb.x > .004 ? castSh(vP) : 1., ao = contact(vP, N);
+  if (kfb.y > .01) kfb.y *= mix(1., fireSh(vP), .85)*mix(1., .30, smoothstep(-2.06, -2.30, vP.z)*step(abs(vP.x-.15), .72)*step(vP.y, 1.3));
   vec3 L = (rest+BULBC*kfb.z*uBulb+FIREC*kfb.y*uFire*mix(1., ao, .6))*ao+KEYC*kfb.x*sh;
   float nv = max(dot(N, V), 0.); vec3 c = alb*L;
   c += alb*L*vG.y*.9*pow(1.-nv, 2.6);                                                    // soft edge of cloth and snow
@@ -96,7 +100,10 @@ void main(){ vec3 d = normalize(vD); float y = d.y; vec3 c = mix(uFog, vec3(.022
 
 /* ---------- the cat ---------- */
 export const catVS = `
-attribute vec4 aC; attribute vec2 aX; uniform vec3 uLo, uSz; uniform float uT, uShells, uLen, uWag; uniform vec2 uEar;
+attribute vec4 aC; attribute vec2 aX; uniform vec3 uLo, uSz; uniform float uT, uShells, uLen, uWag, uSway; uniform vec2 uEar;
+#ifdef SKIN
+attribute vec4 aI, aW; uniform mat4 uB[14];
+#endif
 varying vec3 vP, vN, vO, vON; varying vec4 vC; varying float vH; varying vec2 vUv;
 void main(){
   vec3 p = uLo+position*uSz, n = normalize(normal); vO = p; vON = n; vH = 0.;
@@ -105,6 +112,12 @@ void main(){
   #endif
   #ifdef TAIL
   float t = aX.y; t *= t; p.x += sin(uT*1.15-t*1.8)*.035*t*uWag; p.y += max(0., sin(uT*.9-t*2.4))*.05*t*uWag*smoothstep(.45, 1., aX.y);
+  #endif
+  #ifdef KNIT
+  { float h = smoothstep(.36, .20, p.y); p.x += uSway*.16*h; p.z += abs(uSway)*.05*h; }
+  #endif
+  #ifdef SKIN
+  mat4 sk = uB[int(aI.x+.5)]*aW.x+uB[int(aI.y+.5)]*aW.y+uB[int(aI.z+.5)]*aW.z+uB[int(aI.w+.5)]*aW.w; p = (sk*vec4(p, 1.)).xyz; n = normalize(mat3(sk)*n);
   #endif
   #ifdef FUR
   vH = (float(gl_InstanceID)+1.)/uShells; p += n*vH*uLen*aX.x; p.y -= vH*vH*uLen*.3;
@@ -120,9 +133,10 @@ uniform vec3 uR[6]; uniform vec2 uFB[6]; uniform float uKeyV, uFire, uBulb; unif
 vec3 around(vec3 N){ vec3 q = N*N; bvec3 b = greaterThan(N, vec3(0.)); vec3 r = q.x*(b.x ? uR[0] : uR[1])+q.y*(b.y ? uR[2] : uR[3])+q.z*(b.z ? uR[4] : uR[5]); vec2 f = q.x*(b.x ? uFB[0] : uFB[1])+q.y*(b.y ? uFB[2] : uFB[3])+q.z*(b.z ? uFB[4] : uFB[5]); return r+FIREC*f.x*uFire+BULBC*f.y*uBulb; }
 `;
 export const catFS = `
-varying vec3 vP, vN, vO, vON; varying vec4 vC; varying float vH; varying vec2 vUv; uniform sampler2D tD0, tFur; uniform vec3 uTintA, uTintB; uniform float uLodK;
+varying vec3 vP, vN, vO, vON; varying vec4 vC; varying float vH; varying vec2 vUv; uniform sampler2D tD0, tFur; uniform vec3 uTintA, uTintB; uniform float uLodK, uF;
 ${LIGHT}${CATLIGHT}
 void main(){
+  if (abs(uF) < 1.) { float h = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (uF >= 0. ? h > uF : h < 1.+uF) discard; }
   vec3 a = abs(vON); vec2 q = a.z > max(a.x, a.y) ? vO.xy : (a.x > a.y ? vO.zy : vO.xz); float px = max(length(dFdx(vO)), length(dFdy(vO)));
   #ifdef FUR
   vec4 fr = textureLod(tFur, q*5.2, max(0., log2(px*5.2*256.)-.6)); if (fr.r < vH*.96) discard; vec3 alb = vC.rgb*(.74+.42*vH)*(.90+.22*fr.g);
@@ -133,7 +147,10 @@ void main(){
   #endif
   vec3 N = normalize(vN), V = normalize(cameraPosition-vP), K = normalize(uKey-vP); float ao = vC.a, nv = max(dot(N, V), 0.);
   float kl = max(0., (dot(N, K)+.22)/1.22); vec3 L = around(N)*mix(ao, 1., .12)+KEYC*uKeyV*kl*mix(ao, 1., .35);
-  vec3 c = alb*L+alb*vec3(1., .55, .32)*.10*uKeyV*smoothstep(.0, .5, .5-abs(dot(N, K)-.05))*ao; c += (alb*.6+.05)*around(-V*.35+N)*pow(1.-nv, 3.)*.8*ao;
+  vec3 c = alb*L+alb*vec3(1., .55, .32)*.10*uKeyV*smoothstep(.0, .5, .5-abs(dot(N, K)-.05))*ao; c += (alb*.6+.05)*around(-V*.35+N)*pow(1.-nv, 3.)*1.5*ao;
+  #ifdef METAL
+  { vec3 R = reflect(-V, N); c = vC.rgb*(around(R)*1.25+L*.40+vec3(.10, .07, .04))+vec3(1., .86, .62)*(KEYC*uKeyV*pow(max(dot(R, K), 0.), 22.)*1.5+.35*pow(1.-nv, 4.))*step(.1, vC.r-vC.b); }
+  #endif
   #ifdef GLOSS
   c += KEYC*pow(max(dot(reflect(-V, N), K), 0.), 40.)*.5*uKeyV;
   #endif
@@ -182,6 +199,10 @@ void main(){
   else c = vCol*pow(f, 2.6)*.34*uGlow;
   gl_FragColor = vec4(c, 0.);
 }`;
+export const airVS = `attribute vec3 aP; attribute vec4 aK; varying vec2 vE; varying vec4 vK; void main(){ vE = position.xy*2.; vK = aK; vec4 v = viewMatrix*vec4(aP, 1.); v.xy += position.xy*2.*vec2(aK.y, aK.z); gl_Position = projectionMatrix*v; }`;
+export const airFS = `varying vec2 vE; varying vec4 vK; uniform float uFire, uBulb; void main(){ float r = length(vE); if (r > 1.) discard; float f = 1.-r; f = f*f*(3.-2.*f); vec3 c = vK.x < .5 ? vec3(1., .42, .12)*uFire : vK.x < 1.5 ? vec3(1., .66, .34) : vec3(1., .70, .38)*uBulb; gl_FragColor = vec4(c*f*f*vK.w, 0.); }`;
+export const beamVS = `varying vec2 vE; varying vec3 vP; void main(){ vE = uv; vP = position; gl_Position = projectionMatrix*viewMatrix*vec4(position, 1.); }`;
+export const beamFS = `varying vec2 vE; varying vec3 vP; uniform float uT; void main(){ float a = smoothstep(0., .16, vE.x)*smoothstep(1., .84, vE.x)*smoothstep(1.02, .55, vE.y)*smoothstep(.0, .05, vE.y); a *= .72+.28*sin(vE.x*17.+sin(uT*.21+vE.x*5.)*1.2); gl_FragColor = vec4(vec3(.40, .56, 1.)*a*.016, 0.); }`;
 export const fireVS = `varying vec2 vE; varying float vS; uniform float uS; void main(){ vE = uv; vS = uS; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`;
 export const fireFS = `
 varying vec2 vE; varying float vS; uniform float uT; uniform sampler2D tD1;

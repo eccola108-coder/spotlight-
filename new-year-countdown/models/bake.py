@@ -1,6 +1,6 @@
-"""Bakes the light of the room. Steps (each one is its own process, the four lights can run side by side):
+"""Bakes the light of the room. Steps (each one is its own process, the lights can run side by side):
   python bake.py geo <work>                      model -> work/geo.npz (with light map coordinates)
-  python bake.py light <work> <rest|key|fire|bulb> [samples] [threads]"""
+  python bake.py light <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import room, ctypes, glob
@@ -107,11 +107,14 @@ def light(which, spp, threads):
     for m in bpy.data.materials:
         if not m.use_nodes: continue
         nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.nodes.active = t
-        if which != 'rest' and m.name not in keep: nt.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0
-        if which != 'rest' and m.name in keep: nt.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, 1, 1, 1)
+        if which != 'town' and m.name not in keep: nt.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0
+        if m.name in keep: nt.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, 1, 1, 1)
     dirs = np.array([(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0), (0, 1, 0)], 'f4')                          # the page's +x -x +y -y +z -z
     white = M('#ffffff', '#ffffff', 'clay'); t = white.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; white.node_tree.nodes.active = t; probes = []
     for x, y, z, _, _, h in room.SPOTS.values(): o = ball(.1, white, (x, y, z+h), n=24); o.hide_render = True; probes.append(o)
+    G_ = room.GRID; cells = [(G_['x']+i*G_['d'], G_['y']+j*G_['d'], z) for z in G_['z'] for j in range(G_['ny']) for i in range(G_['nx'])]; o = ball(.05, white, n=16); u0 = np.array([v.co for v in o.data.vertices]); f0 = [tuple(p.vertices) for p in o.data.polygons]; bpy.data.objects.remove(o)
+    me = bpy.data.meshes.new('grid'); me.from_pydata(np.vstack([u0+c for c in cells]).tolist(), [], [tuple(v+k*len(u0) for v in p) for k in range(len(cells)) for p in f0]); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); me.materials.append(white); me.update(); air = bpy.data.objects.new('grid', me); bpy.context.scene.collection.objects.link(air); air.hide_render = True
+    for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'): setattr(air, a, False)
     room.light(which); cycles(spp, threads); sc = bpy.context.scene; b = sc.render.bake; b.margin = 0; b.use_clear = False; sc.cycles.bake_type = 'DIFFUSE'
     def run(o, flt):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
@@ -123,7 +126,8 @@ def light(which, spp, threads):
         out[f'S_{name}'], out['ok'] = run(A, flt); cycles(spp*3, threads); out[f'V_{name}'] = run(B, flt); cycles(256, threads); pr = []
         for o in probes:
             o.hide_render = False; q = run(o, flt); o.hide_render = True; n = np.array([v.co for v in o.data.vertices]); n /= np.linalg.norm(n, axis=1, keepdims=True); wt = np.maximum(n@dirs.T-.75, 0); pr.append((wt.T@q)/wt.sum(0)[:, None] if name != 'key' else np.repeat(q.max(0)[None], 6, 0))
-        out[f'P_{name}'] = np.array(pr); cycles(spp, threads)
+        out[f'P_{name}'] = np.array(pr); cycles(128, threads); air.hide_render = False; q = run(air, flt).reshape(len(cells), len(u0), 3); air.hide_render = True; n = u0/np.linalg.norm(u0, axis=1, keepdims=True); wt = np.maximum(n@dirs.T-.75, 0)
+        out[f'G_{name}'] = np.einsum('vd,cvk->cdk', wt/wt.sum(0), q) if name != 'key' else np.repeat(q.max(1)[:, None], 6, 1); cycles(spp, threads)
     np.savez(f'{W}/L_{which}.npz', **out); say('saved', which)
 
 if __name__ == '__main__': geo() if sys.argv[1] == 'geo' else light(sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 16, int(sys.argv[5]) if len(sys.argv) > 5 else 1)

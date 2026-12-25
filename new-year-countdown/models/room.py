@@ -6,8 +6,9 @@ X0, X1, Y0, Y1, H, TH = -4.2, 4.2, -2.6, 3.0, 3.7, .28        # inside of the ro
 BULBS = []                                                     # (x, y, z, colour 0..4, size): drawn by the page as twinkling lights
 # places of the cat: x, y, z, turn (degrees), pose, height of the light probe; the last one is the middle of the room, for the jumps
 SPOTS = dict(tree=(-2.36, .66, 0, -12, 'loaf', .3), chair=(2.835, -.23, .86, -14, 'sit', .5), box=(-1.004, -1.479, .30, 9, 'sit', .62), next=(1.80, 1.93, 0, -12, 'sit', .5), behind=(2.76, 1.13, 0, -46, 'sit', .55), front=(.15, .95, .06, 6, 'sit', .5), mid=(.6, -.6, 1.3, 0, 'sit', .4))
+GRID = dict(x=-3.6, y=-2.2, d=.6, nx=13, ny=9, z=(.32, 1.0))      # light around the walking cat
 GLOW = ['#ffb35c', '#ff6f5e', '#ffe2a0', '#7fd6a0', '#ffa24a']
-KEY, KEYAT = (-3.4, -7.6, 7.4), (0, .6, .6)                    # the main light, also in the page
+KEY, KEYAT = (-6.0, -5.9, 7.9), (.2, .5, .5)                    # the main light, also in the page
 FX, FY = .15, 2.12                                             # fireplace: middle, front
 
 def bulbs(pts, n, size=.045, off=(0, 0, 0), phase=0):
@@ -266,13 +267,13 @@ def build():
             else: star(.13, gold, (0, -.045, 0), depth=.12)
 
     # ---------- snowy yard and the little town ----------
-    N = 64; L = 24; P = []
+    N = 120; L = 24; P = []
     for i in range(N+1):
         row = []
         for j in range(N+1):
             a = 2*i/N-1; b = 2*j/N-1; x = math.copysign(abs(a)**1.6, a)*L; y = math.copysign(abs(b)**1.6, b)*L+2; dx = max(0, abs(x)-4.7); dy = max(0, (Y0-.25)-y, y-3.5); d = math.hypot(dx, dy); z = -.2+(mn.noise(Vector((x*.23, y*.23, 4)))*.75+mn.noise(Vector((x*.8, y*.8, 1)))*.16)*min(1, d/2.4)+.2*math.exp(-((d-.55)/.5)**2)*(1 if d > 0 else 0)+(.05*max(0, y-8) if y > 8 else 0); row.append((x, y, z if d > 0 else -.35))
         P.append(row)
-    grid_surface(P, snow2, smooth=180)
+    o = grid_surface(P, snow2, smooth=180); o['sheet'] = 1                                                             # an open sheet, it looks up
     for x, y, r in ((-4.75, -2.75, .55), (4.7, -2.7, .62), (-3.9, -3.15, .4), (3.7, -3.1, .34), (5.3, -1.4, .6), (-5.35, -1.0, .66)): o = ball(r, snow, (x, y, -.2), (1.35, 1, .75), 18); [setattr(v, 'co', v.co*(1+.22*mn.noise(v.co*3+Vector((x, y, 0))))) for v in o.data.vertices]
     def house(x, y, rz, w, d, h, wall, roof, s=1, k=0):
         wl = M(wall, mix(wall, '#ffffff', .16), 'wood', .8); win = M('#ffb65a', '#ffd58c', 'clay', 1, emit=3.2, col='#ffb65e')
@@ -315,15 +316,25 @@ def build():
     return BULBS
 
 def light(which):
-    """the light is baked in four parts, so the page can put the cat's shadow into the key light and let the fire and the garlands live"""
-    if which == 'rest':
-        world('#4d6794', .85); area((6.5, -6, 4.5), (0, 1, 1), (4, 4), 170, '#b4caff'); sun((.55, -.75, -.62), 1.35, '#b4c8f4', 8); lamp((3.82, 2.05, 2.1), 42, '#ffb469', .22); lamp((3.6, 1.7, 2.7), 14, '#ffb469', .3); area((0, -3.2, 5.2), (0, 1.6, 1.2), (6, 1.5), 120, '#ffe0bd')
-        for x, y in ((-6.2, 3.4), (6.3, 3.2), (-2.6, 8.4), (2.7, 8.6)): lamp((x, y-.1, 2.3), 60, '#ffbf70', .2)
-        area((-2.0, 9.5, 4.5), (-2.3, 16, 6), (3, 3), 420, '#ffc98c')
-        area((0, -3.6, 2.4), (0, -5.5, -.2), (7, 1.2), 150, '#ffb670')
-    elif which == 'key': world('#000000', 0); area(KEY, KEYAT, (2.6, 2.6), 900, '#ffe6c6')
-    elif which == 'fire': world('#000000', 0); lamp((FX, FY+.2, .62), 62, '#ffffff', .2); lamp((FX, FY-.12, .5), 22, '#ffffff', .2)
-    elif which == 'bulb': world('#000000', 0)
+    """An evening at home. Every light is baked on its own and mixed later (MIX in pack.py):
+    sky = blue dusk that comes in through the open front, moon = through the window, lamp = the floor lamp, town = street lamps and windows,
+    fill = a breath of warm air, key = the main light with the soft shadows, fire = fireplace and candles, bulb = garlands"""
+    q = M('#8a7a66', None, 'clay')                                                                             # walls are open at the back, here they are closed for the light
+    for (a, b, c, d) in ((X0-TH, 2.05, 0, H), (3.6, X1+TH, 0, H), (2.05, 3.6, 0, 1.5), (2.05, 3.6, 3.05, H)): box((b-a, TH-.03, d-c), q, ((a+b)/2, Y1+TH/2+.012, (c+d)/2), bevel=0)
+    for sx in (-1, 1): box((TH-.03, Y1-Y0, H), q, (sx*(X1+TH/2+.012), (Y0+Y1)/2, H/2), bevel=0)
+    if which == 'sky': world('#2f4d92', 1.0); area((5.5, -7.5, 3.6), (0, .4, .9), (5, 4), 150, '#86a4f0')
+    else: world('#000000', 0)
+    if which == 'moon': sun((-.42, -1, -.60), 4.0, '#a9c2ff', 2.2)
+    if which == 'lamp': lamp((3.82, 2.05, 2.12), 46, '#ffb066', .16); lamp((3.70, 1.88, 1.86), 16, '#ffb066', .10); lamp((3.6, 1.75, 2.75), 8, '#ffb066', .3)
+    if which == 'town':
+        for x, y in ((-6.2, 3.4), (6.3, 3.2), (-2.6, 8.4), (2.7, 8.6)): lamp((x, y-.1, 2.3), 75, '#ffb866', .2)
+        area((-2.0, 9.5, 4.5), (-2.3, 16, 6), (3, 3), 460, '#ffc07c'); area((0, -3.3, 1.5), (0, -5.4, -.2), (7, .8), 80, '#ffae62')
+    if which == 'fill': area((0, -3.2, 5.2), (0, 1.6, 1.2), (6, 1.5), 120, '#ffd9b0')
+    if which == 'key': area(KEY, KEYAT, (1.9, 1.9), 900, '#ffe6c6')
+    if which == 'fire':
+        lamp((FX, FY+.2, .62), 62, '#ffffff', .2); lamp((FX, FY-.12, .5), 30, '#ffffff', .2)
+        for x, y, z, c, s in BULBS:
+            if c == 9: lamp((x, y, z+.05), 5.5, '#ffffff', .03)                                              # candles
 
 if __name__ == '__main__':
     build()
