@@ -86,4 +86,5 @@ button svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-w
 .port .wrap .sch.k6 { grid-template-columns: minmax(max-content, 1fr) max-content max-content minmax(calc(var(--f) * 9.5 * var(--u)), 3fr) minmax(max-content, 1fr); }
 .land.small.v-speak #photo { width: calc(430 * var(--u)); height: calc(262 * var(--u)); top: calc(18 * var(--u)); right: calc(5% + 110px); }
 .port.small.v-build #photo { top: calc(250 * var(--u)); }
+.port.small.v-speak #photo { top: 124px; height: calc(330 * var(--u)); } .port.small .kinds { width: 96%; } .port.small .kind { padding: 0 8px; }
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 14/10) { .land #bg img { object-position: 100% 45%; } }
