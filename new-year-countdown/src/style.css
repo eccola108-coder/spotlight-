@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #paws{display:flex;gap:2px;margin-right:-8px}
 .paw{width:38px;height:40px;display:grid;place-items:center}
 .paw svg{width:25px;height:25px;fill:#3d35522e;transition:fill .4s,transform .4s}
-.paw.now svg{fill:var(--mand);transform:scale(1.22)}.paw.done svg{fill:var(--ok)}
+.paw.now svg{fill:var(--mand);transform:scale(1.22)}.paw.done svg{fill:var(--ok)}.paw g{stroke:#3d355240;transition:stroke .4s}.paw.now g{stroke:var(--mand)}.paw.done g{stroke:var(--ok)}
 #say{font-size:var(--s);line-height:1.2;font-weight:700;letter-spacing:-.012em;min-height:calc(var(--s)*1.2);margin-top:2px;transition:transform .5s cubic-bezier(.3,1.2,.5,1);transform-origin:0 50%}
 #say .gap{display:inline-block;position:relative;white-space:nowrap;border-bottom:4px dotted #3d355270;border-radius:2px;line-height:1.02;min-width:3.6em;text-align:center;transition:min-width .4s,border-color .3s}
 #say .gap span{display:inline-block;color:var(--ok);opacity:0;transform:translateY(.45em)}
@@ -46,6 +46,26 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .solved #opts{opacity:0;pointer-events:none;transition:opacity .4s .5s}
 .solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.13);transition:transform .6s .55s cubic-bezier(.3,1.1,.4,1)}
 .busy #opts{opacity:.35;pointer-events:none}
+
+/* task 5: a sentence from tiles */
+.words #opts{display:flex;flex-wrap:wrap;justify-content:center}
+.words .opt{padding:0 24px;font-size:calc(var(--o) + 2px)}
+.words .opt.out{visibility:hidden}
+.words #say{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.28em;row-gap:.1em}
+.slot{display:inline-block;width:2.3em;height:1.02em;border-bottom:4px dotted #3d355270;border-radius:2px}
+.word{display:inline-block;line-height:1.02;border-bottom:4px solid transparent;font-weight:700;letter-spacing:inherit;white-space:nowrap;transition:color .3s}
+.word.press{opacity:.7}.word.key{color:var(--ok)}.word.bad{color:var(--berry);animation:shake .5s}
+.dotp{margin-left:-.28em;line-height:1.02;border-bottom:4px solid transparent}
+.solved .word{pointer-events:none}
+
+/* the clock after the task */
+#clock{position:absolute;z-index:2;border-radius:50%}
+#clock::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}
+#clock.told{pointer-events:none}#clock.told::after{display:none}
+.clock #paws,.clock #opts{display:none}
+.clock #say .gap{min-width:6.4em;letter-spacing:inherit;font-weight:700;color:var(--ok)}
+.clock.solved #say .gap{min-width:0;pointer-events:none}.clock.solved #say{transform:none}
+.clock #card{--card:min(720px,calc(100vw - 210px))}
 
 /* round buttons */
 .btn{position:absolute;z-index:9;width:52px;height:52px;border-radius:50%;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px #1a14301a,0 6px 20px #120c2a38;display:grid;place-items:center;transition:transform .16s,background .25s,color .25s,opacity .3s}
@@ -75,7 +95,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #load svg{width:min(640px,80vw);overflow:visible}#load path{fill:none;stroke:#0c1a1a;stroke-width:4}
 #load circle{fill:#5b6a99;transition:fill .5s}#load circle.on{fill:var(--c);filter:drop-shadow(0 0 9px var(--c))}
 #pct{color:#fff3dc;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
-#load.off{opacity:0;pointer-events:none}
+#load.off{opacity:0;pointer-events:none}#load[hidden]{display:none}
 
 /* flat pictures, when the device has no 3D */
 #flat div{position:absolute;inset:0;background-size:cover;background-position:50% 46%;opacity:0;transition:opacity .7s}#flat div.on{opacity:1}

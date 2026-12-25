@@ -1,10 +1,10 @@
-"""Bakes the light of the room. Steps (each one is its own process, the lights can run side by side):
-  python bake.py geo <work>                      model -> work/geo.npz (with light map coordinates)
-  python bake.py light <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
+"""Bakes the light of a place. Steps (each one is its own process, the lights can run side by side):
+  python bake.py geo <room|park|tower> <work>                      model -> work/geo.npz (with light map coordinates)
+  python bake.py light <room|park|tower> <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import room, ctypes, glob
-RES = int(os.environ.get('LM', 1536)); W = sys.argv[2]; T0 = time.time(); say = lambda *a: print(f'[{time.time()-T0:.0f}s]', *a, flush=True)
+import ctypes, glob, json, importlib
+mod = importlib.import_module(sys.argv[2]); RES = int(os.environ.get('LM', 1536)); W = sys.argv[3]; ISL = getattr(mod, 'ISL', dict(floor=(0, 1), rug=(0, 1), back=(0, 2), wains=(0, 2), sideL=(1, 2), sideR=(1, 2), wL=(1, 2), wR=(1, 2))); T0 = time.time(); say = lambda *a: print(f'[{time.time()-T0:.0f}s]', *a, flush=True)
 
 def weld(*cols):
     a = np.concatenate([np.round(c.reshape(len(c), -1)*q).astype('i8') for c, q in cols], 1); _, i, inv = np.unique(a, axis=0, return_index=True, return_inverse=True); return i, inv.ravel()
@@ -60,22 +60,26 @@ def make(name, co, no, uv, mat, idx, lm=None):
     if lm is not None: l = me.uv_layers.new(name='lm'); l.data.foreach_set('uv', lm.ravel())
     me.update(); me.normals_split_custom_set(no[idx].tolist()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
+def whole(idx): t = idx.reshape(-1, 3); return t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])].ravel()          # triangles that welding squeezed flat go away
 def geo():
-    B = room.build(); out = dict(bulbs=np.array(B, 'f4'), mats=np.array([[*m['a'], m['kind'], *m['b'], m['gloss'], m['sheen'], m['emit'], 0, 0] for m in MATS], 'f4'))
+    B = mod.build(); out = dict(bulbs=np.array(B, 'f4'), mats=np.array([[*m['a'], m['kind'], *m['b'], m['gloss'], m['sheen'], m['emit'], 0, 0] for m in MATS], 'f4'))
     d, info = collect('V'); i, inv = weld((d['co'], 2e3), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100)); say('V', len(inv)//3, 'triangles', len(i), 'vertices')
-    out.update({f'V_{k}': d[k][i] for k in ('co', 'no', 'uv', 'mat', 'tint')}, V_idx=inv.astype('i4'))
+    out.update({f'V_{k}': d[k][i] for k in ('co', 'no', 'uv', 'mat', 'tint')}, V_idx=whole(inv).astype('i4'))
     d, info = collect('S'); n = len(d['co']); ob = d['obj']; vi, vid = weld((ob, 1), (d['co'], 1e4)); lm = np.zeros((n, 2)); names = np.array([x[1] for x in info])[ob]; wt = np.array([x[0] for x in info])[ob]
-    for nm, (a, b) in dict(floor=(0, 1), rug=(0, 1), back=(0, 2), wains=(0, 2), sideL=(1, 2), sideR=(1, 2), wL=(1, 2), wR=(1, 2)).items(): m = names == nm; lm[m] = d['co'][m][:, [a, b]]
+    for nm, (a, b) in ISL.items(): m = names == nm; lm[m] = d['co'][m][:, [a, b]]
     free = names == ''; f3 = free.reshape(-1, 3)[:, 0]; me = bpy.data.meshes.new('u'); me.from_pydata(d['co'][vi].tolist(), [], vid.reshape(-1, 3)[f3].tolist()); me.update(); me.uv_layers.new(name='lm'); o = bpy.data.objects.new('u', me); bpy.context.scene.collection.objects.link(o)
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0, area_weight=.3, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
     q = np.empty(len(me.loops)*2, 'f4'); me.uv_layers['lm'].data.foreach_get('uv', q); assert len(q)//2 == free.sum(); lm[free] = q.reshape(-1, 2)
     isl = np.zeros(n//3, int); isl[f3] = islands(lm[free], vid[free])+100
-    for k, nm in enumerate(('floor', 'rug', 'back', 'wains', 'sideL', 'sideR', 'wL', 'wR')): isl[(names == nm).reshape(-1, 3)[:, 0]] = k
+    for k, nm in enumerate(ISL): isl[(names == nm).reshape(-1, 3)[:, 0]] = k
     isl = np.unique(isl, return_inverse=True)[1].ravel(); N = isl.max()+1; p = d['co'].reshape(-1, 3, 3); a3 = np.linalg.norm(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]), axis=1); u = lm.reshape(-1, 3, 2); e1, e2 = u[:, 1]-u[:, 0], u[:, 2]-u[:, 0]; a2 = np.abs(e1[:, 0]*e2[:, 1]-e1[:, 1]*e2[:, 0])
     flat = np.bincount(isl, (names != '').reshape(-1, 3)[:, 0].astype(float), N) > 0; k = np.sqrt(np.bincount(isl, a3, N)/np.maximum(np.bincount(isl, a2, N), 1e-12)); k[flat] = 1; w_ = np.zeros(N); w_[isl] = wt[::3]; lm *= np.repeat((k*w_)[isl], 3)[:, None]
     ic = np.repeat(isl, 3); lo = np.full((N, 2), 1e9); hi = -lo; np.minimum.at(lo, ic, lm); np.maximum.at(hi, ic, lm); size = hi-lo; pad = 4; s, pl = pack(size[:, 0], size[:, 1], RES, pad); say(N, 'islands', round(s), 'texels per metre')
     q = (lm-lo[ic])*s; r = pl[ic, 2] == 1; q[r] = q[r][:, ::-1]; lm = (q+pl[ic, :2]+pad/2)/RES
-    i, inv = weld((d['co'], 2e3), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100), (lm, RES*8)); say('S', n//3, 'triangles', len(i), 'vertices'); out.update({f'S_{k}': d[k][i] for k in ('co', 'no', 'uv', 'mat', 'tint')}, S_idx=inv.astype('i4'), S_lm=lm[i].astype('f4')); np.savez(f'{W}/geo.npz', **out)
+    i, inv = weld((d['co'], 2e3), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100), (lm, RES*8)); say('S', n//3, 'triangles', len(i), 'vertices'); out.update({f'S_{k}': d[k][i] for k in ('co', 'no', 'uv', 'mat', 'tint')}, S_idx=whole(inv).astype('i4'), S_lm=lm[i].astype('f4'))
+    if hasattr(mod, 'extra'): out['extra'] = np.array(json.dumps(mod.extra()))
+    if hasattr(mod, 'relief'): mod.relief(f'{W}/relief.npy')
+    np.savez(f'{W}/geo.npz', **out)
 
 def denoise(img):
     lib = glob.glob(sys.prefix+'/lib/python*/site-packages/bpy/lib/libOpenImageDenoise.so*')[0]; L = ctypes.CDLL(lib); P = ctypes.c_void_p; S = ctypes.c_size_t
@@ -98,7 +102,7 @@ def dilate(img, ok, n):
     return img
 
 def light(which, spp, threads):
-    room.build(); g = np.load(f'{W}/geo.npz')
+    mod.build(); g = np.load(f'{W}/geo.npz')
     for o in list(bpy.context.scene.objects):
         if o.type != 'MESH' or o.get('grp') != 'N': bpy.data.objects.remove(o)
         elif which != 'bulb': o.hide_render = True
@@ -109,13 +113,14 @@ def light(which, spp, threads):
         nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.nodes.active = t
         if which != 'town' and m.name not in keep: nt.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0
         if m.name in keep: nt.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, 1, 1, 1)
+    if hasattr(mod, 'snow_relief'): mod.snow_relief([m for m in bpy.data.materials if 'i' in m and MATS[m['i']]['scale'] == .36][0], f'{W}/relief.npy')
     dirs = np.array([(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0), (0, 1, 0)], 'f4')                          # the page's +x -x +y -y +z -z
     white = M('#ffffff', '#ffffff', 'clay'); t = white.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; white.node_tree.nodes.active = t; probes = []
-    for x, y, z, _, _, h in room.SPOTS.values(): o = ball(.1, white, (x, y, z+h), n=24); o.hide_render = True; probes.append(o)
-    G_ = room.GRID; cells = [(G_['x']+i*G_['d'], G_['y']+j*G_['d'], z) for z in G_['z'] for j in range(G_['ny']) for i in range(G_['nx'])]; o = ball(.05, white, n=16); u0 = np.array([v.co for v in o.data.vertices]); f0 = [tuple(p.vertices) for p in o.data.polygons]; bpy.data.objects.remove(o)
+    for x, y, z, _, _, h in getattr(mod, 'SPOTS', {}).values(): o = ball(.1, white, (x, y, z+h), n=24); o.hide_render = True; probes.append(o)
+    G_ = getattr(mod, 'GRID', dict(x=0, y=0, d=1, nx=1, ny=1, z=(0, 1))); gz = getattr(mod, 'gz', lambda x, y: 0); cells = [(G_['x']+i*G_['d'], G_['y']+j*G_['d'], z+gz(G_['x']+i*G_['d'], G_['y']+j*G_['d'])) for z in G_['z'] for j in range(G_['ny']) for i in range(G_['nx'])]; o = ball(.05, white, n=16 if len(cells) < 300 else 10); u0 = np.array([v.co for v in o.data.vertices]); f0 = [tuple(p.vertices) for p in o.data.polygons]; bpy.data.objects.remove(o)
     me = bpy.data.meshes.new('grid'); me.from_pydata(np.vstack([u0+c for c in cells]).tolist(), [], [tuple(v+k*len(u0) for v in p) for k in range(len(cells)) for p in f0]); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); me.materials.append(white); me.update(); air = bpy.data.objects.new('grid', me); bpy.context.scene.collection.objects.link(air); air.hide_render = True
     for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'): setattr(air, a, False)
-    room.light(which); cycles(spp, threads); sc = bpy.context.scene; b = sc.render.bake; b.margin = 0; b.use_clear = False; sc.cycles.bake_type = 'DIFFUSE'
+    mod.light(which); cycles(spp, threads); sc = bpy.context.scene; b = sc.render.bake; b.margin = 0; b.use_clear = False; sc.cycles.bake_type = 'DIFFUSE'
     def run(o, flt):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         if o is A:
@@ -126,8 +131,8 @@ def light(which, spp, threads):
         out[f'S_{name}'], out['ok'] = run(A, flt); cycles(spp*3, threads); out[f'V_{name}'] = run(B, flt); cycles(256, threads); pr = []
         for o in probes:
             o.hide_render = False; q = run(o, flt); o.hide_render = True; n = np.array([v.co for v in o.data.vertices]); n /= np.linalg.norm(n, axis=1, keepdims=True); wt = np.maximum(n@dirs.T-.75, 0); pr.append((wt.T@q)/wt.sum(0)[:, None] if name != 'key' else np.repeat(q.max(0)[None], 6, 0))
-        out[f'P_{name}'] = np.array(pr); cycles(128, threads); air.hide_render = False; q = run(air, flt).reshape(len(cells), len(u0), 3); air.hide_render = True; n = u0/np.linalg.norm(u0, axis=1, keepdims=True); wt = np.maximum(n@dirs.T-.75, 0)
+        out[f'P_{name}'] = np.array(pr); cycles(128 if len(cells) < 300 else 40, threads); air.hide_render = False; q = run(air, flt).reshape(len(cells), len(u0), 3); air.hide_render = True; n = u0/np.linalg.norm(u0, axis=1, keepdims=True); wt = np.maximum(n@dirs.T-.75, 0)
         out[f'G_{name}'] = np.einsum('vd,cvk->cdk', wt/wt.sum(0), q) if name != 'key' else np.repeat(q.max(1)[:, None], 6, 1); cycles(spp, threads)
     np.savez(f'{W}/L_{which}.npz', **out); say('saved', which)
 
-if __name__ == '__main__': geo() if sys.argv[1] == 'geo' else light(sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 16, int(sys.argv[5]) if len(sys.argv) > 5 else 1)
+if __name__ == '__main__': geo() if sys.argv[1] == 'geo' else light(sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 16, int(sys.argv[6]) if len(sys.argv) > 6 else 1)

@@ -1,12 +1,15 @@
-"""Everything the page needs -> small files.  python pack.py <work> <cat.npz> <textures> <out>
-Numbers become whole numbers, neighbours are subtracted, bytes are split into planes, then deflate."""
-import sys, os, json, zlib, numpy as np
+"""Everything the page needs -> small files. Numbers become whole numbers, neighbours are subtracted, bytes are split into planes, then deflate.
+  python pack.py scene <room|park|tower> <work> <out>      model + light -> <name>.bin and its light maps
+  python pack.py tex <textures> <out>                      detail maps
+  python pack.py cat|kids <file.npz> <out>                 figures"""
+import sys, os, json, zlib, re, ast, numpy as np
 from PIL import Image
-work, catf, tex, out = sys.argv[1:5]; g = np.load(f'{work}/geo.npz'); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
-MIX = dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0, key=.18, keyi=.14, fire=4.7, bulb=2.7)      # how much of each light: the whole mood of the evening is set here
-OUT = dict(sky=.6, moon=.6, town=1.3)                                                 # the same for everything outside the house
-if 'OUT' in os.environ: OUT.update(json.loads(os.environ['OUT']))
-if 'MIX' in os.environ: MIX.update(json.loads(os.environ['MIX']))
+# how much of each light: the whole mood of the evening is set here. OUT: the same for everything outside the house
+MIX = dict(room=dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0, key=.18, keyi=.14, fire=4.7, bulb=2.7),
+           park=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=3.0, bulb=2.7),
+           tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0))
+OUT = dict(room=dict(sky=.6, moon=.6, town=1.3))
+CAP = dict(rest=1.8, fire=6, bulb=2.4)                                              # brightest value that a map may hold
 BITS = dict(u8=8, i8=8, u16=16, i16=16, u32=24)
 class Pack:
     def __init__(s): s.h = {}; s.b = []; s.o = 0
@@ -17,48 +20,70 @@ class Pack:
     def save(s, path, **meta): h = json.dumps(dict(a=s.h, **meta), separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); raw = len(h).to_bytes(4, 'little')+h+b''.join(s.b); c = zlib.compressobj(9, zlib.DEFLATED, -15); z = c.compress(raw)+c.flush(); open(path, 'wb').write(z); print(path.split('/')[-1], len(raw)//1024, '->', len(z)//1024, 'KB')
 def yup(v): return np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
 def first_use(idx): _, i = np.unique(idx, return_index=True); order = idx[np.sort(i)]; new = np.empty(idx.max()+1, int); new[order] = np.arange(len(order)); return order, new[idx]
-def tri_order(idx, key): t = idx.reshape(-1, 3); return t[np.argsort(key[t[:, 0]], kind='stable')].ravel()
 lum = lambda c: c.astype('f4')@np.array([.3, .55, .15], 'f4')
 code = lambda x, s: np.clip(np.sqrt(np.maximum(x, 0)/s)*255+.5, 0, 255).astype('u1')
-c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None]      # points outside the house
-def part(n, what):
-    w = np.array(MIX[n], 'f4')*(.35 if what == 'G' and n == 'moon' else 1); return w*(1-away)+np.array(OUT[n], 'f4')*away if what == 'V' and n in OUT else w
-def calm(k, what):                                                                                     # everything that never changes, in one map
-    return sum(part(n, what)*L[n][f'{what}_{n}'].astype('f4') for n in ('sky', 'moon', 'lamp', 'town', 'fill') if n in L and np.any(MIX[n]))+MIX['keyi']*L['key'][f'{what}_keyi'].astype('f4')
-class One(dict):
-    def __init__(s, k): s.k = k
-    def __getitem__(s, n): return L[s.k][n].astype('f4')*MIX[s.k]
-D = {k: One(k) for k in ('key', 'fire', 'bulb')}; rest, vrest = calm(0, 'S'), calm(0, 'V'); prest, grest = calm(0, 'P'), calm(0, 'G'); pc = lambda *a: float(np.round(max(np.percentile(x, 99.8) for x in a)*1.1, 3))
-import ast, re
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'room.py')).read(); room = eval(re.search(r'^SPOTS = (dict\(.*\))$', src, re.M).group(1)); k_ = ast.literal_eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1)); KEY = [k_[0], k_[2], -k_[1]]
-S_ = dict(rest=min(1.8, pc(rest, vrest)), key=pc(lum(D['key']['S_key']), lum(D['key']['V_key'])), **{k: min(m, pc(lum(D[k][f'S_{k}']), lum(D[k][f'V_{k}']))) for k, m in (('fire', 6), ('bulb', 2.4))}); print('brightest value of each map', S_)
-P = Pack(); meta = {}
-def net():                                                                                                   # light over the floor for the walking cat, the rows run from back to front
-    q = eval(re.search(r'^GRID = (dict\(.*?\)\))', src, re.M).group(1)); nz, ny, nx = len(q['z']), q['ny'], q['nx']; o = np.arange(nz*ny*nx).reshape(nz, ny, nx)[:, ::-1].ravel(); r = grest[o]; f = lum(D['fire']['G_fire'][o]); b = lum(D['bulb']['G_bulb'][o]); k = D['key']['G_key'][o].reshape(len(o), -1).max(1); all_ = r.mean((1, 2)); ok = (all_ > .22*np.median(all_)).astype(int); print('light net', len(o), 'points,', int((1-ok).sum()), 'inside furniture'); n = lambda a: np.round(a, 3).ravel().tolist()
-    return dict(n=[nx, ny, nz], o=[q['x'], q['z'][0], -(q['y']+(ny-1)*q['d'])], d=q['d'], h=q['z'][1]-q['z'][0], rest=n(r), fire=n(f), bulb=n(b), key=n(k), ok=ok.tolist())
-def geometry(name, pre, sel):
-    idx = g[f'{pre}_idx']; co = g[f'{pre}_co']; t = idx.reshape(-1, 3); idx = t[sel(co[t[:, 0]])].ravel(); o, idx = first_use(idx); v = yup(co[o]); lo, hi = v.min(0), v.max(0); q = np.round((v-lo)/(hi-lo)*65535)
-    P.add(name+'I', idx, 'u32'); P.add(name+'P', q, 'u16'); P.add(name+'N', np.round(yup(g[f'{pre}_no'][o])*127), 'i8'); uv = g[f'{pre}_uv'][o]; uv = uv-np.round(uv.mean(0)); P.add(name+'U', np.clip(np.round(uv*512), -32768, 32767), 'i16')
-    P.add(name+'M', np.stack([g[f'{pre}_mat'][o], np.round(np.clip(g[f'{pre}_tint'][o], 0, 1.27)*200)], 1), 'u8'); meta[name] = dict(lo=lo.tolist(), sz=(hi-lo).tolist(), n=len(o), t=len(idx)//3)
-    if pre == 'S': P.add(name+'L', np.round(np.clip(g['S_lm'][o], 0, 1)*65535), 'u16')
-    else:
-        P.add(name+'L', np.hstack([code(vrest[o], S_['rest']), code(lum(D['key']['V_key'][o]), S_['key'])[:, None]]), 'u8'); P.add(name+'F', np.stack([code(lum(D[k][f'V_{k}'][o]), S_[k]) for k in ('fire', 'bulb')], 1), 'u8')
-    print(name, len(o), 'vertices', len(idx)//3, 'triangles')
-far = lambda c: c[:, 1] > 45
-geometry('s', 'S', lambda c: ~far(c)); geometry('v', 'V', lambda c: ~far(c)); geometry('f', 'V', far)
-b = g['bulbs']; P.save(f'{out}/room.bin', geo=meta, mats=np.round(g['mats'], 4).ravel().tolist(), bulbs=np.round(np.stack([b[:, 0], b[:, 2], -b[:, 1], b[:, 3], b[:, 4]], 1), 3).ravel().tolist(), scale=S_, spots={k: dict(p=[s[0], s[2], -s[1]], yaw=s[3], pose=s[4], rest=np.round(prest[i], 3).tolist(), fire=np.round(lum(D['fire']['P_fire'][i]), 3).tolist(), bulb=np.round(lum(D['bulb']['P_bulb'][i]), 3).tolist(), key=round(float(D['key']['P_key'][i].max()), 3)) for i, (k, s) in enumerate(room.items())}, key=KEY, grid=net())
-def img(a, name, q, size=None):
-    i = Image.fromarray(a); i = i.resize((size, size), Image.LANCZOS) if size and size < i.width else i; i.save(f'{out}/{name}.webp', quality=q, method=6); import os; print(name, i.size, os.path.getsize(f'{out}/{name}.webp')//1024, 'KB')
-img(code(rest, S_['rest']), 'lrest', 90); [img(code(lum(D[k][f'S_{k}']), S_[k]), f'l{k}', 88, s) for k, s in (('key', None), ('fire', 1024), ('bulb', 1024))]
-if not os.path.exists(f"{out}/d1.webp"):
-  for n in ("d0", "d1"): img(np.ascontiguousarray(np.asarray(Image.open(f'{tex}/{n}.png'))[::-1]), n, 84)      # row 0 = v 0, as in Blender
+pc = lambda *a: float(np.round(max(np.percentile(x, 99.8) if len(x) else 0 for x in a)*1.1, 3))
+def img(a, path, q, size=None):
+    i = Image.fromarray(a); i = i.resize((size, size), Image.LANCZOS) if size and size < i.width else i; i.save(path, quality=q, method=6); print(path.split('/')[-1], i.size, os.path.getsize(path)//1024, 'KB')
 
-C = np.load(catf); P = Pack(); cm = {}
-for k in sorted({n.rsplit('_', 1)[0] for n in C.files}):
-    o, idx = first_use(C[f'{k}_f'].ravel()); v = C[f'{k}_v'][o]; lo, hi = v.min(0), v.max(0); P.add(k+'I', idx, 'u32'); P.add(k+'P', np.round((v-lo)/(hi-lo)*65535), 'u16'); P.add(k+'N', np.round(C[f'{k}_n'][o]*127), 'i8'); c = C[f'{k}_c'][o]; ex = np.ones((len(o), 1))
-    a = C[f'{k}_a'][o][:, None] if f'{k}_a' in C else ex; l = C[f'{k}_l'][o][:, None] if f'{k}_l' in C else ex; t = C[f'{k}_t'][o][:, None] if f'{k}_t' in C else ex*0
-    P.add(k+'C', np.round(np.sqrt(np.hstack([c, a**2]))*255), 'u8'); P.add(k+'X', np.round(np.hstack([l, t])*255), 'u8')
-    if f'{k}_uv' in C: P.add(k+'U', np.round(C[f'{k}_uv'][o]*8192), 'i16')
+def scene(name, work, out):
+    g = np.load(f'{work}/geo.npz', allow_pickle=False); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
+    mix = dict(MIX[name]); outs = dict(OUT.get(name, {})); mix.update(json.loads(os.environ.get('MIX', '{}'))); outs.update(json.loads(os.environ.get('OUT', '{}'))); lm = 'S_co' in g
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name+'.py')).read(); const = lambda k, d=None: (lambda m: eval(m.group(1)) if m else d)(re.search(rf'^{k} = (.*)$', src, re.M)); spots = const('SPOTS', {}); grid = const('GRID'); key = eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1))
+    c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None] if outs else 0      # points outside the house
+    zero = np.zeros(1, 'f4')
+    def part(n, what):
+        w = np.array(mix[n], 'f4')*(.35 if name == 'room' and what == 'G' and n == 'moon' else 1); return w*(1-away)+np.array(outs[n], 'f4')*away if what == 'V' and n in outs else w
+    def calm(what):                                                                                     # everything that never changes, in one map
+        return sum(part(n, what)*L[n][f'{what}_{n}'].astype('f4') for n in ('sky', 'moon', 'lamp', 'town', 'fill') if n in L and np.any(mix.get(n, 0)))+(mix['keyi']*L['key'][f'{what}_keyi'].astype('f4') if 'key' in L else 0)
+    def lit(k, what, sub=None): x = L[k][f'{what}_{k}'].astype('f4') if k in L else None; return None if x is None else lum(x if sub is None else x[sub])*mix[k]
+    vrest = calm('V'); rest = calm('S') if lm else vrest; S_ = {k: min(CAP.get(k, 99), max(.05, pc(*(lit(k, w).ravel() for w in ('S', 'V') if (lm or w == 'V') and k in L)))) if k in L else .05 for k in ('key', 'fire', 'bulb')}; S_ = dict(rest=min(CAP['rest'], pc(rest.ravel(), vrest.ravel())), **S_); print('brightest value of each map', S_)
+    P = Pack(); meta = {}; W_ = g['V_mat']
+    def geometry(nm, pre, sel):
+        idx = g[f'{pre}_idx']; co = g[f'{pre}_co']; t = idx.reshape(-1, 3); keep = sel(co[t[:, 0]], g[f'{pre}_mat'][t[:, 0]]); idx = t[keep].ravel()
+        if not len(idx): return
+        o, idx = first_use(idx); v = yup(co[o]); lo, hi = v.min(0), v.max(0); q = np.round((v-lo)/np.maximum(hi-lo, 1e-6)*65535)
+        P.add(nm+'I', idx, 'u32'); P.add(nm+'P', q, 'u16'); P.add(nm+'N', np.round(yup(g[f'{pre}_no'][o])*127), 'i8'); uv = g[f'{pre}_uv'][o]; uv = uv-np.round(uv.mean(0)); P.add(nm+'U', np.clip(np.round(uv*512), -32768, 32767), 'i16')
+        P.add(nm+'M', np.stack([g[f'{pre}_mat'][o], np.round(np.clip(g[f'{pre}_tint'][o], 0, 1.27)*200)], 1), 'u8'); meta[nm] = dict(lo=lo.tolist(), sz=(hi-lo).tolist(), n=len(o), t=len(idx)//3)
+        if pre == 'S': P.add(nm+'L', np.round(np.clip(g['S_lm'][o], 0, 1)*65535), 'u16')
+        else: z = np.zeros((len(o), 1), 'u1'); w = lambda k: code(lit(k, 'V', o), S_[k])[:, None] if k in L else z; P.add(nm+'L', np.hstack([code(vrest[o], S_['rest']), w('key')]), 'u8'); P.add(nm+'F', np.hstack([w('fire'), w('bulb')]), 'u8')
+        print(nm, len(o), 'vertices', len(idx)//3, 'triangles')
+    far = lambda c, m: c[:, 1] > 45; old = np.array([False]*len(g['mats']))
+    if name == 'room':                                                                                  # the clock tower has a model of its own now, the old one stays out
+        snow2 = int(np.bincount(W_[(c_[:, 1] > 8) & (c_[:, 1] < 24) & (np.abs(c_[:, 0]) > 15)].astype(int)).argmax()); tower = lambda c, m: (np.abs(c[:, 0]+2.3) < 2.3) & (np.abs(c[:, 1]-17.5) < 2.3) & (m != snow2)
+    else: tower = lambda c, m: np.zeros(len(c), bool)
+    ice = lambda c, m: g['mats'][m, 7] > .999                                                              # the rink has a shader of its own
+    if lm: geometry('s', 'S', lambda c, m: ~far(c, m) & ~ice(c, m)); geometry('i', 'S', ice)
+    geometry('v', 'V', lambda c, m: ~far(c, m) & ~tower(c, m)); geometry('f', 'V', far)
+    b = g['bulbs']; b = b[(b[:, 3] != 6) | (np.abs(b[:, 1]-16) > .1)] if name == 'room' else b; more = {}
+    if spots: pr = calm('P'); more['spots'] = {k: dict(p=[s[0], s[2], -s[1]], yaw=s[3], pose=s[4], rest=np.round(pr[i], 3).tolist(), fire=np.round(lit('fire', 'P')[i], 3).tolist(), bulb=np.round(lit('bulb', 'P')[i], 3).tolist(), key=round(float(L['key']['P_key'][i].max()*mix['key']), 3)) for i, (k, s) in enumerate(spots.items())}
+    if grid:                                                                                             # light over the ground for everyone who walks, the rows run from back to front
+        q = grid; nz, ny, nx = len(q['z']), q['ny'], q['nx']; o = np.arange(nz*ny*nx).reshape(nz, ny, nx)[:, ::-1].ravel(); r = calm('G')[o]; f = lit('fire', 'G', o); bu = lit('bulb', 'G', o); k = (L['key']['G_key'][o]*mix['key']).reshape(len(o), -1).max(1); all_ = r.mean((1, 2)); ok = (all_ > .22*np.median(all_)).astype(int); print('light net', len(o), 'points,', int((1-ok).sum()), 'inside furniture'); n = lambda a: np.round(a, 3).ravel().tolist()
+        more['grid'] = dict(n=[nx, ny, nz], o=[q['x'], q['z'][0], -(q['y']+(ny-1)*q['d'])], d=q['d'], h=q['z'][1]-q['z'][0], rest=n(r), fire=n(f), bulb=n(bu), key=n(k), ok=ok.tolist())
+    if 'extra' in g: more.update(json.loads(str(g['extra'])))
+    P.save(f'{out}/{name}.bin', geo=meta, mats=np.round(g['mats'], 4).ravel().tolist(), bulbs=np.round(np.stack([b[:, 0], b[:, 2], -b[:, 1], b[:, 3], b[:, 4]], 1), 3).ravel().tolist() if len(b) else [], scale=S_, key=[key[0], key[2], -key[1]], **more)
+    if lm: img(code(rest, S_['rest']), f'{out}/{name}-rest.webp', 90); [img(code(lit(k, 'S'), S_[k]) if k in L else np.zeros((8, 8), 'u1'), f'{out}/{name}-{k}.webp', 88, s) for k, s in (('key', None), ('fire', 1024), ('bulb', 1024))]
+
+def tex(src, out):
+    for n in ('d0', 'd1'): img(np.ascontiguousarray(np.asarray(Image.open(f'{src}/{n}.png'))[::-1]), f'{out}/{n}.webp', 84)      # row 0 = v 0, as in Blender
+
+def figure(C, k, P, cm):
+    o, idx = first_use(C[f'{k}_f'].ravel()); v = C[f'{k}_v'][o]; lo, hi = v.min(0), v.max(0); P.add(k+'I', idx, 'u32'); P.add(k+'P', np.round((v-lo)/(hi-lo)*65535), 'u16'); P.add(k+'N', np.round(C[f'{k}_n'][o]*127), 'i8'); cm[k] = dict(lo=lo.tolist(), sz=(hi-lo).tolist())
+    if f'{k}_uv' in C: P.add(k+'U', np.clip(np.round(C[f'{k}_uv'][o]*8192), -32768, 32767), 'i16')
     if f'{k}_si' in C: P.add(k+'S', C[f'{k}_si'][o], 'u8'); w = np.floor(C[f'{k}_sw'][o]*255+.5); w[:, 0] += 255-w.sum(1); P.add(k+'W', w, 'u8')
-    cm[k] = dict(lo=lo.tolist(), sz=(hi-lo).tolist())
-P.save(f'{out}/cat.bin', geo=cm)
+    return o
+def cat(npz, out):
+    C = np.load(npz); P = Pack(); cm = {}
+    for k in sorted({n.rsplit('_', 1)[0] for n in C.files}):
+        o = figure(C, k, P, cm); c = C[f'{k}_c'][o]; ex = np.ones((len(o), 1)); a = C[f'{k}_a'][o][:, None] if f'{k}_a' in C else ex; l = C[f'{k}_l'][o][:, None] if f'{k}_l' in C else ex; t = C[f'{k}_t'][o][:, None] if f'{k}_t' in C else ex*0
+        P.add(k+'C', np.round(np.sqrt(np.hstack([c, a**2]))*255), 'u8'); P.add(k+'X', np.round(np.hstack([l, t])*255), 'u8')
+    P.save(f'{out}/cat.bin', geo=cm)
+def kids(npz, out):
+    C = np.load(npz); P = Pack(); cm = {}; q = lambda a: np.clip(np.round(a*255), 0, 255)
+    for k in ('girl', 'girlF', 'boy', 'boyF', 'face', 'skis', 'skates', 'book', 'man', 'ball', 'gift', 'bear'):
+        o = figure(C, k, P, cm); c = lambda n: C[f'{k}_{n}'][o]
+        if k == 'face': P.add('faceK', q(c('mark')), 'u8'); continue
+        P.add(k+'C', np.stack([c('slot'), q(c('shade')/1.25), q(c('mix')), q(c('a'))], 1), 'u8'); P.add(k+'X', np.stack([q(c('ln')*.5+.5), c('kind')], 1), 'u8')
+    P.save(f'{out}/kids.bin', geo=cm)
+
+if __name__ == '__main__': dict(scene=scene, tex=tex, cat=cat, kids=kids)[sys.argv[1]](*sys.argv[2:])

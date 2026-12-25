@@ -23,7 +23,7 @@ function shake(v, r = .9, t = 0, len = .8, off = 0, lp = 0) {
   if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f).connect(g); } else s.connect(g); g.connect(out); s.start(T, from + off); s.stop(T + len + .02);
 }
 export const good = () => { shake(.85, .88, 0, .34); shake(.80, .88, .21, .34); shake(1, .92, .42, 1.3); };                         // jing-jing-jing
-export const bad = () => shake(.75, .52, 0, .55, 0, 1700), move = () => shake(.60, .84, 0, .7), soft = () => shake(.34, .95, 0, .28), jump = () => shake(.42, .98, 0, .45);
+export const bad = () => shake(.75, .52, 0, .55, 0, 1700), move = () => shake(.60, .84, 0, .7), soft = () => shake(.34, .95, 0, .28), jump = () => shake(.42, .98, 0, .45), tick = () => shake(.20, 1.0, 0, .10, .12);
 export const step = () => { const n = performance.now(); if (n - last < 90) return; last = n; shake(.42 + .12 * Math.random(), .95 + .16 * Math.random(), 0, .13, .10 + .10 * Math.random()); };      // the little bell on the scarf
 export const mute = v => { muted = v; if (v) ac?.suspend?.(); else wake(); };
 export const ready = () => !!bell;
