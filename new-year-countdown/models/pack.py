@@ -6,7 +6,7 @@ import sys, os, json, zlib, re, ast, numpy as np
 from PIL import Image
 # how much of each light: the whole mood of the evening is set here. OUT: the same for everything outside the house
 MIX = dict(room=dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0, key=.18, keyi=.14, fire=4.7, bulb=2.7),
-           park=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=3.0, bulb=2.7),
+           park=dict(sky=(.18, .30, .62), moon=(1.2, 1.6, 2.3), lamp=.85, town=1.05, key=.18, keyi=.10, fire=3.2, bulb=3.0),
            tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0))
 OUT = dict(room=dict(sky=.6, moon=.6, town=1.3))
 CELL = dict(park=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
@@ -38,9 +38,18 @@ def seep(g, L):
         for n in V: V[n][new] = np.stack([np.bincount(q[:, 0], V[n][q[:, 1], i], len(dark)) for i in range(3)], 1)[new]/c[new][:, None]
         dark &= ~new
     print('left', int(dark.sum())); [L[k].__setitem__(n, V[n]) for k, n in names]
+def join(g, L, box):
+    """the wide snow meets the fine snow of the middle without a line: the same height at the edge, and its light runs softly into the light of the middle"""
+    x0, x1, y0, y1 = box; c = g['V_co']; m = np.where((g['V_mat'] == g['S_mat'][np.argmin(abs(g['S_co'][:, :2]-[x0, y0]).sum(1))]) | (g['V_mat'] == 1))[0]; q = np.stack([np.clip(c[m, 0], x0, x1), np.clip(c[m, 1], y0, y1)], 1); d = np.linalg.norm(c[m, :2]-q, axis=1); ok = d < 5; m, q, d = m[ok], q[ok], d[ok]
+    e = np.where((g['S_co'][:, 0] < x0+.01) | (g['S_co'][:, 0] > x1-.01) | (g['S_co'][:, 1] < y0+.01) | (g['S_co'][:, 1] > y1-.01))[0]; near = np.array([e[np.argmin(((g['S_co'][e, :2]-a)**2).sum(1))] for a in q]); w = np.exp(-(d/1.6)**2)[:, None]; c[m[d < .01], 2] += .019
+    for k in L:
+        for n in ((k, 'keyi') if k == 'key' else (k,)):
+            M = L[k][f'S_{n}']; h = M.shape[0]; f = np.array([np.median(M[max(0, int(v)-2):int(v)+3, max(0, int(u)-2):int(u)+3].reshape(-1, 3).astype('f4'), 0) for u, v in g['S_lm'][near]*h]); L[k][f'V_{n}'][m] = L[k][f'V_{n}'][m]*(1-w)+f*w
+    print('edge of the snow:', int((d < .01).sum()), 'points')
 def scene(name, work, out):
     g = np.load(f'{work}/geo.npz', allow_pickle=False); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
     if name != 'room': seep(g, L)
+    if name == 'park': g = {k: g[k] for k in g.files}; join(g, L, (-12.0, 15.0, -6.4, 9.6))                    # IN in park.py
     mix = dict(MIX[name]); outs = dict(OUT.get(name, {})); mix.update(json.loads(os.environ.get('MIX', '{}'))); outs.update(json.loads(os.environ.get('OUT', '{}'))); lm = 'S_co' in g
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name+'.py')).read(); const = lambda k, d=None: (lambda m: eval(m.group(1)) if m else d)(re.search(rf'^{k} = (.*)$', src, re.M)); spots = const('SPOTS', {}); grid = const('GRID'); key = eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1))
     c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None] if outs else 0      # points outside the house
@@ -79,7 +88,7 @@ def scene(name, work, out):
     b = g['bulbs']; b = b[(b[:, 3] != 6) | (np.abs(b[:, 1]-16) > .1)] if name == 'room' else b; more = {}
     if spots: pr = calm('P'); more['spots'] = {k: dict(p=[s[0], s[2], -s[1]], yaw=s[3], pose=s[4], rest=np.round(pr[i], 3).tolist(), fire=np.round(lit('fire', 'P')[i], 3).tolist(), bulb=np.round(lit('bulb', 'P')[i], 3).tolist(), key=round(float(L['key']['P_key'][i].max()*mix['key']), 3)) for i, (k, s) in enumerate(spots.items())}
     if grid:                                                                                             # light over the ground for everyone who walks, the rows run from back to front
-        q = grid; nz, ny, nx = len(q['z']), q['ny'], q['nx']; o = np.arange(nz*ny*nx).reshape(nz, ny, nx)[:, ::-1].ravel(); r = calm('G')[o]; f = lit('fire', 'G', o); bu = lit('bulb', 'G', o); k = (L['key']['G_key'][o]*mix['key']).reshape(len(o), -1).max(1); all_ = r.mean((1, 2)); ok = (all_ > .22*np.median(all_)).astype(int); print('light net', len(o), 'points,', int((1-ok).sum()), 'inside furniture'); n = lambda a: np.round(a, 3).ravel().tolist()
+        q = grid; nz, ny, nx = len(q['z']), q['ny'], q['nx']; o = np.arange(nz*ny*nx).reshape(nz, ny, nx)[:, ::-1].ravel(); r = calm('G')[o]; f, bu = [x if x is not None else r*0 for x in (lit('fire', 'G', o), lit('bulb', 'G', o))]; k = (L['key']['G_key'][o]*mix['key']).reshape(len(o), -1).max(1); all_ = r.mean((1, 2)); ok = (all_ > .22*np.median(all_)).astype(int); print('light net', len(o), 'points,', int((1-ok).sum()), 'inside furniture'); n = lambda a: np.round(a, 3).ravel().tolist()
         more['grid'] = dict(n=[nx, ny, nz], o=[q['x'], q['z'][0], -(q['y']+(ny-1)*q['d'])], d=q['d'], h=q['z'][1]-q['z'][0], rest=n(r), fire=n(f), bulb=n(bu), key=n(k), ok=ok.tolist())
     if 'extra' in g: more.update(json.loads(str(g['extra'])))
     P.save(f'{out}/{name}.bin', geo=meta, mats=np.round(g['mats'], 4).ravel().tolist(), bulbs=np.round(np.stack([b[:, 0], b[:, 2], -b[:, 1], b[:, 3], b[:, 4]], 1), 3).ravel().tolist() if len(b) else [], scale=S_, key=[key[0], key[2], -key[1]], **more)

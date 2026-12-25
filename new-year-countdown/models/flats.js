@@ -1,6 +1,6 @@
 // Flat pictures of all places, for devices without 3D: node flats.js <page.html> <folder for png> <4|5> [tree,box]
 const { chromium } = require('playwright'); const [,, page, out, task, only] = process.argv, W = 1500, H = 860;
-const LIST = { 4: ['tree', 'chair', 'box', 'next', 'behind', 'front', 'wide4', 'clock4'], 5: ['ski', 'skate', 'snowman', 'snowman2', 'gift', 'gift2', 'sing', 'wide5', 'clock5'] }, SEC = { ski: 3.1, skate: 9, snowman: 3.9, snowman2: 4.2, gift: 2.6, gift2: 3.4, sing: 2.2 };
+const LIST = { 4: ['tree', 'chair', 'box', 'next', 'behind', 'front', 'wide4', 'clock4'], 5: ['ski', 'skate', 'snowman', 'snowman2', 'gift', 'gift2', 'sing', 'wide5', 'clock5'] }, SEC = { ski: 1.9, skate: 5.8, snowman: 3.9, snowman2: 4.2, gift: 1.2, gift2: 3.4, sing: 2.2 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 300, height: 220 } }); p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto(`file://${page}#one&q=0&t=${task}`); await p.waitForFunction('window.lesson && !lesson.S.busy', null, { timeout: 90000 }); await p.addStyleTag({ content: '#card,#garland,#tools,#clock,.btn{display:none!important}' }); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(300);

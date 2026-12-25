@@ -13,7 +13,7 @@ export async function createPark(E, step) {
   u.uIce.value.set(...H.ice); u.uFireAt.value.set(H.fires[0][0], H.fires[0][1] + .72, H.fires[0][2]); u.uShR.value = .014; u.uCatK.value = .55; const cast = E.shadowMap(u, 1024, 12), casters = new Scene(), pairs = []; await step(.76);
   const at = H.at, VIEWS = {
     ski: { c: [at.ski[0], 1.85, at.ski[2]], w: 5.0, h: 4.3, yaw: at.ski[3], pitch: 8 }, skate: { c: [at.skate[0], .84, at.skate[2]], w: 4.5, h: 2.5, yaw: at.skate[3], pitch: 8 }, snowman: { c: [at.snowman[0], at.snowman[1] + .72, at.snowman[2]], w: 2.5, h: 1.75, yaw: at.snowman[3], pitch: 7 },
-    gift: { c: [at.gift[0] + .10 * Math.cos(at.gift[3] * rad), at.gift[1] + .62, at.gift[2] - .10 * Math.sin(at.gift[3] * rad)], w: 2.0, h: 1.6, yaw: at.gift[3], pitch: 11 }, sing: { c: [at.sing[0], at.sing[1] + .76, at.sing[2]], w: 2.3, h: 1.75, yaw: at.sing[3], pitch: 6 }, wide: { c: [.6, 1.7, -2.6], w: 12.5, h: 7.4, yaw: -3, pitch: 13, more: 1 }
+    gift: { c: [at.gift[0] + .10 * Math.cos(at.gift[3] * rad), at.gift[1] + .62, at.gift[2] - .10 * Math.sin(at.gift[3] * rad)], w: 2.0, h: 1.6, yaw: at.gift[3], pitch: 11 }, sing: { c: [at.sing[0], at.sing[1] + .76, at.sing[2]], w: 2.3, h: 1.75, yaw: at.sing[3], pitch: 6 }, wide: { c: [-0.20, 1.95, -2.6], w: 13.1, h: 7.4, yaw: -3, pitch: 13, more: 1 }
   };
 
   // ---------- who is here ----------
@@ -95,7 +95,7 @@ export async function createPark(E, step) {
   const WHO = { ski: ['ski'], skate: ['skate'], snowman: ['build', 'roll'], gift: ['gift'], sing: ['singA', 'singB'] }, mid = V3(); let shOf = 'ski', shK = 1, all = false;
   const seen = k => { k.root.getWorldPosition(k.ball.center); k.ball.center.y += .65; return !E.frustum || all || E.frustum.intersectsSphere(k.ball); };
   set.live = dt => {
-    const T = E.T; for (const p in WHO) { const list = WHO[p].map(n => kids[n]), on = list.map(seen).some(Boolean); if (p === 'ski' || p === 'skate') DO[p](list[0], dt); else if (on) DO[p](dt); for (const k of list) { k.root.visible = on || p === 'ski' || p === 'skate'; k.u.uSway.value = Math.sin(T * 1.3 + k.root.position.x) * .12; k.u.uWind.value.set(0, p === 'ski' || p === 'skate' ? -.9 - .1 * Math.sin(T * 6) : -.05 * Math.sin(T * 1.7)); } }
+    const T = E.T; for (const p in WHO) { const list = WHO[p].map(n => kids[n]), on = list.map(seen).some(Boolean) && (all || !(p === 'gift' && S.now === 'ski')); if (p === 'ski' || p === 'skate') DO[p](list[0], dt); else if (on) DO[p](dt); for (const k of list) { k.root.visible = on || p === 'ski' || p === 'skate'; k.u.uSway.value = Math.sin(T * 1.3 + k.root.position.x) * .12; k.u.uWind.value.set(0, p === 'ski' || p === 'skate' ? -.9 - .1 * Math.sin(T * 6) : -.05 * Math.sin(T * 1.7)); } }
     fireGlow.uG.value = .30 * U.uFire.value; notes.material.uniforms.uOn.value = T - Math.max(kids.singA.sad, 0) < 1 ? .2 : 1;
   };
   set.before = dt => {

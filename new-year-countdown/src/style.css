@@ -103,6 +103,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #flat div.no{animation:shake .5s}
 
 /* iPad upright */
+@media (max-width:1100px) and (min-aspect-ratio:1.15){ .words.solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.04)} }
 @media (max-aspect-ratio:1.15){
   #app{--card:min(790px,calc(100vw - 40px));--q:31px;--s:50px;--o:36px;--oh:76px;--pad:22px 30px 26px;--gap:22px}
   #card{bottom:calc(98px + var(--b))}
@@ -119,8 +120,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #card{border-radius:24px;bottom:calc(80px + var(--b))}
   #opts{grid-template-columns:1fr;gap:8px}.opt{border-radius:17px}
   #say{min-height:calc(var(--s)*2.4)}.solved #say{transform:translateY(calc(var(--oh)*.9))}
-  .clock{--card:calc(100vw - 20px)!important}.clock #say{min-height:calc(var(--s)*1.3)}.clock #say .gap{min-width:5.4em}.clock.solved #say{font-size:30px}.words #say{font-size:34px}
-  .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
+  .clock{--card:calc(100vw - 20px)!important}.clock #say,.clock.solved #say{min-height:calc(var(--s)*1.3);font-size:min(28px,7.1vw);white-space:nowrap}.clock #say .gap{min-width:8.6em}.words #say{font-size:34px}
+  .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
   #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
   #tools{left:14px;bottom:calc(14px + var(--b))}#bNext{right:12px;bottom:calc(10px + var(--b))}#bSound{right:84px;bottom:calc(14px + var(--b))}
 }
