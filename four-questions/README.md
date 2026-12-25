@@ -8,6 +8,6 @@ The idea: the table of word places from the grammar book (−1, 0, 1, 2) stands 
 - `src/data.js` – all texts, answers and translations; a word is `'text|voice|id'`, `*` marks the clue word.
 - `src/main.js` – pages, the table, the flying words and buttons; `src/input.js` – red pen and protection from accidental touches; `src/audio.js` – voices and water drops.
 - `art/` – pictures of my own 3D scenes; the café is made by `render/` (`cast.js` sculpts Tony, Sam, the pizza slice and the glass, `all.sh` renders the six pictures), the party photos come from `../musical-statues`.
-- `voice/` – recordings (Vibi, "Gigi" asks, "Arthur" answers).
+- `voice/` – recordings (Vibi, "Gigi" asks, "Arthur" answers). They are recorded slowly from the start and never stretched afterwards: stretching makes a voice sound as if in a bathroom.
 
 Build: `npm install` in `../musical-statues` once, then `node build.mjs` here.
