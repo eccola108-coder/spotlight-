@@ -29,7 +29,7 @@ html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: n
 .eyebrow { font-size: calc(23 * var(--u)); } h1 { font: 900 calc(100 * var(--u))/.94 Nunito, sans-serif; letter-spacing: -.028em; } h1 span { display: block; } h1 .m { color: var(--rose); } h1 .s { background: linear-gradient(178deg, #857d92 12%, #5a5268 62%, #766d86); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
 .sub { font-size: calc(28 * var(--u)); max-width: calc(420 * var(--u)); } h2 { font: 900 calc(34 * var(--u))/1.2 Nunito, sans-serif; letter-spacing: -.01em; }
 .v-names h2 { font-size: calc(33 * var(--u)); } .land.v-names h2 { font-size: calc(28 * var(--u)); } .v-names .own { font-size: calc(27 * var(--u)); color: var(--rose); }
-.cue { display: flex; align-items: baseline; gap: calc(13 * var(--u)); font: 900 calc(34 * var(--u))/1.2 Nunito, sans-serif; } .cue b { color: var(--rose); }
+.cue { display: flex; align-items: baseline; gap: calc(13 * var(--u)); font: 900 calc(34 * var(--u))/1.2 Nunito, sans-serif; } .cue b, .cue em { color: var(--rose); font-style: normal; }
 .ru { display: none; font-size: calc(23 * var(--u)); line-height: 1.3; color: #5d5470; } body.tr .ru { display: block; animation: rise .35s both; }
 .line { display: grid; grid-template-columns: auto 1fr; column-gap: calc(15 * var(--u)); align-items: start; font-size: calc(33 * var(--u)); line-height: 1.24; }
 .line > i { font: 900 calc(20 * var(--u))/1 Nunito, sans-serif; color: #fff; width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; display: grid; place-items: center; margin-top: calc(3 * var(--u)); }

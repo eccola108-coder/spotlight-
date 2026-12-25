@@ -39,7 +39,7 @@ function fly(c, t = 1.3) { camNow = c; P.fly(c, calmMotion ? .01 : t); }
 function setView(v) { view = v; stage.className = `${port ? 'port' : 'land'} v-${v === 'play' ? 'names' : v}${v === 'play' ? ' play' : ''}`; if (v === 'play') stage.classList.remove('v-names'); if (P) area(v); }
 
 /* ---------- pieces of a page ---------- */
-const cue = c => h('div', 'cue', [h('b', '', c.n), h('span', '', c.cue)]);
+const cue = c => h('div', 'cue', [h('b', '', c.n), h('span', '', c.tail ? [c.cue, h('em', '', c.tail)] : c.cue)]);
 const line = (w, l) => { const e = h('div', 'line ' + w, [h('i', '', w), h('p', '', l[0]), ru(l[1])], { tap: () => say(l[2]), v: l[2] }); return e; };
 const pill = (t, f, go = 1) => h('button', 'pill' + (go ? ' go' : ''), t, { tap: f });
 function win(who, d = 0) { who.forEach((n, i) => { P.thaw(n, d + i * .25); }); later(d * 1000 + 700, () => { const p = headOf(who, .1); burst(p.x, p.y, 26); }); }
@@ -48,7 +48,7 @@ function next(i, step) { st[i].step = step; render(true); }
 const PAGE = {
   cover() { text.append(h('p', 'eyebrow', 'Spotlight 6 · Module 5b · Exercise 8'), h('h1', '', [h('span', 'm', 'Musical'), h('span', 's', 'Statues')]), h('p', 'sub', 'Ask, answer – and bring the party back to life.')); const b = pill('Start', start); b.id = 'bStart'; b.disabled = !P; text.append(b); },
   names() { text.append(h('h2', '', INSTR.join(' '), { tap: () => say(['instr1', 'instr2']) }), ru(INSTR_RU), h('p', 'own', OWN, { tap: () => say('own'), v: 'own' }), ru(OWN_RU)); for (const [id, t, ns, y, z] of TAGS) tag(id, t, () => headOf(ns, y, z)); worldTap((x, y) => { const n = person(x, y); if (n) say(TAGS.find(q => q[2].includes({ sax: 'bass', trumpet: 'bass' }[n] || n))[0]); }); },
-  ask(c, S, i) { text.append(cue(c)); if (S.step > 0) text.append(line('A', c.q)); if (S.step > 1) text.append(line('B', c.a)); if (S.step === 0) text.append(pill('Ask', () => { next(i, 1); say(c.q[2]); })); if (S.step === 1) text.append(pill('Answer', () => { next(i, 2); Sound.drop('ok'); say(c.a[2]); win(c.who, .3); })); },
+  ask(c, S, i) { text.append(cue(c)); if (c.hint && S.step === 0) text.append(ru(c.hint)); if (S.step > 0) text.append(line('A', c.q)); if (S.step > 1) text.append(line('B', c.a)); if (S.step === 0) text.append(pill('Ask', () => { next(i, 1); say(c.q[2]); })); if (S.step === 1) text.append(pill('Answer', () => { next(i, 2); Sound.drop('ok'); say(c.a[2]); win(c.who, .3); })); },
   task(c, S, i) {
     text.append(cue(c)); if (S.step === 0) { tiles(c, S, i); return; } text.append(line('A', c.q));
     if (S.step === 1 && c.opts) { const o = h('div', 'opts'); c.opts.forEach((t, k) => o.append(h('button', 'opt', t, { tap() { const e = o.children[k]; if (o._l) return; if (k !== c.right) { e.classList.add('bad'); Sound.drop('no'); setTimeout(() => e.classList.remove('bad'), RED); return; } o._l = 1; e.classList.add('good'); Sound.drop('ok'); later(420, () => { next(i, 2); win(c.who, .2); say(c.a[2], { end: () => c.music && Sound.music(c.music, beat()) }); if (c.find) later(2300, () => fly(c.find.cam, 1.6)); }); } }))); text.append(o); }
@@ -129,7 +129,7 @@ function frame(t) {
   if (++warm > 30 && raw < 400) { acc += raw; if (++cnt === 36) { if (acc / cnt > 44 && Q > .55) { Q *= .84; size(); } acc = cnt = 0; } }
 }
 addEventListener('visibilitychange', () => { if (document.hidden) Sound.pause(true); else if (Sound.paused && !Sound.busy) Sound.pause(false); });
-function plain() { const all = SCENES.filter(c => c.q).map(c => `<p><b>${c.n} ${c.cue}</b><br>A: ${c.q[0]}<br>B: ${c.a[0]}</p>`).join(''); body.innerHTML = `<div id="plain"><h2>Musical Statues</h2><p>${INSTR.join(' ')}</p>${all}<h2>The scene</h2><p>${SCENES[N - 1].text.map(x => x[1]).join(' ')}</p></div>`; }
+function plain() { const all = SCENES.filter(c => c.q).map(c => `<p><b>${c.n} ${c.cue}${c.tail || ''}</b><br>A: ${c.q[0]}<br>B: ${c.a[0]}</p>`).join(''); body.innerHTML = `<div id="plain"><h2>Musical Statues</h2><p>${INSTR.join(' ')}</p>${all}<h2>The scene</h2><p>${SCENES[N - 1].text.map(x => x[1]).join(' ')}</p></div>`; }
 function boot() {
   const B = {}; for (const k in window.MS.B) { const b = atob(window.MS.B[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); B[k] = unpack(inflateSync(u)); } window.MS.B = null;
   P = new Party($('#gl'), B); if (calmMotion) P.drift = 0; P.onflash = () => { if (!calmMotion && ['photo', 'tony', 'end'].includes(camNow)) P.flash(.16); }; size(); fly('cover', 0); P.fly('cover', 0); P.update(.016); P.draw(); $('#bStart').disabled = false; body.classList.add('ready'); lastT = performance.now(); requestAnimationFrame(frame); const m = /^#(\d+)$/.exec(location.hash); if (m && +m[1] < N) { go(+m[1], 0); }
