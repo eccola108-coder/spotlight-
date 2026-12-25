@@ -2,7 +2,6 @@
 import { BufferGeometry, InstancedBufferGeometry, BufferAttribute, ShaderMaterial, Mesh, Group, Scene, Vector2, Matrix4, Color, PlaneGeometry, DoubleSide } from 'three';
 import * as SH from './shaders.js';
 import { V3, rad, lerp, clamp, pause, quads, over, add } from './engine.js';
-import { unpack } from './unpack.js';
 import { POSE, mix, skeleton, track, gait, pace, ss } from './walk.js';
 
 /* where the camera looks for each place of the cat: middle, size of what must be seen, turn and height of the view */
@@ -19,7 +18,7 @@ export const VIEWS = {
 const FIRS = [[2.6, -7.4, 1.0], [6.9, -4.2, 1.3], [1.4, -12.2, 1.4], [6.9, -14.2, 1.5], [3.4, -19.5, 1.9], [5.2, -8.4, .8], [-6.6, -4.6, 1.25], [-7.9, -2.0, .95], [8.3, -1.6, 1.0], [-5.6, -8.0, 1.1], [-10.6, -4.6, 1.5], [10.9, -4.4, 1.55], [-6.9, -13.4, 1.5], [-6.0, .9, .8], [6.4, 1.0, .72], [-14, -9, 1.9], [14.5, -8.6, 1.9], [-11, -16.5, 2], [10.6, -17, 2.1], [-16, -3, 1.6], [16, -2.5, 1.7]].map(([x, z, s]) => ({ p: [x, -.28 - (Math.abs(x) > 9 ? .1 : 0), z], s }));
 
 export async function createRoom(E, step) {
-  const { U, tex, cam } = E, set = await E.place('room', { live: 1, fire: [.15, .56, -2.10], defines: { ROOM: 1 }, firs: FIRS, snow: 520 }, p => step(p * .8)), { u, scene } = set, catP = unpack(E.A.bytes('cat')), net = E.lightNet(set.H.grid);
+  const { U, tex, cam } = E, set = await E.place('room', { live: 1, fire: [.15, .56, -2.10], defines: { ROOM: 1 }, firs: FIRS, snow: 520 }, p => step(p * .8)), { u, scene } = set, catP = E.cat(), net = E.lightNet(set.H.grid);
   set.keep = i => i < 6 || E.flying || E.target === VIEWS.wide || E.target?.far;
   for (const [x, z, w, h, s] of [[.15, -2.52, 1.12, .92, 0], [.12, -2.40, .98, .70, .37]]) { const m = new Mesh(new PlaneGeometry(w, h), over(SH.fireVS, SH.fireFS, { ...U, tD1: { value: tex.d1 }, uS: { value: s } })); m.position.set(x, .20 + h / 2, z); add(scene, m, 8 + s); }
   // light in the air: around the fire, the lamp and the tree; the moon through the window

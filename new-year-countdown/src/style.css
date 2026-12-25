@@ -96,6 +96,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #app.often{--card:min(960px,calc(100vw - 200px));--s:min(53px,4.3vw);--o:min(38px,3.2vw)}.often.solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.04)}
 .much #opts{grid-template-columns:repeat(2,1fr)}.much #say .gap{min-width:2.9em}
 .tail #opts{grid-template-columns:repeat(3,1fr)}.tail #say .gap{min-width:1.9em;margin-left:.06em}.tail.solved #say .gap{min-width:0;margin-left:0}
+.rules #opts{grid-template-columns:repeat(2,1fr)}.rules #say .gap{min-width:3.6em}.solved.rules #say .gap{min-width:0}
 #clock{position:absolute;z-index:2;border-radius:50%}
 #clock::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}
 #clock.told{pointer-events:none}#clock.told::after{display:none}

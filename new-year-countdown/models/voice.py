@@ -1,12 +1,12 @@
 """The voice-over. Vibi text_to_speech, voice "Gigi - Children's Book Narration", eleven_v4, recorded slowly from the start (never stretched afterwards).
 Every recording holds several phrases with pauses between them; this script cuts them, makes them equally loud and puts them one after another.
-  python voice.py <folder with t1 t2 toys t4 t5 clock t3 t3a t6 t7 t8 .mp3> <assets> <src>      writes assets/voice.mp3 and src/voice.js (needs ffmpeg, numpy)"""
+  python voice.py <folder with t1 t2 toys t4 t5 clock t3 t3a t6 t7 t8 t9 .mp3> <assets> <src>      writes assets/voice.mp3 and src/voice.js (needs ffmpeg, numpy)"""
 import subprocess, sys, json, numpy as np
 SR = 44100
 N = dict(t1=['open', 'star', 'lights', 'bauble', 'snowman', 'stocking', 'snowflake', 'sleigh', 'fireworks'], t2=['close', 'missing', 'm-train', 'm-doll', 'm-horse', 'm-bear'],
          toys=['bear', 'doll', 'train', 'horse', 'ball', 'plane', 'soldier', 'jack'], t4=['where', 'c-tree', 'c-chair', 'c-box', 'c-next', 'c-behind', 'c-front'],
          t5=['doing', 'p-ski', 'p-skate', 'p-man', 'p-gift', 'p-sing'], clock=['time']+[f'h{n}' for n in range(1, 11)],
-         t3=['order', 'month']+[f'q{n}' for n in range(1, 7)], t3a=[f'a{n}' for n in range(1, 7)], t6=['often', 'milk', 'biscuits', 'guitar', 'tv', 'happy'], t7=['howmany'] + ['n-'+k for k in 'tangerines sugar lemons butter pineapples milk tomatoes flour'.split()], t8=['bobtim', 'taller', 'bigger', 'happier', 'smaller', 'funnier'])
+         t3=['order', 'month']+[f'q{n}' for n in range(1, 7)], t3a=[f'a{n}' for n in range(1, 7)], t6=['often', 'milk', 'biscuits', 'guitar', 'tv', 'happy'], t7=['howmany'] + ['n-'+k for k in 'tangerines sugar lemons butter pineapples milk tomatoes flour'.split()], t8=['bobtim', 'taller', 'bigger', 'happier', 'smaller', 'funnier'], t9=['rules', 'r-lights', 'r-hat', 'r-gifts', 'r-choc', 'r-thanks'])
 
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').copy()
 def phrases(x, gap=.55, th=.012):

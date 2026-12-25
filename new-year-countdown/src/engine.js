@@ -103,7 +103,7 @@ export async function createEngine(canvas, A, progress) {
   const vg = () => { const p = R.getPixelRatio(); U.uVg.value.set(1 / (W * p), 1 / (HH * p), U.uVg.value.z); };
   function quality(n) { lv = clamp(n, 0, 3); const q = LV[lv]; R.setPixelRatio(Math.min(q.px, window.devicePixelRatio || 1)); R.setSize(W, HH, false); vg(); U.uShells.value = q.sh; U.uGlow.value = q.glow; if (q.taps !== taps) { taps = q.taps; for (const m of mats) { m.defines.TAPS = taps; m.needsUpdate = true; } } for (const f of onQuality) f(q, lv); times = []; calm = E.T + .8; }
   /* children, snowman: one pack for all places */
-  let people = null; const figures = () => people ||= { pack: unpack(A.bytes('kids')), geos: {} };
+  let people = null, tom = null; const cat = () => tom ||= unpack(A.bytes('cat')); const figures = () => people ||= { pack: unpack(A.bytes('kids')), geos: {} };
   const seen = []; let slowCb = null, slowN = 0;
   function watch(dt) {
     if (fixed || E.T < calm || dt > 1.2) return; times.push(dt); if (times.length < 45 && (times.length < 7 || times.reduce((a, x) => a + x, 0) < 1.6)) return;
@@ -114,7 +114,7 @@ export async function createEngine(canvas, A, progress) {
   function resize(w, h, inset) { W = w; HH = h; ins = inset; const a = w / h; cam.aspect = a; cam.fov = a >= 1.15 ? 27 : lerp(40, 27, clamp((a - .45) / .7)); cam.updateProjectionMatrix(); R.setPixelRatio(Math.min(LV[lv].px, window.devicePixelRatio || 1)); R.setSize(w, h, false); vg(); for (const f of onQuality) f(LV[lv], lv); if (!fly && target) { off = offOf(ins); setView(goal(target)); } }
 
   const fr = new Frustum(), pm = new Matrix4(), E = {
-    R, cam, U, A, tex, mats, onQuality, place, figures, lightNet, shadowMap, view, goto, goal, dist, quality, resize, watch, sky, T: 0, DT: 1 / 60, set: null,
+    R, cam, U, A, tex, mats, onQuality, place, figures, cat, lightNet, shadowMap, view, goto, goal, dist, quality, resize, watch, sky, T: 0, DT: 1 / 60, set: null,
     get taps() { return taps; }, get level() { return lv; }, get flying() { return !!fly; }, get flight() { return fly; }, get size() { return [W, HH]; }, get inset() { return ins; }, get target() { return target; }, calm(s) { calm = Math.max(calm, E.T + s); times = []; },
     fix(n) { fixed = true; quality(n); }, slow(f) { slowCb = f; },
     show(set) { E.set = set; set.scene.add(sky); },

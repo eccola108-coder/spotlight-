@@ -11,5 +11,7 @@ export const LOOKS = {
   snow: { skin: '#ffffff', hair: '#8a5a34', coat: '#ffffff', legs: '#ffffff', boots: '#6a4630', mitt: '#ffffff', hat: '#4a4460', hat2: '#4a4460', cuff: '#e9ddc4', scarf: '#a8323e', scarf2: '#e9ddc4', extra: '#d9722a', white: '#f4f7fc' },
   bob: { skin: '#f4f7fc', blush: '#e58f86', hat: '#a8323e', hat2: '#e9ddc4', cuff: '#e9ddc4', scarf: '#a8323e', scarf2: '#e9ddc4', extra: '#d9722a', legs: '#2a2630', boots: '#6a4630', mitt: '#2f6a52', mitt2: '#e9ddc4', hair: '#6b3a20', gold: '#d98a35', coat: '#2f6a86', coat2: '#e2b65c', trim: '#d9626a', white: '#ffffff' },
   tim: { skin: '#f4f7fc', blush: '#e58f86', hat: '#2f6a52', hat2: '#d9a44e', cuff: '#e9ddc4', scarf: '#2f6a52', scarf2: '#e9ddc4', extra: '#d9722a', legs: '#2a2630', boots: '#6a4630', mitt: '#a8323e', mitt2: '#e9ddc4', hair: '#6b3a20', trim: '#d9626a', white: '#ffffff' },
+  guest: { skin: '#f3c8a4', hair: '#b5602c', iris: '#3f6a3a', coat: '#45618a', legs: '#e6dcc9', boots: '#8a4a38', mitt: '#a8323e', hat: '#a8323e', hat2: '#e9ddc4', cuff: '#e9ddc4', scarf: '#e2c79c', scarf2: '#a8323e' },
+  party: { skin: '#efe3cc', hair: '#8a4b26', coat: '#cf8238', trim: '#f1e6d0', legs: '#4a5470', boots: '#6a3d26', mitt: '#a8323e', hat: '#8e2834', cuff: '#e9ddc4', scarf: '#8e2834', white: '#dfe3e8' },
   box: { skin: '#ffffff', hair: '#b9783f', coat: '#d08a3a', trim: '#f0dcb8', legs: '#ffffff', boots: '#6a4630', mitt: '#ffffff', hat: '#d9964a', hat2: '#d9964a', cuff: '#e9ddc4', scarf: '#a8323e', scarf2: '#a8323e' }
 };
