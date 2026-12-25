@@ -3,7 +3,7 @@ import { stand } from './kid.js';
 const { PI, sin, cos, min, max, abs, floor, exp, sqrt, atan2 } = Math, TAU = 2 * PI, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hump = (a, b, x) => { const t = clamp((x - a) / (b - a)); return sin(PI * t) ** 2; }, mod = (a, n) => ((a % n) + n) % n, v3 = (a, b, t) => a.map((x, i) => lerp(x, b[i], t));
-const mixP = (A, B, t) => { const f = (a, b) => a === undefined ? b : b === undefined ? a : typeof a === 'number' ? lerp(a, b, t) : Array.isArray(a) ? a.map((x, i) => f(x, b[i])) : Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, f(a[k], b[k])])); return f(A, B); };
+export const mixP = (A, B, t) => { const f = (a, b) => a === undefined ? b : b === undefined ? a : typeof a === 'number' ? lerp(a, b, t) : Array.isArray(a) ? a.map((x, i) => f(x, b[i])) : Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, f(a[k], b[k])])); return f(A, B); };
 
 /* face: blinking, glad and sad looks. k.mood: 1 = glad (right answer), k.shake: 1..0 while the head says no */
 export function face(k, t, dt, o = {}) {

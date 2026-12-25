@@ -6,10 +6,11 @@ import { createSquare } from './square3d.js';
 import { createShop } from './shop3d.js';
 import { createMonths } from './months3d.js';
 import { createRoom } from './room3d.js';
+import { createSanta } from './santa3d.js';
 import { createPark } from './park3d.js';
 
 export async function createWorld(canvas, A, progress, first) {
-  const E = await createEngine(canvas, A, progress), make = { 1: createSquare, 2: createShop, 3: createMonths, 4: createRoom, 5: createPark }, sets = {}, wait = {}; let cur = null, stepCb = null;
+  const E = await createEngine(canvas, A, progress), make = { 1: createSquare, 2: createShop, 3: createMonths, 4: createRoom, 5: createPark, 6: createSanta }, sets = {}, wait = {}; let cur = null, stepCb = null;
   const tower = await createTower(E, p => progress(.12 + .10 * p));
   function load(n, step = async () => { await pause(); }) { return wait[n] ||= make[n](E, step).then(s => { s.n = n; s.steps((...a) => stepCb?.(...a)); return sets[n] = s; }); }
   function on(n) { cur = sets[n]; cur.scene.add(tower.root); tower.lift(cur.lift || 0); E.show(cur); E.U.uBulb.value = 1; E.U.uDim.value = 0; }
@@ -27,7 +28,7 @@ export async function createWorld(canvas, A, progress, first) {
       const now = cur; on(n); s.live?.(0); s.before?.(0); s.scene.updateMatrixWorld(true); far.position.set(0, 14, 34); far.lookAt(0, 1, -4); far.updateMatrixWorld(); E.R.setRenderTarget(tiny); E.R.render(s.scene, far); E.R.setRenderTarget(null); s.showAll(false); back(now); E.calm(1.5); },
     async ready(n, step) { if (!sets[n]) { await load(n, step); await W.warm(n); } },
     goto(k, dur, inset, o) { if (k === 'wide') cur.wide(); return E.goto(k === 'tower' ? TOWER : at(k), dur, inset, o); },
-    place(k, solved) { cur.place(k, solved); }, travel: (k, inset) => cur.travel(k, inset), happy: f => cur.happy(f), no: () => cur.no(), clearHappy: () => cur.clearHappy(), gaze: (x, y) => cur.gaze(x, y), show: i => cur.show(i), hide: f => cur.hide(f), wake: n => cur.wake(n), boxes: () => cur.boxes(),
+    place(k, solved) { cur.place(k, solved); }, travel: (k, inset) => cur.travel(k, inset), happy: f => cur.happy(f), no: () => cur.no(), clearHappy: () => cur.clearHappy(), gaze: (x, y) => cur.gaze(x, y), show: i => cur.show(i), hide: f => cur.hide(f), wake: n => cur.wake(n), boxes: () => cur.boxes(), days: () => cur.days?.(),
     /* task 3, the windows of the house: light(i, on), all(on), focus(i) = fly to a window, focus(-1) = back to the whole house */
     light: (i, v) => cur.light(i, v), all: v => cur.all(v), 
     focus(i, inset) { const f = E.flight, n = E.inset, p = cur.focus(i, inset); return inset && E.flight === f && (f || n.bottom !== inset.bottom || n.top !== inset.top) ? E.goto(E.target, 1.0, inset) : p; },      // already there, but the card has another height now
