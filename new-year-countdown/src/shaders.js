@@ -5,11 +5,12 @@ export const LIGHT = `
 uniform float uExp, uRaw, uDim; uniform vec3 uVg;
 vec3 tone(vec3 c){
   if (uRaw > .5) return sqrt(clamp(c/3., 0., 1.));                                       // for the mirror in the ice: light as it is
-  vec2 vq = gl_FragCoord.xy*uVg.xy-.5; c *= (1.-uVg.z*smoothstep(.10, .62, dot(vq, vq)*1.25))*(1.-uDim*(.46+.26*smoothstep(.02, .30, dot(vq, vq))));
+  vec2 vq = gl_FragCoord.xy*uVg.xy-.5; c *= (1.-.5*uVg.z*smoothstep(.10, .62, dot(vq, vq)*1.25))*(1.-uDim*(.46+.26*smoothstep(.02, .30, dot(vq, vq))));
   c = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104)*max(c*uExp, vec3(1e-6));
   c = clamp((log2(c)+12.47393)/16.5, 0., 1.); vec3 a = c*c, b = a*a; c = 15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
   c = pow(max(c, 0.), vec3(1.34)); float l = dot(c, vec3(.2126, .7152, .0722)); c = l+1.04*(c-l);
-  return clamp(mat3(1.19687900512017, -.0528968517574562, -.0529716355144438, -.0980208811401368, 1.15190312990417, -.0980434501171241, -.0990297440797205, -.0989611768448433, 1.15107367264116)*c, 0., 1.);
+  c = clamp(mat3(1.19687900512017, -.0528968517574562, -.0529716355144438, -.0980208811401368, 1.15190312990417, -.0980434501171241, -.0990297440797205, -.0989611768448433, 1.15107367264116)*c, 0., 1.);
+  c = 1.-pow(1.-pow(c, vec3(.82)), vec3(1.5)); l = dot(c, vec3(.2126, .7152, .0722)); return clamp(l+1.12*(c-l), 0., 1.);   // brighter for the classroom; models/lift.py does the same to the flat pictures
 }
 const vec3 KEYC = vec3(1.0, .82, .60), FIREC = vec3(1.0, .36, .085), BULBC = vec3(1.0, .60, .27);
 `;
