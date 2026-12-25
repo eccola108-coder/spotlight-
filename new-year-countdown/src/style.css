@@ -79,6 +79,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .veil #say,.veil #opts{visibility:hidden}
 .look .opt{font-size:calc(var(--o)*.94)}.nb{white-space:nowrap}.look #say .gap{width:6.1em}.look.solved #say .gap{width:auto}.look.solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.06)}
 
+/* task 3: twelve chips in order, then clues; the answer comes where the options were */
+#app.order{--card:min(980px,calc(100vw - 200px))}
+.order #say{display:none}.order #opts{grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.order .opt{height:calc(var(--oh)*.94);font-size:min(25px,2.1vw);border-radius:18px;letter-spacing:-.01em;min-width:0}.order .opt.out{opacity:0;transform:scale(.9);pointer-events:none}
+.small #opts{display:none}.order #bErase{width:52px;padding:0}.order #bErase span{display:none}.order #bErase svg{display:block}
+.clue #say,.clue.solved #say{position:relative;transform:none;font-size:calc(var(--s)*.88)}.clue .q{display:inline-block;text-wrap:balance}
+.ans{position:absolute;left:0;right:0;top:calc(100% + var(--gap));height:var(--oh);display:flex;align-items:center;font-size:calc(var(--s)*1.1);line-height:1;opacity:0;transform:translateY(.3em);pointer-events:none;white-space:nowrap}.ans .m{color:var(--ok)}
+.clue.solved .ans{opacity:1;transform:none;transition:opacity .35s .45s,transform .5s .45s cubic-bezier(.3,1.3,.5,1)}.clue.solved .ans>span{pointer-events:auto}.clue.solved #say{z-index:1}.clue.solved #opts{transition:opacity .3s .15s}
+
 /* the clock after the task */
 #clock{position:absolute;z-index:2;border-radius:50%}
 #clock::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}
@@ -133,6 +142,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #card{bottom:calc(98px + var(--b))}
   #tools{flex-direction:row;align-items:center;bottom:calc(20px + var(--b))}#bPlay{order:-1;margin-left:0}
   .look #say{font-size:46px}.look .opt{font-size:min(30px,3.6vw)}.look.solved #say{transform:translateY(calc(var(--oh)*.44))}
+  #app.order{--card:min(790px,calc(100vw - 32px));--pad:22px 18px 20px}.order #opts{grid-template-columns:repeat(4,1fr);gap:9px}.order .opt{font-size:min(29px,3.6vw);height:62px;border-radius:17px}.order #ask{white-space:nowrap;padding-left:8px}
   #bSound{bottom:calc(24px + var(--b));right:calc(96px + var(--r))}
   #bNext{bottom:calc(20px + var(--b))}
   .solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.02)}
@@ -147,6 +157,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #say{min-height:calc(var(--s)*2.4)}.solved #say{transform:translateY(calc(var(--oh)*.9))}
   .clock{--card:calc(100vw - 20px)!important}.clock #say,.clock.solved #say{min-height:calc(var(--s)*1.3);font-size:min(28px,7.1vw);white-space:nowrap}.clock #say .gap{min-width:8.6em}.words #say{font-size:34px}
   .open #ask{font-size:19px}.open .paw{width:18px}.open .paw svg{width:15px;height:15px}.open #say,.open.solved #say{font-size:min(30px,7.7vw);min-height:46px;align-items:center;column-gap:.36em}.ipa{font-size:.66em}.pill{height:46px;font-size:21px;border-radius:23px}.ru{line-height:46px;font-size:27px}.open #opts,.open.solved #opts{min-height:46px;margin-top:8px}
+  #app.order{--card:calc(100vw - 20px);--pad:14px 12px 14px}.order #opts{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.order .opt{font-size:min(20px,4.9vw);height:46px;border-radius:15px}.order .paw,.clue .paw{width:min(16px,4vw)}.order .paw svg,.clue .paw svg{width:13px;height:13px}.order #ask{font-size:min(20px,4.85vw);padding-left:4px}.order .paw.now svg,.clue .paw.now svg{transform:scale(1.15)}
+  .clue #say,.clue.solved #say{font-size:30px}.ans{height:calc(var(--oh)*3 + 16px);font-size:40px}
   .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
   #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
   .look #say{font-size:33px}.look .opt{font-size:25px}#shut{font-size:29px;height:64px;padding:0 26px 0 22px;gap:12px;bottom:calc(50% - 62px)}.look.solved #say{transform:translateY(calc(var(--oh)*1.15))}
@@ -156,4 +168,5 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @media (max-height:620px) and (min-aspect-ratio:1.15){
   #app{--q:22px;--s:34px;--o:25px;--oh:50px;--pad:12px 22px 14px;--gap:10px;--card:min(720px,calc(100vw - 200px))}
   #garland{height:62px}.bulb{width:36px;height:44px;margin-left:-18px}.bulb b{font-size:15px;top:14px;line-height:18px}.top{min-height:32px}.paw{height:32px}
+  #app.order{--card:min(760px,calc(100vw - 176px));--pad:12px 14px 14px}.order #opts{gap:6px;margin-top:8px}.order .opt{font-size:min(19px,2.12vw);height:42px;border-radius:14px}
 }

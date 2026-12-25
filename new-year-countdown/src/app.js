@@ -1,4 +1,4 @@
-/* New Year countdown: task 1 (Open the presents!), task 2 (What's missing?), task 4 (Where's the cat?), task 5 (What are they doing?) and the clock after each task. */
+/* New Year countdown: task 1 (Open the presents!), task 2 (What's missing?), task 3 (the months), task 4 (Where's the cat?), task 5 (What are they doing?) and the clock after each task. */
 import { createWorld } from './world.js';
 import { Input } from './input.js';
 import * as Snd from './sound.js';
@@ -18,6 +18,16 @@ const TASKS = {
     { at: 'horse', ok: 'rocking horse', opts: ['aeroplane', 'train', 'rocking horse'] },
     { at: 'bear', ok: 'teddy bear', opts: ['doll', 'teddy bear', 'ball'] }
   ] },
+  /* the first round is the order of the months, the others are clues; m = the window of the month, 0..11; opts of the order = how the chips lie on the card */
+  3: { ask: 'What month is it?', kind: 'house', icon: '<path fill-rule="evenodd" d="M11 2.900a1.600 1.600 0 0 1 2 0l8.600 7.200a1 1 0 0 1-.65 1.770H19.800v7.630a1.700 1.700 0 0 1-1.700 1.700H5.900a1.700 1.700 0 0 1-1.700-1.700v-7.630H3.050a1 1 0 0 1-.65-1.770zM9.300 11.200v5.600h5.400v-5.600z"/>', rounds: [
+    { at: 'order', kind: 'order', ask: 'Put the months in order!', opts: ['May', 'October', 'February', 'August', 'December', 'March', 'September', 'January', 'June', 'November', 'April', 'July'] },
+    { at: 'jan', kind: 'clue', m: 0, clue: 'It comes after December.', ok: 'January', opts: ['March', 'January', 'November'] },
+    { at: 'feb', kind: 'clue', m: 1, clue: 'It’s a very short month.', ok: 'February', opts: ['February', 'August', 'April'] },
+    { at: 'may', kind: 'clue', m: 4, clue: 'It’s got only three letters.', ok: 'May', opts: ['June', 'March', 'May'] },
+    { at: 'jul', kind: 'clue', m: 6, clue: 'It’s hot. It comes after June.', ok: 'July', opts: ['July', 'October', 'January'] },
+    { at: 'sep', kind: 'clue', m: 8, clue: 'We go back to school.', ok: 'September', opts: ['April', 'September', 'February'] },
+    { at: 'dec', kind: 'clue', m: 11, clue: 'New Year’s Eve is in this month.', ok: 'December', opts: ['May', 'November', 'December'] }
+  ] },
   4: { ask: 'Where’s the cat?', kind: 'opt', icon: '<path d="M12 11.200c3.1 0 5.9 3.1 5.9 5.900 0 2.1-1.5 3.1-3.2 3.1-1.1 0-1.7-.5-2.700-.5s-1.6.5-2.700.5c-1.7 0-3.2-1-3.2-3.100 0-2.8 2.8-5.9 5.9-5.900z"/><ellipse cx="8.6" cy="6.4" rx="2" ry="2.7"/><ellipse cx="15.4" cy="6.4" rx="2" ry="2.7"/><ellipse cx="4.2" cy="11.3" rx="1.8" ry="2.4"/><ellipse cx="19.8" cy="11.3" rx="1.8" ry="2.4"/>', rounds: [
     { at: 'tree', noun: 'tree', ok: 'under', opts: ['under', 'on', 'in'] },
     { at: 'chair', noun: 'armchair', ok: 'on', opts: ['under', 'on', 'behind'] },
@@ -34,12 +44,12 @@ const TASKS = {
     { at: 'gift', words: ['She', 'is', 'opening', 'a present'], tiles: ['a present', 'opening', 'is', 'open', 'She'] },
     { at: 'sing', words: ['They', 'are', 'singing'], tiles: ['are', 'sing', 'They', 'singing'] }
   ] }
-}, LIST = [1, 2, 4, 5];
+}, LIST = [1, 2, 3, 4, 5], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const timeOf = n => 570 + 15 * n, HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], say = t => { const h = Math.floor(t / 60) % 12, m = t % 60; return m === 0 ? HOURS[h] + ' o’clock' : m === 15 ? 'a quarter past ' + HOURS[h] : m === 30 ? 'half past ' + HOURS[h] : 'a quarter to ' + HOURS[(h + 1) % 12]; };
 /* mode: 'round' = a sentence, 'clock' = the tower after the task, 'end' = the whole place */
-/* gift = the present whose thing is shown now (task 1), ru = its translation is open; step (task 2): 0 = all the toys, 1 = the curtain is closed, 2 = the question */
-const S = { task: LIST[0], now: 0, gift: -1, ru: false, step: 0, mode: 'round', solved: Object.fromEntries(LIST.map(n => [n, TASKS[n].rounds.map(() => false)])), told: {}, line: [], busy: true }; let world = null, navTill = 0, calmTill = 0, token = 0;
-const TK = () => TASKS[S.task], RD = () => TK().rounds[S.now], OPEN = () => TK().kind === 'open', LOOK = () => TK().kind === 'look', done = () => S.mode === 'clock' ? !!S.told[S.task] : S.mode === 'end' || (OPEN() ? S.solved[S.task].every(Boolean) : S.solved[S.task][S.now]), doneAt = n => Object.fromEntries(TASKS[n].rounds.map((r, i) => [r.at, S.solved[n][i]]));
+/* gift = the present whose thing is shown now (task 1), ru = its translation is open; step (task 2): 0 = all the toys, 1 = the curtain is closed, 2 = the question; got (task 3) = how many months are in order already */
+const S = { task: LIST[0], now: 0, gift: -1, ru: false, step: 0, got: 0, mode: 'round', solved: Object.fromEntries(LIST.map(n => [n, TASKS[n].rounds.map(() => false)])), told: {}, line: [], busy: true }; let world = null, navTill = 0, calmTill = 0, token = 0;
+const TK = () => TASKS[S.task], RD = () => TK().rounds[S.now], OPEN = () => TK().kind === 'open', LOOK = () => TK().kind === 'look', HOUSE = () => TK().kind === 'house', CLUE = () => HOUSE() && RD().kind === 'clue', ORDER = () => HOUSE() && RD().kind === 'order', done = () => S.mode === 'clock' ? !!S.told[S.task] : S.mode === 'end' || (OPEN() ? S.solved[S.task].every(Boolean) : S.solved[S.task][S.now]), doneAt = n => Object.fromEntries(TASKS[n].rounds.map((r, i) => [r.at, S.solved[n][i]]));
 
 // ---------- pieces of the page ----------
 const COL = ['#a63a44', '#cf7b36', '#3f7d5f', '#b98d38'], wire = $('#wire path'), bulbs = []; let paws = [], pawsOf = 0;
@@ -65,34 +75,54 @@ const A = {
 // ---------- the same tasks with flat pictures ----------
 const FLATBOX = [[475, 629, 130, 157], [673, 660, 147, 138], [895, 620, 124, 166], [497, 560, 113, 134], [698, 547, 107, 153], [888, 560, 115, 136], [582, 524, 145, 103], [792, 494, 109, 133]];                                                                                    // places of the eight boxes in the flat picture, 1500 x 860 (printed by models/flats.js)
 const FLATTOY = [[409, 161, 129, 154], [612, 134, 78, 175], [757, 173, 162, 140], [978, 130, 101, 180], [381, 332, 179, 163], [585, 371, 118, 129], [738, 391, 197, 106], [1012, 332, 103, 166]];                                                                          // and of the eight toys in the shop window
+const FLATWIN = [[357, 67, 146, 151], [571, 67, 144, 151], [785, 67, 142, 151], [999, 67, 140, 151], [362, 281, 144, 147], [573, 281, 142, 147], [785, 281, 140, 147], [996, 281, 139, 147], [367, 491, 142, 143], [576, 491, 140, 144], [784, 491, 139, 144], [993, 491, 137, 144]];                                                                                    // the twelve windows [x, y, w, h] in flat-house.webp and flat-houseall.webp, 1500 x 860, January first
 function flatWorld() {
-  const box = $('#flat'), P = {}, name = (n, k) => n === 1 ? 'sq' + k : n === 2 ? 'sh' + k : k; box.hidden = false; box.replaceChildren(); $('#gl').style.display = 'none';
-  for (const r of ['shop', ...LIST.flatMap(n => [...TASKS[n].rounds.map(r => name(n, r.at)), 'wide' + n, 'clock' + n]), 'square', 'snowman2', 'gift2', 'shopshut']) if (A.has('flat-' + r)) { const d = document.createElement('div'); d.style.backgroundImage = `url(data:image/webp;base64,${A.text('flat-' + r)})`; d.style.backgroundPosition = { next: '80% 46%', behind: '34% 46%', tree: '50% 88%' }[r] || '50% 46%'; box.append(d); P[r] = d; }
-  let cur = 'tree'; const on = k => { cur = k; if (S.mode === 'round' && !OPEN() && !LOOK() && done() && P[k + 2]) k += 2; for (const n in P) P[n].classList.toggle('on', n === k || n === 'shop' && /^sh/.test(k)); }, scale = () => { const r = box.getBoundingClientRect(), z = Math.max(r.width / 1500, r.height / 860); return [r.width, r.height, z]; };
+  const box = $('#flat'), P = {}, name = (n, k) => n === 1 ? 'sq' + k : n === 2 ? 'sh' + k : n === 3 ? 'house' : k; box.hidden = false; box.replaceChildren(); $('#gl').style.display = 'none';
+  for (const r of ['shop', ...LIST.flatMap(n => [...TASKS[n].rounds.map(r => name(n, r.at)), 'wide' + n, 'clock' + n]), 'square', 'snowman2', 'gift2', 'shopshut', 'houseall']) if (!P[r] && A.has('flat-' + r)) { const d = document.createElement('div'); d.style.backgroundImage = `url(data:image/webp;base64,${A.text('flat-' + r)})`; d.style.backgroundPosition = { next: '80% 46%', behind: '34% 46%', tree: '50% 88%' }[r] || '50% 46%'; box.append(d); P[r] = d; }
+  let cur = 'tree'; const on = k => { cur = k; if (S.mode === 'round' && !OPEN() && !LOOK() && done() && P[k + 2]) k += 2; for (const n in P) P[n].classList.toggle('on', n === k || n === 'shop' && /^sh/.test(k) || n === 'houseall' && k === 'house'); }, scale = () => { const r = box.getBoundingClientRect(), z = Math.max(r.width / 1500, r.height / 860); return [r.width, r.height, z]; };
+  /* a lit window is a piece of the picture with all the windows lit, over the picture with the dark ones */
+  const lit = new Set(), windows = () => { if (!P.houseall) return; const [w, h, z] = scale(); P.houseall.style.clipPath = `path("M0 0${[...lit].map(i => FLATWIN[i]).filter(Boolean).map(([x, y, a, b]) => `M${((w - 1500 * z) * .5 + x * z).toFixed(1)} ${((h - 860 * z) * .46 + y * z).toFixed(1)}h${(a * z).toFixed(1)}v${(b * z).toFixed(1)}h${(-a * z).toFixed(1)}z`).join('')}")`; }; windows();
   return {
-    flat: true, has: () => true, place(k) { cur = k; }, async goto(k, t, i) { on(k === 'wide' ? k + S.task : S.mode === 'round' && OPEN() ? 'square' : S.mode === 'round' && LOOK() ? 'shop' : k); if (i) this.resize(0, innerHeight, i); await wait(500); }, travel(k, i) { return this.goto(k, 0, i); }, cross(n, k, s, i) { return this.goto(k, 0, i); }, async clock(i) { await this.goto('clock' + S.task, 0, i); }, async tick() {},
+    flat: true, has: () => true, place(k) { cur = k; }, async goto(k, t, i) { on(k === 'wide' ? k + S.task : S.mode === 'round' && OPEN() ? 'square' : S.mode === 'round' && LOOK() ? 'shop' : S.mode === 'round' && HOUSE() ? 'house' : k); if (i) this.resize(0, innerHeight, i); await wait(500); }, travel(k, i) { return this.goto(k, 0, i); }, cross(n, k, s, i, then) { then?.(); return this.goto(k, 0, i); }, async clock(i) { await this.goto('clock' + S.task, 0, i); }, async tick() {},
     where() { const [w, h, z] = scale(); return [w / 2, (h - 860 * z) * .46 + 466 * z, 262 * z]; }, boxes() { const [w, h, z] = scale(); return (LOOK() ? FLATTOY : FLATBOX).map(([x, y, a, b], i) => LOOK() && S.step === 2 && !done() && TOYS[i] === RD().at ? null : [(w - 1500 * z) * .5 + x * z, (h - 860 * z) * .46 + y * z, a * z, b * z]); }, show(i) { on('sq' + TASKS[1].rounds[i].at); return .25; },
     /* the picture without the toy is only a patch over the picture of the whole window */
     async hide(f) { f(); on('shopshut'); await wait(1300); P['sh' + RD().at]?.classList.add('on'); await wait(1300); f(); on('sh' + RD().at); await wait(700); }, ask() { on('sh' + RD().at); }, wake: () => true,
-    steps() {}, async happy() { if (LOOK()) on('shop'); else if (!OPEN()) on(cur.replace('2', '')); await wait(300); }, async no() { const q = [P[cur], LOOK() && P.shop].filter(Boolean); for (const e of q) e.classList.add('no'); await wait(520); for (const e of q) e.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.mode === 'end' ? i.bottom : 34)) + 'px'; }, gaze() {}, clearHappy() {}
+    light(i, v) { v ? lit.add(i) : lit.delete(i); windows(); }, all(v) { lit.clear(); if (v) MONTHS.forEach((m, i) => lit.add(i)); windows(); }, async focus(i, n) { on('house'); if (n) this.resize(0, innerHeight, n); await wait(300); },
+    steps() {}, async happy() { if (LOOK()) on('shop'); else if (!OPEN()) on(cur.replace('2', '')); await wait(300); }, async no() { const q = [P[cur], LOOK() && P.shop, cur === 'house' && P.houseall].filter(Boolean); for (const e of q) e.classList.add('no'); await wait(520); for (const e of q) e.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.mode === 'end' ? i.bottom : 34)) + 'px'; windows(); }, gaze() {}, clearHappy() {}
   };
 }
 
 // ---------- one sentence ----------
 const span = (c, t) => { const e = document.createElement('span'); if (c) e.className = c; if (t) e.textContent = t; return e; }, button = (c, tap, v, t) => { const b = document.createElement('button'); b.className = c; b.dataset.tap = tap; b.dataset.v = v; b.textContent = t ?? v; return b; };
 function card() {
-  const ok = done(), box = $('#say'), clock = S.mode === 'clock', words = !clock && TK().kind === 'words', open = !clock && OPEN(), look = !clock && LOOK(); app.classList.toggle('solved', ok && S.mode !== 'end'); app.classList.toggle('end', S.mode === 'end'); app.classList.toggle('clock', clock); app.classList.toggle('words', words); app.classList.toggle('open', open); app.classList.toggle('idle', open && S.gift < 0); app.classList.toggle('look', look); app.classList.toggle('veil', look && !ok && S.step < 2); makePaws(); gifts(); $('#ask').textContent = clock ? 'What time is it?' : open && S.gift < 0 ? '' : TK().ask;
+  const ok = done(), box = $('#say'), clock = S.mode === 'clock', words = !clock && TK().kind === 'words', open = !clock && OPEN(), look = !clock && LOOK(); app.classList.toggle('solved', ok && S.mode !== 'end'); app.classList.toggle('end', S.mode === 'end'); app.classList.toggle('clock', clock); app.classList.toggle('words', words); app.classList.toggle('open', open); app.classList.toggle('idle', open && S.gift < 0); app.classList.toggle('look', look); app.classList.toggle('order', !clock && ORDER()); app.classList.toggle('clue', !clock && CLUE()); app.classList.toggle('small', !clock && ORDER() && ok); app.classList.toggle('veil', look && !ok && S.step < 2); makePaws(); gifts(); $('#ask').textContent = clock ? 'What time is it?' : open && S.gift < 0 ? '' : RD().ask || TK().ask;
   if (clock) { const t = say(timeOf(S.task)); box.innerHTML = `It’s <button class="gap" data-tap="time" aria-label="${ok ? t : 'What time is it?'}"><span>${t}</span></button>.`; $('#opts').replaceChildren(); }
-  else if (words) line(); else if (open) thing();
+  else if (words) line(); else if (open) thing(); else if (HOUSE()) months();
   else { const r = RD(); box.innerHTML = look ? `The <span class="gap"><span>${r.ok}</span></span> <span class="nb">is missing.</span>` : `It’s <span class="gap"><span>${r.ok}</span></span> the ${r.noun}.`; $('#opts').replaceChildren(...r.opts.map(o => { const b = button('opt', 'opt', o); if (ok && o === r.ok) b.classList.add('good'); return b; })); }
   const b = $('#shut'); b.hidden = !app.classList.contains('veil'); b.classList.toggle('on', S.step === 1); b.disabled = S.step !== 0; label(); status();
 }
-const label = () => { const ok = done(), r = RD(); $('#say').setAttribute('aria-label', S.mode === 'clock' ? (ok ? `It’s ${say(timeOf(S.task))}.` : 'It’s …') : OPEN() ? (S.gift < 0 ? TK().ask : TK().rounds[S.gift].word) : TK().kind === 'words' ? (ok ? r.words.join(' ') + '.' : 'Make a sentence.') : LOOK() ? (ok ? `The ${r.ok} is missing.` : 'The … is missing.') : ok ? `It’s ${r.ok} the ${r.noun}.` : `It’s … the ${r.noun}.`); };
+const label = () => { const ok = done(), r = RD(); $('#say').setAttribute('aria-label', S.mode === 'clock' ? (ok ? `It’s ${say(timeOf(S.task))}.` : 'It’s …') : OPEN() ? (S.gift < 0 ? TK().ask : TK().rounds[S.gift].word) : TK().kind === 'words' ? (ok ? r.words.join(' ') + '.' : 'Make a sentence.') : ORDER() ? r.ask : CLUE() ? r.clue + (ok ? ` It’s ${r.ok}.` : '') : LOOK() ? (ok ? `The ${r.ok} is missing.` : 'The … is missing.') : ok ? `It’s ${r.ok} the ${r.noun}.` : `It’s … the ${r.noun}.`); };
 /* task 1: the word of the thing in the air, how it sounds, and its translation behind a button */
 function thing() {
   const r = TK().rounds[S.gift], box = $('#say'); if (!r) { box.replaceChildren(span('', TK().ask)); $('#opts').replaceChildren(); return; }
   const i = span('ipa', `/${r.ipa}/`); i.setAttribute('aria-hidden', 'true'); box.replaceChildren(span('noun', r.word), ' ', i); const b = S.ru ? span('ru', r.ru) : button('opt pill', 'ru', S.gift, 'Перевод'); if (S.ru) b.lang = 'ru'; $('#opts').replaceChildren(b);
 }
+/* task 3: twelve chips, a chip in order goes away and leaves its place empty; or a clue, its answer comes where the options were */
+function months() {
+  const r = RD(), ok = done(), box = $('#say'); if (ORDER()) { box.replaceChildren(); $('#opts').replaceChildren(...ok ? [] : r.opts.map(o => { const b = button('opt', 'month', o); if (MONTHS.indexOf(o) < S.got) gone(b); return b; })); return; }
+  const q = span('q', r.clue), a = span('ans'), t = span(); q.dataset.tap = 'clue'; t.dataset.tap = 'read'; t.append('It’s ', span('m', r.ok), '.'); a.append(t); if (!ok) a.setAttribute('aria-hidden', 'true'); box.replaceChildren(q, a);
+  $('#opts').replaceChildren(...r.opts.map(o => { const b = button('opt', 'opt', o); if (ok && o === r.ok) b.classList.add('good'); return b; }));
+}
+const gone = b => { b.classList.remove('bad'); b.classList.add('out'); b.disabled = true; };
+async function month(el) {
+  if (S.busy || S.mode !== 'round' || !ORDER() || done() || now() < calmTill || el.classList.contains('out')) return; const i = MONTHS.indexOf(el.dataset.v), me = token;
+  if (i !== S.got) { if (el.classList.contains('bad')) return; el.classList.add('bad'); Snd.bad(); world.no(); await wait(900); el.classList.remove('bad'); return; }
+  S.got = i + 1; calmTill = now() + 120; gone(el); world.light(i, true); if (S.got < MONTHS.length) { Snd.soft(); return save(); }
+  right(); await wait(750); if (me !== token) return; card(); world.focus(-1, insets());                                          // the empty card gets small, the house gets its place
+}
+/* which windows are lit when a round begins: a clue must not be answered by the picture */
+function windows() { if (!HOUSE()) return; world.all(false); if (ORDER()) { if (done()) world.all(true); else for (let i = 0; i < S.got; i++) world.light(i, true); } else if (done()) world.light(RD().m, true); }
+
 /* the boxes themselves are the buttons: each has a clear button over it */
 const giftB = TASKS[1].rounds.map((r, i) => { const b = document.createElement('button'); b.className = 'gift'; b.dataset.tap = 'gift'; b.dataset.n = i; b.setAttribute('aria-label', 'Present ' + (i + 1)); $('#gifts').append(b); return b; });
 const NAME = { bear: 'Teddy bear', soldier: 'Toy soldier', plane: 'Aeroplane', doll: 'Doll', horse: 'Rocking horse', ball: 'Ball', train: 'Train', jack: 'Jack-in-the-box' };
@@ -132,7 +162,7 @@ async function check() {
   calmTill = now() + 1250; await wait(330); if (me !== token) return; const W = [...$('#say').querySelectorAll('.word')]; bad.forEach(i => W[i]?.classList.add('bad')); Snd.bad(); world.no(); await wait(850); if (me !== token) return;
   const f = bad.map(i => [S.line[i], W[i].getBoundingClientRect()]); bad.forEach(i => { S.line[i] = null; }); redraw(); for (const [t, q] of f) { const b = $('#opts').children[t]; if (b) glide(b, q); }
 }
-function right(el) { S.solved[S.task][S.now] = true; dot(null); el?.classList.add('good'); Snd.good(); if (TK().kind === 'words') redraw(); app.classList.add('solved'); label(); navTill = now() + 700; status(); world.happy(true); }
+function right(el) { S.solved[S.task][S.now] = true; dot(null); el?.classList.add('good'); Snd.good(); if (TK().kind === 'words') redraw(); app.classList.add('solved'); label(); navTill = now() + 700; status(); world.happy(true); if (CLUE()) { $('#say .ans').removeAttribute('aria-hidden'); world.light(RD().m, true); world.focus(RD().m, insets()); } }
 async function answer(el) {
   if (S.busy || S.mode !== 'round' || done() || LOOK() && S.step < 2 || now() < calmTill || el.classList.contains('bad')) return;
   if (el.dataset.v === RD().ok) right(el); else { el.classList.add('bad'); Snd.bad(); world.no(); await wait(900); el.classList.remove('bad'); }
@@ -142,13 +172,13 @@ async function answer(el) {
 /* the phrase that belongs to what is on the card now */
 const CLIP = { flake: 'snowflake', snowman5: 'man' }, phrase = () => {
   const ok = done(), r = RD(); if (S.mode === 'end') return null; if (S.mode === 'clock') return ok ? 'h' + S.task : 'time'; if (OPEN()) return S.gift < 0 ? 'open' : CLIP[TK().rounds[S.gift].at] || TK().rounds[S.gift].at;
-  if (LOOK()) return ok ? 'm-' + r.at : 'missing'; if (TK().kind === 'words') return ok ? 'p-' + (CLIP[r.at + '5'] || r.at) : 'doing'; return ok ? 'c-' + r.at : 'where';
+  if (HOUSE()) return ORDER() ? 'order' : (ok ? 'a' : 'q') + S.now; if (LOOK()) return ok ? 'm-' + r.at : 'missing'; if (TK().kind === 'words') return ok ? 'p-' + (CLIP[r.at + '5'] || r.at) : 'doing'; return ok ? 'c-' + r.at : 'where';
 };
 const playing = v => { const b = $('#bPlay'); b.classList.toggle('on', v); b.setAttribute('aria-label', v ? 'Пауза' : 'Прослушать'); }, hush = () => { Snd.quiet(); playing(false); };
 function speak(k) { const v = !!k && Snd.say(k, () => playing(false)); playing(v); return v; }
 const play = () => $('#bPlay').classList.contains('on') ? hush() : S.busy && S.mode !== 'round' ? 0 : speak(phrase());
 /* a tap on the finished sentence or on the word reads it, a tap on the question reads the question */
-const ask = () => { if (S.mode === 'clock') speak('time'); else if (!OPEN() || S.gift < 0) speak({ look: 'missing', opt: 'where', words: 'doing', open: 'open' }[TK().kind]); else speak('open'); }, read = () => { if (S.busy) return; if (done() && S.mode !== 'round' || S.mode === 'round' && (OPEN() || S.solved[S.task][S.now])) speak(phrase()); };
+const ask = () => { if (S.mode === 'clock') speak('time'); else if (!OPEN() || S.gift < 0) speak({ look: 'missing', opt: 'where', words: 'doing', open: 'open', house: ORDER() ? 'order' : 'month' }[TK().kind]); else speak('open'); }, read = () => { if (S.busy) return; if (done() && S.mode !== 'round' || S.mode === 'round' && (OPEN() || CLUE() || S.solved[S.task][S.now])) speak(phrase()); }, clue = () => { if (!S.busy && CLUE()) speak('q' + S.now); };
 
 // ---------- the way through the lesson ----------
 function status() {
@@ -159,8 +189,8 @@ function status() {
 async function show(n, i, first) {
   const me = ++token, other = n !== S.task, from = S.mode; S.busy = true; S.mode = 'round'; S.task = n; S.now = i; S.line = []; S.gift = -1; S.ru = false; S.pick = null; S.step = LOOK() && S.solved[n][i] ? 2 : 0; hush(); app.classList.remove('hush'); dot(null); Input.page(n + 'r' + i); card(); world.clearHappy(); const k = RD().at;
   if (!world.has(n)) { await progress(0); loader(true); await wait(120); await world.ready(n, p => progress(p * .96)); await progress(1); loader(false); if (me !== token) return; }
-  if (first) { world.place(k, doneAt(n)); await world.goto(k, 2, insets()); } else { Snd.move(); if (other || from !== 'round') await world.cross(n, k, doneAt(n), insets()); else await world.travel(k, insets()); }
-  if (me !== token) return; S.busy = false; calmTill = now() + 150; if (done()) world.happy(false); status();
+  if (first) { world.place(k, doneAt(n)); windows(); await world.goto(k, 2, insets()); } else { Snd.move(); if (other || from !== 'round') await world.cross(n, k, doneAt(n), insets(), windows); else if (HOUSE()) { world.place(k, doneAt(n)); windows(); await world.focus(CLUE() && done() ? RD().m : -1, insets()); } else await world.travel(k, insets()); }
+  if (me !== token) return; if (CLUE() && done() && (first || other || from !== 'round')) { await world.focus(RD().m, insets()); if (me !== token) return; } S.busy = false; calmTill = now() + 150; if (done()) world.happy(false); status();
 }
 async function clock() {
   const me = ++token, t = timeOf(S.task), old = S.told[S.task]; S.busy = true; S.mode = 'clock'; S.pick = null; hush(); app.classList.remove('hush'); S.told[S.task] = false; Input.page(S.task + 'c'); card(); world.clearHappy(); world.tower?.set(old ? t : t - 15); Snd.move(); await world.clock(insets()); if (me !== token) return;
@@ -171,13 +201,13 @@ function face() { const c = $('#clock'), w = world.flat ? world.where() : world.
 function time() { if (S.mode !== 'clock' || S.busy || done() || now() < calmTill) return; S.told[S.task] = true; Snd.good(); app.classList.add('solved'); label(); navTill = now() + 600; status(); face(); }
 async function next() {
   if (now() < navTill || S.busy || !done()) return; navTill = now() + 600;
-  if (S.mode === 'end') { for (const n of LIST) S.solved[n].fill(false); S.told = {}; return show(LIST[0], 0); }
+  if (S.mode === 'end') { for (const n of LIST) S.solved[n].fill(false); S.told = {}; S.got = 0; return show(LIST[0], 0); }
   if (S.mode === 'round') return !OPEN() && S.now < TK().rounds.length - 1 ? show(S.task, S.now + 1) : clock();
   const n = LIST[LIST.indexOf(S.task) + 1]; if (n) { const i = S.solved[n].indexOf(false); return show(n, i < 0 ? 0 : i); }
   const me = ++token; hush(); S.busy = true; S.mode = 'end'; Input.page('end'); card(); Snd.move(); await world.goto('wide', 2.4, insets(true)); if (me !== token) return; S.busy = false; status(); world.happy(false);
 }
 const TAP = {
-  opt: answer, tile, back, next, time, gift, ru, shut, play, ask, read, round: el => { if (OPEN()) return gift(el); const i = +el.dataset.n, open = S.solved[S.task].indexOf(false); if (S.busy || i === S.now && S.mode === 'round' || i > (open < 0 ? 9 : open)) return; show(S.task, i); },
+  opt: answer, month, clue, tile, back, next, time, gift, ru, shut, play, ask, read, round: el => { if (OPEN()) return gift(el); const i = +el.dataset.n, open = S.solved[S.task].indexOf(false); if (S.busy || i === S.now && S.mode === 'round' || i > (open < 0 ? 9 : open)) return; show(S.task, i); },
   task: el => { const n = +el.dataset.n; if (S.busy) return; if (!TASKS[n]) { el.classList.remove('soon'); void el.offsetWidth; el.classList.add('soon'); return Snd.soft(); } if (n === S.task && S.mode === 'round') return; const i = S.solved[n].indexOf(false); show(n, n === S.task ? S.now : i < 0 ? 0 : i); },
   pen: () => { const v = Input.pen(!Input.penOn); $('#bPen').classList.toggle('on', v); $('#bPen').setAttribute('aria-pressed', v); if (v) dot(null); }, erase: () => Input.erase(),
   sound: el => { const v = el.classList.toggle('off'); el.setAttribute('aria-pressed', v); if (v) hush(); $('#bPlay').disabled = v; Snd.mute(v); if (!v) Snd.soft(); }
@@ -202,9 +232,9 @@ function layout() {
 }
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
 
-const hot = window.claude?.hot; function save() { try { hot?.snapshot?.(() => ({ task: S.task, now: S.now, solved: S.solved, told: S.told })); } catch (e) {} }
+const hot = window.claude?.hot; function save() { try { hot?.snapshot?.(() => ({ task: S.task, now: S.now, solved: S.solved, told: S.told, got: S.got })); } catch (e) {} }
 async function start(data) {
-  if (LIST.some(n => data?.solved?.[n]?.length === TASKS[n].rounds.length)) { for (const n of LIST) if (data.solved[n]?.length === TASKS[n].rounds.length) S.solved[n] = data.solved[n].map(Boolean); S.told = data.told || {}; if (TASKS[data.task]) { S.task = +data.task; S.now = Math.max(0, Math.min(TK().rounds.length - 1, data.now | 0)); } }
+  if (LIST.some(n => data?.solved?.[n]?.length === TASKS[n].rounds.length)) { for (const n of LIST) if (data.solved[n]?.length === TASKS[n].rounds.length) S.solved[n] = data.solved[n].map(Boolean); S.told = data.told || {}; S.got = Math.max(0, Math.min(11, data.got | 0)); if (TASKS[data.task]) { S.task = +data.task; S.now = Math.max(0, Math.min(TK().rounds.length - 1, data.now | 0)); } }
   if (TASKS[arg.get('t')]) { S.task = +arg.get('t'); S.now = 0; } if (arg.has('r')) S.now = +arg.get('r');
   await document.fonts?.load?.('700 40px Playpen').catch(() => {}); card(); layout(); if (A.has('bells')) Snd.load(A.bytes('bells')); if (A.has('voice')) Snd.voice(A.bytes('voice'));
   try { if (arg.has('flat')) throw Error('flat'); world = await createWorld($('#gl'), A, progress, S.task); if (arg.has('q')) world.fix(+arg.get('q')); }

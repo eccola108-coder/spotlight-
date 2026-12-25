@@ -1,5 +1,5 @@
 """Everything the page needs -> small files. Numbers become whole numbers, neighbours are subtracted, bytes are split into planes, then deflate.
-  python pack.py scene <room|park|square|shop|tower> <work> <out>      model + light -> <name>.bin and its light maps
+  python pack.py scene <room|park|square|shop|house|tower> <work> <out>      model + light -> <name>.bin and its light maps
   python pack.py tex <textures> <out>                      detail maps
   python pack.py cat|kids|toys <file.npz> <out> [name]     figures and presents (toys: name = window for the shop window)"""
 import sys, os, json, zlib, re, ast, numpy as np
@@ -9,9 +9,10 @@ MIX = dict(room=dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0,
            park=dict(sky=(.18, .30, .62), moon=(1.2, 1.6, 2.3), lamp=.85, town=1.05, key=.18, keyi=.10, fire=3.2, bulb=3.0),
            tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0),
            square=dict(sky=(.18, .30, .62), moon=(1.3, 1.72, 2.45), lamp=.95, town=1.05, key=.18, keyi=.10, fire=3.2, bulb=1.75),
+           house=dict(sky=(.18, .30, .62), moon=(.75, 1.0, 1.5), lamp=1.0, town=1.05, key=.15, keyi=.10, fire=0, bulb=1.5),
            shop=dict(sky=(.18, .30, .62), moon=(1.1, 1.5, 2.2), lamp=1.0, town=1.05, fill=1.0, key=.15, keyi=.10, fire=0, bulb=1.5))
 OUT = dict(room=dict(sky=.6, moon=.6, town=1.3))
-CELL = dict(park=(6., 6., 99.), square=(6., 6., 99.), shop=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
+CELL = dict(park=(6., 6., 99.), square=(6., 6., 99.), shop=(6., 6., 99.), house=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
 CAP = dict(rest=1.8, fire=6, bulb=2.4)                                              # brightest value that a map may hold
 BITS = dict(u8=8, i8=8, u16=16, i16=16, u32=24)
 class Pack:
@@ -40,9 +41,9 @@ def seep(g, L):
         for n in V: V[n][new] = np.stack([np.bincount(q[:, 0], V[n][q[:, 1], i], len(dark)) for i in range(3)], 1)[new]/c[new][:, None]
         dark &= ~new
     print('left', int(dark.sum())); [L[k].__setitem__(n, V[n]) for k, n in names]
-def join(g, L, box):
+def join(g, L, box, back=.6):
     """the wide snow meets the fine snow of the middle without a line: the same height at the edge, and its light runs softly into the light of the middle"""
-    x0, x1, y0, y1 = box; c = g['V_co']; m = np.where((g['V_mat'] == g['S_mat'][np.argmin(abs(g['S_co'][:, :2]-[x0, y0]).sum(1))]) | (g['V_mat'] == 1))[0]; q = np.stack([np.clip(c[m, 0], x0, x1), np.clip(c[m, 1], y0, y1)], 1); d = np.linalg.norm(c[m, :2]-q, axis=1); ok = (d < 5) & (c[m, 1] < y1+(5 if y1 > 0 else .6)); m, q, d = m[ok], q[ok], d[ok]
+    x0, x1, y0, y1 = box; c = g['V_co']; m = np.where((g['V_mat'] == g['S_mat'][np.argmin(abs(g['S_co'][:, :2]-[x0, y0]).sum(1))]) | (g['V_mat'] == 1))[0]; q = np.stack([np.clip(c[m, 0], x0, x1), np.clip(c[m, 1], y0, y1)], 1); d = np.linalg.norm(c[m, :2]-q, axis=1); ok = (d < 5) & (c[m, 1] < y1+(5 if y1 > 0 else back)); m, q, d = m[ok], q[ok], d[ok]
     e = np.where((g['S_co'][:, 0] < x0+.01) | (g['S_co'][:, 0] > x1-.01) | (g['S_co'][:, 1] < y0+.01) | (g['S_co'][:, 1] > y1-.01))[0]; near = np.array([e[np.argmin(((g['S_co'][e, :2]-a)**2).sum(1))] for a in q]); w = np.exp(-(d/1.6)**2)[:, None]; c[m[d < .01], 2] += .019
     for k in L:
         for n in ((k, 'keyi') if k == 'key' else (k,)):
@@ -51,7 +52,7 @@ def join(g, L, box):
 def scene(name, work, out):
     g = np.load(f'{work}/geo.npz', allow_pickle=False); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
     if name != 'room': seep(g, L)
-    if name in ('park', 'square', 'shop'): g = {k: g[k] for k in g.files}; join(g, L, dict(park=(-12.0, 15.0, -6.4, 9.6), square=(-4.6, 8.6, -4.6, 5.0), shop=(-5.0, 5.0, -3.0, -.02))[name])                    # IN in park.py, square.py and shop.py
+    if name in ('park', 'square', 'shop', 'house'): g = {k: g[k] for k in g.files}; join(g, L, dict(park=(-12.0, 15.0, -6.4, 9.6), square=(-4.6, 8.6, -4.6, 5.0), shop=(-5.0, 5.0, -3.0, -.02), house=(-5.0, 5.0, -5.0, -.02))[name], 5 if name == 'house' else .6)                    # IN in park.py, square.py, shop.py and house.py
     mix = dict(MIX[name]); outs = dict(OUT.get(name, {})); mix.update(json.loads(os.environ.get('MIX', '{}'))); outs.update(json.loads(os.environ.get('OUT', '{}'))); lm = 'S_co' in g
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name+'.py')).read(); const = lambda k, d=None: (lambda m: eval(m.group(1)) if m else d)(re.search(rf'^{k} = (.*)$', src, re.M)); spots = const('SPOTS', {}); grid = const('GRID'); key = eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1))
     c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None] if outs else 0      # points outside the house

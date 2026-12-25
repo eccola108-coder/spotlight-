@@ -20,7 +20,9 @@ export async function createTower(E, step) {
   const dark = new Mesh(new PlaneGeometry(2.1, 3.5), new ShaderMaterial({ vertexShader: SH.handVS, fragmentShader: SH.handFS, uniforms: { ...E.U, uCol: { value: V3(.075, .035, .022) }, uKey: { value: V3(0, -99, 0) }, uA: { value: 1 } } })); dark.position.set(0, 7.83, 1.19); root.add(dark);      // behind the boards: no sky between them
   let now = 570, anim = null, pulse = 0; const turn = t => { for (const [i, a] of [t / 720, (t % 60) / 60].entries()) for (const m of hands[i]) m.rotation.z = -a * Math.PI * 2; };
   const T = {
-    root, view: TOWER, get time() { return now; }, set(t) { anim = null; now = t; turn(t); },
+    root, view: TOWER,
+    /* behind a high house the tower stands higher, and its view goes up with it */
+    lift(y) { const d = y - AT.y; if (!d) return; AT.y = y; root.position.y = y; TOWER.c[1] += d; if (E.target === TOWER && !E.flying) E.view.c.y += d; }, get time() { return now; }, set(t) { anim = null; now = t; turn(t); },
     /* the hands run from one time to another; tick is called on the way */
     run(from, to, dur, tick) { T.set(from); return new Promise(ok => { anim = { from, to, t0: E.T, dur, ok, tick, n: 0 }; }); },
     live() { if (!anim) return; const a = anim, t = clamp((E.T - a.t0) / a.dur), n = Math.floor(t * 15 + .001); let e = t * t * (3 - 2 * t); e += .035 * Math.sin(Math.PI * clamp((t - .80) / .20)) * (1 - t) * 6; if (n > a.n) { a.n = n; if (n % 3 === 0) a.tick?.(n); } now = lerp(a.from, a.to, e); turn(now); if (t >= 1) { anim = null; now = a.to; turn(now); a.ok(); } },
