@@ -67,7 +67,7 @@ def build():
         fx, fy, fz, fr = FACE
         lathe([(fr-.02, 0), (fr+.16, 0), (fr+.20, .05), (fr+.18, .13), (fr+.08, .17), (fr+.0, .13), (fr-.03, .08), (fr-.04, .0)], p.gold, (fx, fy+.10, fz), (90, 0, 0), n=64, smooth=60); lathe([(fr+.15, 0), (fr+.27, 0), (fr+.27, .06), (fr+.15, .08)], p.berryw, (fx, fy+.12, fz), (90, 0, 0), n=64, smooth=40)
         for i in range(24): a = 6.2832*(i+.5)/24; BULBS.append((fx+(fr+.215)*math.sin(a), fy-.0, fz+(fr+.215)*math.cos(a), i % 5, .05))
-    with using(grp='S', w=1.6): lathe([(0, 0), (fr*.4, 0), (fr*.8, 0), (fr, 0)][::-1], M('#efe6d2', '#fdf8ea', 'clay', .5, gloss=.25, emit=.30, col='#ffe9bd'), (fx, fy+.045, fz), (90, 0, 0), n=64)
+    with using(grp='S', w=1.6): dial = lathe([(0, 0), (fr*.4, 0), (fr*.8, 0), (fr, 0)][::-1], M('#efe6d2', '#fdf8ea', 'clay', .5, gloss=.25, emit=.30, col='#ffe9bd'), (fx, fy+.045, fz), (90, 0, 0), n=64); dial['look'] = [0., -1., 0.]                  # a flat disc: it looks at the square
     ink = M('#4a2f2a', '#6b4636', 'clay', 1, gloss=.2); red = M('#8e2430', '#b13a44', 'clay', 1, gloss=.2)
     with using(grp='V'):
         for i in range(60):

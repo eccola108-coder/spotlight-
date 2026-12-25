@@ -21,13 +21,13 @@ export async function createWorld(canvas, A, progress, first) {
     /* the other place is unpacked in quiet moments */
     async later(n) { if (sets[n]) return; await load(n, async () => { do await new Promise(r => setTimeout(r, 60)); while (E.flying); E.calm(1); }); const s = sets[n], old = cur; on(n); s.showAll(true); const p = E.R.compileAsync ? E.R.compileAsync(s.scene, E.cam) : 0; back(old); await p; while (E.flying) await new Promise(r => setTimeout(r, 60)); E.set.scene.updateMatrixWorld(true);
       // drawn once from far away into a tiny picture: nothing has to be sent to the graphics card later
-      const now = cur; on(n); s.scene.updateMatrixWorld(true); far.position.set(0, 14, 34); far.lookAt(0, 1, -4); far.updateMatrixWorld(); E.R.setRenderTarget(tiny); E.R.render(s.scene, far); E.R.setRenderTarget(null); s.showAll(false); back(now); E.calm(1.5); },
+      const now = cur; on(n); s.live?.(0); s.before?.(0); s.scene.updateMatrixWorld(true); far.position.set(0, 14, 34); far.lookAt(0, 1, -4); far.updateMatrixWorld(); E.R.setRenderTarget(tiny); E.R.render(s.scene, far); E.R.setRenderTarget(null); s.showAll(false); back(now); E.calm(1.5); },
     async ready(n, step) { if (!sets[n]) { await load(n, step); await W.warm(n); } },
     goto(k, dur, inset, o) { if (k === 'wide') cur.wide(); return E.goto(k === 'tower' ? TOWER : cur.views[k], dur, inset, o); },
     place(k, solved) { cur.place(k, solved); }, travel: (k, inset) => cur.travel(k, inset), happy: f => cur.happy(f), no: () => cur.no(), clearHappy: () => cur.clearHappy(), gaze: (x, y) => cur.gaze(x, y),
-    async clock(inset) { await E.goto(TOWER, 2.0, inset, { rise: cur.name === 'room' ? 2.4 : 1.6 }); },
+    async clock(inset) { await E.goto(TOWER, 2.0, inset, { rise: .6 }); },
     /* from anywhere to a place in a task: up to the tower, there the scene changes, and down again */
-    async cross(n, k, solved, inset) { const same = cur === sets[n], up = E.target === TOWER; if (!same && !up) await E.goto(TOWER, 1.5, inset, { rise: cur.name === 'room' ? 2.4 : 1.6 }); if (!same) on(n); cur.place(k, solved); await E.goto(cur.views[k], same && !up ? 1.8 : 2.0, inset, { rise: same && !up ? 0 : cur.name === 'room' ? 2.4 : 1.6 }); },
+    async cross(n, k, solved, inset) { const same = cur === sets[n], up = E.target === TOWER; if (!same && !up) await E.goto(TOWER, 1.5, inset, { rise: .6 }); if (!same) on(n); cur.place(k, solved); await E.goto(cur.views[k], same && !up ? 1.8 : 2.0, inset, { rise: same && !up ? 0 : .6 }); },
     use(n) { on(n); }, setTime(t) { E.T = t; }
   };
   return W;

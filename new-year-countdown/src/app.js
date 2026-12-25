@@ -70,7 +70,7 @@ const label = () => { const ok = done(), r = RD(); $('#say').setAttribute('aria-
 /* task 5: S.line = numbers of the tiles that stand in the sentence (or null) */
 function line() {
   const r = RD(), ok = done(), box = $('#say'); if (ok) S.line = r.words.map(w => r.tiles.indexOf(w)); if (S.line.length !== r.words.length) S.line = r.words.map(() => null);
-  box.replaceChildren(...S.line.flatMap((t, i) => { const e = t === null ? span('slot') : button('word' + (ok && (i === 1 || i === 2) ? ' key' : ''), 'back', i, r.tiles[t]); return [e, i < r.words.length - 1 ? ' ' : span('dotp', '.')]; }));
+  box.replaceChildren(...S.line.flatMap((t, i) => { const e = t === null ? span('slot') : button('word' + (ok && (i === 1 || i === 2) ? ' key' : ''), 'back', i, r.tiles[t]); if (i < r.words.length - 1) return [e, ' ']; const last = span('last'); last.append(e, span('dotp', '.')); return [last]; }));
   $('#opts').replaceChildren(...r.tiles.map((w, i) => { const b = button('opt tile', 'tile', i, w); if (S.line.includes(i)) b.classList.add('out'); return b; }));
 }
 const glide = (e, from, ms = 340) => { const b = e.getBoundingClientRect(); e.animate?.([{ transform: `translate(${from.left + from.width / 2 - b.left - b.width / 2}px,${from.top + from.height / 2 - b.top - b.height / 2}px) scale(${Math.min(1, from.height / b.height)})` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.3,.9,.3,1)' }); };

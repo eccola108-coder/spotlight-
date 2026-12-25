@@ -79,17 +79,23 @@ export async function createEngine(canvas, A, progress) {
   }
 
   // ---------- camera ----------
-  const view = { c: V3(), yaw: 0, pitch: 0, d: 10 }; let fly = null, W = 1, HH = 1, ins = { top: 0, bottom: 0, left: 0, right: 0 }, target = null, off = { x: 0, y: 0 };
+  const view = { c: V3(), yaw: 0, pitch: 0, d: 10, z: 1 }; let fly = null, W = 1, HH = 1, ins = { top: 0, bottom: 0, left: 0, right: 0 }, target = null, off = { x: 0, y: 0 };
   const dist = (w, h) => { const t = Math.tan(cam.fov * rad / 2), fh = Math.max(.25, (HH - ins.top - ins.bottom) / HH), fw = Math.max(.25, (W - ins.left - ins.right) / W); return Math.max(h / 2 / (t * fh), w / 2 / (t * W / HH * fw)); };
-  const goal = v => ({ c: V3(...v.c), yaw: v.yaw * rad, pitch: v.pitch * rad, d: dist(v.w, v.h) + (v.more ?? .4) }), offOf = i => ({ x: (i.right - i.left) / 2, y: (i.bottom - i.top) / 2 }), setView = v => { Object.assign(view, { yaw: v.yaw, pitch: v.pitch, d: v.d }); view.c.copy(v.c); };
-  function aim(sway) { const y = view.yaw + Math.sin(E.T * .31) * .0045 * sway, p = view.pitch + Math.sin(E.T * .23 + 1) * .003 * sway; cam.position.set(view.c.x + Math.sin(y) * Math.cos(p) * view.d, view.c.y + Math.sin(p) * view.d, view.c.z + Math.cos(y) * Math.cos(p) * view.d); cam.position.y = Math.max(.35, cam.position.y); cam.lookAt(view.c); cam.setViewOffset(W, HH, off.x, off.y, W, HH); cam.updateMatrixWorld(); }
+  /* a view with "tele" is seen from that far away through a longer lens */
+  const goal = v => { const d = dist(v.w, v.h) + (v.more ?? .4); return { c: V3(...v.c), yaw: v.yaw * rad, pitch: v.pitch * rad, d: v.tele || d, z: v.tele ? v.tele / d : 1 }; }, offOf = i => ({ x: (i.right - i.left) / 2, y: (i.bottom - i.top) / 2 }), setView = v => { Object.assign(view, { yaw: v.yaw, pitch: v.pitch, d: v.d, z: v.z }); view.c.copy(v.c); };
+  function aim(sway) { sway /= view.z; cam.zoom = view.z; const y = view.yaw + Math.sin(E.T * .31) * .0045 * sway, p = view.pitch + Math.sin(E.T * .23 + 1) * .003 * sway; cam.position.set(view.c.x + Math.sin(y) * Math.cos(p) * view.d, view.c.y + Math.sin(p) * view.d, view.c.z + Math.cos(y) * Math.cos(p) * view.d); cam.position.y = Math.max(.35, cam.position.y); cam.lookAt(view.c); cam.setViewOffset(W, HH, off.x, off.y, W, HH); cam.updateMatrixWorld(); }
   /* v: where to look; o: wait (seconds before the start), follow (gives a point that the camera keeps in sight), rise (how much higher the way goes) */
   function goto(v, dur = 1.8, inset, o = {}) {
-    target = v; if (inset) ins = inset; const g = goal(v); if (!dur) { fly = null; off = offOf(ins); setView(g); return Promise.resolve(); } const far = view.c.distanceTo(g.c); return new Promise(ok => { fly = { a: { off: { ...off }, c: view.c.clone(), yaw: view.yaw, pitch: view.pitch, d: view.d }, v, t0: E.T + (o.wait || 0), dur, ok, follow: o.follow, rise: o.rise || 0, soft: o.soft || 0, up: Math.min(1.6, far * .30) }; });
+    target = v; if (inset) ins = inset; const g = goal(v); if (!dur) { fly = null; off = offOf(ins); setView(g); return Promise.resolve(); } const far = view.c.distanceTo(g.c); return new Promise(ok => { fly = { a: { off: { ...off }, c: view.c.clone(), yaw: view.yaw, pitch: view.pitch, d: view.d, z: view.z }, v, t0: E.T + (o.wait || 0), dur, ok, follow: o.follow, rise: o.rise || 0, soft: o.soft || 0, up: Math.min(1.6, far * .30) }; });
+  }
+  /* to the tower and back the camera goes like a crane: straight through the air, first up (or last down), so that it passes over the roofs */
+  const eye = v => V3(v.c.x + Math.sin(v.yaw) * Math.cos(v.pitch) * v.d, v.c.y + Math.sin(v.pitch) * v.d, v.c.z + Math.cos(v.yaw) * Math.cos(v.pitch) * v.d);
+  function crane(a, b, e) {
+    const p = eye(a), q = eye(b), up = q.y > p.y, y = lerp(p.y, q.y, up ? 1 - (1 - e) ** 1.9 : e ** 1.9); p.lerp(q, e); p.y = y; view.c.lerpVectors(a.c, b.c, e); view.c.y = lerp(a.c.y, b.c.y, up ? e ** 1.15 : 1 - (1 - e) ** 1.15); p.sub(view.c); view.d = p.length(); view.yaw = Math.atan2(p.x, p.z); view.pitch = Math.asin(p.y / view.d); view.z = view.d / Math.exp(lerp(Math.log(a.d / a.z), Math.log(b.d / b.z), e));
   }
   function flyStep() {
-    if (!fly) return; const t = clamp((E.T - fly.t0) / fly.dur), e = ease(t) * .82 + t * t * (3 - 2 * t) * .18, a = fly.a, b = goal(fly.v), s = Math.sin(Math.PI * e); view.c.lerpVectors(a.c, b.c, e); view.c.y += s * fly.rise; if (fly.follow) { const w = .5 * s, p = fly.follow(); view.c.x = lerp(view.c.x, p.x, w); view.c.y = lerp(view.c.y, p.y, w * .6); view.c.z = lerp(view.c.z, p.z, w); }
-    view.yaw = lerp(a.yaw, b.yaw, e); view.pitch = lerp(a.pitch, b.pitch, e) + s * .03; view.d = Math.exp(lerp(Math.log(a.d), Math.log(b.d), e)) + s * fly.up; const o = offOf(ins); off = { x: lerp(a.off.x, o.x, e), y: lerp(a.off.y, o.y, e) }; if (t >= 1) { const f = fly; fly = null; f.ok(); f.also?.(); }
+    if (!fly) return; const t = clamp((E.T - fly.t0) / fly.dur), e = ease(t) * .82 + t * t * (3 - 2 * t) * .18, a = fly.a, b = goal(fly.v), s = Math.sin(Math.PI * e), high = a.z !== b.z; if (high) crane(a, b, e); else { view.c.lerpVectors(a.c, b.c, e); view.c.y += s * fly.rise; if (fly.follow) { const w = .5 * s, p = fly.follow(); view.c.x = lerp(view.c.x, p.x, w); view.c.y = lerp(view.c.y, p.y, w * .6); view.c.z = lerp(view.c.z, p.z, w); }
+    view.yaw = lerp(a.yaw, b.yaw, e); view.pitch = lerp(a.pitch, b.pitch, e) + s * .03; view.d = Math.exp(lerp(Math.log(a.d), Math.log(b.d), e)) + s * fly.up; view.z = b.z; } const o = offOf(ins); off = { x: lerp(a.off.x, o.x, e), y: lerp(a.off.y, o.y, e) }; if (t >= 1) { const f = fly; fly = null; f.ok(); f.also?.(); }
   }
 
   // ---------- quality: watches the real time of a frame ----------

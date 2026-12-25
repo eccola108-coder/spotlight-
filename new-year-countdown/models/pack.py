@@ -9,6 +9,7 @@ MIX = dict(room=dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0,
            park=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=3.0, bulb=2.7),
            tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0))
 OUT = dict(room=dict(sky=.6, moon=.6, town=1.3))
+CELL = dict(park=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
 CAP = dict(rest=1.8, fire=6, bulb=2.4)                                              # brightest value that a map may hold
 BITS = dict(u8=8, i8=8, u16=16, i16=16, u32=24)
 class Pack:
@@ -26,8 +27,20 @@ pc = lambda *a: float(np.round(max(np.percentile(x, 99.8) if len(x) else 0 for x
 def img(a, path, q, size=None):
     i = Image.fromarray(a); i = i.resize((size, size), Image.LANCZOS) if size and size < i.width else i; i.save(path, quality=q, method=6); print(path.split('/')[-1], i.size, os.path.getsize(path)//1024, 'KB')
 
+def seep(g, L):
+    """a point inside a wall or a post has no light at all: it takes the light of its neighbours, or the visible part would go dark towards it"""
+    t = g['V_idx'].reshape(-1, 3); _, p = np.unique(np.round(g['V_co']*2e3).astype('i8'), axis=0, return_inverse=True); p = p.ravel(); total = sum(L[k][f'V_{k}'].astype('f4').sum(1) for k in L); names = [(k, f'V_{n}') for k in L for n in ((k, 'keyi') if k == 'key' else (k,))]; L.update({k: dict(L[k]) for k in L})
+    V = {n: L[k][n].astype('f4').copy() for k, n in names}; dark = total < 2e-3; e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]]); print('points without light', int(dark.sum()), end=' ')
+    for _ in range(12):
+        q = e[dark[e[:, 0]] & ~dark[e[:, 1]]]
+        if not len(q): break
+        c = np.bincount(q[:, 0], minlength=len(dark)); new = c > 0
+        for n in V: V[n][new] = np.stack([np.bincount(q[:, 0], V[n][q[:, 1], i], len(dark)) for i in range(3)], 1)[new]/c[new][:, None]
+        dark &= ~new
+    print('left', int(dark.sum())); [L[k].__setitem__(n, V[n]) for k, n in names]
 def scene(name, work, out):
     g = np.load(f'{work}/geo.npz', allow_pickle=False); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
+    if name != 'room': seep(g, L)
     mix = dict(MIX[name]); outs = dict(OUT.get(name, {})); mix.update(json.loads(os.environ.get('MIX', '{}'))); outs.update(json.loads(os.environ.get('OUT', '{}'))); lm = 'S_co' in g
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name+'.py')).read(); const = lambda k, d=None: (lambda m: eval(m.group(1)) if m else d)(re.search(rf'^{k} = (.*)$', src, re.M)); spots = const('SPOTS', {}); grid = const('GRID'); key = eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1))
     c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None] if outs else 0      # points outside the house
@@ -40,11 +53,19 @@ def scene(name, work, out):
     vrest = calm('V'); rest = calm('S') if lm else vrest; S_ = {k: min(CAP.get(k, 99), max(.05, pc(*(lit(k, w).ravel() for w in ('S', 'V') if (lm or w == 'V') and k in L)))) if k in L else .05 for k in ('key', 'fire', 'bulb')}; S_ = dict(rest=min(CAP['rest'], pc(rest.ravel(), vrest.ravel())), **S_); print('brightest value of each map', S_)
     P = Pack(); meta = {}; W_ = g['V_mat']
     def geometry(nm, pre, sel):
-        idx = g[f'{pre}_idx']; co = g[f'{pre}_co']; t = idx.reshape(-1, 3); keep = sel(co[t[:, 0]], g[f'{pre}_mat'][t[:, 0]]); idx = t[keep].ravel()
+        idx = g[f'{pre}_idx']; co = g[f'{pre}_co']; t = idx.reshape(-1, 3); keep = sel(co[t[:, 0]], g[f'{pre}_mat'][t[:, 0]]); cells = None
+        if pre == 'V' and nm == 'v' and os.path.exists(f'{work}/drop.npy'): keep &= ~np.load(f'{work}/drop.npy')
+        if name == 'tower' and pre == 'S':                                                                   # the narrow sides of the boards round the clock: seen edge-on they draw thin lines across the dial
+            q = co[t]; n = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); n = abs(n[:, 0])/(np.linalg.norm(n, axis=1)+1e-12); keep &= ~((n > .9) & (q[:, :, 1].min(1) > -1.34) & (q[:, :, 1].max(1) < -1.18) & (q[:, :, 2].max(1) > 7))
+        t = t[keep]
+        if nm == 'v' and name != 'room' and len(t):                                                          # neighbours stand together, so that the page can leave out what is behind the camera
+            m = co[t].mean(1); c = np.floor(m/np.array(CELL[name])+.5).astype(int); _, c = np.unique(c, axis=0, return_inverse=True); c = c.ravel(); o = np.argsort(c, kind='stable'); t, c = t[o], c[o]; cells = []
+            for k in range(c.max()+1): i = np.where(c == k)[0]; p = yup(co[t[i]].reshape(-1, 3)); q = (p.min(0)+p.max(0))/2; cells.append([int(i[0])*3, len(i)*3, *np.round(q, 2).tolist(), round(float(np.linalg.norm(p-q, axis=1).max())+.05, 2)])
+        idx = t.ravel()
         if not len(idx): return
         o, idx = first_use(idx); v = yup(co[o]); lo, hi = v.min(0), v.max(0); q = np.round((v-lo)/np.maximum(hi-lo, 1e-6)*65535)
         P.add(nm+'I', idx, 'u32'); P.add(nm+'P', q, 'u16'); P.add(nm+'N', np.round(yup(g[f'{pre}_no'][o])*127), 'i8'); uv = g[f'{pre}_uv'][o]; uv = uv-np.round(uv.mean(0)); P.add(nm+'U', np.clip(np.round(uv*512), -32768, 32767), 'i16')
-        P.add(nm+'M', np.stack([g[f'{pre}_mat'][o], np.round(np.clip(g[f'{pre}_tint'][o], 0, 1.27)*200)], 1), 'u8'); meta[nm] = dict(lo=lo.tolist(), sz=(hi-lo).tolist(), n=len(o), t=len(idx)//3)
+        P.add(nm+'M', np.stack([g[f'{pre}_mat'][o], np.round(np.clip(g[f'{pre}_tint'][o], 0, 1.27)*200)], 1), 'u8'); meta[nm] = dict(lo=lo.tolist(), sz=(hi-lo).tolist(), n=len(o), t=len(idx)//3, **(dict(cells=cells) if cells else {}))
         if pre == 'S': P.add(nm+'L', np.round(np.clip(g['S_lm'][o], 0, 1)*65535), 'u16')
         else: z = np.zeros((len(o), 1), 'u1'); w = lambda k: code(lit(k, 'V', o), S_[k])[:, None] if k in L else z; P.add(nm+'L', np.hstack([code(vrest[o], S_['rest']), w('key')]), 'u8'); P.add(nm+'F', np.hstack([w('fire'), w('bulb')]), 'u8')
         print(nm, len(o), 'vertices', len(idx)//3, 'triangles')

@@ -1,5 +1,6 @@
 """Bakes the light of a place. Steps (each one is its own process, the lights can run side by side):
   python bake.py geo <room|park|tower> <work>                      model -> work/geo.npz (with light map coordinates)
+  python bake.py trim <park|tower> <work>                         triangles that can never be seen -> work/drop.npy
   python bake.py light <room|park|tower> <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -61,6 +62,41 @@ def make(name, co, no, uv, mat, idx, lm=None):
     me.update(); me.normals_split_custom_set(no[idx].tolist()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
 def whole(idx): t = idx.reshape(-1, 3); return t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])].ravel()          # triangles that welding squeezed flat go away
+def feeler(tree):
+    rays = [(0, 0, 1)]+[(math.cos(a)*math.sin(t), math.sin(a)*math.sin(t), math.cos(t)) for t, m in ((.75, 6), (1.3, 6)) for a in np.arange(m)*6.2832/m]
+    def hidden(p, n):
+        n = Vector(n).normalized(); x = n.orthogonal().normalized(); y = n.cross(x); o = Vector(p)+n*.003
+        for a, b, c in rays:
+            if tree.ray_cast(o, x*a+y*b+n*c, 5)[0] is None: return 0
+        return 1
+    return hidden
+def trim():
+    """triangles that nobody can ever see (inside houses, between planks): work/drop.npy"""
+    from mathutils.bvhtree import BVHTree
+    g = np.load(f'{W}/geo.npz'); co, no = g['V_co'], g['V_no']; T = g['V_idx'].reshape(-1, 3); hidden = feeler(BVHTree.FromPolygons(np.vstack([co, g['S_co']]).tolist(), np.vstack([T, g['S_idx'].reshape(-1, 3)+len(co)]).tolist(), all_triangles=True)); near = co[T].mean(1); fn = np.cross(co[T[:, 1]]-co[T[:, 0]], co[T[:, 2]]-co[T[:, 0]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True)+1e-12; fn *= np.sign((fn*no[T].mean(1)).sum(1, keepdims=True)); drop = np.zeros(len(T), bool)
+    for i in np.where(near[:, 1] < 45)[0]:
+        if hidden(near[i], fn[i]): p = co[T[i]]; drop[i] = all(hidden(near[i]*.25+q*.75, fn[i]) for q in p) and all(hidden((p[a]+p[(a+1) % 3])*.46+near[i]*.08, fn[i]) for a in range(3))
+    np.save(f'{W}/drop.npy', drop); say('never seen:', int(drop.sum()), 'of', len(T))
+def finer(g):
+    """light is kept in the points: where both ends of a plank or a post are hidden inside something, points are added between them"""
+    from mathutils.bvhtree import BVHTree
+    co, no, uv, mat, tint = (g['V_'+k] for k in ('co', 'no', 'uv', 'mat', 'tint')); T = g['V_idx'].reshape(-1, 3); n0 = len(T); tree = BVHTree.FromPolygons(np.vstack([co, g['S_co']]).tolist(), np.vstack([T, g['S_idx'].reshape(-1, 3)+len(co)]).tolist(), all_triangles=True)
+    hidden = feeler(tree); hid = np.full(len(co), -1, 'i1')
+    for step in range(4):
+        A = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); l = np.linalg.norm(co[A[:, 0]]-co[A[:, 1]], axis=1); far = co[A[:, 0], 1] > 45; A_ = A[(l > .14) & ~far]
+        for i in np.unique(A_):
+            if hid[i] < 0: hid[i] = hidden(co[i], no[i])
+        h = hid[A] == 1; want = ~far & (((l > .2) & h.all(1)) | ((l > .5) & h.any(1)))
+        for i in np.where(want)[0]: a, b = A[i]; want[i] = not hidden((co[a]+co[b])/2, no[a]+no[b])                                                       # only where the middle can be seen
+        _, pid = weld((co, 1e4)); e = np.sort(pid[A], 1); k = e[:, 0].astype('i8')*(pid.max()+1)+e[:, 1]; want = np.isin(k, np.unique(k[want]))      # the same on both sides of an edge
+        if not want.any(): break
+        q = np.sort(A[want], 1); u, inv = np.unique(q, axis=0, return_inverse=True); M = np.full(len(A), -1); M[want] = inv.ravel()+len(co); a, b = u.T; nn = no[a]+no[b]; nn /= np.linalg.norm(nn, axis=1, keepdims=True)+1e-9
+        co, uv, no = np.vstack([co, (co[a]+co[b])/2]), np.vstack([uv, (uv[a]+uv[b])/2]), np.vstack([no, nn]); mat, tint, hid = np.r_[mat, mat[a]], np.r_[tint, tint[a]], np.r_[hid, np.full(len(u), -1, 'i1')]; m = M.reshape(3, -1).T; c = (m >= 0).sum(1); N = [T[c == 0]]
+        for r in range(3):                                                                              # one, two or three sides are cut
+            t, x = T[:, [r, (r+1) % 3, (r+2) % 3]], m[:, [r, (r+1) % 3, (r+2) % 3]]; z = (c == 1) & (x[:, 0] >= 0); N += [np.c_[t[z, 0], x[z, 0], t[z, 2]], np.c_[x[z, 0], t[z, 1], t[z, 2]]]
+            z = (c == 2) & (x[:, 2] < 0); N += [np.c_[x[z, 0], t[z, 1], x[z, 1]], np.c_[t[z, 0], x[z, 0], x[z, 1]], np.c_[t[z, 0], x[z, 1], t[z, 2]]]
+        z = c == 3; N += [np.c_[T[z, 0], m[z, 0], m[z, 2]], np.c_[m[z, 0], T[z, 1], m[z, 1]], np.c_[m[z, 2], m[z, 1], T[z, 2]], np.c_[m[z, 0], m[z, 1], m[z, 2]]]; T = np.vstack(N)
+    g.update(V_co=co.astype('f4'), V_no=no.astype('f4'), V_uv=uv.astype('f4'), V_mat=mat, V_tint=tint, V_idx=T.ravel().astype('i4')); say('hidden ends:', n0, '->', len(T), 'triangles'); c0 = np.bincount(mat[T[:, 0]].astype(int)); print({i: int(c0[i]) for i in np.argsort(-c0)[:12]})
 def geo():
     B = mod.build(); out = dict(bulbs=np.array(B, 'f4'), mats=np.array([[*m['a'], m['kind'], *m['b'], m['gloss'], m['sheen'], m['emit'], 0, 0] for m in MATS], 'f4'))
     d, info = collect('V'); i, inv = weld((d['co'], 2e3), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100)); say('V', len(inv)//3, 'triangles', len(i), 'vertices')
@@ -77,6 +113,7 @@ def geo():
     ic = np.repeat(isl, 3); lo = np.full((N, 2), 1e9); hi = -lo; np.minimum.at(lo, ic, lm); np.maximum.at(hi, ic, lm); size = hi-lo; pad = 4; s, pl = pack(size[:, 0], size[:, 1], RES, pad); say(N, 'islands', round(s), 'texels per metre')
     q = (lm-lo[ic])*s; r = pl[ic, 2] == 1; q[r] = q[r][:, ::-1]; lm = (q+pl[ic, :2]+pad/2)/RES
     i, inv = weld((d['co'], 2e3), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100), (lm, RES*8)); say('S', n//3, 'triangles', len(i), 'vertices'); out.update({f'S_{k}': d[k][i] for k in ('co', 'no', 'uv', 'mat', 'tint')}, S_idx=whole(inv).astype('i4'), S_lm=lm[i].astype('f4'))
+    if sys.argv[2] != 'room': finer(out)
     if hasattr(mod, 'extra'): out['extra'] = np.array(json.dumps(mod.extra()))
     if hasattr(mod, 'relief'): mod.relief(f'{W}/relief.npy')
     np.savez(f'{W}/geo.npz', **out)
@@ -135,4 +172,4 @@ def light(which, spp, threads):
         out[f'G_{name}'] = np.einsum('vd,cvk->cdk', wt/wt.sum(0), q) if name != 'key' else np.repeat(q.max(1)[:, None], 6, 1); cycles(spp, threads)
     np.savez(f'{W}/L_{which}.npz', **out); say('saved', which)
 
-if __name__ == '__main__': geo() if sys.argv[1] == 'geo' else light(sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 16, int(sys.argv[6]) if len(sys.argv) > 6 else 1)
+if __name__ == '__main__': geo() if sys.argv[1] == 'geo' else trim() if sys.argv[1] == 'trim' else light(sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 16, int(sys.argv[6]) if len(sys.argv) > 6 else 1)
