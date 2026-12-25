@@ -1,5 +1,7 @@
 @font-face{font-family:Playpen;src:url(data:font/woff2;base64,/*LATIN*/) format('woff2');font-weight:100 800;font-display:block}
 @font-face{font-family:Playpen;src:url(data:font/woff2;base64,/*CYR*/) format('woff2');font-weight:100 800;font-display:block;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Ipa;src:url(data:font/woff2;base64,/*IPA*/) format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:Ipa;src:url(data:font/woff2;base64,/*IPAX*/) format('woff2');font-weight:700;font-display:block;unicode-range:U+014B,U+0251-0261,U+026A,U+0283,U+028A,U+028C,U+0292,U+02C8,U+02CC,U+02D0}
 :root{--ink:#3d3552;--paper:#fffaf1;--line:#3d355226;--berry:#a63a44;--ok:#2f7a57;--okl:#e3f0e6;--mand:#d9843f;--sh:0 1px 2px #1a14300f,0 10px 34px #120c2a42;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#131d3e;color:var(--ink);font-family:Playpen,'Comic Sans MS',sans-serif;font-weight:500;-webkit-text-size-adjust:100%}
@@ -58,6 +60,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .last{display:inline-flex;align-items:flex-end;white-space:nowrap}
 .dotp{line-height:1.02;border-bottom:4px solid transparent}
 .solved .word{pointer-events:none}
+
+/* task 1: a word, how it sounds, the translation behind a button */
+#gifts{position:absolute;inset:0;z-index:2;pointer-events:none}#gifts[hidden]{display:none}
+.gift{position:absolute;border-radius:18px;pointer-events:auto}
+.open #say{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.42em;font-size:calc(var(--s)*1.32);line-height:1.12;min-height:calc(var(--s)*1.5)}.open.solved #say{transform:none}.open.idle #say,.open.idle.solved #say{transform:translateY(20px)}
+.ipa{font-family:Ipa,'Lucida Sans Unicode',sans-serif;font-weight:700;font-size:.62em;letter-spacing:.01em;white-space:nowrap}
+.open #opts,.open.solved #opts{display:flex;align-items:center;min-height:52px;margin-top:calc(var(--gap)*.8);opacity:1;pointer-events:auto;transition:none}
+.open #ask{flex:none}.open #paws{flex:0 1 auto;min-width:0}.open .paw{flex:0 1 auto;min-width:0}.open .paw svg{max-width:100%}
+.pill{height:52px;padding:0 26px;border-radius:26px;font-size:24px;border-width:1px}
+.ru{font-size:calc(var(--o)*1.06);line-height:52px;font-weight:600;color:#96323c;white-space:nowrap}
+.hush #say,.hush #opts{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 
 /* the clock after the task */
 #clock{position:absolute;z-index:2;border-radius:50%}
@@ -121,6 +134,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #opts{grid-template-columns:1fr;gap:8px}.opt{border-radius:17px}
   #say{min-height:calc(var(--s)*2.4)}.solved #say{transform:translateY(calc(var(--oh)*.9))}
   .clock{--card:calc(100vw - 20px)!important}.clock #say,.clock.solved #say{min-height:calc(var(--s)*1.3);font-size:min(28px,7.1vw);white-space:nowrap}.clock #say .gap{min-width:8.6em}.words #say{font-size:34px}
+  .open #ask{font-size:19px}.open .paw{width:18px}.open .paw svg{width:15px;height:15px}.open #say,.open.solved #say{font-size:min(30px,7.7vw);min-height:46px;align-items:center;column-gap:.36em}.ipa{font-size:.66em}.pill{height:46px;font-size:21px;border-radius:23px}.ru{line-height:46px;font-size:27px}.open #opts,.open.solved #opts{min-height:46px;margin-top:8px}
   .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
   #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
   #tools{left:14px;bottom:calc(14px + var(--b))}#bNext{right:12px;bottom:calc(10px + var(--b))}#bSound{right:84px;bottom:calc(14px + var(--b))}

@@ -2,10 +2,10 @@
    so the graphics card only mixes it; the cat is lit live from probes baked at each of its places. */
 export const LIGHT = `
 /* AgX film curve with a little contrast, straight to the screen */
-uniform float uExp, uRaw; uniform vec3 uVg;
+uniform float uExp, uRaw, uDim; uniform vec3 uVg;
 vec3 tone(vec3 c){
   if (uRaw > .5) return sqrt(clamp(c/3., 0., 1.));                                       // for the mirror in the ice: light as it is
-  vec2 vq = gl_FragCoord.xy*uVg.xy-.5; c *= 1.-uVg.z*smoothstep(.10, .62, dot(vq, vq)*1.25);
+  vec2 vq = gl_FragCoord.xy*uVg.xy-.5; c *= (1.-uVg.z*smoothstep(.10, .62, dot(vq, vq)*1.25))*(1.-uDim*(.46+.26*smoothstep(.02, .30, dot(vq, vq))));
   c = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104)*max(c*uExp, vec3(1e-6));
   c = clamp((log2(c)+12.47393)/16.5, 0., 1.); vec3 a = c*c, b = a*a; c = 15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
   c = pow(max(c, 0.), vec3(1.34)); float l = dot(c, vec3(.2126, .7152, .0722)); c = l+1.04*(c-l);
@@ -205,7 +205,7 @@ void main(){
   vec4 v = viewMatrix*modelMatrix*vec4(iP, 1.); v.xyz += normalize(-v.xyz)*(k < 5. ? s*1.6 : .1); v.xy += position.xy*2.*R; gl_Position = projectionMatrix*v;
 }`;
 export const glowFS = `
-varying vec2 vE; varying vec3 vCol; varying float vK, vI; uniform float uGlow, uT;
+varying vec2 vE; varying vec3 vCol; varying float vK, vI; uniform float uGlow, uT, uDim;
 void main(){
   float r = length(vE); if (r > 1.) discard; vec3 c; float f = 1.-r;
   if (vK < 5.) { float core = smoothstep(.215, .165, r); vec3 b = mix(vCol*1.05, vec3(1., .97, .86), smoothstep(.17, .02, length(vE-vec2(-.03, .04)))); c = b*core*mix(.8, 1., vI)+vCol*(1.-core)*(pow(f, 3.2)*.52)*vI*uGlow; }
@@ -213,7 +213,7 @@ void main(){
   else if (vK > 7.5) c = vCol*pow(f, 2.4)*.30*uGlow;
   else if (vK > 6.5) c = vec3(.75, .88, 1.)*(smoothstep(.80, .97, r)*smoothstep(1., .97, r)*.55+smoothstep(.13, .05, length(vE-vec2(-.42, .46)))*.8+.05);
   else c = vCol*pow(f, 2.6)*.34*uGlow;
-  gl_FragColor = vec4(c, 0.);
+  gl_FragColor = vec4(c*(1.-.55*uDim), 0.);
 }`;
 export const airVS = `attribute vec3 aP; attribute vec4 aK; varying vec2 vE; varying vec4 vK; void main(){ vE = position.xy*2.; vK = aK; vec4 v = viewMatrix*vec4(aP, 1.); v.xy += position.xy*2.*vec2(aK.y, aK.z); gl_Position = projectionMatrix*v; }`;
 export const airFS = `varying vec2 vE; varying vec4 vK; uniform float uFire, uBulb; void main(){ float r = length(vE); if (r > 1.) discard; float f = 1.-r; f = f*f*(3.-2.*f); vec3 c = vK.x < .5 ? vec3(1., .42, .12)*uFire : vK.x < 1.5 ? vec3(1., .66, .34) : vec3(1., .70, .38)*uBulb; gl_FragColor = vec4(c*f*f*vK.w, 0.); }`;
@@ -354,3 +354,43 @@ void main(){
   }
   gl_FragColor = vec4(tone(c), al);
 }`;
+
+/* ---------- presents and the things in them: the materials of the town, but the light is live, because they fly and turn ---------- */
+export const toyVS = `
+attribute vec4 aM; uniform vec3 uLo, uSz; uniform sampler2D tMat; varying vec3 vP, vN; varying vec2 vUv; varying float vAo; flat varying vec3 vA, vB, vW0, vW1; flat varying vec4 vG;
+void main(){
+  int m = int(aM.x+.5); vec4 a = texelFetch(tMat, ivec2(0, m), 0), b = texelFetch(tMat, ivec2(1, m), 0), c = texelFetch(tMat, ivec2(2, m), 0); float tint = aM.y/200., k = a.w; vA = a.rgb*tint; vB = b.rgb*tint; vW0 = vec3(k == 0., k == 1., k == 2.); vW1 = vec3(k == 3., k == 4., k == 5.); vG = vec4(b.w, c.x, c.y, k); vAo = aM.z*aM.z/65025.;
+  vec4 w = modelMatrix*vec4(uLo+position*uSz, 1.); vP = w.xyz; vN = mat3(modelMatrix)*normal; vUv = uv/512.; gl_Position = projectionMatrix*viewMatrix*w;
+}`;
+export const toyFS = `
+varying vec3 vP, vN; varying vec2 vUv; varying float vAo; flat varying vec3 vA, vB, vW0, vW1; flat varying vec4 vG; uniform sampler2D tD0, tD1; uniform vec3 uRim; uniform float uEm;
+${LIGHT}${CATLIGHT}${CAST}
+void main(){
+  vec3 N = normalize(vN), V = normalize(cameraPosition-vP), K = normalize(uKey-vP); float d = dot(texture2D(tD0, vUv).rgb, vW0)+dot(texture2D(tD1, vUv).rgb, vW1), nv = max(dot(N, V), 0.), nk = dot(N, K), kl = max(0., (nk+.12)/1.12), ao = vAo; vec3 alb = mix(vA, vB, d);
+  float sh = uKeyV > .02 ? mix(1., castSh(vP+N*.02), smoothstep(-.1, .2, nk)) : 1.; vec3 L = around(N)*ao+KEYC*uKeyV*kl*sh*mix(ao, 1., .35), c = alb*L;
+  c += alb*L*vG.y*.9*pow(1.-nv, 2.6); c += uRim*pow(1.-nv, 2.6)*smoothstep(-.35, .55, dot(N, normalize(vec3(.35, .5, -.8))))*(alb*.7+.10)*ao;
+  if (vG.x > .05) {
+    vec3 R = reflect(-V, N), S = mix(vec3(1.), clamp(vB*1.7, 0., 1.4), .55*step(.5, vG.x)), Q = normalize(vec3(.62, .55, .56)); float g = vG.x, F = .05+.95*pow(1.-nv, 5.);
+    vec3 env = around(R)*1.15+vec3(.06, .05, .05); float met = step(.5, vB.g/max(vB.r, .01))*step(vB.b/max(vB.r, .01), .62)*step(.8, g); c = mix(c, c*.72, met); c += S*ao*(env*mix(F, 1., .30*met)*g*1.1+KEYC*uKeyV*sh*(smoothstep(.93, .97, dot(R, K))*.9*g*g+pow(max(dot(R, K), 0.), mix(8., 60., g))*.30*g)+vec3(.55, .68, 1.)*smoothstep(.90, .96, dot(R, Q))*.30*g*g);
+  }
+  c += vA*vG.z*uEm; gl_FragColor = vec4(tone(c), 1.);
+}`;
+/* the shine round the lamps of the string */
+export const lampVS = `attribute vec3 iP; attribute vec2 iK; uniform float uT; varying vec2 vE; varying vec3 vCol; void main(){ float k = iK.x; vE = position.xy*2.; vCol = (k < .5 ? vec3(1., .20, .14) : k < 1.5 ? vec3(1., .66, .20) : k < 2.5 ? vec3(.24, .86, .44) : k < 3.5 ? vec3(.30, .56, 1.) : vec3(1., .46, .14))*(.70+.30*sin(uT*2.6+k*2.1+iP.y*5.)); float s = length(modelMatrix[0].xyz); vec4 v = viewMatrix*modelMatrix*vec4(iP, 1.); v.xyz += normalize(-v.xyz)*.06*s; v.xy += position.xy*2.*iK.y*3.6*s; gl_Position = projectionMatrix*v; }`;
+export const lampFS = `varying vec2 vE; varying vec3 vCol; void main(){ float r = length(vE); if (r > 1.) discard; float f = 1.-r; gl_FragColor = vec4(vCol*(pow(f, 2.6)*.55+pow(f, 7.)*.6), 0.); }`;
+/* quiet place behind the thing that is shown: the tree steps back, a little warm light comes round it */
+export const calmFS = `varying vec2 vE; uniform vec3 uCol; uniform float uG; void main(){ float r = length(vE); if (r > 1.) discard; float a = .80*smoothstep(1., .30, r); gl_FragColor = vec4(vec3(.030, .034, .085)*a+uCol*smoothstep(1., .25, r)*smoothstep(.10, .55, r)*.13, a)*uG; }`;
+/* soft dark spots under the boxes */
+export const blotVS = `attribute vec4 iP; varying vec2 vE; void main(){ vE = position.xy*2.; gl_Position = projectionMatrix*viewMatrix*vec4(iP.x+vE.x*iP.w, iP.y, iP.z-vE.y*iP.w, 1.); }`;
+export const blotFS = `varying vec2 vE; void main(){ float r = max(length(max(abs(vE)-.36, 0.))/.64, 0.); if (r > 1.) discard; float f = 1.-r; gl_FragColor = vec4(0., 0., 0., f*f*(3.-2.*f)*.62); }`;
+/* fireworks: up to four flowers of sparks; uF = place and start of each, every spark draws a short line behind it */
+export const fwVS = `
+attribute vec4 iS; uniform vec4 uF[4]; uniform vec3 uFC[4]; uniform float uT, uFR; varying vec2 vE; varying vec3 vCol; varying float vA;
+vec3 at(vec3 d, float t){ return d*(1.-exp(-2.7*t))*uFR-vec3(0., .20*t*t*uFR, 0.); }
+void main(){
+  int b = int(iS.x+.5); vec4 F = uF[b]; float t = (uT-F.w)/(1.+.25*iS.w), h = 2.*iS.z-1., a = iS.y*6.2832, q = sqrt(1.-h*h); vec3 d = vec3(q*cos(a), h, q*sin(a)*.6)*(.80+.25*fract(iS.w*7.)); vE = vec2(position.x*2., position.y+.5);
+  vA = t > 0. && t < 1.9 ? smoothstep(1.9, .7, t)*(t > .9 ? .55+.45*sin(uT*22.+iS.w*60.) : 1.) : 0.; vCol = mix(uFC[b], vec3(1., .93, .78), .35*fract(iS.w*13.));
+  vec4 v0 = viewMatrix*vec4(F.xyz+at(d, max(0., t)), 1.), v1 = viewMatrix*vec4(F.xyz+at(d, max(0., t-.13)), 1.); vec2 e = v0.xy-v1.xy; float l = length(e); e = l > 1e-5 ? e/l : vec2(0., 1.); float w = .0085*(1.+uFR)*step(.001, vA);
+  vec4 v = mix(v1, v0, vE.y); v.xy += vec2(e.y, -e.x)*vE.x*w+e*(vE.y*2.-1.)*w; gl_Position = projectionMatrix*v;
+}`;
+export const fwFS = `varying vec2 vE; varying vec3 vCol; varying float vA; void main(){ float x = 1.-abs(vE.x), y = vE.y; if (vA < .01) discard; float a = x*smoothstep(0., .9, y)*smoothstep(1.03, .94, y); gl_FragColor = vec4((vCol*a*1.5+vec3(1., .95, .85)*pow(x, 3.)*smoothstep(.72, .92, y)*smoothstep(1.02, .95, y)*.8)*vA, 0.); }`;

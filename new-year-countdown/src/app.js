@@ -1,10 +1,15 @@
-/* New Year countdown: task 4 (Where's the cat?), task 5 (What are they doing?) and the clock after each task. */
+/* New Year countdown: task 1 (Open the presents!), task 4 (Where's the cat?), task 5 (What are they doing?) and the clock after each task. */
 import { createWorld } from './world.js';
 import { Input } from './input.js';
 import * as Snd from './sound.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), wait = ms => new Promise(r => setTimeout(r, ms)), arg = new URLSearchParams(location.hash.slice(1)), now = () => performance.now();
 const TASKS = {
+  /* eight presents in any order: at = the thing inside, ipa = how the noun sounds, ru is shown only after a tap */
+  1: { ask: 'Open the presents!', kind: 'open', icon: '<path d="M4.500 11.800h15v7.200a1.800 1.800 0 0 1-1.800 1.800H6.300a1.800 1.800 0 0 1-1.800-1.800zM4.200 6.900h15.600a1.300 1.300 0 0 1 1.300 1.300v2.300H2.900V8.200a1.300 1.300 0 0 1 1.300-1.300z"/><path d="M12 6.600C10.700 3.400 8.900 2.300 7.500 2.900 5.900 3.600 6.500 6.300 12 6.600zM12 6.600c1.300-3.200 3.100-4.300 4.500-3.700 1.600.7 1 3.400-4.500 3.700z"/>', rounds: [
+    { at: 'star', word: 'a star', ipa: 'stɑː', ru: 'звезда' }, { at: 'lights', word: 'lights', ipa: 'laɪts', ru: 'огоньки' }, { at: 'bauble', word: 'a bauble', ipa: 'ˈbɔːbl', ru: 'ёлочный шар' }, { at: 'snowman', word: 'a snowman', ipa: 'ˈsnəʊmæn', ru: 'снеговик' },
+    { at: 'stocking', word: 'a stocking', ipa: 'ˈstɒkɪŋ', ru: 'чулок для подарков' }, { at: 'flake', word: 'a snowflake', ipa: 'ˈsnəʊfleɪk', ru: 'снежинка' }, { at: 'sleigh', word: 'a sleigh', ipa: 'sleɪ', ru: 'сани' }, { at: 'fireworks', word: 'fireworks', ipa: 'ˈfaɪəwɜːks', ru: 'фейерверк' }
+  ] },
   4: { ask: 'Where’s the cat?', kind: 'opt', icon: '<path d="M12 11.200c3.1 0 5.9 3.1 5.9 5.900 0 2.1-1.5 3.1-3.2 3.1-1.1 0-1.7-.5-2.700-.5s-1.6.5-2.700.5c-1.7 0-3.2-1-3.2-3.100 0-2.8 2.8-5.9 5.9-5.900z"/><ellipse cx="8.6" cy="6.4" rx="2" ry="2.7"/><ellipse cx="15.4" cy="6.4" rx="2" ry="2.7"/><ellipse cx="4.2" cy="11.3" rx="1.8" ry="2.4"/><ellipse cx="19.8" cy="11.3" rx="1.8" ry="2.4"/>', rounds: [
     { at: 'tree', noun: 'tree', ok: 'under', opts: ['under', 'on', 'in'] },
     { at: 'chair', noun: 'armchair', ok: 'on', opts: ['under', 'on', 'behind'] },
@@ -21,11 +26,12 @@ const TASKS = {
     { at: 'gift', words: ['She', 'is', 'opening', 'a present'], tiles: ['a present', 'opening', 'is', 'open', 'She'] },
     { at: 'sing', words: ['They', 'are', 'singing'], tiles: ['are', 'sing', 'They', 'singing'] }
   ] }
-}, LIST = [4, 5];
+}, LIST = [1, 4, 5];
 const timeOf = n => 570 + 15 * n, HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], say = t => { const h = Math.floor(t / 60) % 12, m = t % 60; return m === 0 ? HOURS[h] + ' o’clock' : m === 15 ? 'a quarter past ' + HOURS[h] : m === 30 ? 'half past ' + HOURS[h] : 'a quarter to ' + HOURS[(h + 1) % 12]; };
 /* mode: 'round' = a sentence, 'clock' = the tower after the task, 'end' = the whole place */
-const S = { task: 4, now: 0, mode: 'round', solved: Object.fromEntries(LIST.map(n => [n, TASKS[n].rounds.map(() => false)])), told: {}, line: [], busy: true }; let world = null, navTill = 0, calmTill = 0, token = 0;
-const TK = () => TASKS[S.task], RD = () => TK().rounds[S.now], done = () => S.mode === 'clock' ? !!S.told[S.task] : S.mode === 'end' || S.solved[S.task][S.now], doneAt = n => Object.fromEntries(TASKS[n].rounds.map((r, i) => [r.at, S.solved[n][i]]));
+/* gift = the present whose thing is shown now (task 1), ru = its translation is open */
+const S = { task: LIST[0], now: 0, gift: -1, ru: false, mode: 'round', solved: Object.fromEntries(LIST.map(n => [n, TASKS[n].rounds.map(() => false)])), told: {}, line: [], busy: true }; let world = null, navTill = 0, calmTill = 0, token = 0;
+const TK = () => TASKS[S.task], RD = () => TK().rounds[S.now], OPEN = () => TK().kind === 'open', done = () => S.mode === 'clock' ? !!S.told[S.task] : S.mode === 'end' || (OPEN() ? S.solved[S.task].every(Boolean) : S.solved[S.task][S.now]), doneAt = n => Object.fromEntries(TASKS[n].rounds.map((r, i) => [r.at, S.solved[n][i]]));
 
 // ---------- pieces of the page ----------
 const COL = ['#a63a44', '#cf7b36', '#3f7d5f', '#b98d38'], wire = $('#wire path'), bulbs = []; let paws = [], pawsOf = 0;
@@ -49,24 +55,41 @@ const A = {
 };
 
 // ---------- the same tasks with flat pictures ----------
+const FLATBOX = [[475, 629, 130, 157], [673, 660, 147, 138], [895, 620, 124, 166], [497, 560, 113, 134], [698, 547, 107, 153], [888, 560, 115, 136], [582, 524, 145, 103], [792, 494, 109, 133]];                                                                                    // places of the eight boxes in the flat picture, 1500 x 860 (printed by models/flats.js)
 function flatWorld() {
-  const box = $('#flat'), P = {}; box.hidden = false; $('#gl').style.display = 'none';
-  for (const r of [...LIST.flatMap(n => [...TASKS[n].rounds.map(r => r.at), 'wide' + n, 'clock' + n]), 'snowman2', 'gift2']) if (A.has('flat-' + r)) { const d = document.createElement('div'); d.style.backgroundImage = `url(data:image/webp;base64,${A.text('flat-' + r)})`; d.style.backgroundPosition = { next: '80% 46%', behind: '34% 46%', tree: '50% 88%' }[r] || '50% 46%'; box.append(d); P[r] = d; }
-  const on = k => { cur = k; if (S.mode === 'round' && done() && P[k + 2]) k += 2; for (const n in P) P[n].classList.toggle('on', n === k); }; let cur = 'tree';
-  return { flat: true, has: () => true, place(k) { cur = k; }, async goto(k, t, i) { on(k === 'wide' ? k + S.task : k); if (i) this.resize(0, innerHeight, i); await wait(500); }, travel(k, i) { return this.goto(k, 0, i); }, cross(n, k, s, i) { return this.goto(k, 0, i); }, async clock(i) { await this.goto('clock' + S.task, 0, i); }, async tick() {}, where() { const r = box.getBoundingClientRect(), z = Math.max(r.width / 1500, r.height / 860); return [r.width / 2, (r.height - 860 * z) * .46 + 466 * z, 262 * z]; }, steps() {}, async happy() { on(cur.replace('2', '')); await wait(300); },
-    async no() { P[cur]?.classList.add('no'); await wait(520); P[cur]?.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.mode === 'end' ? i.bottom : 34)) + 'px'; }, gaze() {}, clearHappy() {} };
+  const box = $('#flat'), P = {}, name = (n, k) => n === 1 ? 'sq' + k : k; box.hidden = false; box.replaceChildren(); $('#gl').style.display = 'none';
+  for (const r of [...LIST.flatMap(n => [...TASKS[n].rounds.map(r => name(n, r.at)), 'wide' + n, 'clock' + n]), 'square', 'snowman2', 'gift2']) if (A.has('flat-' + r)) { const d = document.createElement('div'); d.style.backgroundImage = `url(data:image/webp;base64,${A.text('flat-' + r)})`; d.style.backgroundPosition = { next: '80% 46%', behind: '34% 46%', tree: '50% 88%' }[r] || '50% 46%'; box.append(d); P[r] = d; }
+  let cur = 'tree'; const on = k => { cur = k; if (S.mode === 'round' && !OPEN() && done() && P[k + 2]) k += 2; for (const n in P) P[n].classList.toggle('on', n === k); }, scale = () => { const r = box.getBoundingClientRect(), z = Math.max(r.width / 1500, r.height / 860); return [r.width, r.height, z]; };
+  return {
+    flat: true, has: () => true, place(k) { cur = k; }, async goto(k, t, i) { on(k === 'wide' ? k + S.task : S.mode === 'round' && OPEN() ? 'square' : k); if (i) this.resize(0, innerHeight, i); await wait(500); }, travel(k, i) { return this.goto(k, 0, i); }, cross(n, k, s, i) { return this.goto(k, 0, i); }, async clock(i) { await this.goto('clock' + S.task, 0, i); }, async tick() {},
+    where() { const [w, h, z] = scale(); return [w / 2, (h - 860 * z) * .46 + 466 * z, 262 * z]; }, boxes() { const [w, h, z] = scale(); return FLATBOX.map(([x, y, a, b]) => [(w - 1500 * z) * .5 + x * z, (h - 860 * z) * .46 + y * z, a * z, b * z]); }, show(i) { on('sq' + TASKS[1].rounds[i].at); return .25; },
+    steps() {}, async happy() { if (!OPEN()) on(cur.replace('2', '')); await wait(300); }, async no() { P[cur]?.classList.add('no'); await wait(520); P[cur]?.classList.remove('no'); }, resize(w, h, i) { box.style.height = Math.round(h - i.bottom + (S.mode === 'end' ? i.bottom : 34)) + 'px'; }, gaze() {}, clearHappy() {}
+  };
 }
 
 // ---------- one sentence ----------
 const span = (c, t) => { const e = document.createElement('span'); if (c) e.className = c; if (t) e.textContent = t; return e; }, button = (c, tap, v, t) => { const b = document.createElement('button'); b.className = c; b.dataset.tap = tap; b.dataset.v = v; b.textContent = t ?? v; return b; };
 function card() {
-  const ok = done(), box = $('#say'), clock = S.mode === 'clock', words = !clock && TK().kind === 'words'; app.classList.toggle('solved', ok && S.mode !== 'end'); app.classList.toggle('end', S.mode === 'end'); app.classList.toggle('clock', clock); app.classList.toggle('words', words); makePaws(); $('#ask').textContent = clock ? 'What time is it?' : TK().ask;
+  const ok = done(), box = $('#say'), clock = S.mode === 'clock', words = !clock && TK().kind === 'words', open = !clock && OPEN(); app.classList.toggle('solved', ok && S.mode !== 'end'); app.classList.toggle('end', S.mode === 'end'); app.classList.toggle('clock', clock); app.classList.toggle('words', words); app.classList.toggle('open', open); app.classList.toggle('idle', open && S.gift < 0); makePaws(); gifts(); $('#ask').textContent = clock ? 'What time is it?' : open && S.gift < 0 ? '' : TK().ask;
   if (clock) { const t = say(timeOf(S.task)); box.innerHTML = `It’s <button class="gap" data-tap="time" aria-label="${ok ? t : 'What time is it?'}"><span>${t}</span></button>.`; $('#opts').replaceChildren(); }
-  else if (words) line();
+  else if (words) line(); else if (open) thing();
   else { const r = RD(); box.innerHTML = `It’s <span class="gap"><span>${r.ok}</span></span> the ${r.noun}.`; $('#opts').replaceChildren(...r.opts.map(o => { const b = button('opt', 'opt', o); if (ok && o === r.ok) b.classList.add('good'); return b; })); }
   label(); status();
 }
-const label = () => { const ok = done(), r = RD(); $('#say').setAttribute('aria-label', S.mode === 'clock' ? (ok ? `It’s ${say(timeOf(S.task))}.` : 'It’s …') : TK().kind === 'words' ? (ok ? r.words.join(' ') + '.' : 'Make a sentence.') : ok ? `It’s ${r.ok} the ${r.noun}.` : `It’s … the ${r.noun}.`); };
+const label = () => { const ok = done(), r = RD(); $('#say').setAttribute('aria-label', S.mode === 'clock' ? (ok ? `It’s ${say(timeOf(S.task))}.` : 'It’s …') : OPEN() ? (S.gift < 0 ? TK().ask : TK().rounds[S.gift].word) : TK().kind === 'words' ? (ok ? r.words.join(' ') + '.' : 'Make a sentence.') : ok ? `It’s ${r.ok} the ${r.noun}.` : `It’s … the ${r.noun}.`); };
+/* task 1: the word of the thing in the air, how it sounds, and its translation behind a button */
+function thing() {
+  const r = TK().rounds[S.gift], box = $('#say'); if (!r) { box.replaceChildren(span('', TK().ask)); $('#opts').replaceChildren(); return; }
+  const i = span('ipa', `/${r.ipa}/`); i.setAttribute('aria-hidden', 'true'); box.replaceChildren(span('noun', r.word), ' ', i); const b = S.ru ? span('ru', r.ru) : button('opt pill', 'ru', S.gift, 'Перевод'); if (S.ru) b.lang = 'ru'; $('#opts').replaceChildren(b);
+}
+/* the boxes themselves are the buttons: each has a clear button over it */
+const giftB = TASKS[1].rounds.map((r, i) => { const b = document.createElement('button'); b.className = 'gift'; b.dataset.tap = 'gift'; b.dataset.n = i; b.setAttribute('aria-label', 'Present ' + (i + 1)); $('#gifts').append(b); return b; });
+function gifts() { const box = $('#gifts'), on = S.mode === 'round' && OPEN() && !S.busy && !!world; box.hidden = !on; if (!on) return; const P = world.boxes(), w = innerWidth < 560 ? 46 : 60; P.forEach(([x, y, a, b], i) => { const W = Math.max(w, a), H = Math.max(w, b); giftB[i].style.cssText = `left:${x + a / 2 - W / 2}px;top:${y + b / 2 - H / 2}px;width:${W}px;height:${H}px;z-index:${8 - i}`; }); }
+async function gift(el) {
+  const i = +el.dataset.n, R = TK().rounds[i]; if (S.busy || S.mode !== 'round' || !OPEN() || now() < calmTill || i === S.gift) return; const me = token, last = S.solved[S.task].filter(x => !x).length === 1 && !S.solved[S.task][i]; calmTill = now() + 900; S.now = i; dot(null); if (S.gift < 0) Snd.soft();
+  const t = world.show(i), q = S.pick = {}; S.gift = i; S.ru = false; app.classList.add('hush'); await wait(t * 1000); if (me !== token || S.pick !== q) return; Snd.good(); S.solved[S.task][i] = true; await wait(300); if (me !== token || S.pick !== q) return; app.classList.remove('hush'); card(); if (last) navTill = now() + 900; $('#say').animate?.([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.9,.3,1)' });
+}
+function ru(el) { if (S.busy || S.gift < 0 || S.mode !== 'round') return; S.ru = true; thing(); Snd.soft(); }
 /* task 5: S.line = numbers of the tiles that stand in the sentence (or null) */
 function line() {
   const r = RD(), ok = done(), box = $('#say'); if (ok) S.line = r.words.map(w => r.tiles.indexOf(w)); if (S.line.length !== r.words.length) S.line = r.words.map(() => null);
@@ -96,18 +119,18 @@ async function answer(el) {
 
 // ---------- the way through the lesson ----------
 function status() {
-  const go = done(); paws.forEach((p, i) => { p.classList.toggle('done', S.solved[S.task][i]); p.classList.toggle('now', i === S.now && S.mode === 'round'); }); bulbs.forEach((b, i) => { b.classList.toggle('now', i + 1 === S.task); b.classList.toggle('done', !!S.solved[i + 1]?.every(Boolean)); });
-  const n = $('#bNext'); n.disabled = !go || S.busy; n.classList.toggle('go', go && !S.busy); app.classList.toggle('busy', S.busy); if (S.mode !== 'clock' || S.busy) $('#clock').hidden = true; save();
+  const go = done(); paws.forEach((p, i) => { p.classList.toggle('done', S.solved[S.task][i]); p.classList.toggle('now', i === (OPEN() ? S.gift : S.now) && S.mode === 'round'); }); bulbs.forEach((b, i) => { b.classList.toggle('now', i + 1 === S.task); b.classList.toggle('done', !!S.solved[i + 1]?.every(Boolean)); });
+  const n = $('#bNext'); n.disabled = !go || S.busy; n.classList.toggle('go', go && !S.busy); app.classList.toggle('busy', S.busy); if (S.mode !== 'clock' || S.busy) $('#clock').hidden = true; gifts(); save();
 }
 /* to a sentence: inside the task (the cat walks, the children wait), or to another task past the clock tower */
 async function show(n, i, first) {
-  const me = ++token, other = n !== S.task, from = S.mode; S.busy = true; S.mode = 'round'; S.task = n; S.now = i; S.line = []; dot(null); Input.page(n + 'r' + i); card(); world.clearHappy(); const k = RD().at;
+  const me = ++token, other = n !== S.task, from = S.mode; S.busy = true; S.mode = 'round'; S.task = n; S.now = i; S.line = []; S.gift = -1; S.ru = false; S.pick = null; app.classList.remove('hush'); dot(null); Input.page(n + 'r' + i); card(); world.clearHappy(); const k = RD().at;
   if (!world.has(n)) { await progress(0); loader(true); await wait(120); await world.ready(n, p => progress(p * .96)); await progress(1); loader(false); if (me !== token) return; }
   if (first) { world.place(k, doneAt(n)); await world.goto(k, 2, insets()); } else { Snd.move(); if (other || from !== 'round') await world.cross(n, k, doneAt(n), insets()); else await world.travel(k, insets()); }
   if (me !== token) return; S.busy = false; calmTill = now() + 150; if (done()) world.happy(false); status();
 }
 async function clock() {
-  const me = ++token, t = timeOf(S.task), old = S.told[S.task]; S.busy = true; S.mode = 'clock'; S.told[S.task] = false; Input.page(S.task + 'c'); card(); world.clearHappy(); world.tower?.set(old ? t : t - 15); Snd.move(); await world.clock(insets()); if (me !== token) return;
+  const me = ++token, t = timeOf(S.task), old = S.told[S.task]; S.busy = true; S.mode = 'clock'; S.pick = null; app.classList.remove('hush'); S.told[S.task] = false; Input.page(S.task + 'c'); card(); world.clearHappy(); world.tower?.set(old ? t : t - 15); Snd.move(); await world.clock(insets()); if (me !== token) return;
   if (!old) { await world.tower?.run(t - 15, t, 2.3, () => Snd.tick()); if (me !== token) return; } S.busy = false; calmTill = now() + 150; status(); face();
 }
 /* a ring around the clock: this is the thing to tap */
@@ -116,12 +139,12 @@ function time() { if (S.mode !== 'clock' || S.busy || done() || now() < calmTill
 async function next() {
   if (now() < navTill || S.busy || !done()) return; navTill = now() + 600;
   if (S.mode === 'end') { for (const n of LIST) S.solved[n].fill(false); S.told = {}; return show(LIST[0], 0); }
-  if (S.mode === 'round') return S.now < TK().rounds.length - 1 ? show(S.task, S.now + 1) : clock();
+  if (S.mode === 'round') return !OPEN() && S.now < TK().rounds.length - 1 ? show(S.task, S.now + 1) : clock();
   const n = LIST[LIST.indexOf(S.task) + 1]; if (n) { const i = S.solved[n].indexOf(false); return show(n, i < 0 ? 0 : i); }
   const me = ++token; S.busy = true; S.mode = 'end'; Input.page('end'); card(); Snd.move(); await world.goto('wide', 2.4, insets(true)); if (me !== token) return; S.busy = false; status(); world.happy(false);
 }
 const TAP = {
-  opt: answer, tile, back, next, time, round: el => { const i = +el.dataset.n, open = S.solved[S.task].indexOf(false); if (S.busy || i === S.now && S.mode === 'round' || i > (open < 0 ? 9 : open)) return; show(S.task, i); },
+  opt: answer, tile, back, next, time, gift, ru, round: el => { if (OPEN()) return gift(el); const i = +el.dataset.n, open = S.solved[S.task].indexOf(false); if (S.busy || i === S.now && S.mode === 'round' || i > (open < 0 ? 9 : open)) return; show(S.task, i); },
   task: el => { const n = +el.dataset.n; if (S.busy) return; if (!TASKS[n]) { el.classList.remove('soon'); void el.offsetWidth; el.classList.add('soon'); return Snd.soft(); } if (n === S.task && S.mode === 'round') return; const i = S.solved[n].indexOf(false); show(n, n === S.task ? S.now : i < 0 ? 0 : i); },
   pen: () => { const v = Input.pen(!Input.penOn); $('#bPen').classList.toggle('on', v); $('#bPen').setAttribute('aria-pressed', v); if (v) dot(null); }, erase: () => Input.erase(),
   sound: el => { const v = el.classList.toggle('off'); el.setAttribute('aria-pressed', v); Snd.mute(v); if (!v) Snd.soft(); }
@@ -142,13 +165,13 @@ function layout() {
   const w = innerWidth, h = innerHeight, g = $('#garland').getBoundingClientRect(), k = g.height / 92, pad = w < 560 ? 4 : 26, y = t => 4 + 20 * k * (1 - (2 * t - 1) ** 2); let d = '';
   for (let i = 0; i <= 40; i++) d += (i ? 'L' : 'M') + (w * i / 40).toFixed(1) + ' ' + y(i / 40).toFixed(1); wire.setAttribute('d', d);
   bulbs.forEach((b, i) => { const x = pad + (w - 2 * pad) * (i + .5) / 10; b.style.left = x + 'px'; b.style.top = y(x / w) - 2 + 'px'; });
-  Input.size(w, h); world?.resize(w, h, insets(S.mode === 'end')); if (S.mode === 'clock' && world) requestAnimationFrame(() => requestAnimationFrame(() => S.busy || face()));
+  Input.size(w, h); world?.resize(w, h, insets(S.mode === 'end')); requestAnimationFrame(() => requestAnimationFrame(gifts)); if (S.mode === 'clock' && world) requestAnimationFrame(() => requestAnimationFrame(() => S.busy || face()));
 }
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
 
 const hot = window.claude?.hot; function save() { try { hot?.snapshot?.(() => ({ task: S.task, now: S.now, solved: S.solved, told: S.told })); } catch (e) {} }
 async function start(data) {
-  if (data?.solved?.[4]?.length === 6 && data.solved[5]?.length === 5) { S.solved = { 4: data.solved[4].map(Boolean), 5: data.solved[5].map(Boolean) }; S.told = data.told || {}; if (TASKS[data.task]) { S.task = +data.task; S.now = Math.max(0, Math.min(TK().rounds.length - 1, data.now | 0)); } }
+  if (LIST.some(n => data?.solved?.[n]?.length === TASKS[n].rounds.length)) { for (const n of LIST) if (data.solved[n]?.length === TASKS[n].rounds.length) S.solved[n] = data.solved[n].map(Boolean); S.told = data.told || {}; if (TASKS[data.task]) { S.task = +data.task; S.now = Math.max(0, Math.min(TK().rounds.length - 1, data.now | 0)); } }
   if (TASKS[arg.get('t')]) { S.task = +arg.get('t'); S.now = 0; } if (arg.has('r')) S.now = +arg.get('r');
   await document.fonts?.load?.('700 40px Playpen').catch(() => {}); card(); layout(); if (A.has('bells')) Snd.load(A.bytes('bells'));
   try { if (arg.has('flat')) throw Error('flat'); world = await createWorld($('#gl'), A, progress, S.task); if (arg.has('q')) world.fix(+arg.get('q')); }
@@ -156,7 +179,7 @@ async function start(data) {
   world.steps(v => v === 9 ? Snd.jump() : Snd.step()); layout(); window.lesson = { S, world, TASKS, Snd };
   if (!world.flat) {
     await progress(.8); await world.prepare(S.task); world.place(RD().at, doneAt(S.task)); await world.goto('wide', 0); world.frame(0); await progress(1); let last = 0; const loop = t => { if (stop) return; const dt = Math.max(0, (t - last) / 1000); if (last) world.frame(Math.min(dt, .05), dt); last = t; if (!stop) requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    const flat = () => { if (stop) return; stop = true; world = lesson.world = flatWorld(); layout(); ++token; S.busy = false; if (S.mode === 'end') world.goto('wide', 0, insets(true)); else if (S.mode === 'clock') { card(); world.clock(insets()).then(() => { S.busy = false; status(); face(); }); } else show(S.task, S.now, true); status(); }; world.lost(e => { e.preventDefault(); flat(); }); world.slow(flat);
+    const flat = () => { if (stop) return; stop = true; world = lesson.world = flatWorld(); layout(); ++token; S.busy = false; if (S.mode === 'end') world.goto('wide', 0, insets(true)); else if (S.mode === 'clock') { card(); world.clock(insets()).then(() => { S.busy = false; status(); face(); }); } else { const g = S.gift, t = S.ru; show(S.task, S.now, true).then(() => { if (g < 0 || !OPEN() || S.gift >= 0 || S.mode !== 'round' || S.busy) return; world.show(g); S.gift = g; S.ru = t; S.solved[S.task][g] = true; card(); }); } status(); }; world.lost(e => { e.preventDefault(); flat(); }); world.slow(flat);
   } else await progress(1);
   loader(false); await show(S.task, S.now, true); if (!world.flat && !arg.has('one')) { await wait(1200); for (const n of LIST) if (!world.has(n) && !stop) await world.later(n).catch(e => console.warn(e.message)); }
 }

@@ -1,15 +1,16 @@
 """Everything the page needs -> small files. Numbers become whole numbers, neighbours are subtracted, bytes are split into planes, then deflate.
-  python pack.py scene <room|park|tower> <work> <out>      model + light -> <name>.bin and its light maps
+  python pack.py scene <room|park|square|tower> <work> <out>      model + light -> <name>.bin and its light maps
   python pack.py tex <textures> <out>                      detail maps
-  python pack.py cat|kids <file.npz> <out>                 figures"""
+  python pack.py cat|kids|toys <file.npz> <out>            figures and presents"""
 import sys, os, json, zlib, re, ast, numpy as np
 from PIL import Image
 # how much of each light: the whole mood of the evening is set here. OUT: the same for everything outside the house
 MIX = dict(room=dict(sky=(.24, .33, .53), moon=5.2, lamp=3.1, town=1.35, fill=0, key=.18, keyi=.14, fire=4.7, bulb=2.7),
            park=dict(sky=(.18, .30, .62), moon=(1.2, 1.6, 2.3), lamp=.85, town=1.05, key=.18, keyi=.10, fire=3.2, bulb=3.0),
-           tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0))
+           tower=dict(sky=(.24, .33, .53), moon=1.0, lamp=1.0, town=1.0, key=.18, keyi=.14, fire=0, bulb=2.0),
+           square=dict(sky=(.18, .30, .62), moon=(1.3, 1.72, 2.45), lamp=.95, town=1.05, key=.18, keyi=.10, fire=3.2, bulb=1.75))
 OUT = dict(room=dict(sky=.6, moon=.6, town=1.3))
-CELL = dict(park=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
+CELL = dict(park=(6., 6., 99.), square=(6., 6., 99.), tower=(99., 99., 3.6))                                                # size of the pieces that are drawn or left out together
 CAP = dict(rest=1.8, fire=6, bulb=2.4)                                              # brightest value that a map may hold
 BITS = dict(u8=8, i8=8, u16=16, i16=16, u32=24)
 class Pack:
@@ -49,7 +50,7 @@ def join(g, L, box):
 def scene(name, work, out):
     g = np.load(f'{work}/geo.npz', allow_pickle=False); L = {k: np.load(f'{work}/L_{k}.npz') for k in ('sky', 'moon', 'lamp', 'town', 'fill', 'key', 'fire', 'bulb') if os.path.exists(f'{work}/L_{k}.npz')}
     if name != 'room': seep(g, L)
-    if name == 'park': g = {k: g[k] for k in g.files}; join(g, L, (-12.0, 15.0, -6.4, 9.6))                    # IN in park.py
+    if name in ('park', 'square'): g = {k: g[k] for k in g.files}; join(g, L, dict(park=(-12.0, 15.0, -6.4, 9.6), square=(-4.6, 8.6, -4.6, 5.0))[name])                    # IN in park.py and square.py
     mix = dict(MIX[name]); outs = dict(OUT.get(name, {})); mix.update(json.loads(os.environ.get('MIX', '{}'))); outs.update(json.loads(os.environ.get('OUT', '{}'))); lm = 'S_co' in g
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name+'.py')).read(); const = lambda k, d=None: (lambda m: eval(m.group(1)) if m else d)(re.search(rf'^{k} = (.*)$', src, re.M)); spots = const('SPOTS', {}); grid = const('GRID'); key = eval(re.search(r'^KEY, KEYAT = (\(.*?\)),', src, re.M).group(1))
     c_ = g['V_co']; away = ((np.abs(c_[:, 0]) > 4.6) | (c_[:, 1] > 3.35) | (c_[:, 1] < -2.95) | (c_[:, 2] < -.12) | (c_[:, 2] > 3.72)).astype('f4')[:, None] if outs else 0      # points outside the house
@@ -86,6 +87,7 @@ def scene(name, work, out):
     if lm: geometry('s', 'S', lambda c, m: ~far(c, m) & ~ice(c, m)); geometry('i', 'S', ice)
     geometry('v', 'V', lambda c, m: ~far(c, m) & ~tower(c, m)); geometry('f', 'V', far)
     b = g['bulbs']; b = b[(b[:, 3] != 6) | (np.abs(b[:, 1]-16) > .1)] if name == 'room' else b; more = {}
+    if name == 'square': b = b.copy(); b[(np.hypot(np.abs(b[:, 0]-2)-2.62, b[:, 1]-1.55) < .75) & (b[:, 2] < 2.2) & (b[:, 3] < 8), 4] *= .62             # the two small trees carry many lights close together
     if spots: pr = calm('P'); more['spots'] = {k: dict(p=[s[0], s[2], -s[1]], yaw=s[3], pose=s[4], rest=np.round(pr[i], 3).tolist(), fire=np.round(lit('fire', 'P')[i], 3).tolist(), bulb=np.round(lit('bulb', 'P')[i], 3).tolist(), key=round(float(L['key']['P_key'][i].max()*mix['key']), 3)) for i, (k, s) in enumerate(spots.items())}
     if grid:                                                                                             # light over the ground for everyone who walks, the rows run from back to front
         q = grid; nz, ny, nx = len(q['z']), q['ny'], q['nx']; o = np.arange(nz*ny*nx).reshape(nz, ny, nx)[:, ::-1].ravel(); r = calm('G')[o]; f, bu = [x if x is not None else r*0 for x in (lit('fire', 'G', o), lit('bulb', 'G', o))]; k = (L['key']['G_key'][o]*mix['key']).reshape(len(o), -1).max(1); all_ = r.mean((1, 2)); ok = (all_ > .22*np.median(all_)).astype(int); print('light net', len(o), 'points,', int((1-ok).sum()), 'inside furniture'); n = lambda a: np.round(a, 3).ravel().tolist()
@@ -93,6 +95,14 @@ def scene(name, work, out):
     if 'extra' in g: more.update(json.loads(str(g['extra'])))
     P.save(f'{out}/{name}.bin', geo=meta, mats=np.round(g['mats'], 4).ravel().tolist(), bulbs=np.round(np.stack([b[:, 0], b[:, 2], -b[:, 1], b[:, 3], b[:, 4]], 1), 3).ravel().tolist() if len(b) else [], scale=S_, key=[key[0], key[2], -key[1]], **more)
     if lm: img(code(rest, S_['rest']), f'{out}/{name}-rest.webp', 90); [img(code(lit(k, 'S'), S_[k]) if k in L else np.zeros((8, 8), 'u1'), f'{out}/{name}-{k}.webp', 88, s) for k, s in (('key', None), ('fire', 1024), ('bulb', 1024))]
+
+def toys(npz, out):
+    """presents and the things in them (toys.py): colour, soft shade, no baked light"""
+    C = np.load(npz); P = Pack(); cm = {}
+    for k in sorted({n[:-3] for n in C.files if n.endswith('_co')}):
+        o, idx = first_use(C[f'{k}_f'].ravel()); v = yup(C[f'{k}_co'][o]); lo, hi = v.min(0), v.max(0); P.add(k+'I', idx, 'u32'); P.add(k+'P', np.round((v-lo)/np.maximum(hi-lo, 1e-6)*65535), 'u16'); P.add(k+'N', np.round(yup(C[f'{k}_no'][o])*127), 'i8'); uv = C[f'{k}_uv'][o]; uv = uv-np.round(uv.mean(0)); P.add(k+'U', np.clip(np.round(uv*512), -32768, 32767), 'i16')
+        P.add(k+'M', np.stack([C[f'{k}_mat'][o], np.round(np.clip(C[f'{k}_tint'][o], 0, 1.27)*200), np.round(np.sqrt(np.clip(C[f'{k}_ao'][o], 0, 1))*255)], 1), 'u8'); cm[k] = dict(lo=lo.tolist(), sz=(hi-lo).tolist(), n=len(o), t=len(idx)//3)
+    P.save(f'{out}/toys.bin', geo=cm, mats=np.round(C['mats'], 4).ravel().tolist(), box=np.round(C['box'], 3).tolist(), lamps=np.round(np.stack([C['lamps'][:, 0], C['lamps'][:, 2], -C['lamps'][:, 1], C['lamps'][:, 3], C['lamps'][:, 4]], 1), 4).tolist())
 
 def tex(src, out):
     for n in ('d0', 'd1'): img(np.ascontiguousarray(np.asarray(Image.open(f'{src}/{n}.png'))[::-1]), f'{out}/{n}.webp', 84)      # row 0 = v 0, as in Blender
@@ -116,4 +126,4 @@ def kids(npz, out):
         P.add(k+'C', np.stack([c('slot'), q(c('shade')/1.25), q(c('mix')), q(c('a'))], 1), 'u8'); P.add(k+'X', np.stack([q(c('ln')*.5+.5), c('kind')], 1), 'u8')
     P.save(f'{out}/kids.bin', geo=cm)
 
-if __name__ == '__main__': dict(scene=scene, tex=tex, cat=cat, kids=kids)[sys.argv[1]](*sys.argv[2:])
+if __name__ == '__main__': dict(scene=scene, tex=tex, cat=cat, kids=kids, toys=toys)[sys.argv[1]](*sys.argv[2:])

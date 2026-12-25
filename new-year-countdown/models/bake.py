@@ -1,7 +1,7 @@
 """Bakes the light of a place. Steps (each one is its own process, the lights can run side by side):
-  python bake.py geo <room|park|tower> <work>                      model -> work/geo.npz (with light map coordinates)
-  python bake.py trim <park|tower> <work>                         triangles that can never be seen -> work/drop.npy
-  python bake.py light <room|park|tower> <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
+  python bake.py geo <square|room|park|tower> <work>                      model -> work/geo.npz (with light map coordinates)
+  python bake.py trim <square|park|tower> <work>                         triangles that can never be seen -> work/drop.npy
+  python bake.py light <square|room|park|tower> <work> <sky|moon|lamp|town|fill|key|fire|bulb> [samples] [threads]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import ctypes, glob, json, importlib

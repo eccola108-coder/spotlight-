@@ -2,14 +2,14 @@
 import { Mesh, Group, Scene, Vector2, Vector4, Matrix4, Euler, Quaternion, PlaneGeometry, PerspectiveCamera, WebGLRenderTarget, LinearFilter, Sphere, CatmullRomCurve3 } from 'three';
 import * as SH from './shaders.js';
 import { V3, rad, lerp, clamp, pause, quads, over, add } from './engine.js';
-import { unpack, rnd } from './unpack.js';
+import { rnd } from './unpack.js';
 import { makeKid, makeThing, palette, stand } from './kid.js';
 import { LOOKS } from './looks.js';
 import * as MV from './moves.js';
 const { ss } = MV, TAU = Math.PI * 2;
 
 export async function createPark(E, step) {
-  const { U, R, cam, tex } = E, set = await E.place('park', { live: 4, snow: 760, uniforms: { tRef: { value: null }, uRefM: { value: new Matrix4() }, uRefK: { value: 1 }, uIce: { value: new Vector4() }, uRim: { value: V3(.10, .16, .34) }, uLen: { value: .034 } } }, p => step(p * .7)), { u, scene, H } = set, pack = unpack(E.A.bytes('kids')), net = E.lightNet(H.grid), geos = {};
+  const { U, R, cam, tex } = E, set = await E.place('park', { live: 4, snow: 760, uniforms: { tRef: { value: null }, uRefM: { value: new Matrix4() }, uRefK: { value: 1 }, uIce: { value: new Vector4() }, uRim: { value: V3(.10, .16, .34) }, uLen: { value: .034 } } }, p => step(p * .7)), { u, scene, H } = set, { pack, geos } = E.figures(), net = E.lightNet(H.grid);
   u.uIce.value.set(...H.ice); u.uFireAt.value.set(H.fires[0][0], H.fires[0][1] + .72, H.fires[0][2]); u.uShR.value = .014; u.uCatK.value = .55; const cast = E.shadowMap(u, 1024, 12), casters = new Scene(), pairs = []; await step(.76);
   const at = H.at, VIEWS = {
     ski: { c: [at.ski[0], 1.85, at.ski[2]], w: 5.0, h: 4.3, yaw: at.ski[3], pitch: 8 }, skate: { c: [at.skate[0], .84, at.skate[2]], w: 4.5, h: 2.5, yaw: at.skate[3], pitch: 8 }, snowman: { c: [at.snowman[0], at.snowman[1] + .72, at.snowman[2]], w: 2.5, h: 1.75, yaw: at.snowman[3], pitch: 7 },
