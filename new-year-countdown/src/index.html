@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>New Year Countdown</title>
-<meta name="claude:search" content="Interactive 3D English lesson for 4th grade (Spotlight 4), a little New Year town. This version holds task 1 (Open the presents! Eight boxes under the tree on the town square, new words: a star, lights, a bauble, a snowman, a stocking, a snowflake, a sleigh, fireworks, with transcription and hidden translation), task 4 (Where's the cat? A living room cut open like a doll's house, six rounds with prepositions of place), task 5 (What are they doing? Ice rink, slope, snowman, present, carols: five sentences in the present continuous made from word tiles) and the clock tower after each task (What time is it?). Made for iPad and Apple Pencil, works offline.">
+<meta name="claude:search" content="Interactive 3D English lesson for 4th grade (Spotlight 4), a little New Year town. This version holds task 1 (Open the presents! Eight boxes under the tree on the town square, new words: a star, lights, a bauble, a snowman, a stocking, a snowflake, a sleigh, fireworks, with transcription and hidden translation), task 2 (What's missing? A toy shop window with eight toys, a velvet curtain, Close your eyes!, one toy goes away, four rounds: The train is missing), task 4 (Where's the cat? A living room cut open like a doll's house, six rounds with prepositions of place), task 5 (What are they doing? Ice rink, slope, snowman, present, carols: five sentences in the present continuous made from word tiles) and the clock tower after each task (What time is it?). English voice on demand. Made for iPad and Apple Pencil, works offline.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101a38">
@@ -17,13 +17,15 @@
   <div id="gifts" hidden></div>
   <button id="clock" data-tap="time" aria-label="Clock" hidden></button>
   <main id="card">
-    <div class="top"><h1 id="ask"></h1><div id="paws" role="group" aria-label="Rounds"></div></div>
-    <p id="say" aria-live="polite"></p>
+    <div class="top"><h1 id="ask" data-tap="ask"></h1><div id="paws" role="group" aria-label="Rounds"></div></div>
+    <p id="say" data-tap="read" aria-live="polite"></p>
     <div id="opts" role="group" aria-label="Choose"></div>
+    <button id="shut" data-tap="shut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500c2.300 3.600 5.600 5.500 9.500 5.500s7.200-1.900 9.500-5.500M12 15v3.600M6.700 13.500l-1.900 3M17.300 13.500l1.900 3"/></svg><span>Close your eyes!</span></button>
   </main>
   <div id="tools">
     <button class="btn" id="bPen" data-tap="pen" aria-label="Красная ручка" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.5z"/><path d="M14.5 6.3l3.2 3.2"/></svg></button>
-    <button class="btn wide" id="bErase" data-tap="erase" hidden>Стереть</button>
+    <button class="btn" id="bPlay" data-tap="play" aria-label="Прослушать"><svg viewBox="0 0 24 24"><path class="p" d="M8.300 5.600v12.800a.9.9 0 0 0 1.370.77l10.300-6.400a.9.9 0 0 0 0-1.540l-10.300-6.400a.9.9 0 0 0-1.370.77z"/><path class="s" d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
+    <button class="btn wide" id="bErase" data-tap="erase" aria-label="Стереть" hidden><span>Стереть</span><svg viewBox="0 0 24 24"><path d="M8.500 19.500L4 15a1.800 1.800 0 0 1 0-2.550L12.700 3.750a1.800 1.800 0 0 1 2.550 0L20.200 8.700a1.800 1.800 0 0 1 0 2.550L12 19.500M8.300 8.200l7.500 7.500M8.500 19.500H20"/></svg></button>
   </div>
   <button class="btn" id="bSound" data-tap="sound" aria-label="Звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.3L12 18.5v-13L7.3 9.5z"/><path class="w" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.9a7.2 7.2 0 0 1 0 10.2"/><path class="x" d="M15.5 9.7l4.6 4.6M20.1 9.7l-4.6 4.6"/></svg></button>
   <button class="btn" id="bNext" data-tap="next" aria-label="Next" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13.5M13 6.3l5.7 5.7-5.7 5.7"/></svg></button>

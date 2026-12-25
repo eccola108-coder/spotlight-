@@ -7,14 +7,14 @@ const SHO = [.142, .628, 0], ELB = [.275, .566, 0], WRI = [.401, .507, 0], HIP =
 const two = p => [V(-p[0], p[1], p[2]), V(p[0], p[1], p[2])], J = { sho: two(SHO), elb: two(ELB), wri: two(WRI), hip: two(HIP), kne: two(KNE), ank: two(ANK) }, one = V(1, 1, 1);
 export const LEG = HIP[1] - ANK[1];
 /* pose: hip [x, y, z, forward, turn, side], chest and head [forward, turn, side], hand[k] {p, pole, dir, up, c}, foot[k] {p, tilt, turn, pole}
-   p = place of the wrist or ankle in the child's own space (c: 1 = it moves with the chest), dir = where the fingers point, up = where the thumb points */
+   p = place of the wrist or ankle in the child's own space (c: 1 = it moves with the chest), far = how much longer the arm may get, dir = where the fingers point, up = where the thumb points */
 export const stand = () => ({ hip: [0, .405, 0, 0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], hand: [{ p: [-.255, .37, .05], c: 1 }, { p: [.255, .37, .05], c: 1 }], foot: [{ p: [-.086, .085, 0] }, { p: [.086, .085, 0] }] });
 export function bones() {
   const M = Array.from({ length: 15 }, () => new Matrix4()), q = new Quaternion(), q2 = new Quaternion(), e = new Euler(), t = new Matrix4(), a = V(), b = V(), c = V(), d = V(), n = V(), u = V(), v = V(), basis = new Matrix4(), rest = new Matrix4(), T = V();
   const about = (m, from, to, rot) => m.compose(to, rot, one).multiply(t.makeTranslation(-from.x, -from.y, -from.z));
-  function limb(mu, ml, A0, B0, C0, parent, target, pole) {                                       // two bones that reach for a point
+  function limb(mu, ml, A0, B0, C0, parent, target, pole, far = 1.10) {                                       // two bones that reach for a point
     a.copy(A0).applyMatrix4(parent); let l1 = B0.distanceTo(A0), l2 = C0.distanceTo(B0), l = Math.max(.02, d.subVectors(target, a).length()); const full = (l1 + l2) * .996;
-    if (l > full) { const s = Math.min(1.10, l / full); l1 *= s; l2 *= s; if (l > full * 1.10) { l = full * 1.10; target.copy(a).addScaledVector(d.normalize(), l); } } else if (l < Math.abs(l1 - l2) * 1.05 + .03) l = Math.abs(l1 - l2) * 1.05 + .03;
+    if (l > full) { const s = Math.min(far, l / full); l1 *= s; l2 *= s; if (l > full * far) { l = full * far; target.copy(a).addScaledVector(d.normalize(), l); } } else if (l < Math.abs(l1 - l2) * 1.05 + .03) l = Math.abs(l1 - l2) * 1.05 + .03;
     d.normalize(); n.copy(pole); n.addScaledVector(d, -n.dot(d)); if (n.lengthSq() < 1e-6) n.set(0, 0, 1); n.normalize(); const cs = Math.min(1, Math.max(-1, (l1 * l1 + l * l - l2 * l2) / (2 * l1 * l))), sn = Math.sqrt(1 - cs * cs); b.copy(a).addScaledVector(d, l1 * cs).addScaledVector(n, l1 * sn);
     q.setFromUnitVectors(u.subVectors(B0, A0).normalize(), v.subVectors(b, a).normalize()); about(M[mu], A0, a, q); q.setFromUnitVectors(u.subVectors(C0, B0).normalize(), v.subVectors(target, b).normalize()); about(M[ml], B0, b, q);
   }
@@ -23,7 +23,7 @@ export function bones() {
     q2.setFromEuler(e.set(P.chest[0], P.chest[1], P.chest[2], 'YXZ')); a.copy(CHEST).applyMatrix4(M[0]); q.multiply(q2); about(M[1], CHEST, a, q);
     q2.setFromEuler(e.set(P.head[0], P.head[1], P.head[2], 'YXZ')); a.copy(NECK).applyMatrix4(M[1]); q.multiply(q2); about(M[14], NECK, a, q);
     for (let k = 0; k < 2; k++) {
-      const sg = k ? 1 : -1, H = P.hand[k], F = P.foot[k], m = 2 + k * 3, f = 8 + k * 3; T.set(...H.p); if (H.c) T.applyMatrix4(M[1]); c.set(...(H.pole || [sg * .55, -.6, -.75])); if (H.c) c.transformDirection(M[1]); const W = T.clone(); limb(m, m + 1, J.sho[k], J.elb[k], J.wri[k], M[1], W, c.clone());
+      const sg = k ? 1 : -1, H = P.hand[k], F = P.foot[k], m = 2 + k * 3, f = 8 + k * 3; T.set(...H.p); if (H.c) T.applyMatrix4(M[1]); c.set(...(H.pole || [sg * .55, -.6, -.75])); if (H.c) c.transformDirection(M[1]); const W = T.clone(); limb(m, m + 1, J.sho[k], J.elb[k], J.wri[k], M[1], W, c.clone(), H.far);
       if (H.dir) {                                                                                 // the mitten has its own direction
         const A = u.subVectors(J.wri[k], J.sho[k]).normalize().clone(), Z = V(0, 0, 1), X = V().crossVectors(Z, A); rest.makeBasis(A, X, Z); const D = V(...H.dir), Q = V(...(H.up || [0, 1, 0])); if (H.c) { D.transformDirection(M[1]); Q.transformDirection(M[1]); } D.normalize(); Q.addScaledVector(D, -Q.dot(D)).normalize(); basis.makeBasis(D, V().crossVectors(Q, D), Q);
         q.setFromRotationMatrix(basis.multiply(rest.transpose())); about(M[m + 2], J.wri[k], W, q);

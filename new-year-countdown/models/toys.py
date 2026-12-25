@@ -231,9 +231,13 @@ def build(only=None):
 ORG = {**{f'{n}{i}': (i*2.5, 0, 0) for i in range(8) for n in ('box', 'paper')}, **{f'lid{i}': (i*2.5, 0, BOX[i][2]+.9) for i in range(8)}, **{n: (k*2.5, 5, 0) for k, n in enumerate(ITEMS)}}
 
 def make(path):
-    """points of every part and its soft shade"""
-    build(); d, info = collect('V'); names = [x[1] for x in info]; out = dict(mats=np.array([[*m['a'], m['kind'], *m['b'], m['gloss'], m['sheen'], m['emit'], 0, 0] for m in MATS], 'f4')); nm = np.array(names)[d['obj']]
-    out['box'] = np.array([b[:5] for b in BOX], 'f4'); out['lamps'] = np.array(LAMPS_, 'f4')-np.array([*ORG['lights'], 0, 0], 'f4')
+    """presents and what is in them"""
+    build(); shade(path, ORG, lambda: dict(box=np.array([b[:5] for b in BOX], 'f4'), lamps=np.array(LAMPS_, 'f4')-np.array([*ORG['lights'], 0, 0], 'f4')))
+def shade(path, ORG, more, fine=False):
+    """points of every part and its soft shade. fine: points are added where both ends of a side are hidden inside something, or the shade would run over the whole side"""
+    d, info = collect('V'); names = [x[1] for x in info]; out = dict(mats=np.array([[*m['a'], m['kind'], *m['b'], m['gloss'], m['sheen'], m['emit'], 0, 0] for m in MATS], 'f4')); nm = np.array(names)[d['obj']]; out.update(more() if callable(more) else more)
+    if fine:
+        import types; old = sys.argv; sys.argv = ['bake.py', 'geo', 'kit', '.']; import bake; sys.argv = old; k = 5.0; u, inv = bake.weld((d['co'], 2e4), (d['no'], 60), (d['uv'], 500), (d['mat'], 1), (d['tint'], 100)); g = {f'V_{q}': d[q][u] for q in ('co', 'no', 'uv', 'mat', 'tint')}; g['V_co'] = g['V_co']*k; g['V_idx'] = bake.whole(inv); g['S_co'] = np.array([(0, 0, -99), (1, 0, -99), (0, 1, -99)], 'f4'); g['S_idx'] = np.arange(3); bake.finer(g); t = g['V_idx']; d = {q: g[f'V_{q}'][t] for q in ('co', 'no', 'uv', 'mat', 'tint')}; d['co'] = d['co']/k; C = np.array(list(ORG.values())); nm = np.array(list(ORG))[np.argmin(((d['co'].reshape(-1, 3, 3).mean(1)[:, None, :2]-C[None, :, :2])**2).sum(2), 1)].repeat(3)
     for o in list(bpy.context.scene.objects):
         if o.type == 'MESH': bpy.data.objects.remove(o)
     world('#ffffff', 1); wm = bpy.data.materials.new('w'); wm.use_nodes = True; wm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.35, .35, .35, 1); cycles(96, 4); ob = {}

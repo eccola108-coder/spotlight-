@@ -72,6 +72,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .ru{font-size:calc(var(--o)*1.06);line-height:52px;font-weight:600;color:#96323c;white-space:nowrap}
 .hush #say,.hush #opts{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 
+/* task 2: "Close your eyes!" lies over the place of the sentence, so the card keeps its size */
+#shut{position:absolute;left:50%;bottom:calc(var(--oh)*.5);transform:translateX(-50%);height:calc(var(--oh)*1.18);padding:0 38px 0 30px;border-radius:calc(var(--oh)*.6);background:#fff;border:1.5px solid #a63a4466;box-shadow:0 1px 2px #1a14300d,0 6px 20px #1a14301c;color:#96323c;font-size:calc(var(--o)*1.22);line-height:1;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:16px;transition:transform .16s,background .25s,color .25s}
+#shut[hidden]{display:none}#shut svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#shut.press{transform:translateX(-50%) scale(.965);background:#fff6e6}#shut.on{background:#a63a44;border-color:#a63a44;color:#fff}
+.veil #say,.veil #opts{visibility:hidden}
+.look .opt{font-size:calc(var(--o)*.94)}.nb{white-space:nowrap}.look #say .gap{width:6.1em}.look.solved #say .gap{width:auto}.look.solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.06)}
+
 /* the clock after the task */
 #clock{position:absolute;z-index:2;border-radius:50%}
 #clock::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}
@@ -89,6 +96,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .wide{width:auto;padding:0 20px;border-radius:26px;font-size:19px;font-weight:600}
 #tools{position:absolute;z-index:9;left:calc(24px + var(--l));bottom:calc(26px + var(--b));display:flex;flex-direction:column-reverse;gap:12px;align-items:flex-start}
 #tools .btn{position:relative}
+#bErase svg{display:none}
+#bPlay{width:60px;height:60px;margin-left:-4px;background:#f6c667;border-color:#c9933a66;color:#4d3a1e}#bPlay svg{width:30px;height:30px}#bPlay .p{fill:currentColor;stroke-width:1.4}#bPlay .s{display:none;stroke-width:3.4}#bPlay.on .p{display:none}#bPlay.on .s{display:block}#bPlay:disabled{opacity:.45;pointer-events:none}
 #bPen{color:#b23540}#bPen.on{background:#b23540;color:#fff;border-color:#b23540}
 #bSound{right:calc(24px + var(--r));bottom:calc(98px + var(--b))}#bSound .x{display:none}#bSound.off .x{display:block}#bSound.off .w{display:none}
 #bNext{right:calc(20px + var(--r));bottom:calc(24px + var(--b));width:60px;height:60px;background:var(--ink);color:#fff;border-color:transparent}
@@ -116,11 +125,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #flat div.no{animation:shake .5s}
 
 /* iPad upright */
+/* no room beside the card for the word: a picture of a rubber */
+@media (max-width:1150px) and (min-aspect-ratio:1.15),(max-width:560px){#bErase{width:52px;padding:0}#bErase span{display:none}#bErase svg{display:block}}
 @media (max-width:1100px) and (min-aspect-ratio:1.15){ .words.solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.04)} }
 @media (max-aspect-ratio:1.15){
   #app{--card:min(790px,calc(100vw - 40px));--q:31px;--s:50px;--o:36px;--oh:76px;--pad:22px 30px 26px;--gap:22px}
   #card{bottom:calc(98px + var(--b))}
-  #tools{flex-direction:row;bottom:calc(24px + var(--b))}
+  #tools{flex-direction:row;align-items:center;bottom:calc(20px + var(--b))}#bPlay{order:-1;margin-left:0}
+  .look #say{font-size:46px}.look .opt{font-size:min(30px,3.6vw)}.look.solved #say{transform:translateY(calc(var(--oh)*.44))}
   #bSound{bottom:calc(24px + var(--b));right:calc(96px + var(--r))}
   #bNext{bottom:calc(20px + var(--b))}
   .solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.02)}
@@ -137,7 +149,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .open #ask{font-size:19px}.open .paw{width:18px}.open .paw svg{width:15px;height:15px}.open #say,.open.solved #say{font-size:min(30px,7.7vw);min-height:46px;align-items:center;column-gap:.36em}.ipa{font-size:.66em}.pill{height:46px;font-size:21px;border-radius:23px}.ru{line-height:46px;font-size:27px}.open #opts,.open.solved #opts{min-height:46px;margin-top:8px}
   .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
   #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
-  #tools{left:14px;bottom:calc(14px + var(--b))}#bNext{right:12px;bottom:calc(10px + var(--b))}#bSound{right:84px;bottom:calc(14px + var(--b))}
+  .look #say{font-size:33px}.look .opt{font-size:25px}#shut{font-size:29px;height:64px;padding:0 26px 0 22px;gap:12px;bottom:calc(50% - 62px)}.look.solved #say{transform:translateY(calc(var(--oh)*1.15))}
+  #tools{left:12px;bottom:calc(10px + var(--b));gap:10px}#bNext{right:12px;bottom:calc(10px + var(--b))}#bSound{right:84px;bottom:calc(14px + var(--b))}
 }
 /* low, wide windows */
 @media (max-height:620px) and (min-aspect-ratio:1.15){
