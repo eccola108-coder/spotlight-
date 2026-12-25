@@ -13,5 +13,5 @@ The class chooses a question. He answers "No, I'm not." or "Yes, I am! I'm takin
 * `sculpt/cast.js` models Milo, his gloves and all the things as clay figures (`node sculpt/cast.js`, results in `out/`). It uses the tools of `../musical-statues/sculpt`.
 * `src/acts.js` every action as a looping pose; `src/milo.js` the skeleton that glides between poses; `src/stage.js` the stage, the places, the camera.
 * `src/lessons.js` rounds, questions and translations; `src/main.js` pages and buttons; `src/audio.js`, `src/input.js` voices, red pen, touch protection.
-* `voice/` recordings (Vibi: Gigi asks, Arthur is Milo).
+* `voice/` recordings (Vibi: Gigi asks, Arthur is Milo), cut from the original takes and never stretched: stretching makes a voice sound as if in a bathroom.
 * `node build.mjs` packs everything into the page. It needs `npm install` in `../musical-statues` and the three figures `table`, `note`, `pair` in `../musical-statues/out` (`npm run sculpt` there).
