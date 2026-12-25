@@ -8,10 +8,11 @@ import { createMonths } from './months3d.js';
 import { createRoom } from './room3d.js';
 import { createSanta } from './santa3d.js';
 import { createFeast } from './feast3d.js';
+import { createYard } from './yard3d.js';
 import { createPark } from './park3d.js';
 
 export async function createWorld(canvas, A, progress, first) {
-  const E = await createEngine(canvas, A, progress), make = { 1: createSquare, 2: createShop, 3: createMonths, 4: createRoom, 5: createPark, 6: createSanta, 7: createFeast }, sets = {}, wait = {}; let cur = null, stepCb = null;
+  const E = await createEngine(canvas, A, progress), make = { 1: createSquare, 2: createShop, 3: createMonths, 4: createRoom, 5: createPark, 6: createSanta, 7: createFeast, 8: createYard }, sets = {}, wait = {}; let cur = null, stepCb = null;
   const tower = await createTower(E, p => progress(.12 + .10 * p));
   function load(n, step = async () => { await pause(); }) { return wait[n] ||= make[n](E, step).then(s => { s.n = n; s.steps((...a) => stepCb?.(...a)); return sets[n] = s; }); }
   function on(n) { cur = sets[n]; cur.scene.add(tower.root); tower.lift(cur.lift || 0); E.show(cur); E.U.uBulb.value = 1; E.U.uDim.value = 0; }
