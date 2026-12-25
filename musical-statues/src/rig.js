@@ -26,8 +26,9 @@ function limb(S, W, l1, l2, hint, sgn, out, a, b) {
 export function solve(P, D = DIM) {
   const o = {}, root = TR([0, 0, 0]); o.root = root;
   const H = o.hips = TR(P.hips.p, P.hips.r), C = o.chest = mul(H, TR([0, D.spine, 0], P.chest.r)), He = o.head = mul(mul(C, TR([0, D.neck, 0], P.head.r)), Float64Array.of(D.headS, 0, 0, 0, 0, D.headS, 0, 0, 0, 0, D.headS, 0, 0, 0, 0, 1));
-  o.hair = mul(He, TR([0, .14, -.07], (P.hair || {}).r)); o.jaw = mul(He, TR([0, .105, .005], [0, P.jaw || 0, 0])); o.extra = P.extra && P.extra.in ? mul(o[P.extra.in], TR(P.extra.p, P.extra.r)) : mul(H, TR([0, 0, 0], (P.extra || {}).r));
+  o.hair = mul(He, TR([0, .14, -.07], (P.hair || {}).r)); o.jaw = mul(He, TR([0, .105, .005], [0, P.jaw || 0, 0])); 
   const pr = P.prop; o.prop = pr ? mul(o[pr.in || 'root'], TR(pr.p, pr.r)) : root;
+  o.extra = P.extra && P.extra.in ? mul(o[P.extra.in], TR(P.extra.p, P.extra.r)) : mul(H, TR([0, 0, 0], (P.extra || {}).r));
   for (const s of ['L', 'R']) {
     const x = s === 'L' ? 1 : -1, h = P['hand' + s], f = P['foot' + s], sh = at(C, [x * D.sw, D.sy + (h.up || 0), h.fw || 0]);
     const M = o[h.in || 'root'], w = at(M, h.p), W = limb(sh, w, D.ua, D.fa, dir(C, h.el || [x * .5, -.4, -1]), -1, o, 'uarm' + s, 'farm' + s);

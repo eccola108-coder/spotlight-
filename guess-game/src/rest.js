@@ -1,0 +1,2 @@
+/* How Milo stood when he was sculpted: arms a little away from the body, so that nothing touches. */
+export const REST = { hips: { p: [0, .757, 0], r: [0, 0, 0] }, chest: { r: [0, 0, 0] }, head: { r: [0, 0, 0] }, handL: { p: [.385, .865, .05], f: [.55, -.85, .10], n: [-.85, -.55, 0], el: [.4, -.2, -1] }, handR: { p: [-.385, .865, .05], f: [-.55, -.85, .10], n: [.85, -.55, 0], el: [-.4, -.2, -1] }, footL: { p: [.100, .07, .01], yaw: 14 }, footR: { p: [-.100, .07, .01], yaw: -14 }, lid: .06 };
