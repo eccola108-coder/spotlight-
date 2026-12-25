@@ -1,0 +1,9 @@
+/* node build.mjs → one offline page: Four_Questions.html (uses the packages of ../musical-statues) */
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const R = path.dirname(new URL(import.meta.url).pathname) + '/', MS = path.resolve(R, '../musical-statues') + '/', { build } = createRequire(MS + 'build.mjs')('esbuild'), b64 = f => fs.readFileSync(f).toString('base64');
+const V = {}, I = {}; for (const f of fs.readdirSync(R + 'voice')) if (f.endsWith('.mp3')) V[f.slice(0, -4)] = b64(R + 'voice/' + f); for (const f of fs.readdirSync(R + 'art')) if (f.endsWith('.webp')) I[f.slice(0, -5)] = 'data:image/webp;base64,' + b64(R + 'art/' + f);
+const js = (await build({ entryPoints: [R + 'src/main.js'], bundle: true, minify: true, format: 'iife', target: 'safari15', write: false, legalComments: 'none' })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+let font = ''; for (const w of [700, 900]) for (const [s, r] of [['latin', 'U+0000-00FF,U+0131,U+2000-206F,U+2122,U+2190-2193,U+2212'], ['cyrillic', 'U+0301,U+0400-045F,U+0490-0491,U+2116']]) font += `@font-face{font-family:Nunito;font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(`${MS}node_modules/@fontsource/nunito/files/nunito-${s}-${w}-normal.woff2`)}) format("woff2");unicode-range:${r}}`;
+const css = (await build({ stdin: { contents: fs.readFileSync(R + 'src/style.css', 'utf8'), loader: 'css' }, minify: true, write: false })).outputFiles[0].text;
+let page = fs.readFileSync(R + 'src/index.html', 'utf8'); const put = (k, v) => { page = page.replace(k, () => v); }; put('/*FONT*/', font); put('/*CSS*/', css); put('/*DATA*/', `window.FQ={I:${JSON.stringify(I)},V:${JSON.stringify(V)}}`); put('/*JS*/', js);
+fs.writeFileSync(R + 'Four_Questions.html', page); console.log('Four_Questions.html', (page.length / 1e6).toFixed(2) + ' MB', 'js', (js.length / 1e3 | 0) + 'k');
