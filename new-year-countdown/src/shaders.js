@@ -10,7 +10,7 @@ vec3 tone(vec3 c){
   c = clamp((log2(c)+12.47393)/16.5, 0., 1.); vec3 a = c*c, b = a*a; c = 15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
   c = pow(max(c, 0.), vec3(1.34)); float l = dot(c, vec3(.2126, .7152, .0722)); c = l+1.04*(c-l);
   c = clamp(mat3(1.19687900512017, -.0528968517574562, -.0529716355144438, -.0980208811401368, 1.15190312990417, -.0980434501171241, -.0990297440797205, -.0989611768448433, 1.15107367264116)*c, 0., 1.);
-  c = 1.-pow(1.-pow(c, vec3(.82)), vec3(1.5)); l = dot(c, vec3(.2126, .7152, .0722)); return clamp(l+1.12*(c-l), 0., 1.);   // brighter for the classroom; models/lift.py does the same to the flat pictures
+  c = 1.-pow(1.-c, vec3(1.32)); c = mix(c, c*c*(3.-2.*c), .35); l = dot(c, vec3(.2126, .7152, .0722)); return clamp(l+1.24*(c-l), 0., 1.);   // lighter for the classroom, with deep shadows and full colours
 }
 const vec3 KEYC = vec3(1.0, .82, .60), FIREC = vec3(1.0, .36, .085), BULBC = vec3(1.0, .60, .27);
 `;
