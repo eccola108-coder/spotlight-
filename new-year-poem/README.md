@@ -9,5 +9,5 @@ rhymes, missing verbs, learn by heart, the whole poem as a film, I will → I’
 - Listening: a tap on a word or a line reads it at once; the round ▶ in the bottom bar, next to the pen, reads the whole verse; a tap on it or on the picture pauses.
 - `src/input.js` – taps, drags, red ink, protection from accidental touches. `src/app.js` – slides and games.
 - `art/` – pictures: `split_sheet.py` cuts a painted sheet, `prepare_art.py` makes the web pictures, `art-prompts.md` keeps the briefs.
-- `voice-script.md` – text for the voice-over. Recorded: 20 lines and 12 words, ElevenLabs voice Peter (young British, eleven_v4), one take per verse.
-- `voice/takes/` – the original takes with word times; `python3 voice/takes/cut.py` cuts them into `voice/L01…L20`, `W01…W12` (about 2 words a second) and writes `timings.json`; then `node build.mjs`.
+- `voice-script.md` – text for the voice-over. Recorded: 20 lines and 12 words in Vibi, voice “Oliver V - Natural, Polished” (young British, eleven_v4, speed 0.75: this voice is very quick by nature), one take per verse.
+- `voice/takes/` – the original takes with word times; `python3 voice/takes/cut.py` cuts them into `voice/L01…L20`, `W01…W12` (about 3 words a second, as recorded, never stretched) and writes `timings.json`; then `node build.mjs`.
