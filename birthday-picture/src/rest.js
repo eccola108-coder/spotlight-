@@ -1,0 +1,5 @@
+/* How everybody stood (or sat) when they were sculpted: arms a little away from the body, so that nothing touches. */
+export const REST = { hips: { p: [0, .757, 0], r: [0, 0, 0] }, chest: { r: [0, 0, 0] }, head: { r: [0, 0, 0] }, handL: { p: [.385, .865, .05], f: [.55, -.85, .10], n: [-.85, -.55, 0], el: [.4, -.2, -1] }, handR: { p: [-.385, .865, .05], f: [-.55, -.85, .10], n: [.85, -.55, 0], el: [-.4, -.2, -1] }, footL: { p: [.100, .07, .01], yaw: 14 }, footR: { p: [-.100, .07, .01], yaw: -14 }, lid: .06 };
+export const SIT = { ...REST, hips: { p: [0, .475, 0], r: [0, 0, 0] }, handL: { p: [.385, .585, .06], f: [.55, -.85, .10], n: [-.85, -.55, 0], el: [.4, -.2, -1] }, handR: { p: [-.385, .585, .06], f: [-.55, -.85, .10], n: [.85, -.55, 0], el: [-.4, -.2, -1] }, footL: { p: [.090, .07, .335], yaw: 10, kn: [.1, .5, 1] }, footR: { p: [-.090, .07, .335], yaw: -10, kn: [-.1, .5, 1] } };
+/* height (1 = a schoolchild) and the size of the head */
+export const SIZE = { lucy: [1, 1.16], mum: [1.15, 1.0], dad: [1.22, .98], grandma: [1.08, 1.05], grandpa: [1.13, 1.03], steve: [1.02, 1.14], liz: [1.0, 1.14], tom: [.78, 1.30] };

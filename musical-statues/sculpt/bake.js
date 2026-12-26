@@ -5,9 +5,9 @@ import { BONES, at } from '../src/rig.js';
 const names = process.argv.slice(2), dir = new URL('../out/', import.meta.url).pathname; fs.mkdirSync(dir, { recursive: true });
 const oct = n => { const s = Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2]); let x = n[0] / s, y = n[1] / s; if (n[2] < 0) { const a = (1 - Math.abs(y)) * (x < 0 ? -1 : 1), b = (1 - Math.abs(x)) * (y < 0 ? -1 : 1); x = a; y = b; } return [Math.round(x * 127), Math.round(y * 127)]; };
 export function bake(f) {
-  const t0 = Date.now(), ms = f.parts.map(p => p.mesh()).filter(Boolean), nv = ms.reduce((s, m) => s + m.pos.length / 3, 0), ni = ms.reduce((s, m) => s + m.idx.length, 0);
+  const t0 = Date.now(), ms = f.parts.filter(p => !p.ghost).map(p => p.mesh()).filter(Boolean), nv = ms.reduce((s, m) => s + m.pos.length / 3, 0), ni = ms.reduce((s, m) => s + m.idx.length, 0);
   const pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 2), col = new Uint8Array(nv * 4), uv = new Float32Array(nv * 2), mat = new Uint8Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, q = 0; const rep = [];
-  const occ = ms.map(m => m.part).filter(p => !p.noAO);
+  const occ = f.parts.filter(p => !p.noAO); /* a ghost part only throws its soft shadow (another face is worn there) */
   /* the soft shadow is baked in the pose of the picture, so a hand that later moves away must leave no shadow on the face (and the face none on the hand) */
   const HEAD = /^(face|teeth|tongue|eye|lids|lash|brows|hair|shades|band)/, loose = f.loose || [], LID = /^(lids|lash|eye)/, free = p => /^(lids|lash)/.test(p.name) ? [p] : /^(face|eye|crease)/.test(p.name) ? occ.filter(o => !loose.includes(o.name) && !LID.test(o.name)) : loose.includes(p.name) ? occ.filter(o => !HEAD.test(o.name)) : occ.filter(o => !loose.includes(o.name));
   for (const m of ms) { const n = m.pos.length / 3, p = m.part, occP = free(p); rep.push(p.name + ':' + (m.idx.length / 3 | 0) + '/' + (m.raw | 0));

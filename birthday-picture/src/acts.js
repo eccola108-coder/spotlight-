@@ -1,0 +1,99 @@
+/* Everybody at the party and everything they can do. An act = where it happens, how the person moves in time, which things are used (T), and signals for the effects. */
+import { ACTS as G, BPM } from '../../guess-game/src/acts.js'; import { solve, at } from '../../musical-statues/src/rig.js'; import { SIZE } from './rest.js';
+import { sin, cos, PI, max, min, abs, floor, D, ss, L, nor, key, blink, bump, hold, aim, cross, FL, FR, EL, ER, rest, calm, sit, LH } from './kit.js';
+export { BPM };
+export const TABLE = { x: 0, y: .70, z: -.28 }, CAKE = [0, .702, -.42], SOFA = { x: -2.34, z: -1.04, yaw: 27 };
+const beat = t => t * BPM / 60, seat = s => { const a = SOFA.yaw * D, x = s * .405, z = .055; return [SOFA.x + x * cos(a) + z * sin(a), SOFA.z - x * sin(a) + z * cos(a)]; };
+const up = (s, t, k = 1) => ({ p: [s * .27, 1.36 + .03 * k, .10], f: [s * .30, 1, .08], n: [-s * .1, -.1, 1], el: [s, -.5, -.1] });
+
+/* ---------- Lucy ---------- */
+const lucy = {
+  candles: { at: [0, -.92], yaw: 0, pose(t) {
+    const u = t % 10, wish = ss(.5, 1.0, u) * (1 - ss(2.1, 2.5, u)), inn = ss(2.3, 2.9, u) * (1 - ss(3.0, 3.3, u)), blow = ss(3.0, 3.35, u) * (1 - ss(5.0, 5.4, u)), joy = ss(5.5, 5.9, u) * (1 - ss(8.4, 9.0, u)), b = abs(sin(t * 5.4)) * joy, low = max(.35 * (1 - joy), blow);
+    const palm = s => hold([s * .245, .706, .30], [-s * .28, 0, 1], [0, -1, 0], [s, .1, -.5], undefined, .072, .024), clap = s => ({ p: [s * (.055 + .075 * (.5 + .5 * cos(t * 10.8))), 1.075, .235], f: [-s * .18, 1, .45], n: [-s, 0, 0], el: [s, -.7, -.1] });
+    return { ...calm(t), hips: { p: [0, .752 + .022 * b, .010 * low], r: [0, 3 + 15 * blow - 2 * inn, 0] }, chest: { r: [0, 3 + 12 * blow - 8 * inn - 4 * joy, 0] }, head: { r: [3 * sin(t * 2) * joy, 9 * (1 - joy) - 10 * blow - 6 * inn, 3 * sin(t * 2.7) * joy] }, hair: { r: [0, -7 * blow + 5 * sin(t * 10.8) * joy, 0] }, handL: LH(palm(1), clap(1), joy), handR: LH(palm(-1), clap(-1), joy), lid: max(blink(t), .97 * wish, .35 * blow), jaw: 3 * joy, gaze: [0, 10 * (1 - joy)], hl: 'open', hr: 'open', mouth: inn > .4 || blow > .25 ? 'O' : 'A', flame: 1 - ss(3.6, 4.0, u) + ss(9.0, 9.6, u), blow, smoke: u > 3.8 && u < 7 ? u - 3.8 : 0 }; } },
+  cut: { at: [0, -.92], yaw: 0, cut: 1, pose(t) {
+    const u = t % 7, d = key(u, [[.4, 0], [3.4, 1], [4.0, 1], [4.6, 0], [7, 0]]), sw = ss(.4, .7, u) * (1 - ss(3.2, 3.6, u)), s = .022 * sin(t * 9) * sw, look = ss(4.5, 5.1, u) * (1 - ss(6.5, 7, u)), r = aim([.10, 1, -.34], [1, -.04, .08]);
+    return { ...calm(t), hips: { p: [0, .754, .012], r: [0, 5 - 2 * look, 0] }, chest: { r: [4 * sin(t * 9) * sw * .4, 7 - 5 * look, -2] }, head: { r: [-6 * look, 15 * (1 - look), 6 * look] }, prop: { p: [-.045, 1.085 - .105 * d, .395 + s], r }, handR: hold([0, .038, 0], [-1, 0, 0], [0, 0, 1], [-1, -.35, -.3], 'prop', .066, .026), handL: hold([.215, .706, .33], [-.45, 0, 1], [0, -1, 0], [1, .1, -.4], undefined, .072, .024), lid: max(blink(t), .10), gaze: [0, 14 * (1 - look)], jaw: 2 * look, hl: 'open', hr: 'grip', T: [['knife', 'prop']], flame: 0, smoke: 0 }; } },
+  present: { at: [-.34, .56], yaw: 8, pose(t) { return { ...G.present.pose(t + .4), flame: 1, smoke: 0 }; } },
+};
+
+/* ---------- Mum ---------- */
+const mum = {
+  photo: { at: [-.92, -1.0], yaw: 44, pose: t => G.photo.pose(t) },
+  lemonade: { at: [-.88, -.86], yaw: 0, pose(t) {
+    const u = t % 7, th = key(u, [[.3, 6], [1.3, 60], [3.9, 70], [4.8, 6], [7, 6]]) * D, go = ss(.2, 1.2, u) * (1 - ss(3.9, 4.9, u)), pour = ss(1.15, 1.3, u) * (1 - ss(4.0, 4.15, u)), look = ss(4.9, 5.3, u) * (1 - ss(6.5, 7, u));
+    const S = nor([.80, 0, .60]), Y = [S[0] * sin(th), cos(th), S[2] * sin(th)], Z = nor(cross([-S[0], 0, -S[2]], [0, 1, 0])), X = cross(Y, Z), lip = L([.060, 1.03, .330], [.150, .880, .385], go), c = lip.map((v, i) => v + .088 * X[i] - .122 * Y[i]);
+    return { ...calm(t), hips: { p: [.012 * go, .757, 0], r: [4, 2, 0] }, chest: { r: [6 * go, 1 + 3 * go, 0] }, head: { r: [16 * (1 - look), 14 - 13 * look, 4 * look] }, prop: { p: c, r: aim(Y, Z) }, handR: hold([.120, -.020, 0], [0, 0, -1], [-1, 0, 0], [-1, -.6, -.1], 'prop', .066, .030), handL: hold([.215, .655, .402], [-.25, .05, 1], [-1, 0, -.2], [1, -.2, -.5], undefined, .074, .026), lid: max(blink(t), .10), gaze: [6 * (1 - look), 12 * (1 - look)], jaw: 2 * look, hl: 'cup', hr: 'grip', T: [['jug', 'prop']], pour: pour > .02 ? { lip, k: pour } : null }; } },
+  video: { at: [-.92, -1.0], yaw: 44, pose(t) {
+    const pan = sin(t * .8), w = sin(t * 1.9); return { ...calm(t), hips: { p: [.02 * pan, .752, 0], r: [-10 * pan, 1, 0] }, chest: { r: [-8 * pan, -1, 0] }, head: { r: [2 * pan, 7, 5 + 1.5 * w] }, prop: { in: 'chest', p: [0, .318 + .006 * w, .365], r: [180, 12, 90] }, handL: hold([.012, .066, 0], [0, .30, -1], [0, -1, -.3], [.9, -1, .1], 'prop', .060, .028), handR: hold([.012, -.066, 0], [0, -.30, -1], [0, 1, -.3], [-.9, -1, .1], 'prop', .060, .028), footL: FL(.12, .05), footR: FR(.12, -.03), lid: max(.08, blink(t)), gaze: [0, 4], jaw: 2 + 2 * max(0, sin(t * 2.3)), hl: 'grip', hr: 'grip', T: [['phone', 'prop', [0, 0, 0], [0, 0, 0], 1.25]], rec: 1 }; } },
+};
+
+/* ---------- Dad ---------- */
+const GS = .82, gq = v => v.map(x => x * GS);
+const dad = {
+  guitar: { at: [1.28, -.86], yaw: -10, pose(t) {
+    const B = beat(t), s = sin(B * PI), q = sin(B * PI / 4), ch = [.40, .34, .45, .37][floor(B / 4) % 4], v = .004 * sin(t * 26);
+    return { ...calm(t), hips: { p: [.018 * q, .752 + .004 * abs(s), 0], r: [4 * q, 0, 2 * q] }, chest: { r: [-6 + 2 * q, -2, -2 + 2 * q] }, head: { r: [8 + 10 * sin(t * .55), 6 + 3 * abs(sin(B * PI / 2)), -6 + 4 * q] }, prop: { in: 'chest', p: [-.060, -.012, .152], r: aim([.84, .46, .22], [-.10, -.05, 1]) }, handL: hold([...gq([-.004, ch + v]), GS * .034], [.42, .06, .92], [.92, 0, -.42], [.55, -1, .05], 'prop', .064, .028), handR: hold([GS * (.004 + .058 * s), GS * -.010, GS * .078], [.86, .46, -.24], [.18, 0, -1], [-1, .10, .15], 'prop', .092, .020), footL: FL(.125, .04), footR: FR(.125, -.02, 18, { pitch: 7 * abs(s), p: [-.125, .07 + .006 * abs(s), -.02] }), lid: max(blink(t), .12), jaw: 1.5 + 1.5 * q, hl: 'grip', hr: 'soft', T: [['guitar', 'prop', [0, 0, 0], [0, 0, 0], GS]], notes: 1 }; } },
+  juggle: { at: [1.30, -.86], yaw: -10, pose(t) {
+    const Dw = .34, F = .84, C = 2 * (Dw + F), H = C / 3, bs = []; /* three oranges, two hands */
+    const hand = (s, ph) => { const k = ((ph % 1) + 1) % 1, d = Dw / H; let x, y; if (k < d) { const v = k / d; x = L(.235, .115, ss(0, 1, v)); y = .955 - .055 * sin(v * PI); } else { const v = (k - d) / (1 - d); x = L(.115, .235, ss(0, 1, v)); y = .955 + .010 * sin(v * PI); } return [s * x, y, .285]; };
+    const hp = (s, tt) => hand(s, tt / H + (s > 0 ? 0 : .5));
+    for (let i = 0; i < 3; i++) { const u = (t + i * H) % C, h2 = u >= C / 2, s = h2 ? -1 : 1, v = u - (h2 ? C / 2 : 0), t0 = t - v; if (v < Dw) { const p = hp(s, t); bs.push([p[0], p[1] + .052, p[2]]); } else { const k = (v - Dw) / F, a = hp(s, t0 + Dw - 1e-4), b = hp(-s, t0 + Dw + F + 1e-4); bs.push([L(a[0], b[0], k), L(a[1], b[1], k) + .052 + 4 * .285 * k * (1 - k) * 2.45, .285 + .02 * s * sin(k * PI)]); } }
+    const hd = s => { const p = hp(s, t); return hold([p[0], p[1], p[2]], [-s * .30, .26, 1], [0, 1, -.26], [s, -.9, -.2], undefined, .070, -.012); }, m = bs.reduce((a, b) => b[1] > a[1] ? b : a);
+    return { ...calm(t), hips: { p: [.008 * sin(t * 6), .750 + .004 * sin(t * 12), 0], r: [0, 0, 0] }, chest: { r: [0, -3, 0] }, head: { r: [16 * m[0], -13 - 5 * (m[1] - 1.3), 0] }, handL: hd(1), handR: hd(-1), footL: FL(.13), footR: FR(.13), lid: max(blink(t), .02), gaze: [12 * m[0], -14], jaw: 1, hl: 'open', hr: 'open', T: bs.map((b, i) => ['orange' + i, 'root', b, [t * 160 + i * 90, 40, 0], 1.0]) }; } },
+  carry: { at: [1.30, -.80], yaw: -14, pose(t) {
+    const w = t * 5.0, s = sin(w), l = max(0, s), r = max(0, -s), k = sin(w * .5), lean = 3.5 * sin(t * 2.1), base = [-.030, .010, .295], pk = ss(0, 1, .5 + .9 * sin(t * .7));
+    const st = (y, i) => { const a = lean * (.5 + i * .55) * D; return [base[0] + .22 * i * sin(a) * .9, y, base[2]]; };
+    return { ...calm(t), hips: { p: [-.022 * s, .748 + .012 * abs(s), -.02], r: [4 * s, -3, 2.5 * s] }, chest: { r: [-4 * s, -5, -2.5 * s] }, head: { r: [L(4, 15, pk), 0, L(-8, -16, pk)] }, prop: { in: 'chest', p: [0, 0, 0], r: [0, 5, 0] }, handL: hold([.158, .012, .300], [-.45, .05, .9], [-.80, .60, 0], [1, -.5, -.3], 'prop', .060, .026), handR: hold([-.158, .012, .300], [.45, .05, .9], [.80, .60, 0], [-1, -.5, -.3], 'prop', .060, .026), footL: { p: [.105, .07 + .085 * l, .01 + .05 * l], yaw: 14, pitch: 12 * l, kn: [.2, 0, 1] }, footR: { p: [-.105, .07 + .085 * r, .01 + .05 * r], yaw: -14, pitch: 12 * r, kn: [-.2, 0, 1] }, lid: max(blink(t), .06), jaw: 1, hl: 'cup', hr: 'cup', T: [['boxA', 'prop', st(.000, 0), [4, 0, lean * .5], .88], ['lidA', 'prop', st(.205, 0), [4, 0, lean * .5], .88], ['boxB', 'prop', st(.232, 1), [-13, 0, lean * 1.05], .68], ['lidB', 'prop', st(.392, 1), [-13, 0, lean * 1.05], .68], ['boxC', 'prop', st(.415, 2), [18, 0, lean * 1.6], .46], ['lidC', 'prop', st(.523, 2), [18, 0, lean * 1.6], .46]] }; } },
+};
+
+/* ---------- Grandma and Grandpa ---------- */
+const pair = (f, y0 = SOFA.yaw) => ({ grandpa: { at: seat(-1), yaw: y0, pose: t => f(t, 0) }, grandma: { at: seat(1), yaw: y0, pose: t => f(t + .35, 1) } });
+const grand = {
+  clap: pair((t, g) => { const w = beat(t) * 2 * PI, o = .040 + .085 * (.5 + .5 * cos(w)), k = sin(w / 4 + g), y = g ? .785 : .770; return { ...sit(t, g * 2), hips: { p: [.006 * k, .475 + .004 * abs(sin(w / 2)), 0], r: [0, -2, 1.5 * k] }, chest: { r: [2 * k, 2, 2.5 * k] }, head: { r: [6 * k + (g ? -6 : 8), 2 * abs(sin(w / 2)), 5 * k] }, handL: { p: [o, y, .285], f: [-.16, .80, .70], n: [-1, 0, .05], el: [1, -.8, -.1] }, handR: { p: [-o, y, .285], f: [.16, .80, .70], n: [1, 0, .05], el: [-1, -.8, -.1] }, lid: max(blink(t, 4.3, g), .14), jaw: 1.5 + 1.5 * abs(k), hl: 'open', hr: 'open' }; }),
+  tea: pair((t, g) => { const u = (t + g * 3.6) % 7.2, k = key(u, [[.6, 0], [1.5, 1], [3.2, 1], [4.1, 0], [7.2, 0]]), th = key(u, [[1.4, 4], [2.1, 34], [3.0, 40], [3.4, 6]]), sc = [.075, .715, .245], nod = ss(4.4, 4.8, u) * (1 - ss(6.4, 6.9, u)); const M = [0, .078, .150], hi = [M[0], M[1] + .010 - .022 * cos(th * D), M[2] + .036 * cos(th * D)];
+    const p0 = [sc[0] - .002, sc[1] + .046, sc[2]]; return { ...sit(t, g), chest: { r: [0, 2 - 3 * k, 0] }, head: { r: [(g ? -12 : 14) * nod + 2 * sin(t * 2.4) * nod, 6 - 10 * k - 4 * nod, 3 * sin(t * 1.9) * nod] }, lift: { a: p0, b: hi, k, th }, handL: hold([sc[0], sc[1] - .008, sc[2]], [-.75, .05, .65], [0, 1, 0], [1, -.4, -.2], undefined, .068, .010), lid: max(blink(t, 4.1, g), .85 * ss(1.4, 1.8, u) * (1 - ss(3.0, 3.4, u)), .12), jaw: -1 + 2.5 * nod * (.5 + .5 * sin(t * 9)), hl: 'cup', hr: 'grip', T: [['saucer' + g, 'root', sc, [0, 0, 0]], ['cup' + g, 'prop', [0, 0, 0], [0, 0, 0]]] }; }),
+  cake: pair((t, g) => { const u = (t + g * 2.6) % 5.2, k = key(u, [[.4, 0], [1.0, 0], [1.9, 1], [2.3, 1], [3.1, 0], [5.2, 0]]), mm = ss(2.3, 2.7, u) * (1 - ss(4.6, 5.0, u)), pl = [.085, .660, .285]; return { ...sit(t, g), chest: { r: [0, 4 - 4 * k, 0] }, head: { r: [2 * sin(t * 3) * mm, 12 - 12 * k - 8 * mm, 5 * sin(t * 2.2) * mm] }, fork: { k, pl, dig: bump(u, .5, .6) }, handL: hold([pl[0] + .055, pl[1] - .012, pl[2]], [-.80, .05, .60], [0, 1, 0], [1, -.4, -.2], undefined, .060, .014), lid: max(blink(t, 4.4, g), .75 * mm, .12), jaw: 5 * bump(u, 1.6, .9) + 1.6 * mm * abs(sin(t * 7)), hl: 'cup', hr: 'grip', T: [['slice' + g, 'root', pl, [g ? -30 : 30, 0, 0], .90], ['fork' + g, 'prop', [0, 0, 0], [0, 0, 0]]], crumb: u > 1.1 && u < 2.2 }; }),
+};
+/* cups and forks go from the hand to the mouth, so their place depends on the head */
+function toMouth(P) {
+  if (P.lift) { const { a, b, k, th } = P.lift, m = at(solve({ ...P, handR: rest(-1, 0) }).head, b), p = L(a, m, k); P.prop = { p, r: aim(L([0, 1, 0], nor([0, cos(th * D), -sin(th * D)]), k), [0, 0, -1]) }; /* the ear of the cup looks to the right hand */ P.handR = hold([p[0] - .056, p[1] + .002, p[2] + .004], [.45, .12, .88], [.88, 0, -.45], [-1, -.55, -.1], undefined, .060, .028); }
+  if (P.fork) { const { k, pl, dig } = P.fork, H = solve({ ...P, handR: rest(-1, 0) }).head, m = at(H, [.004, .080, .158]), tip = L([pl[0] - .020, pl[1] + .105 - .030 * dig, pl[2] + .01], m, k), F = nor(L([.72, -.52, .10], [.80, .36, -.48], k)), c = tip.map((v, i) => v - F[i] * .094); P.prop = { p: c, r: aim(F, L([0, .6, 1], [0, 1, .2], k)) }; const g = c.map((v, i) => v - F[i] * .050); P.handR = hold(g, L([.75, -.25, .60], [.62, .50, -.60], k), L([.20, -.90, -.35], [.62, -.10, -.60], k), [-1, -.6, -.1], undefined, .070, .018); }
+  return P;
+}
+for (const n of ['tea', 'cake']) for (const w of ['grandma', 'grandpa']) { const a = grand[n][w], f = a.pose; a.pose = t => toMouth(f(t)); }
+
+/* ---------- Ben and Amy ---------- */
+const duo = f => ({ steve: { at: [1.80, .42], yaw: 12, pose: t => f(t, 0) }, liz: { at: [2.56, .30], yaw: -26, pose: t => f(t, 1) } });
+const friends = {
+  dance: duo((t, a) => ({ ...G.dance.pose(t + a * 2 * 60 / BPM + a * 4.6), notes: 0 })),
+  sing: duo((t, a) => { const B = beat(t), q = sin(B * PI / 2 + a), la = .5 + .5 * sin(t * 6.1 + a), hi = ss(.2, .8, sin(t * .9 + a * 2)); return { ...calm(t, a), hips: { p: [.022 * q, .752 + .006 * abs(sin(B * PI)), 0], r: [5 * q, 0, 3 * q] }, chest: { r: [-3 * q, -5, -4 * q] }, head: { r: [4 * q + (a ? 10 : -10) * (1 - hi), -5 - 5 * hi, 7 * q] }, prop: { in: 'head', p: [-.012, .030, .205], r: aim([.18, .55, -.82], [0, .8, .55]) }, handR: hold([0, -.100, 0], [.92, .12, .36], [.30, -.30, -.90], [-1, -.9, 0], 'prop', .066, .026), handL: { p: L([.31, 1.00 + .04 * q, .20], [.36, 1.34, .13], hi), f: L([.75, .35, .55], [.55, .82, .10], hi), n: L([-.2, .95, .1], [-.3, .1, .95], hi), el: [1, -.8, -.2] }, hair: { r: [0, 0, 4 * q] }, footL: FL(.12, .03, 18, { pitch: 8 * max(0, sin(B * PI)) }), footR: FR(.12, -.01), lid: max(blink(t, 3.4, a), .55 * hi), jaw: 1 + 9 * la * (.55 + .45 * sin(t * 2.7)), hl: 'open', hr: 'grip', T: [['mic' + a, 'prop']], notes: 1 }; }),
+  confetti: duo((t, a) => { const u = (t + a * 1.6) % 3.2, dn = ss(1.7, 2.5, u) * (1 - ss(2.95, 3.2, u)) + (1 - ss(0, .02, u)) * 0, th = u < 1.7 ? ss(0, .34, u) : 1 - dn, j = bump(u, .16, .55), w = sin(t * 7 + a), k = max(0, th); const hd = s => ({ p: [s * L(.115, .275, k), L(.905, 1.385, k), L(.265, .115, k)], f: nor(L([-s * .35, .25, 1], [s * .42, 1, .05 + .1 * w], k)), n: nor(L([0, 1, -.2], [-s * .1, .15, 1], k)), el: [s, -.7, -.15] }); return { ...calm(t, a), hips: { p: [0, .735 + .022 * k + .075 * j, 0], r: [0, 5 * (1 - k), 0] }, chest: { r: [0, 5 - 11 * k, 2 * w * k] }, head: { r: [3 * w * k, 9 - 24 * k, 4 * w * k] }, hair: { r: [0, 8 * j, 0] }, handL: hd(1), handR: hd(-1), footL: FL(.13, .01, 18, { p: [.13, .07 + .075 * j, .01], pitch: 16 * j }), footR: FR(.13, .01, 18, { p: [-.13, .07 + .075 * j, .01], pitch: 16 * j }), lid: max(blink(t, 3.7, a), .05), gaze: [0, -10 * k + 8 * (1 - k)], jaw: 5 * k, hl: k > .4 ? 'open' : 'cup', hr: k > .4 ? 'open' : 'cup', toss: u < .22 ? 0 : floor((t + a * 1.6) / 3.2) + 1 }; }),
+};
+
+/* ---------- Tom ---------- */
+const tom = {
+  cupcake: { at: [-1.16, .56], yaw: 14, pose(t) {
+    const u = t % 5.4, k = key(u, [[.3, 0], [1.1, 1], [1.7, 1], [2.4, 0], [5.4, 0]]), bite = bump(u, 1.05, .8), mm = ss(2.0, 2.4, u) * (1 - ss(4.8, 5.2, u)), w = sin(t * 8) * mm;
+    return { ...calm(t), hips: { p: [.01 * sin(t * 4) * mm, .755, 0], r: [0, 0, 3 * sin(t * 2.6) * mm] }, chest: { r: [0, 1 - 3 * mm, -2 * sin(t * 2.6) * mm] }, head: { r: [3 * sin(t * 2.6) * mm, 5 + 5 * bite - 7 * mm, 5 * sin(t * 2.6) * mm] }, prop: { in: 'head', p: L([0, -.185, .235], [0, .012, .182], k), r: [10, L(0, -18, k), 0] }, handL: hold([.030, -.018, 0], [-.45, .30, 1], [-1, .10, -.1], [.9, -.9, 0], 'prop', .066, .022), handR: hold([-.030, -.018, 0], [.45, .30, 1], [1, .10, -.1], [-.9, -.9, 0], 'prop', .066, .022), lid: max(blink(t), .80 * mm, .4 * bite), gaze: [0, 10 * (1 - mm)], jaw: 1.4 * abs(w), hl: 'cup', hr: 'cup', mouth: k > .72 && u < 1.75 ? 'O' : 'A', T: [['cupcake', 'prop', [0, 0, 0], [0, 0, 0], 1.12]] }; } },
+  bubbles: { at: [-1.16, .56], yaw: 26, pose(t) {
+    const u = t % 6, k = key(u, [[.5, 0], [1.3, 1], [3.9, 1], [4.7, 0], [6, 0]]), blow = ss(1.6, 1.8, u) * (1 - ss(3.5, 3.8, u)), wow = ss(4.6, 5.0, u) * (1 - ss(5.7, 6, u)); const bt = [.105, .845, .235];
+    return { ...calm(t), hips: { p: [0, .757, .01 * blow], r: [0, 2 * blow, 0] }, chest: { r: [0, -4 * ss(1.0, 1.5, u) * (1 - blow) * k + 3 * blow, 0] }, head: { r: [6 * wow, 7 * (1 - k) - 9 * wow, 6 * wow] }, prop: { in: 'head', p: L([-.060, -.150, .240], [0, -.046, .255], k), r: L([10, 24, 24], [0, 10, 4], k) }, handR: hold([0, -.060, 0], [.75, .30, .55], [.55, 0, -.80], [-1, -.9, 0], 'prop', .064, .024), handL: hold(bt, [-.45, .02, .9], [-.9, .05, -.45], [1, -.6, -.2], undefined, .070, .034), lid: max(blink(t), .30 * blow, .03), jaw: 3 * wow, hl: 'grip', hr: 'grip', mouth: k > .6 && u < 4.1 ? 'O' : 'A', T: [['wand', 'prop'], ['bottle', 'root', bt, [0, 0, 0]]], bubbles: blow > .2 ? 1 : 0 }; } },
+  balloon: { at: [-1.16, .56], yaw: 12, pose(t) {
+    const P = 1.9, u = t % P, v = u / P, fly = max(0, (v - .16) / .84), y = v < .16 ? 0 : 4 * fly * (1 - fly), push = 1 - ss(0, .16, v), dn = ss(.78, .96, v) * (1 - ss(.97, 1, v)), h = v < .16 ? L(-.03, .055, ss(0, .16, v)) : v < .5 ? L(.055, 0, ss(.16, .5, v)) : L(0, -.03, ss(.8, 1, v)), hop = bump(u, .20, .40);
+    const by = 1.375 + (v < .16 ? h : L(.055, -.03, fly)) + .46 * y, hd = s => ({ p: [s * .125, 1.215 + h, .200], f: [s * .20, .55, .80], n: [-s * .15, .80, -.45], el: [s, -.9, 0] });
+    return { ...calm(t), hips: { p: [0, .738 + .02 * (1 - dn) + .05 * hop, 0], r: [0, 0, 0] }, chest: { r: [0, -7, 2 * sin(t * 3.3)] }, head: { r: [3 * sin(t * 1.65), -13 - 7 * y, 0] }, handL: hd(1), handR: hd(-1), footL: FL(.12, .01, 16, { p: [.12, .07 + .05 * hop, .01], pitch: 14 * hop }), footR: FR(.12, .01, 16, { p: [-.12, .07 + .05 * hop, .01], pitch: 14 * hop }), lid: max(blink(t), .02), gaze: [0, -16], jaw: 3 * y, hl: 'open', hr: 'open', T: [['balloon', 'root', [.015 * sin(t * 1.65), by, .270], [t * 30, 6 * sin(t * 3), 9 * sin(t * 2.3)], .98]] }; } },
+};
+
+/* ---------- Rex the dog: a body, a head, a tail (and a hat) ---------- */
+const rex = {
+  sleep: { at: [.44, .17], yaw: -52, body: 'doglie', head: 'dogdream', pose(t) { const b = sin(t * 1.5); return { breath: 1 + .022 * b, headP: [.205, .088 + .004 * b, .050], headR: [52, 14, -8], tailP: [-.315, .105, -.02], tailR: [-82 + 2 * sin(t * .8), 0, 96], zzz: 1 }; } },
+  hat: { at: [.72, .60], yaw: -16, body: 'dogsit', head: 'doghead', hat: 1, pose(t) { const w = sin(t * 9), tl = ss(.3, .8, sin(t * .7)); return { breath: 1 + .012 * sin(t * 5), headP: [0, .400, .020], headR: [10 * sin(t * .6), -2 + 1.5 * sin(t * 5), 13 * tl], tailP: [0, .060, -.285], tailR: [30 * w, -58, 0] }; } },
+  stand: { at: [.72, .58], yaw: -14, body: 'dogup', head: 'doghead', pose(t) { const w = sin(t * 3.1), h = abs(sin(t * 4.2)); return { breath: 1, y: .05 * h, sway: 5 * w, turn: 16 * sin(t * 1.1), headP: [0, .566, .034], headR: [8 * w, -12, -5 * w], tailP: [0, .130, -.100], tailR: [28 * sin(t * 11), -70, 0] }; } },
+};
+export const ACTS = { lucy, mum, dad, grand, friends, tom, rex };
+/* who takes part in a step */
+export const WHO = { lucy: ['lucy'], mum: ['mum'], dad: ['dad'], grand: ['grandma', 'grandpa'], friends: ['steve', 'liz'], tom: ['tom'], rex: [] };
+export const actOf = (g, n, who) => WHO[g].length > 1 ? ACTS[g][n][who] : ACTS[g][n];
+export { SIZE };

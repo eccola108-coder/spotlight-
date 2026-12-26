@@ -1,0 +1,3 @@
+/* node check.mjs → counts the words of every possible paragraph and prints a few */
+import { STEPS, ORDER, NAMES, AGES, paragraph, full, count } from './src/lessons.js';
+const G = ORDER.slice(1), all = {}; let lo = 999, hi = 0, n = 0; const go = (i, acts) => { if (i === G.length) { for (const place of ['home', 'garden']) { const t = full(paragraph({ name: 'Lucy', age: 11, place, acts }, () => true)), c = count(t); n++; all[c] = (all[c] || 0) + 1; if (c < lo || c > hi) console.log(c, t); lo = Math.min(lo, c); hi = Math.max(hi, c); } return; } for (const a of STEPS[G[i]].A) go(i + 1, { ...acts, [G[i]]: a[0] }); }; go(0, {}); console.log(n, 'paragraphs:', lo, '–', hi, 'words', JSON.stringify(all));
