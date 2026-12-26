@@ -40,6 +40,11 @@
 .wax{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.42),rgba(255,255,255,0) 46%),var(--w);border:4px solid #fffdf9;box-shadow:0 0 0 1.5px var(--line),0 5px 12px rgba(80,58,50,.16);transition:transform .16s,box-shadow .16s}.wax.on{transform:scale(1.08);box-shadow:0 0 0 5px var(--ink),0 6px 14px rgba(80,58,50,.2)}
 .tl{width:76px;height:76px;border-radius:50%;border:1.5px solid var(--line);background:#fffdf9;box-shadow:0 4px 12px rgba(80,58,50,.1);display:grid;place-items:center;color:var(--ink);transition:transform .16s,background .2s,opacity .2s}.tl svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tl.on{background:var(--ink);color:#fffaf2;border-color:var(--ink)}.tl.off{opacity:.4}.tl[hidden]{display:none}.tl i{display:block;border-radius:50%;background:var(--ink)}.tools .fat{margin-top:6px}.tools .tl{margin-top:6px}
 .undo{z-index:3}.cdb .undo{position:absolute;right:34px;top:38%;width:70px;height:70px}
+/* ▶ next to the pen: Santa reads the slide */
+#bar .play{width:60px;height:60px;border-radius:30px;background:#f3cf83;border-color:#d9ac52}#bar .play svg{fill:currentColor;stroke-width:1.6;width:30px;height:30px}#bar .play.on{background:#f8e2b2}#bar .play.on svg{stroke-width:2.6}
+/* a text that Santa reads when it is tapped */
+#stage [data-soft]:not(.word){pointer-events:auto;cursor:pointer}
+.sen .w,.h .w,.ask .w,.book h2 .w{display:inline-block;font-weight:inherit}.sen .w i{font-style:normal;color:var(--ink)}.book h2 .ques{font-style:normal}
 #bDots{display:flex;gap:9px;flex:none}#bDots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #a99cb2;background:#fffdf9}#bDots i.on{background:#e3b057;border-color:#c08a3a}#bDots i.me{border-color:var(--ink);box-shadow:0 0 0 3px rgba(61,53,82,.14)}
 /* list */
 #sheet .grid{grid-template-columns:repeat(6,1fr);gap:16px}#sheet .tile{height:236px;font-size:27px;line-height:1.08;text-wrap:balance;grid-template-rows:158px 1fr;padding:6px 10px 10px}#sheet .tile img{width:158px;height:158px}#sheet .tile .ic{width:150px;height:150px}#sheet .tile .ic svg{width:104px;height:104px}
@@ -56,4 +61,4 @@
 .port .drw .ask{left:560px;top:760px;width:400px;font-size:58px;text-align:center}.port .tools{left:560px;top:860px;width:400px;grid-template-columns:repeat(4,88px);gap:16px}.port .tools .wax,.port .tools .tl{width:88px;height:88px}
 .port #sheet .grid{grid-template-columns:repeat(4,1fr)}.port #sheet .tile{height:218px;font-size:26px;grid-template-rows:140px 1fr}.port #sheet .tile img,.port #sheet .tile .ic{width:138px;height:138px}
 @media (max-width:560px){#bDots{gap:5px}#bDots i{width:9px;height:9px}}
-@media (max-width:430px){#bDots{display:none}}
+@media (max-width:430px){#bDots{display:none}#bar{gap:5px}#bar #bList{width:52px;padding:0}#bList span{display:none}#bar #bWipe{padding:0 12px}#bList:has(~#bWipe:not([hidden])),#bAgain:has(~#bWipe:not([hidden])){display:none!important}}

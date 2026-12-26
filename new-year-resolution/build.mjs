@@ -1,6 +1,6 @@
 /* Builds ONE self-contained page (works offline): 3D engine, fonts, pictures and code inside.
    node build.mjs <node_modules with three gsap esbuild @fontsource/{shantell-sans,nunito,andika,playpen-sans}>   (pyftsubset must be installed)
-   Nothing is voiced yet: when voice/<id>.mp3 files appear (promise, tidy, read …), the build puts them in and snd.say(id) plays them. */
+   voice/<id>.mp3 – Santa's recordings (Vibi, not stretched): <id> is a phrase, <id>_s its sentence, b_ and v_ the snowballs; the build puts them in and snd.say(id) plays them. */
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { createRequire } from 'module'; import { execFileSync } from 'child_process';
 const here = path.dirname(new URL(import.meta.url).pathname), NM = path.resolve(process.argv[2] || path.join(here, 'node_modules')), OUT = path.join(here, 'New_Year_Resolutions_offline.html');
 const esbuild = createRequire(path.join(NM, 'x.js'))('esbuild'), src = f => path.join(here, 'src', f), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nyfonts-'));
