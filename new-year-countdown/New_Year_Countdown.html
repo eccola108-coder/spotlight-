@@ -163,7 +163,7 @@ button {
   overflow: visible;
 }
 .bulb .g {
-  fill: color-mix(in srgb, var(--c) 62%, #2b2f45);
+  fill: color-mix(in srgb, var(--c) 46%, #2b2f45);
   transition: fill .5s;
 }
 .bulb .h {
@@ -182,21 +182,56 @@ button {
   color: #fff;
   text-shadow: 0 1px 2px #2a1a3090;
 }
-.bulb.now {
-  transform: scale(1.2);
-}
-.bulb.now .g,
 .bulb.done .g {
   fill: var(--c);
 }
+.bulb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 230%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #fff3b8 0 24%,
+      #ffd45ecc 38%,
+      #ffb83a55 54%,
+      #ffb83a00 70%);
+  opacity: 0;
+  transition: opacity .5s;
+  pointer-events: none;
+}
+.bulb.now {
+  transform: scale(1.26);
+  z-index: 2;
+}
+.bulb.now::before {
+  opacity: 1;
+}
+.bulb.now .g {
+  fill: #ffdc55;
+  stroke: #fffbe6;
+  stroke-width: 3;
+}
+.bulb.now .h {
+  opacity: .95;
+}
+.bulb.now b {
+  color: #3d3552;
+  text-shadow: none;
+}
 .bulb.now svg {
-  filter: drop-shadow(0 0 9px #ffd58acc);
+  filter: drop-shadow(0 0 5px #fff0a8);
 }
 .bulb.press {
   transform: scale(.94);
 }
 .bulb.now.press {
-  transform: scale(1.12);
+  transform: scale(1.16);
 }
 .bulb.soon {
   animation: swing .9s ease-in-out;
@@ -1375,6 +1410,9 @@ button {
   #garland {
     height: 62px;
   }
+  .bulb::before {
+    width: 165%;
+  }
   .bulb {
     width: 32px;
     height: 40px;
@@ -1461,6 +1499,9 @@ button {
   }
   #garland {
     height: 62px;
+  }
+  .bulb::before {
+    width: 165%;
   }
   .bulb {
     width: 36px;

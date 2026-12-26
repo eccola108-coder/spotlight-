@@ -17,12 +17,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #wire path{fill:none;stroke:#20362f;stroke-width:3;stroke-linecap:round}
 .bulb{position:absolute;width:52px;height:62px;margin-left:-26px;pointer-events:auto;transform-origin:50% 0;transition:transform .35s}
 .bulb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.bulb .g{fill:color-mix(in srgb,var(--c) 62%,#2b2f45);transition:fill .5s}
+.bulb .g{fill:color-mix(in srgb,var(--c) 46%,#2b2f45);transition:fill .5s}
 .bulb .h{fill:#fff;opacity:.5}
 .bulb b{position:absolute;left:0;right:0;top:21px;text-align:center;font-size:21px;line-height:26px;font-weight:700;color:#fff;text-shadow:0 1px 2px #2a1a3090}
-.bulb.now{transform:scale(1.2)}.bulb.now .g,.bulb.done .g{fill:var(--c)}
-.bulb.now svg{filter:drop-shadow(0 0 9px #ffd58acc)}
-.bulb.press{transform:scale(.94)}.bulb.now.press{transform:scale(1.12)}
+.bulb.done .g{fill:var(--c)}
+/* the task we are in: the lamp is lit, warm yellow with a halo, whatever its own colour */
+.bulb::before{content:'';position:absolute;left:50%;top:56%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff3b8 0 24%,#ffd45ecc 38%,#ffb83a55 54%,#ffb83a00 70%);opacity:0;transition:opacity .5s;pointer-events:none}
+.bulb.now{transform:scale(1.26);z-index:2}.bulb.now::before{opacity:1}.bulb.now .g{fill:#ffdc55;stroke:#fffbe6;stroke-width:3}.bulb.now .h{opacity:.95}.bulb.now b{color:#3d3552;text-shadow:none}
+.bulb.now svg{filter:drop-shadow(0 0 5px #fff0a8)}
+.bulb.press{transform:scale(.94)}.bulb.now.press{transform:scale(1.16)}
 .bulb.soon{animation:swing .9s ease-in-out}
 @keyframes swing{20%{transform:rotate(13deg)}45%{transform:rotate(-10deg)}70%{transform:rotate(6deg)}100%{transform:none}}
 
@@ -179,7 +182,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .clue #say,.clue.solved #say{font-size:30px}.ans{height:calc(var(--oh)*3 + 16px);font-size:40px}
   #app.many{--card:calc(100vw - 20px);--pad:14px 12px 14px}.many #opts{grid-template-columns:repeat(3,1fr);gap:7px}.many .opt{font-size:min(19px,4.6vw);height:42px;border-radius:15px}.many #say{font-size:min(27px,7vw);min-height:2.4em}#app.own{--s:31px}#app.own:not(.many) .opt{font-size:25px}.own.solved #say{transform:none}#app.end{--card:calc(100vw - 20px)}
   .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
-  #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
+  #garland{height:62px}.bulb::before{width:165%}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
   .often .opt{font-size:var(--o)}
   #app.often{--s:31px;--o:25px;--card:calc(100vw - 20px);--pad:14px 16px 16px}.often #opts{grid-template-columns:1fr 1fr}.often #say .gap{min-width:4.4em}#app.much{--s:min(29px,7.4vw)}.much #say .gap{min-width:2.5em}.much #ask{font-size:min(18px,4.6vw)}.much .paw{width:min(14px,3.6vw)}.much .paw svg{width:13px;height:13px}.much .paw.now svg{transform:scale(1.15)}
   .look #say{font-size:33px}.look .opt{font-size:25px}#shut{font-size:29px;height:64px;padding:0 26px 0 22px;gap:12px;bottom:calc(50% - 62px)}.look.solved #say{transform:translateY(calc(var(--oh)*1.15))}
@@ -188,7 +191,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* low, wide windows */
 @media (max-height:620px) and (min-aspect-ratio:1.15){
   #app{--q:22px;--s:34px;--o:25px;--oh:50px;--pad:12px 22px 14px;--gap:10px;--card:min(720px,calc(100vw - 200px))}
-  #garland{height:62px}.bulb{width:36px;height:44px;margin-left:-18px}.bulb b{font-size:15px;top:14px;line-height:18px}.top{min-height:32px}.paw{height:32px}
+  #garland{height:62px}.bulb::before{width:165%}.bulb{width:36px;height:44px;margin-left:-18px}.bulb b{font-size:15px;top:14px;line-height:18px}.top{min-height:32px}.paw{height:32px}
   #app.often{--card:min(720px,calc(100vw - 200px));--s:min(34px,4.3vw);--o:min(23px,2.45vw)}
   #app.many{--card:min(760px,calc(100vw - 176px));--pad:12px 14px 14px}.many #opts{gap:6px;margin-top:8px}.many .opt{font-size:min(18px,2.0vw);height:40px;border-radius:14px}
   #app.order{--card:min(760px,calc(100vw - 176px));--pad:12px 14px 14px}.order #opts{gap:6px;margin-top:8px}.order .opt{font-size:min(19px,2.12vw);height:42px;border-radius:14px}
