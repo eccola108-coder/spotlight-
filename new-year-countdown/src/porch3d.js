@@ -26,7 +26,7 @@ export async function createPorch(E, step) {
   // ---------- the children ----------
   const kids = [];
   for (const [i, [kind, look]] of [['boy', 'roll'], ['girl', 'guest']].entries()) {
-    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps), [x, z, yaw] = SPOT.lights[i]; if (i) enter(k); Object.assign(k, { light: l, i, kind, glad: -99, sad: -99, ball: new Sphere(V3(x, .65, z), 1), x, z, yaw, path: 0, go: 0, ha: 0, hu: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
+    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10), [x, z, yaw] = SPOT.lights[i]; if (i) enter(k); Object.assign(k, { light: l, i, kind, glad: -99, sad: -99, ball: new Sphere(V3(x, .65, z), 1), x, z, yaw, path: 0, go: 0, ha: 0, hu: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
   }
   const [boy, girl] = kids;
   /* the boy's hat comes off: the same triangles, but with bones of their own */
@@ -38,8 +38,8 @@ export async function createPorch(E, step) {
     body.geometry = cut(off); boy.casters[0][0].geometry = body.geometry; const h = new Mesh(cut(on), mat(body.material)), s = new Mesh(h.geometry, new ShaderMaterial({ vertexShader: SH.kidVS, fragmentShader: SH.depthFS, uniforms: h.material.uniforms, colorWrite: false })); s.matrixAutoUpdate = s.frustumCulled = false; boy.casters.push([s, h]); hatGroup.add(h); boy.mats.push(h.material); h.frustumCulled = false;
     for (const m of [base, fur]) { boy.mats.splice(boy.mats.indexOf(m.material), 1); m.material = mat(m.material); boy.mats.push(m.material); hatGroup.add(m); m.frustumCulled = false; } boy.root.add(hatGroup); enter(boy);
   }
-  const thing = (n, look, l, into) => { const t = enter(makeThing(box, own, n, look, u, l, E.taps), into); t.root.frustumCulled = false; return t; }, hair = thing('hair', palette(LOOKS.roll), boy.light, boy.root), P9 = palette(LOOKS.party), lamp = lampOf(), choco = thing('choco', P9, boy.light), small = thing('pack', P9, lamp), bubble = thing('bubble', P9, lampOf()); await step(.86); await pause();
-  const bigL = lampOf(), big = makeThing(pack, geos, 'gift', palette(LOOKS.box), u, bigL, E.taps); enter(big); big.root.position.set(GIFT[0], 0, GIFT[1]); big.root.rotation.y = TURN; lit(bigL, ...GIFT, .3); lit(lamp, 0, .1, .7);
+  const thing = (n, look, l, into) => { const t = enter(makeThing(box, own, n, look, u, l, 10), into); t.root.frustumCulled = false; return t; }, hair = thing('hair', palette(LOOKS.roll), boy.light, boy.root), P9 = palette(LOOKS.party), lamp = lampOf(), choco = thing('choco', P9, boy.light), small = thing('pack', P9, lamp), bubble = thing('bubble', P9, lampOf()); await step(.86); await pause();
+  const bigL = lampOf(), big = makeThing(pack, geos, 'gift', palette(LOOKS.box), u, bigL, 10); enter(big); big.root.position.set(GIFT[0], 0, GIFT[1]); big.root.rotation.y = TURN; lit(bigL, ...GIFT, .3); lit(lamp, 0, .1, .7);
   const cat = sittingCat(E, u); enter(cat); cat.root.position.set(CAT[0], 0, CAT[1]); cat.root.rotation.y = .3; cat.root.scale.setScalar(CAT[2]); { const L = net(CAT[0], .3, CAT[1]); cat.light(L); } await step(.95); await pause();
   E.onQuality.push(q => { for (const k of kids) k.fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
 

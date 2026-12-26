@@ -23,11 +23,12 @@ export async function createWorld(canvas, A, progress, first) {
   const back = s => on(s.n), at = k => cur.views[k] || cur.views.house, tiny = new WebGLRenderTarget(16, 16), far = new PerspectiveCamera(80, 1, 1, 200), W = {
     E, tower, sets, get set() { return cur; }, get cam() { return E.cam; }, get R() { return E.R; }, get level() { return E.level; }, get view() { return E.view; }, get flying() { return E.flying; }, fix: E.fix, quality: E.quality, resize: E.resize, watch: E.watch, slow: E.slow, screen: E.screen,
     frame(dt, real) { tower.live(); E.frame(dt, real); }, steps(f) { stepCb = f; }, lost: f => canvas.addEventListener('webglcontextlost', f),
-    has: n => !!sets[n], warm,
+    has: n => !!sets[n], warm, touched: -1e4,
     /* everything is drawn once before it is needed, so nothing stops later */
     async prepare(n) { const s = sets[n], old = cur; on(n); s.showAll(true); E.goto(s.views.wide, 0); E.U.uRaw.value = 0; await warm(n); on(n); E.frame(0); s.showAll(false); if (old && old !== s) back(old); },
     /* the other place is unpacked in quiet moments */
-    async later(n) { if (sets[n]) return; await load(n, async () => { do await new Promise(r => setTimeout(r, 60)); while (E.flying); E.calm(1); }); const s = sets[n], old = cur; on(n); s.showAll(true); const p = E.R.compileAsync ? E.R.compileAsync(s.scene, E.cam) : 0; back(old); await p; while (E.flying) await new Promise(r => setTimeout(r, 60)); E.set.scene.updateMatrixWorld(true);
+    async later(n) { if (sets[n]) return; const quiet = async () => { const t = performance.now(); do await new Promise(r => setTimeout(r, 60)); while (E.flying || performance.now() - W.touched < 700 && performance.now() - t < 2500); E.calm(1); };     // never under a hand that writes or taps
+      await load(n, quiet); const s = sets[n], old = cur; on(n); s.showAll(true); const p = E.R.compileAsync ? E.R.compileAsync(s.scene, E.cam) : 0; back(old); await p; await quiet(); E.set.scene.updateMatrixWorld(true);
       // drawn once from far away into a tiny picture: nothing has to be sent to the graphics card later
       const now = cur; on(n); s.live?.(0); s.before?.(0); s.scene.updateMatrixWorld(true); far.position.set(0, 14, 34); far.lookAt(0, 1, -4); far.updateMatrixWorld(); E.R.setRenderTarget(tiny); E.R.render(s.scene, far); E.R.setRenderTarget(null); s.showAll(false); back(now); E.calm(1.5); },
     async ready(n, step) { if (!sets[n]) { await load(n, step); await W.warm(n); } },

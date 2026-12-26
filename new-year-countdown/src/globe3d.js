@@ -49,7 +49,7 @@ export async function createGlobe(E, step) {
   // ---------- people: the two children, dad and mum ----------
   const people = {}; let pn = 0;
   for (const [n, kind, look, size] of [['girl', 'girl', 'me', 1], ['boy', 'boy', 'friend', 1], ['dad', 'boy', 'dad', 1.2], ['mum', 'girl', 'mum', 1.2]]) {
-    const l = lampOf(), k = enter(makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps)); Object.assign(k, { n, light: l, i: pn, size, glad: -99, x: 0, z: 0, yaw: 0, path: 0, go: 0, ha: 0, hu: 0 }); k.root.scale.setScalar(size); people[n] = k; await step(.68 + .03 * pn++); await pause();
+    const l = lampOf(), k = enter(makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10)); Object.assign(k, { n, light: l, i: pn, size, glad: -99, x: 0, z: 0, yaw: 0, path: 0, go: 0, ha: 0, hu: 0 }); k.root.scale.setScalar(size); people[n] = k; await step(.68 + .03 * pn++); await pause();
   }
   const { girl, boy, dad, mum } = people, kids = [girl, boy];
   E.onQuality.push(q => { for (const n in people) people[n].fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
@@ -57,7 +57,7 @@ export async function createGlobe(E, step) {
   // ---------- things: each one grows when it is chosen ----------
   const I = {}, grow = (x, k = 1.5) => { const t = clamp(x); return t <= 0 ? 0 : 1 + (k + 1) * (t - 1) ** 3 + k * (t - 1) ** 2; };
   const item = (n, root, base = 1) => I[n] = { n, root, base, on: false, t: -99, s: 0 };
-  const thing = (n, look = n, into = scene, l = lampOf()) => { const t = enter(makeThing(mine, own, n, palette(MINE[look] || MINE.fir), u, l, E.taps), into); t.root.frustumCulled = false; t.light = l; return t; };
+  const thing = (n, look = n, into = scene, l = lampOf()) => { const t = enter(makeThing(mine, own, n, palette(MINE[look] || MINE.fir), u, l, 10), into); t.root.frustumCulled = false; t.light = l; return t; };
   const put = (o, x, z, h, yaw = 0, y = 0) => { o.root.position.set(x, y, z); o.root.rotation.y = yaw; lit(o.light, x, z, h); return o; };
   const tree = new Group(), treeL = lit(lampOf(), AT.tree[0], AT.tree[1] + .55, 1.0, 1.16); tree.position.set(AT.tree[0], 0, AT.tree[1]); scene.add(tree); item('tree', tree); const T3 = {}; for (const n of ['fir', 'tbaubles', 'tlights', 'tstars', 'ttop']) { T3[n] = thing(n, n, tree, treeL); if (n !== 'fir') item(n, T3[n].root); } await step(.82); await pause();
   const glowP = new Float32Array(LAMPS.length / 4 * 3), glowK = new Float32Array(LAMPS.length / 4 * 2); for (let i = 0; i < LAMPS.length / 4; i++) { glowP.set(LAMPS.slice(i * 4, i * 4 + 3), i * 3); glowK.set([LAMPS[i * 4 + 3], .030], i * 2); } const shine = new Mesh(quads(LAMPS.length / 4, { iP: [glowP, 3], iK: [glowK, 2] }), over(SH.lampVS, SH.lampFS, U)); shine.frustumCulled = false; shine.renderOrder = 12; T3.tlights.root.add(shine);
@@ -69,7 +69,7 @@ export async function createGlobe(E, step) {
   const sheet = B => { const t = new DataTexture(new Float32Array(B.mats), 3, B.mats.length / 12, RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; return t; }, sheets = {};
   function toy(from, n, l) {
     const box = E.pack(from), h = box.head.geo[n], g = new BufferGeometry(); g.setIndex(new BufferAttribute(box.get(n + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(n + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(n + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(n + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(n + 'M', 4), 4));
-    const w = { ...u, ...l, tMat: { value: sheets[from] ||= sheet(box.head) }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: w, defines: { TAPS: E.taps }, side: 2 })), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: w, colorWrite: false, side: 2 })); m.frustumCulled = s.frustumCulled = false; s.matrixAutoUpdate = false;
+    const w = { ...u, ...l, tMat: { value: sheets[from] ||= sheet(box.head) }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: w, defines: { TAPS: 10 }, side: 2 })), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: w, colorWrite: false, side: 2 })); m.frustumCulled = s.frustumCulled = false; s.matrixAutoUpdate = false;
     return { root: m, mats: [m.material], casters: [[s, m]] };
   }
   const tang = enter(toy('food', 'tangerines', topL)); tang.root.position.set(AT.table[0] - .02, MINE.top, AT.table[1] + .02); item('tangerines', tang.root, 1.12);

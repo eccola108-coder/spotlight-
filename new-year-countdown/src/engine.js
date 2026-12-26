@@ -15,15 +15,15 @@ export const add = (scene, m, o) => { m.frustumCulled = false; m.renderOrder = o
 export async function createEngine(canvas, A, progress) {
   const R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false });
   if (!R.capabilities.isWebGL2) throw Error('no webgl2');
-  R.outputColorSpace = SRGBColorSpace; R.info.autoReset = true; R.autoClear = true;
-  const cam = new PerspectiveCamera(28, 1, .3, 120), U = { uT: { value: 0 }, uExp: { value: 1.42 }, uRaw: { value: 0 }, uFire: { value: 1 }, uBulb: { value: 1 }, uGlow: { value: 1 }, uFog: { value: new Color(.050, .092, .225) }, uVg: { value: V3(1, 1, .3) }, uShells: { value: 9 }, uDim: { value: 0 } };
+  R.outputColorSpace = SRGBColorSpace; R.debug.checkShaderErrors = false; R.info.autoReset = true; R.autoClear = true;
+  const cam = new PerspectiveCamera(28, 1, .3, 120), U = { uT: { value: 0 }, uExp: { value: 1.42 }, uRaw: { value: 0 }, uFire: { value: 1 }, uBulb: { value: 1 }, uGlow: { value: 1 }, uTaps: { value: 10 }, uFog: { value: new Color(.050, .092, .225) }, uVg: { value: V3(1, 1, .3) }, uShells: { value: 9 }, uDim: { value: 0 } };
 
   // ---------- pictures ----------
   const tex = {}; let taps = 10;
   async function picture(n, o = {}) {
-    const im = await A.image(n), t = new Texture(im); t.colorSpace = NoColorSpace; t.flipY = false; t.format = o.one ? RedFormat : RGBAFormat; t.wrapS = t.wrapT = o.tile ? RepeatWrapping : ClampToEdgeWrapping; t.minFilter = o.tile ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = !!o.tile; t.anisotropy = o.tile ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; await pause(); R.initTexture(t); return t;
+    const im = await A.image(n), t = new Texture(im); t.colorSpace = NoColorSpace; t.flipY = false; t.format = o.one ? RedFormat : RGBAFormat; t.wrapS = t.wrapT = o.tile ? RepeatWrapping : ClampToEdgeWrapping; t.minFilter = o.tile ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = !!o.tile; t.anisotropy = o.tile ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; await pause(); R.initTexture(t); im.close?.(); return t;                     // it is on the graphics card now: the unpacked picture is let go
   }
-  await progress(.04); tex.d0 = await picture('d0', { tile: 1 }); await progress(.08); tex.d1 = await picture('d1', { tile: 1 }); await progress(.12); const fur = furTexture(), mats = [], onQuality = [];
+  await progress(.04); tex.d0 = await picture('d0', { tile: 1 }); await progress(.08); tex.d1 = await picture('d1', { tile: 1 }); await progress(.12); const fur = furTexture(), onQuality = [];
 
   /* one baked place: s = with a light map, v = light in the points, i = the rink, f = a fir that is planted many times.
      o: defines, uniforms, live (somebody walks here and throws a shadow), firs, both (sides) */
@@ -35,10 +35,10 @@ export async function createEngine(canvas, A, progress) {
     if (o.live) Object.assign(u, { uSh: { value: new Matrix4() }, tSh: { value: null }, uShK: { value: 1 }, uShR: { value: .021 }, uCat: { value: Array.from({ length: o.live }, () => new Vector4()) }, uCatK: { value: .6 }, uBody: { value: [new Vector4(), new Vector4()] }, uFireAt: { value: V3(...(o.fire || [0, -9, 0])) } });
     const geo = k => {
       const g = new BufferGeometry(); g.setIndex(new BufferAttribute(pack.get(k + 'I'), 1)); g.setAttribute('position', new BufferAttribute(pack.get(k + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(pack.get(k + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(pack.get(k + 'U'), 2));
-      const m = pack.get(k + 'M', 4), l = k === 's' || k === 'i'; if (!l) { const f = pack.get(k + 'F'); for (let i = 0; i < f.length / 2; i++) { m[i * 4 + 2] = f[i * 2]; m[i * 4 + 3] = f[i * 2 + 1]; } } g.setAttribute('aM', new BufferAttribute(m, 4)); g.setAttribute('aL', new BufferAttribute(pack.get(k + 'L'), l ? 2 : 4, true)); return g;
+      const m = pack.get(k + 'M', 4), l = k === 's' || k === 'i'; if (!l) { const f = pack.get(k + 'F'); for (let i = 0; i < f.length / 2; i++) { m[i * 4 + 2] = f[i * 2]; m[i * 4 + 3] = f[i * 2 + 1]; } } g.setAttribute('aM', new BufferAttribute(m, 4)); g.setAttribute('aL', new BufferAttribute(pack.get(k + 'L'), l ? 2 : 4, true)); g.boundingSphere = new Sphere(V3(), 60); for (const q of [g.index, ...Object.values(g.attributes)]) q.onUpload(function () { this.array = null; }); return g;        // once on the graphics card, the copy in the memory is let go
     };
     const mat = (k, fs = SH.roomFS) => {
-      const q = H.geo[k], l = k === 's' || k === 'i', m = new ShaderMaterial({ vertexShader: SH.roomVS, fragmentShader: fs, side: l ? 0 : DoubleSide, defines: { TAPS: o.live ? taps : 0, ...(o.live ? { LIVE: 1, NC: o.live } : {}), ...(l ? { LM: 1 } : {}), ...o.defines }, uniforms: { ...u, uLo: { value: V3(...q.lo) }, uSz: { value: V3(...q.sz) } } }); if (o.live) mats.push(m); set.mats.push(m); return m;
+      const q = H.geo[k], l = k === 's' || k === 'i', m = new ShaderMaterial({ vertexShader: SH.roomVS, fragmentShader: fs, side: l ? 0 : DoubleSide, defines: { TAPS: o.live ? 10 : 0, ...(o.live ? { LIVE: 1, NC: o.live } : {}), ...(l ? { LM: 1 } : {}), ...o.defines }, uniforms: { ...u, uLo: { value: V3(...q.lo) }, uSz: { value: V3(...q.sz) } } }); set.mats.push(m); return m;
     };
     for (const k of ['s', 'v']) if (H.geo[k]) {
       const g = geo(k), m = mat(k), C = H.geo[k].cells; await pause();
@@ -71,7 +71,8 @@ export async function createEngine(canvas, A, progress) {
 
   // ---------- cast shadows: the main lamp looks at the figures ----------
   function shadowMap(u, size, fov) {
-    const t = new WebGLRenderTarget(size, size, { depthBuffer: true, minFilter: NearestFilter, magFilter: NearestFilter }); t.depthTexture = new DepthTexture(size, size, UnsignedIntType); t.depthTexture.compareFunction = LessEqualCompare; t.depthTexture.minFilter = t.depthTexture.magFilter = LinearFilter; u.tSh.value = t.depthTexture; const c = new PerspectiveCamera(fov, 1, 6, 60);
+    const t = new WebGLRenderTarget(size, size, { depthBuffer: true, minFilter: NearestFilter, magFilter: NearestFilter }); t.depthTexture = new DepthTexture(size, size, UnsignedIntType); t.depthTexture.compareFunction = LessEqualCompare; t.depthTexture.minFilter = t.depthTexture.magFilter = LinearFilter; u.tSh.value = t.depthTexture; R.setRenderTarget(t); R.clear(); R.setRenderTarget(null);        // it exists from the start: the shaders read it even when the quality leaves shadows out
+    const c = new PerspectiveCamera(fov, 1, 6, 60);
     return (casters, at, pairs, r = 1.4, deep = 3.2) => {
       c.position.copy(u.uKey.value); c.lookAt(at); c.updateMatrixWorld(); const d = c.position.distanceTo(at); c.near = d - r - .4; c.far = d + deep; c.updateProjectionMatrix(); u.uSh.value.copy(BIAS).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
       for (const [s, m] of pairs) { let v = true; for (let o = m; o; o = o.parent) v = v && o.visible; s.visible = v; if (v) { s.matrix.copy(m.matrixWorld); s.matrixWorldNeedsUpdate = true; } } R.setRenderTarget(t); R.clear(); R.render(casters, c); R.setRenderTarget(null);
@@ -101,7 +102,7 @@ export async function createEngine(canvas, A, progress) {
   // ---------- quality: watches the real time of a frame ----------
   const LV = [{ px: 2, sh: 9, taps: 10, glow: 1 }, { px: 1.6, sh: 7, taps: 8, glow: 1 }, { px: 1.3, sh: 5, taps: 5, glow: .9 }, { px: 1, sh: 3, taps: 0, glow: .8 }]; let lv = 0, fixed = false, times = [], calm = 0;
   const vg = () => { const p = R.getPixelRatio(); U.uVg.value.set(1 / (W * p), 1 / (HH * p), U.uVg.value.z); };
-  function quality(n) { lv = clamp(n, 0, 3); const q = LV[lv]; R.setPixelRatio(Math.min(q.px, window.devicePixelRatio || 1)); R.setSize(W, HH, false); vg(); U.uShells.value = q.sh; U.uGlow.value = q.glow; if (q.taps !== taps) { taps = q.taps; for (const m of mats) { m.defines.TAPS = taps; m.needsUpdate = true; } } for (const f of onQuality) f(q, lv); times = []; calm = E.T + .8; }
+  function quality(n) { lv = clamp(n, 0, 3); const q = LV[lv]; R.setPixelRatio(Math.min(q.px, window.devicePixelRatio || 1)); R.setSize(W, HH, false); vg(); U.uShells.value = q.sh; U.uGlow.value = q.glow; U.uTaps.value = taps = q.taps; for (const f of onQuality) f(q, lv); times = []; calm = E.T + .8; }
   /* children, snowman: one pack for all places */
   const packs = {}, pack = n => packs[n] ||= unpack(A.bytes(n));              // things that two places need are unpacked once
   let people = null, tom = null; const cat = () => tom ||= unpack(A.bytes('cat')); const figures = () => people ||= { pack: unpack(A.bytes('kids')), geos: {} };
@@ -115,7 +116,7 @@ export async function createEngine(canvas, A, progress) {
   function resize(w, h, inset) { W = w; HH = h; ins = inset; const a = w / h; cam.aspect = a; cam.fov = a >= 1.15 ? 27 : lerp(40, 27, clamp((a - .45) / .7)); cam.updateProjectionMatrix(); R.setPixelRatio(Math.min(LV[lv].px, window.devicePixelRatio || 1)); R.setSize(w, h, false); vg(); for (const f of onQuality) f(LV[lv], lv); if (!fly && target) { off = offOf(ins); setView(goal(target)); } }
 
   const fr = new Frustum(), pm = new Matrix4(), E = {
-    R, cam, U, A, tex, mats, onQuality, place, figures, cat, pack, lightNet, shadowMap, view, goto, goal, dist, quality, resize, watch, sky, T: 0, DT: 1 / 60, set: null,
+    R, cam, U, A, tex, mats: [], onQuality, place, figures, cat, pack, lightNet, shadowMap, view, goto, goal, dist, quality, resize, watch, sky, T: 0, DT: 1 / 60, set: null,
     get taps() { return taps; }, get level() { return lv; }, get flying() { return !!fly; }, get flight() { return fly; }, get size() { return [W, HH]; }, get inset() { return ins; }, get target() { return target; }, calm(s) { calm = Math.max(calm, E.T + s); times = []; },
     fix(n) { fixed = true; quality(n); }, slow(f) { slowCb = f; },
     show(set) { E.set = set; set.scene.add(sky); },

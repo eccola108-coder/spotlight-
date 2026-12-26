@@ -42,7 +42,7 @@ export async function createMonths(E, step) {
   // ---------- the children ----------
   const kids = [];
   for (const [i, [kind, look]] of [['girl', 'gift'], ['boy', 'build']].entries()) {
-    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, i, glad: -99, sad: -99, ball: new Sphere(V3(), 1), yaw: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
+    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, i, glad: -99, sad: -99, ball: new Sphere(V3(), 1), yaw: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
   }
   E.onQuality.push(q => { for (const k of kids) k.fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
 
@@ -54,7 +54,7 @@ export async function createMonths(E, step) {
     // light inside a lit window: a warm lamp above, the colour of the month from the walls
     l.uKeyV.value = 0; for (let k = 0; k < 6; k++) { const f = k === 2 ? 1.25 : k === 3 ? .55 : k === 4 ? 1.0 : .82; l.uR.value[k].set((a[0] * .30 + 1.00) * f, (a[1] * .30 + .80) * f, (a[2] * .30 + .56) * f); }
     g.setIndex(new BufferAttribute(box.get(n + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(n + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(n + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(n + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(n + 'M', 4), 4));
-    const m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, defines: { TAPS: E.taps }, side: 2 })), root = new Group(); m.frustumCulled = false; E.mats.push(m.material); root.add(m); scene.add(root);
+    const m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, defines: { TAPS: 10 }, side: 2 })), root = new Group(); m.frustumCulled = false; E.mats.push(m.material); root.add(m); scene.add(root);
     root.position.set(x, z - WH / 2 + .004, -DEEP * .36); G.push({ i, n, x, y: z, root, on: 0, goal: 0, t: -99 }); await step(.82 + .014 * i); if (i % 3 === 2) await pause();
   }
   const ob = openBox(), ng = new InstancedBufferGeometry(); ng.setIndex(ob.I); ng.setAttribute('position', new BufferAttribute(ob.P, 3)); ng.setAttribute('normal', new BufferAttribute(ob.N, 3)); ng.instanceCount = 12; const aP = new InstancedBufferAttribute(iP, 4); aP.setUsage(DynamicDrawUsage); ng.setAttribute('iP', aP); ng.setAttribute('iC', new InstancedBufferAttribute(iC, 3));

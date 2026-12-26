@@ -21,7 +21,7 @@ export async function createFeast(E, step) {
   // ---------- the children at the two ends of the table ----------
   const kids = [];
   for (const [i, [kind, look]] of [['girl', 'gift'], ['boy', 'roll']].entries()) {
-    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps), [x, , z] = H.kids[i]; scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); k.root.position.set(x, 0, z); lit(l, x, z); Object.assign(k, { light: l, i, glad: -99, sad: -99, ball: new Sphere(V3(x, .65, z), 1), yaw: -Math.sign(x) * 24 * rad }); k.root.rotation.y = k.yaw; kids.push(k); await step(.72 + .05 * i); await pause();
+    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10), [x, , z] = H.kids[i]; scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); k.root.position.set(x, 0, z); lit(l, x, z); Object.assign(k, { light: l, i, glad: -99, sad: -99, ball: new Sphere(V3(x, .65, z), 1), yaw: -Math.sign(x) * 24 * rad }); k.root.rotation.y = k.yaw; kids.push(k); await step(.72 + .05 * i); await pause();
   }
   E.onQuality.push(q => { for (const k of kids) k.fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
 
@@ -29,7 +29,7 @@ export async function createFeast(E, step) {
   const NM = B.mats.length / 12, mt = new DataTexture(new Float32Array(B.mats), 3, NM, RGBAFormat, FloatType); mt.minFilter = mt.magFilter = NearestFilter; mt.needsUpdate = true; const G = {}, spots = new Float32Array(32);
   for (const [i, n] of FOOD.entries()) {
     const l = lampOf(), h = B.geo[n], g = new BufferGeometry(); g.setIndex(new BufferAttribute(box.get(n + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(n + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(n + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(n + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(n + 'M', 4), 4));
-    const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, mat = new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: E.taps }, side: 2 }), root = new Mesh(g, mat), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 }));
+    const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, mat = new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: 10 }, side: 2 }), root = new Mesh(g, mat), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 }));
     root.frustumCulled = s.frustumCulled = false; s.matrixAutoUpdate = false; casters.add(s); pairs.push([s, root]); E.mats.push(mat); scene.add(root); G[n] = { n, i, root, l, a: SHELF[i], b: TABLE[PLACE[i]], t: 99, land: true, on: 0 }; await step(.82 + .02 * i); await pause();
   }
   const under = add(scene, new Mesh(quads(8, { iP: [spots, 4] }), over(SH.blotVS, SH.blotFS.replace('*.62', '*.32'), U)), 1);

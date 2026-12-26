@@ -49,14 +49,14 @@ export async function createSanta(E, step) {
   function lit(l, x, z, h = .8, g = 1.12) { const L = net(x, h, z); for (let i = 0; i < 6; i++) { l.uR.value[i].set(L.r[i * 3] * g, L.r[i * 3 + 1] * g, L.r[i * 3 + 2] * g); l.uFB.value[i].set(L.f[i], L.b[i]); } l.uKeyV.value = L.k; }
 
   // ---------- Santa ----------
-  const l = lampOf(), k = makeKid(pack, {}, 'santa', palette(LOOKS.santa), u, l, E.taps); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); k.root.position.set(AT[0], 0, AT[1]); k.root.scale.setScalar(BIG); lit(l, ...AT); k.ball = new Sphere(V3(AT[0], .8, AT[1]), 1.1); k.glad = k.sad = -99; await step(.84); await pause();
+  const l = lampOf(), k = makeKid(pack, {}, 'santa', palette(LOOKS.santa), u, l, 10); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); k.root.position.set(AT[0], 0, AT[1]); k.root.scale.setScalar(BIG); lit(l, ...AT); k.ball = new Sphere(V3(AT[0], .8, AT[1]), 1.1); k.glad = k.sad = -99; await step(.84); await pause();
   E.onQuality.push(q => { k.fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
 
   // ---------- the things in his hands and in the pockets ----------
   const NM = B.mats.length / 12, mt = new DataTexture(new Float32Array(B.mats), 3, NM, RGBAFormat, FloatType); mt.minFilter = mt.magFilter = NearestFilter; mt.needsUpdate = true; const wall = lampOf(); lit(wall, 0, .75, 1.5, 1.22);
   function thing(name, lamp, shadow) {
     const h = B.geo[name], g = new BufferGeometry(); g.setIndex(new BufferAttribute(box.get(name + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(name + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(name + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(name + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(name + 'M', 4), 4));
-    const v = { ...u, ...lamp, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, mat = new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: E.taps }, side: 2 }), m = new Mesh(g, mat); m.frustumCulled = false; E.mats.push(mat);
+    const v = { ...u, ...lamp, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, mat = new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: 10 }, side: 2 }), m = new Mesh(g, mat); m.frustumCulled = false; E.mats.push(mat);
     if (shadow) { const s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 })); s.frustumCulled = false; s.matrixAutoUpdate = false; casters.add(s); pairs.push([s, m]); m.userData.s = s; } return m;
   }
   const held = {}; for (const n of ['glass', 'biscuit', 'biscuit2', 'guitar']) { held[n] = thing(n, l, true); held[n].visible = false; held[n].rotation.order = 'YXZ'; k.root.add(held[n]); } await step(.91); await pause();

@@ -25,7 +25,7 @@ export async function createYard(E, step) {
   for (const [i, n] of ['bob', 'tim'].entries()) {
     const at = H[n], l = { uR: { value: Array.from({ length: 6 }, () => V3()) }, uFB: { value: Array.from({ length: 6 }, () => new Vector2()) }, uKeyV: { value: 1 }, uDim: { value: 0 } }, L = net(at[0], .95, at[2] + .1);
     for (let j = 0; j < 6; j++) { l.uR.value[j].set(L.r[j * 3], L.r[j * 3 + 1], L.r[j * 3 + 2]); l.uFB.value[j].set(L.f[j], L.b[j]); } l.uKeyV.value = L.k;
-    const m = makeThing(pack, geos, n, palette(LOOKS[n]), u, l, E.taps); m.root.frustumCulled = false; m.root.position.set(...at); m.root.scale.setScalar(BASE); scene.add(m.root); for (const c of m.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...m.mats);
+    const m = makeThing(pack, geos, n, palette(LOOKS[n]), u, l, 10); m.root.frustumCulled = false; m.root.position.set(...at); m.root.scale.setScalar(BASE); scene.add(m.root); for (const c of m.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...m.mats);
     men.push(Object.assign(m, { i, n, light: l, R: new Matrix4(), now: { ...NONE }, vel: { ...NONE, size: 0 }, goal: { ...NONE }, glad: -99, sadAt: -99, blink: 2 + i, shut: -9, ex: 0, ey: 0, ry: 0, rx: 0, hop: 0 })); await step(.84 + .06 * i); await pause();
   }
   const [bob, tim] = men, S = { key: WAYS[0], on: false, look: { x: 0, y: 0, on: 0 }, at: -99 }; let say = () => {}, pop = null, all = false;

@@ -15,14 +15,15 @@ vec3 tone(vec3 c){
 const vec3 KEYC = vec3(1.0, .82, .60), FIREC = vec3(1.0, .36, .085), BULBC = vec3(1.0, .60, .27);
 `;
 export const CAST = `
-uniform mat4 uSh; uniform highp sampler2DShadow tSh; uniform float uShK, uShR;                // strength and softness of the cast shadow
+uniform mat4 uSh; uniform highp sampler2DShadow tSh; uniform float uShK, uShR; uniform int uTaps;                // strength and softness of the cast shadow
 float castSh(vec3 P){
   #if TAPS > 0
+  if (uTaps < 1) return 1.;                                                                  // the number of samples is a uniform: a lower quality needs no new shaders
   vec4 q = uSh*vec4(P, 1.); q.xyz /= q.w; vec2 a = abs(q.xy-.5);
   if (max(a.x, a.y) > .48 || q.z > 1. || q.z < 0.) return 1.;
   float s = 0., r = 6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-  for (int i = 0; i < TAPS; i++){ float k = float(i)+.5, t = r+k*2.39996; s += texture(tSh, vec3(q.xy+vec2(cos(t), sin(t))*sqrt(k/float(TAPS))*uShR, q.z-.0016)); }
-  return mix(1., s/float(TAPS), uShK*smoothstep(.48, .40, max(a.x, a.y)));
+  for (int i = 0; i < TAPS; i++){ if (i >= uTaps) break; float k = float(i)+.5, t = r+k*2.39996; s += texture(tSh, vec3(q.xy+vec2(cos(t), sin(t))*sqrt(k/float(uTaps))*uShR, q.z-.0016)); }
+  return mix(1., s/float(uTaps), uShK*smoothstep(.48, .40, max(a.x, a.y)));
   #else
   return 1.;
   #endif

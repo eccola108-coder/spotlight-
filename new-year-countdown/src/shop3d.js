@@ -31,13 +31,13 @@ export async function createShop(E, step) {
   // ---------- the children ----------
   const kids = [];
   for (const [i, [kind, look]] of [['girl', 'gift'], ['boy', 'build']].entries()) {
-    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, name: kind, kind, glad: -99, sad: -99, i, ball: new Sphere(V3(), 1), yaw: 0, eyes: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
+    const l = lampOf(), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, name: kind, kind, glad: -99, sad: -99, i, ball: new Sphere(V3(), 1), yaw: 0, eyes: 0 }); kids.push(k); await step(.72 + .05 * i); await pause();
   }
   E.onQuality.push(q => { for (const k of kids) k.fur.instanceCount = max(3, q.sh - 1); U.uShells.value = q.sh; });
 
   // ---------- the toys ----------
   const NM = B.mats.length / 12, extra = [...lin('#7a1b1f'), 2, ...lin('#c43c3b'), 0, .95, .03, 0, 0, ...lin('#b98a3c'), 2, ...lin('#ecc97c'), .35, .4, 0, 0, 0], mt = new DataTexture(new Float32Array([...B.mats, ...extra]), 3, NM + 2, RGBAFormat, FloatType); mt.minFilter = mt.magFilter = NearestFilter; mt.needsUpdate = true;
-  const toyMat = (l, lo, sz) => { const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...lo) }, uSz: { value: V3(...sz) }, uEm: { value: 1 } }; return [new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: E.taps }, side: 2 }), v]; };
+  const toyMat = (l, lo, sz) => { const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...lo) }, uSz: { value: V3(...sz) }, uEm: { value: 1 } }; return [new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: 10 }, side: 2 }), v]; };
   function toy(name, l) {
     const h = B.geo[name], g = new BufferGeometry(); g.setIndex(new BufferAttribute(box.get(name + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(name + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(name + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(name + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(name + 'M', 4), 4));
     const [mat, v] = toyMat(l, h.lo, h.sz), m = new Mesh(g, mat), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 })); m.frustumCulled = s.frustumCulled = false; s.matrixAutoUpdate = false; casters.add(s); pairs.push([s, m]); E.mats.push(mat); return m;
@@ -45,7 +45,7 @@ export async function createShop(E, step) {
   const G = {}, spots = new Float32Array(32);
   for (const [i, n] of TOYS.entries()) {
     const [x, t, k, r] = SPOT[n], up = i < 4, l = lampOf(), root = new Group(), z = up ? -1.18 : -.52, y = FL + (up ? SH_ : 0) + .006; let lo, sz;
-    if (n === 'bear') { const q = makeThing(pack, geos, 'bear', palette({ ...LOOKS.box, hair: '#a9683a', trim: '#efd9b4' }), u, l, E.taps); casters.add(q.casters[0][0]); pairs.push(q.casters[0]); E.mats.push(...q.mats); root.add(q.root); q.root.position.y = .018; ({ lo, sz } = pack.head.geo.bear); } else { root.add(toy(n, l)); ({ lo, sz } = B.geo[n]); }
+    if (n === 'bear') { const q = makeThing(pack, geos, 'bear', palette({ ...LOOKS.box, hair: '#a9683a', trim: '#efd9b4' }), u, l, 10); casters.add(q.casters[0][0]); pairs.push(q.casters[0]); E.mats.push(...q.mats); root.add(q.root); q.root.position.y = .018; ({ lo, sz } = pack.head.geo.bear); } else { root.add(toy(n, l)); ({ lo, sz } = B.geo[n]); }
     lit(l, x, z, y + .3, 1); scene.add(root); G[n] = { n, i, root, x, y, z, turn: t * rad, k, lo, sz, r, back: -99, tap: -99, gone: false }; await step(.82 + .018 * i); await pause();
   }
   const under = add(scene, new Mesh(quads(8, { iP: [spots, 4] }), over(SH.blotVS, SH.blotFS.replace('*.62', '*.40'), U)), 1);

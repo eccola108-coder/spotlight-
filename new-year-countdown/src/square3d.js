@@ -29,7 +29,7 @@ export async function createSquare(E, step) {
   // ---------- the children ----------
   const kids = [], w3 = V3(), one = V3(1, 1, 1);
   for (const [i, [kind, look]] of [['girl', 'gift'], ['boy', 'build']].entries()) {
-    const l = lampOf(dimBox), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, E.taps); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, name: kind, kind, glad: -99, sad: -99, i, ball: new Sphere(V3(), 1) }); kids.push(k); await step(.72 + .05 * i); await pause();
+    const l = lampOf(dimBox), k = makeKid(pack, geos, kind, palette(LOOKS[look]), u, l, 10); scene.add(k.root); for (const c of k.casters) { casters.add(c[0]); pairs.push(c); } E.mats.push(...k.mats); Object.assign(k, { light: l, name: kind, kind, glad: -99, sad: -99, i, ball: new Sphere(V3(), 1) }); kids.push(k); await step(.72 + .05 * i); await pause();
   }
   E.onQuality.push(q => { for (const k of kids) k.fur.instanceCount = Math.max(3, q.sh - 1); U.uShells.value = q.sh; });
 
@@ -37,13 +37,13 @@ export async function createSquare(E, step) {
   const mt = new DataTexture(new Float32Array(B.mats), 3, B.mats.length / 12, RGBAFormat, FloatType); mt.minFilter = mt.magFilter = NearestFilter; mt.needsUpdate = true;
   function toy(name, l, shade = true) {
     const h = B.geo[name], g = new BufferGeometry(); g.setIndex(new BufferAttribute(box.get(name + 'I'), 1)); g.setAttribute('position', new BufferAttribute(box.get(name + 'P', 4), 4, true)); g.setAttribute('normal', new BufferAttribute(box.get(name + 'N', 4), 4, true)); g.setAttribute('uv', new BufferAttribute(box.get(name + 'U'), 2)); g.setAttribute('aM', new BufferAttribute(box.get(name + 'M', 4), 4));
-    const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: E.taps }, side: 2 })), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 }));
+    const v = { ...u, ...l, tMat: { value: mt }, uLo: { value: V3(...h.lo) }, uSz: { value: V3(...h.sz) }, uEm: { value: 1 } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.toyFS, uniforms: v, defines: { TAPS: 10 }, side: 2 })), s = new Mesh(g, new ShaderMaterial({ vertexShader: SH.toyVS, fragmentShader: SH.depthFS, uniforms: v, colorWrite: false, side: 2 }));
     m.frustumCulled = s.frustumCulled = false; s.matrixAutoUpdate = false; if (shade) { casters.add(s); pairs.push([s, m]); } E.mats.push(m.material); return m;
   }
   const G = [];
   for (const [i, n] of THINGS.entries()) {
     const l = lampOf(dimBox), hl = lampOf(none), root = new Group(), b = toy('box' + i, l), lid = toy('lid' + i, l), paper = toy('paper' + i, l, false); let item, k = 1, mid = 0; lid.matrixAutoUpdate = false; root.add(b, lid, paper); scene.add(root);
-    if (n === 'snowman') { const t = makeThing(pack, geos, 'man', palette(LOOKS.snow), u, hl, E.taps); casters.add(t.casters[0][0]); pairs.push(t.casters[0]); E.mats.push(...t.mats); item = new Group(); t.root.position.y = -.70; item.add(t.root); k = .74; } else { item = toy(n, hl); k = { star: .98, lights: .98, bauble: .98, stocking: 1.0, flake: .94, sleigh: 1.06, fireworks: .92 }[n]; }
+    if (n === 'snowman') { const t = makeThing(pack, geos, 'man', palette(LOOKS.snow), u, hl, 10); casters.add(t.casters[0][0]); pairs.push(t.casters[0]); E.mats.push(...t.mats); item = new Group(); t.root.position.y = -.70; item.add(t.root); k = .74; } else { item = toy(n, hl); k = { star: .98, lights: .98, bauble: .98, stocking: 1.0, flake: .94, sleigh: 1.06, fireworks: .92 }[n]; }
     scene.add(item); G.push({ i, n, root, b, lid, paper, item, k, light: l, hot: hl, size: B.box[i], t: -99, back: -99, open: false, from: 0 }); await step(.82 + .02 * i); await pause();
   }
   const lights = G[1].item, NL = B.lamps.length, lp = new Float32Array(NL * 3), lk = new Float32Array(NL * 2); B.lamps.forEach((q, i) => { lp.set(q.slice(0, 3), i * 3); lk.set(q.slice(3), i * 2); }); const glow = new Mesh(quads(NL, { iP: [lp, 3], iK: [lk, 2] }), over(SH.lampVS, SH.lampFS, U)); glow.frustumCulled = false; glow.renderOrder = 12; lights.add(glow);
