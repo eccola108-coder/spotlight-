@@ -16,7 +16,7 @@ const foot = (a, b, k) => ({ p: L(a.p, b.p, k).map((v, i) => i === 1 ? v + .035 
 export const mix = (a, b, k) => k <= 0 ? a : k >= 1 ? b : { hs: b.hs, sw: b.sw, hips: { p: L(a.hips.p, b.hips.p, k), r: L(a.hips.r, b.hips.r, k) }, chest: { r: L(a.chest.r, b.chest.r, k) }, head: { r: L(a.head.r, b.head.r, k) }, hair: { r: L(a.hair.r, b.hair.r, k) }, sk: L(a.sk, b.sk, k), extra: { r: L(a.sk, b.sk, k) }, lid: L(a.lid, b.lid, k), jaw: L(a.jaw, b.jaw, k), gaze: L(a.gaze, b.gaze, k), handL: mixH(a.handL, b.handL, k), handR: mixH(a.handR, b.handR, k), footL: foot(a.footL, b.footL, k), footR: foot(a.footR, b.footR, k) };
 
 /* under a sleeve there is no arm (it could look through the cloth); numbers = how far from the shoulder, in metres */
-const SLEEVE = { mum: .16, dad: .16, grandma: .16, grandpa: .16, lucy: .035, tom: .075, steve: .085, liz: .028 };
+const SLEEVE = { mum: .16, dad: .23, grandma: .16, grandpa: .16, lucy: .035, tom: .075, steve: .085, liz: .028 };
 const sleeved = (g, inv, s, cut) => { const P = g.attributes.position, m = inv.slice(BONES.indexOf('uarm' + s) * 16), y = i => m[1] * P.getX(i) + m[5] * P.getY(i) + m[9] * P.getZ(i) + m[13], a = g.index.array, o = []; for (let i = 0; i < a.length; i += 3) if (Math.max(-y(a[i]), -y(a[i + 1]), -y(a[i + 2])) > cut) o.push(a[i], a[i + 1], a[i + 2]); g.setIndex(o); return g; };
 
 export class Person {
