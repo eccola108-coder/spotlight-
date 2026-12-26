@@ -6,7 +6,7 @@ const { abs, sin, cos, sqrt, atan2, PI, max, min, hypot } = Math;
 export const MAT = { skin: 0, cloth: 1, denim: 2, hair: 3, rubber: 4, brass: 5, gloss: 6, wood: 7, eye: 8, felt: 9, paper: 10, screen: 11, metal: 12, bulb: 13 };
 export const PAT = { none: 0, plaid: 1, check: 2, stripes: 3, dots: 4, knit: 5 };
 
-const headF = (o = {}) => { const fat = o.fat || 0, jw = o.jaw || 0, S = [[ell(0, .200, -.012, .128, .135, .140), 0], [ell(0, .125, .022, .104 + fat, .108, .108), .05], [ell(0, .060 - (o.chin || 0), .064, .040 + jw, .034, .040), .055], [sph(-.058, .106, .064, .046 + fat), .04], [sph(.058, .106, .064, .046 + fat), .04]]; return (x, y, z) => { let d = 9; for (const [f, k] of S) d = smin(d, f(x, y, z), k); return d; }; };
+const headF = (o = {}) => { if (o.shape) return o.shape; const fat = o.fat || 0, jw = o.jaw || 0, S = [[ell(0, .200, -.012, .128, .135, .140), 0], [ell(0, .125, .022, .104 + fat, .108, .108), .05], [ell(0, .060 - (o.chin || 0), .064, .040 + jw, .034, .040), .055], [sph(-.058, .106, .064, .046 + fat), .04], [sph(.058, .106, .064, .046 + fat), .04]]; return (x, y, z) => { let d = 9; for (const [f, k] of S) d = smin(d, f(x, y, z), k); return d; }; };
 
 export class Fig {
   constructor(name, pose) { this.name = name; this.parts = []; this.spec = pose; this.M = solve(pose); this.inv = Object.fromEntries(Object.entries(this.M).filter(([, m]) => m.length === 16).map(([k, m]) => [k, inv(m)])); if (this.M.reach > 1) console.warn(name, 'reach', this.M.reach.toFixed(3)); }

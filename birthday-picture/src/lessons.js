@@ -15,6 +15,7 @@ export const STEPS = {
     ['cut', 'cut the cake', 'резать торт', 'cutting', 'cuting', ['her birthday', 'cake'], 'режет свой праздничный торт.'],
     ['present', 'open a present', 'открывать подарок', 'opening', 'openning', ['a big', 'present'], 'открывает большой подарок.']] },
   mum: { ask: () => 'What is Mum doing?', askRu: () => 'Что делает мама?', who: () => ['her mum'], be: 'is', no: 'are', ru: 'Её мама ', A: [
+    ['prep', 'make preparations', 'готовиться к празднику', 'making', 'makeing', ['preparations'], 'готовится к празднику'],
     ['mobile', 'talk on the mobile', 'говорить по мобильному', 'talking', 'talk', ['on the mobile'], 'говорит по мобильному'],
     ['bring', 'bring a cake', 'нести торт', 'bringing', 'bring', ['a cake'], 'несёт торт'],
     ['photo', 'take pictures', 'фотографировать', 'taking', 'takeing', ['pictures'], 'фотографирует']] },
