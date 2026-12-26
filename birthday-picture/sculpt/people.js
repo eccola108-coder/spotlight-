@@ -4,7 +4,7 @@ import { CAST as MS } from '../../musical-statues/sculpt/cast.js'; import { POSE
 import { REST, SIT, SIZE } from '../src/rest.js';
 import { sph, ell, cap, chain, tube, box, tor, cyl, rot, both, cut, uni, above, below, shell, noise, rnd, ss, mix, rgb, cmix, smin, smax, clamp } from '../../musical-statues/sculpt/sdf.js';
 const { sin, cos, PI, abs, max, min, hypot, atan2, sqrt } = Math, SK = '#f6cdb0';
-const fig = (n, who, pose = REST) => { const f = new Fig(n, { ...pose, hs: SIZE[who][1] }); f.loose = []; return f; };
+const fig = (n, who, pose = REST) => { const f = new Fig(n, { ...pose, hs: SIZE[who][1], sw: SIZE[who][2] }); f.loose = []; return f; };
 const FACE = /^(face|teeth|tongue|eye[LR]|lids|lash|lashlid|brows|crease|nose)$/;
 /* the same head can wear two faces (a smile and "oh"): one mesh is the body with the hair, the others are only the face */
 const only = (f, face) => { for (const p of f.parts) p.ghost = FACE.test(p.name) !== face; return f; };
@@ -33,23 +33,37 @@ function tom(face) {
   f.shirt({ col: '#4f6d9a', pat: PAT.stripes, over: .074, hem: -.075, sleeve: .50, w: .010, flare: .012, sr: .054 }); f.collar({ col: '#e9c364', r: .010 }); f.trousers({ col: '#c08a4a', mat: MAT.cloth, r: [.080, .068, .064], hem: -.075, calf: 0, g: .010 }); f.legs({ skin: '#f9d3bb' });
   const so = f.part({ name: 'socks', mat: MAT.felt, vox: .0050, tris: 1000, k: .004, col: '#f3ece2' }); for (const s of ['L', 'R']) so.add('shin' + s, both(cap([0, -.20, 0], [0, -.335, 0], .046, .040), below(-.215), .006)); f.shoes({ col: '#b9493f', laces: '#fbf5ea' }); return f;
 }
+/* Dad: a kind young face without a beard, short chestnut hair brushed to the side, a checked shirt over a white T-shirt */
+function dad(face) {
+  const f = fig('dad', 'dad'), R = rnd(17), sk = '#f2c5a4', stub = rgb('#b98c74');
+  f.head({ skin: sk, hair: '#5d3d2a', iris: '#6b4a32', browCol: '#543726', browW: 1.35, browY: .213, browT: .003, ew: .0345, ei: .0315, eu: .0212, el: .0168, jaw: .024, chin: .014, fat: .008, nose: .0110, blush: .85, ...(face === 'O' ? { mouth: 'o', my: .068 } : { mouth: 'open', mw: .040, mh: .021, my: .066, mup: .013 }),
+    paint: (x, y, z, c, pat) => { const j = ss(.118, .085, y - .30 * max(0, abs(x) - .055)) * ss(-.03, .02, z) * ss(-.030, .005, y); return pat && z > .09 && abs(x) < .055 && face !== 'O' && pat(x, y) < .006 ? c : cmix(c, stub, .30 * j); } });
+  const F = f.parts.find(p => p.name === 'face'); F.add('head', cap([0, -.040, -.022], [0, .070, -.014], .047, .054), .022); /* a stronger neck */
+  /* short hair with a parting, grey at the temples */
+  const h = f.part({ name: 'hair', mat: MAT.hair, soft: 1.4, cw: .15, vox: .0052, tris: 7000, k: .012, tau: .03, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z), n = noise(x * 28, y * 6, z * 28), c = cmix(rgb('#543624'), rgb('#7d5437'), ss(-.3, .6, n + .2)); return cmix(c, rgb('#a5968b'), .55 * ss(.205, .160, y) * ss(.095, .120, abs(x)) * (.8 + .4 * n)); } });
+  f.scalp(h, { g: .006, f: [0, .102, .122, .114, .146, .112], nape: -.006 });
+  for (let i = 0; i < 17; i++) { const x = -.098 + .158 * i / 16, a = abs(x), j = (R() - .5) * .008; /* combed back and a little to the side */ h.add('head', tube([[x + .006, .268 - a * .34, .119 - a * .44], [x * .98 - .012, .311 - a * .36 + j, .098 - a * .38], [x * .92 - .020, .3435 - a * .36 + j, .030], [x * .76 - .020, .336 - a * .34, -.060]], [.005, .0130, .0150, .007]), .009); }
+  for (let i = 0; i < 8; i++) { const u = i / 7, z = .094 - .14 * u; h.add('head', tube([[.068, .300 + .018 * sin(PI * u), z * .94], [.100, .278, z * .86 - .006], [.125, .228, z * .66 - .010]], [.005, .0110, .004]), .010); } for (const s of [1, -1]) h.add('head', tube([[s * .127, .225, .034], [s * .1265, .190, .028], [s * .125, .160, .026]], [.009, .008, .004]), .010); f.strands(h, .0019, 26, 5);
+  /* a neat moustache */
+  const m = f.part({ name: 'moustache', mat: MAT.hair, soft: 1.2, vox: .0034, tris: 1600, k: .005, col: '#74503a' }), z0 = f.surf(0, .090); for (const s of [1, -1]) m.add('head', tube([[s * .001, .0950, z0 + .003], [s * .016, .0945, z0 + .003], [s * .033, .0900, f.surf(s * .033, .0900) + .002], [s * .046, .0835, f.surf(s * .046, .0835) + .000]], [.0086, .0108, .0092, .0036]), .006); m.disp((X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return .0012 * noise(x * 150, y * 60, z * 90); });
+  /* a man's body: broad shoulders, a pullover over a shirt with a tie */
+  const wide = (p, g) => { p.add('chest', cap([-.122, .212, -.008], [.122, .212, -.008], .052 + g, .052 + g), .04).add('chest', ell(0, .105, .004, .128 + g, .135 + g, .088 + g), .05).add('hips', ell(0, .050, .010, .112 + g, .105 + g, .094 + g), .05); return p; };
+  const sh = f.shirt({ col: '#5d8567', over: .070, hem: -.050, sleeve: 1.86, w: .016, flare: .006, sr: .060, tris: 5800, neck: .050, cuffw: .004 }); wide(sh, .012); const v = (x, y, z) => max(abs(x) - .012 - .50 * max(0, y - .150), .146 - y, -z); sh.sub('chest', v, .005); sh.sub('chest', cap([0, .262, .030], [0, .42, .050], .052, .072), .008);
+  const t = f.part({ name: 'under', mat: MAT.cloth, vox: .0050, tris: 1500, k: .02, col: '#f1ebe0' }); f.torso(t, .004, { w: .016 }); wide(t, .003); t.int('chest', (x, y, z) => max(abs(x) - .085, .135 - y, .01 - z), .004).sub('chest', cap([0, .262, .030], [0, .42, .050], .046, .066), .006); f.points({ col: '#f7f2e8' });
+  const tie = f.part({ name: 'tie', mat: MAT.felt, vox: .0036, tris: 1100, k: .004, col: '#b5654a' }), zs = y => mix(.114, .078, ss(.150, .246, y)); tie.add('chest', (x, y, z) => max(abs(x) - .0125 - .11 * max(0, .232 - y), abs(z - zs(y) - .003) - .0055, .138 - y, y - .236) * .75).add('chest', ell(0, .236, zs(.236) + .004, .0170, .0140, .0100), .004);
+  f.trousers({ col: '#46536f', r: [.080, .060, .052] }); f.shoes({ col: '#6b4632', mat: MAT.rubber, sole: '#3f2d24', laces: '#4a3226' }); return f;
+}
 export const PEOPLE = {
+  dad: () => only(dad('A'), false), dadA: () => only(dad('A'), true), dadO: () => only(dad('O'), true),
   lucy: () => only(lucy('A'), false), lucyA: () => only(lucy('A'), true), lucyO: () => only(lucy('O'), true),
   tom: () => only(tom('A'), false), tomA: () => only(tom('A'), true), tomO: () => only(tom('O'), true),
   mum() {
-    const f = fig('mum', 'mum'), sk = '#f6ccb0'; f.head({ skin: sk, hair: '#8e4a2a', mouth: 'open', mw: .035, mh: .022, my: .076, mup: .012, iris: '#5d8a72', lash: 1, lip: '#c4585c', browCol: '#7f4128', browW: .75, blush: .9 });
+    const f = fig('mum', 'mum'), sk = '#f6ccb0'; f.head({ skin: sk, hair: '#8e4a2a', mouth: 'open', mw: .035, mh: .022, my: .076, mup: .012, iris: '#5d8a72', lash: 1, lip: '#c4585c', browCol: '#7f4128', browW: .75, browY: .221, browT: .006, blush: 1.1 });
     const h = hair(f, '#86421f', '#bf7240', { tris: 10000 }); f.scalp(h, { g: .018, f: [.012, .104, .125, .106, .150, .110], nape: .02 }); for (const [s, a] of [[1, -.020], [-1, -.030]]) h.add('head', tube([[a, .340, .050], [a + s * .062, .322, .100], [s * .118, .250, .092], [s * .138, .150, .056], [s * .132, .040, .058], [s * .108, -.010, .066]], [.016, .026, .028, .030, .026, .010]), .014);
     h.add('head', ell(0, .090, -.082, .130, .150, .072), .03); for (let i = 0; i < 9; i++) { const x = -.12 + i * .030; h.add('head', tube([[x, .16, -.13 + abs(x) * .5], [x * 1.06, .04, -.140 + abs(x) * .55], [x * .92, -.040, -.105 + abs(x) * .5]], [.026, .028, .010]), .012); } f.strands(h, .0030, 24, 3);
     f.part({ name: 'earrings', mat: MAT.brass, vox: .0030, tris: 300, k: 0, col: '#e0b352' }).add('head', sph(.140, .098, .012, .009)).add('head', sph(-.140, .098, .012, .009));
     const c = '#4a8090'; f.shirt({ name: 'dress', col: c, hem: .03, sleeve: 1.30, sr: .050, tris: 4600, neck: .050, vneck: .050, deep: .010 }); f.skirt({ col: c, top: .055, hem: -.370, R: .205, pleats: 9, A: .013, tris: 4800 }); f.belt({ col: '#d8a95c', y: .050, h: .013, g: .004, mat: MAT.cloth, buckle: '#e3b455' }); f.legs({ skin: '#eec3a4' }); f.shoes({ col: '#b5683f', mat: MAT.gloss, sole: '#8a4b2c', high: -.022 });
     f.part({ name: 'beads', mat: MAT.gloss, vox: .0034, tris: 1500, k: 0, col: '#f1e2cf' }).add('chest', rot((x, y, z) => { const a = atan2(x, z), n = 26, w = Math.round(a / (2 * PI) * n) / n * 2 * PI; return hypot(x - .070 * sin(w), y, z - .076 * cos(w)) - .0082; }, [0, 26, 0], [0, .238, .014])); return f;
-  },
-  dad() {
-    const f = fig('dad', 'dad'), sk = '#eec09c', hc = '#4a3026'; f.head({ skin: sk, hair: hc, mouth: 'open', mw: .037, mh: .023, my: .074, mup: .013, iris: '#5b6f86', browCol: '#3f2820', browW: 1.15, jaw: .008, nose: .003, blush: .7 });
-    const h = hair(f, '#3d271f', '#74503c', { tris: 8000 }); f.scalp(h, { g: .013, f: [0, .098, .118, .117, .148, .112], nape: .002 }); for (let i = 0; i < 22; i++) { const u = i / 21, x = -.108 + .216 * u; h.add('head', tube([[x * .60 - .03, .335 - abs(x) * .28, -.05], [x * .84 - .012, .368 - abs(x) * .48, .040], [x * .98 + .022, .340 - abs(x) * .36, .108 - abs(x) * .42], [x * 1.04 + .030, .312 - abs(x) * .30, .118 - abs(x) * .5]], [.018, .023, .017, .005]), .009); }
-    for (let i = 0; i < 20; i++) { const a = PI * (.58 + .84 * i / 19), r = .138; h.add('head', tube([[r * .75 * sin(a), .315, r * .75 * cos(a) - .01], [r * 1.04 * sin(a), .215, r * 1.04 * cos(a) - .012], [r * 1.05 * sin(a), .120, r * 1.07 * cos(a) - .016]], [.02, .021, .006]), .010); } for (const s of [1, -1]) h.add('head', tube([[s * .128, .21, .030], [s * .127, .14, .040], [s * .122, .09, .046]], [.012, .012, .008]), .010); f.strands(h, .0022, 24, 5);
-    const F = f.F, m = (x, y) => hypot(x / .047, (y - .075) / .034) - 1, b = f.part({ name: 'beard', mat: MAT.hair, soft: 1.3, vox: .0040, tris: 5200, k: .004, col: (X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return cmix(rgb('#452c22'), rgb('#6f4b38'), .5 + .5 * noise(x * 60, y * 60, z * 60)); } }); b.add('head', (x, y, z) => { const top = .098 + 1.05 * max(0, abs(x) - .050), lip = z > .08 ? -m(x, y) * .032 : -1, stash = z > .09 ? hypot(max(0, abs(x) - .034), (y - .103 + abs(x) * .14) * 1.0, 0) - .0085 : 1, bd = max(F(x, y, z) - .0125, y - top, lip, .012 - z * .9 - .02); return min(bd, max(stash, F(x, y, z) - .0125)); }, 0); b.disp((X, Y, Z) => { const [x, y, z] = f.loc('head', X, Y, Z); return .0022 * noise(x * 120, y * 50, z * 120); });
-    f.shirt({ col: '#6f9272', pat: PAT.plaid, over: .076, hem: -.095, sleeve: 1.52, w: .014, flare: .012, sr: .057, tris: 5400, neck: .046 }); f.points({ col: '#678a6b' }); f.trousers({ col: '#46536f', r: [.076, .057, .050] }); f.shoes({ col: '#7d5238', mat: MAT.rubber, sole: '#e9ddcb', laces: '#e9ddcb' }); return f;
   },
   grandma() {
     const f = fig('grandma', 'grandma', SIT), sk = '#f4cdb4'; f.head({ skin: sk, hair: '#d9d3d3', mouth: 'open', mw: .034, mh: .021, my: .076, mup: .012, iris: '#5b7f98', lash: 1, lip: '#c56a6c', browCol: '#b3a9a9', browW: .8, blush: 1.3, fat: .004 });

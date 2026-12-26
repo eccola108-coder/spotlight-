@@ -30,7 +30,7 @@ export function solve(P, D = DIM) {
   const pr = P.prop; o.prop = pr ? mul(o[pr.in || 'root'], TR(pr.p, pr.r)) : root;
   o.extra = P.extra && P.extra.in ? mul(o[P.extra.in], TR(P.extra.p, P.extra.r)) : mul(H, TR([0, 0, 0], (P.extra || {}).r));
   for (const s of ['L', 'R']) {
-    const x = s === 'L' ? 1 : -1, h = P['hand' + s], f = P['foot' + s], sh = at(C, [x * D.sw, D.sy + (h.up || 0), h.fw || 0]);
+    const x = s === 'L' ? 1 : -1, h = P['hand' + s], f = P['foot' + s], sh = at(C, [x * (P.sw || D.sw), D.sy + (h.up || 0), h.fw || 0]);
     const M = o[h.in || 'root'], w = at(M, h.p), W = limb(sh, w, D.ua, D.fa, dir(C, h.el || [x * .5, -.4, -1]), -1, o, 'uarm' + s, 'farm' + s);
     const Y = nor(dir(M, h.f).map(v => -v)), pn = dir(M, h.n).map(v => v * -x), X = nor(sub(pn, Y.map(v => v * dot(pn, Y)))); o['hand' + s] = frame(X, Y, cross(X, Y), W);
     const hj = at(H, [x * D.hw, D.hy, 0]), A = limb(hj, f.p, D.th, D.sh, f.kn || [x * .15, 0, 1], 1, o, 'thigh' + s, 'shin' + s); o['foot' + s] = mul(TR(A), TR([0, 0, 0], [f.yaw || 0, f.pitch || 0, f.roll || 0]));

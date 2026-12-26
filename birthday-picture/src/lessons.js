@@ -1,25 +1,27 @@
 /* Everything that is written in the lesson. A = [id, choice, по-русски, right -ing form, wrong form, the rest of the sentence, the sentence in Russian] */
-export const NAMES = ['Lucy', 'Emily', 'Kate', 'Sophie'], NAMES_RU = { Lucy: ['Люси'], Emily: ['Эмили'], Kate: ['Кейт'], Sophie: ['Софи'] };
+export const NAME = 'Nastya', NAME_RU = 'Настя';
+/* the guests: [group, on the card, по-русски] */
+export const GUESTS = [['mum', 'her mum', 'мама'], ['dad', 'her dad', 'папа'], ['grand', 'Grandma and Grandpa', 'бабушка и дедушка'], ['friends', 'her friends', 'друзья'], ['tom', 'her little brother', 'младший брат'], ['rex', 'Rex the dog', 'пёс Рекс']];
 export const AGES = [10, 11, 12, 13], AGE = { 10: ['ten', 'десять'], 11: ['eleven', 'одиннадцать'], 12: ['twelve', 'двенадцать'], 13: ['thirteen', 'тринадцать'] };
 export const PLACES = [['home', 'in the living room', 'в гостиной'], ['garden', 'in the garden', 'в саду']];
 export const INSTR = 'Portfolio: Find a picture showing your family, relatives or friends celebrating a special event. Write a short paragraph about what the people in the picture are doing (about 70 words). Give your paragraph a title.';
 export const INSTR_RU = 'Портфолио: найди картинку, на которой твоя семья, родственники или друзья празднуют особое событие. Напиши короткий абзац о том, что делают люди на картинке (около 70 слов). Придумай заголовок.';
 export const PLAN = [['What is the event?', 'Что за событие?', 'a birthday party', 'день рождения'], ['Who is in the picture?', 'Кто на картинке?', 'a girl, her family and friends', 'девочка, её семья и друзья'], ['What are they doing?', 'Что они делают?', 'is / are + verb + -ing', 'is / are + глагол с -ing'], ['How do they feel?', 'Какое у них настроение?', 'They are happy.', 'Им весело.']];
 
-/* n = the birthday girl's name */
+/* the choices for Mum, Dad, the friends and Tom are the words of the book: page 47, ex. 6 (blow a party horn, talk on the mobile, dance, play the drums, eat a sandwich, bring a cake) and page 49, ex. 8 (take pictures, sing, throw streamers, perform tricks); n = the birthday girl's name */
 export const STEPS = {
   lucy: { ask: n => `What is ${n} doing?`, askRu: n => `Что делает ${n}?`, who: n => [n], be: 'is', no: 'are', subj: n => n, A: [
     ['candles', 'blow out the candles', 'задувать свечи', 'blowing out', 'blow out', ['the candles', 'on her cake'], 'задувает свечи на своём торте.'],
     ['cut', 'cut the cake', 'резать торт', 'cutting', 'cuting', ['her birthday', 'cake'], 'режет свой праздничный торт.'],
     ['present', 'open a present', 'открывать подарок', 'opening', 'openning', ['a big', 'present'], 'открывает большой подарок.']] },
   mum: { ask: () => 'What is Mum doing?', askRu: () => 'Что делает мама?', who: () => ['her mum'], be: 'is', no: 'are', ru: 'Её мама ', A: [
-    ['photo', 'take pictures', 'фотографировать', 'taking', 'takeing', ['pictures'], 'фотографирует'],
-    ['lemonade', 'pour lemonade', 'наливать лимонад', 'pouring', 'pour', ['lemonade', 'into the cups'], 'наливает лимонад в стаканы'],
-    ['video', 'make a video', 'снимать видео', 'making', 'makeing', ['a video'], 'снимает видео']] },
+    ['mobile', 'talk on the mobile', 'говорить по мобильному', 'talking', 'talk', ['on the mobile'], 'говорит по мобильному'],
+    ['bring', 'bring a cake', 'нести торт', 'bringing', 'bring', ['a cake'], 'несёт торт'],
+    ['photo', 'take pictures', 'фотографировать', 'taking', 'takeing', ['pictures'], 'фотографирует']] },
   dad: { ask: () => 'What is Dad doing?', askRu: () => 'Что делает папа?', who: () => ['her dad'], be: 'is', no: 'are', ru: ', а папа ', join: 1, A: [
-    ['guitar', 'play the guitar', 'играть на гитаре', 'playing', 'plaing', ['the guitar'], 'играет на гитаре.'],
-    ['juggle', 'juggle oranges', 'жонглировать апельсинами', 'juggling', 'juggleing', ['oranges'], 'жонглирует апельсинами.'],
-    ['carry', 'carry presents', 'нести подарки', 'carrying', 'carring', ['presents'], 'несёт подарки.']] },
+    ['horn', 'blow a party horn', 'дуть в праздничную дудочку', 'blowing', 'blow', ['a party horn'], 'дует в праздничную дудочку.'],
+    ['drums', 'play the drums', 'играть на барабанах', 'playing', 'plaing', ['the drums'], 'играет на барабанах.'],
+    ['tricks', 'perform tricks', 'показывать трюки', 'performing', 'perform', ['tricks'], 'показывает трюки.']] },
   grand: { ask: () => 'What are Grandma and Grandpa doing?', askRu: () => 'Что делают бабушка и дедушка?', who: () => ['Grandma', 'and Grandpa'], be: 'are', no: 'is', ru: 'Бабушка и дедушка ', A: [
     ['clap', 'clap their hands', 'хлопать в ладоши', 'clapping', 'claping', ['their hands'], 'хлопают в ладоши.'],
     ['tea', 'drink tea', 'пить чай', 'drinking', 'drink', ['tea'], 'пьют чай.'],
@@ -27,9 +29,9 @@ export const STEPS = {
   friends: { ask: () => 'What are Ben and Amy doing?', askRu: () => 'Что делают Бен и Эми?', who: () => ['her friends', 'Ben and Amy'], comma: [0, 1], be: 'are', no: 'is', ru: 'Её друзья, Бен и Эми, ', A: [
     ['dance', 'dance to the music', 'танцевать под музыку', 'dancing', 'danceing', ['to the music'], 'танцуют под музыку.'],
     ['sing', 'sing a song', 'петь песню', 'singing', 'sing', ['a song'], 'поют песню.'],
-    ['confetti', 'throw confetti', 'бросать конфетти', 'throwing', 'throw', ['confetti'], 'бросают конфетти.']] },
+    ['streamers', 'throw streamers', 'бросать серпантин', 'throwing', 'throw', ['streamers'], 'бросают серпантин.']] },
   tom: { ask: () => 'What is Tom doing?', askRu: () => 'Что делает Том?', who: () => ['her little brother', 'Tom'], comma: [0, 1], be: 'is', no: 'are', ru: 'Её младший брат, Том, ', A: [
-    ['cupcake', 'eat a cupcake', 'есть кекс', 'eating', 'eatting', ['a cupcake'], 'ест кекс.'],
+    ['sandwich', 'eat a sandwich', 'есть сэндвич', 'eating', 'eatting', ['a sandwich'], 'ест сэндвич.'],
     ['bubbles', 'blow bubbles', 'пускать мыльные пузыри', 'blowing', 'blow', ['bubbles'], 'пускает мыльные пузыри.'],
     ['balloon', 'play with a balloon', 'играть с шариком', 'playing', 'plaing', ['with a balloon'], 'играет с воздушным шариком.']] },
   rex: { ask: () => 'What is Rex doing?', askRu: () => 'Что делает Рекс?', who: () => ['Rex the dog'], be: 'is', no: 'are', ru: 'Пёс Рекс ', A: [
@@ -49,14 +51,17 @@ export const CHECK = [['a title', 'заголовок'], ['who is in the picture
 export const cap = s => s[0].toUpperCase() + s.slice(1), pick = (g, id) => STEPS[g].A.find(a => a[0] === id);
 /* the words of one sentence, for the tiles */
 export function solution(g, S) {
-  if (g === 'party') return { sol: ['this', 'is', 'a picture of', S.name + '’s', 'birthday party', PLACES.find(p => p[0] === S.place)[1]], extra: ['are', S.name], id: `party_${S.name}_${S.place}`.toLowerCase() };
-  const s = STEPS[g], a = pick(g, S.acts[g]); return { sol: [...s.who(S.name), s.be, a[3], ...a[5]], extra: [s.no, a[4]], comma: s.comma, id: `${g}_${a[0]}`, lead: s.join && S.acts.mum ? lead(S) : '' };
+  if (g === 'party') return { sol: ['this', 'is', 'a picture of', NAME + '’s', 'birthday party', PLACES.find(p => p[0] === S.place)[1]], extra: ['are', NAME], id: `party_${S.place}` };
+  const s = STEPS[g], a = pick(g, S.acts[g]); return { sol: [...s.who(NAME), s.be, a[3], ...a[5]], extra: [s.no, a[4]], comma: s.comma, id: `${g}_${a[0]}`, lead: s.join && S.acts.mum ? lead(S) : '' };
 }
 const lead = S => { const a = pick('mum', S.acts.mum); return `Her mum is ${a[3]} ${a[5].join(' ')} and`; };
-/* the paragraph: a list of { g, id, a: before the verb, v: the verb, b: base form, z: after it, ru } */
+/* the paragraph: a list of { g, key, id, a: before the verb, v: the verb, b: base form, z: after it, ru }
+   A small party gets one or two more sentences about the picture, so that there are always about 70 words. */
+const MORE = { dress: { g: 'lucy', id: 'more_dress', a: 'She ', v: 'is wearing', b: 'wear', z: ' a pink dress and a gold crown.', ru: 'На ней розовое платье и золотая корона.' }, table: { g: 'lucy', id: 'more_table', a: 'There is a big cake on the table and there are a lot of balloons.', ru: 'На столе большой торт, а вокруг много воздушных шариков.' } };
+export const more = n => n >= 6 ? [] : n === 5 ? ['dress'] : n === 4 ? ['table'] : ['dress', 'table'];
 export function paragraph(S, has) {
-  const o = [], n = S.name; if (has('party')) { const p = PLACES.find(q => q[0] === S.place); o.push({ g: 'party', id: `party_${n}_${S.place}`.toLowerCase(), a: `This is a picture of ${n}’s birthday party ${p[1]}. She is ${AGE[S.age][0]} today.`, ru: `На этой картинке ${NAMES_RU[n][0]} празднует день рождения ${p[2]}. Сегодня ей исполнилось ${AGE[S.age][1]}.` }); }
-  for (const g of ORDER.slice(1)) { if (!has(g)) continue; const s = STEPS[g], a = pick(g, S.acts[g]), join = g === 'dad' && has('mum'), w = s.who(n), who = s.comma ? `${w[0]}, ${w[1]},` : w.join(' '), dot = g === 'mum' && has('dad') ? '' : g === 'end' ? '. ' + a[7] : '.'; o.push({ g, id: `${g}_${a[0]}`, a: join ? `and ${who} ` : cap(who) + ' ', v: `${s.be} ${a[3]}`, b: base(a[3], a[1]), z: (a[5].length ? ' ' + a[5].join(' ') : '') + dot, ru: (g === 'lucy' ? NAMES_RU[n][0] + ' ' : g === 'dad' && !join ? 'Папа ' : s.ru) + a[6] + (g === 'mum' && !has('dad') ? '.' : '') }); }
+  const o = []; if (has('party')) { const p = PLACES.find(q => q[0] === S.place); o.push({ g: 'party', key: 'party', id: `party_${S.place}`, a: `This is a picture of ${NAME}’s birthday party ${p[1]}. She is ${AGE[S.age][0]} today.`, ru: `На этой картинке ${NAME_RU} празднует день рождения ${p[2]}. Сегодня ей исполнилось ${AGE[S.age][1]}.` }); }
+  for (const g of ORDER.slice(1)) { if (!has(g)) continue; const s = STEPS[g], a = pick(g, S.acts[g]), join = g === 'dad' && has('mum'), w = s.who(NAME), who = s.comma ? `${w[0]}, ${w[1]},` : w.join(' '), dot = g === 'mum' && has('dad') ? '' : g === 'end' ? '. ' + a[7] : '.'; o.push({ g, key: g, id: `${g}_${a[0]}`, a: join ? `and ${who} ` : cap(who) + ' ', v: `${s.be} ${a[3]}`, b: base(a[3], a[1]), z: (a[5].length ? ' ' + a[5].join(' ') : '') + dot, ru: (g === 'lucy' ? NAME_RU + ' ' : g === 'dad' && !join ? 'Её папа ' : s.ru) + a[6] + (g === 'mum' && !has('dad') ? '.' : '') }); if (g === 'lucy') for (const k of more(S.guests.size)) o.push({ ...MORE[k], key: 'more_' + k }); }
   return o;
 }
 const base = (ing, t) => ing === 'blowing out' ? 'blow out' : t.split(' ')[0];
