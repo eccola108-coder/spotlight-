@@ -1,7 +1,7 @@
-// Flat pictures of all places, for devices without 3D: node flats.js <page.html> <folder for png> <1|2|3|4|5|6|7|8> [tree,box]
+// Flat pictures of all places, for devices without 3D: node flats.js <page.html> <folder for png> <1 to 10> [tree,box]
 const { chromium } = require('playwright'); const [,, page, out, task, only] = process.argv, W = 1500, H = task > 5 ? 1000 : 860;
 const SQ = ['star', 'lights', 'bauble', 'snowman', 'stocking', 'flake', 'sleigh', 'fireworks'], PR = ['prlights', 'prhat', 'prhat2', 'prgifts', 'prchoc', 'prthanks', 'prthanks2'], LIST = { 9: ['porch', ...PR, 'clock9'], 8: ['yard', ...['taller', 'bigger', 'happier', 'smaller', 'funnier'].map(k => 'bob' + k), 'clock8'], 7: ['feast', 'feastfront', 'feastback', 'feastall', 'clock7'], 2: ['shop', 'shopshut', 'shtrain', 'shdoll', 'shhorse', 'shbear', 'wide2', 'clock2'], 3: ['house', 'houseall', 'wide3', 'clock3'], 1: ['square', ...SQ.map(k => 'sq' + k), 'wide1', 'clock1'], 4: ['tree', 'chair', 'box', 'next', 'behind', 'front', 'wide4', 'clock4'], 6: ['santa', 'samilk', 'sabiscuits', 'saguitar', 'sahappy', 'clock6'], 5: ['ski', 'skate', 'snowman', 'snowman2', 'gift', 'gift2', 'sing', 'wide5', 'clock5'] }, SEC = { ski: 1.9, skate: 5.8, snowman: 3.9, snowman2: 4.2, gift: 1.2, gift2: 3.4, sing: 2.2, sqfireworks: 4.55, sqstar: 9.3, sqlights: 2.4, sqbauble: 9.3, sqsnowman: 9.6, sqstocking: 9.4, sqflake: 9.3, sqsleigh: 9.6 };
-(async () => {
+if (+task === 10) globe(); else (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 300, height: 220 } }); p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto(`file://${page}#one&q=0&t=${task}`); await p.waitForFunction('window.lesson && !lesson.S.busy', null, { timeout: 90000 }); await p.addStyleTag({ content: '#card,#garland,#tools,#clock,#days,.btn{display:none!important}' }); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(300);
   await p.evaluate(SQ => {
@@ -11,3 +11,19 @@ const SQ = ['star', 'lights', 'bauble', 'snowman', 'stocking', 'flake', 'sleigh'
   for (const k of only ? only.split(',') : LIST[task]) { const r = await p.evaluate(([k, s]) => take(k, s), [k, SEC[k] || .5]); if (/clock[6789]/.test(k)) await p.setViewportSize({ width: W, height: 860 }).then(() => p.evaluate(k => take(k, .5), k)); if (r) console.log(k, r); await p.screenshot({ path: `${out}/flat-${k}.png` }); }
   await b.close();
 })();
+
+/* task 10: the empty globe with and without snow, then every piece alone in it; models/flatglobe.py makes patches of them */
+async function globe() {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 300, height: 220 } }); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto(`file://${page}#one&q=0&t=10`); await p.waitForFunction('window.lesson && !lesson.S.busy', null, { timeout: 90000 }); await p.addStyleTag({ content: '#card,#garland,#tools,#clock,#days,.btn{display:none!important}' }); await p.setViewportSize({ width: W, height: 1000 }); await p.waitForTimeout(300);
+  await p.evaluate(() => {
+    const w = lesson.world, E = w.E, R = E.R, real = R.render.bind(R), st = w.set, S = st.S, own = lesson.S.own, RR = lesson.TASKS[10].rounds; window.requestAnimationFrame = () => 0; S.flat = 1;
+    window.take = k => {
+      E.resize(innerWidth, innerHeight, { top: 0, bottom: 0, left: 0, right: 0 }); for (const n in own) delete own[n]; const set = (i, v) => { own[RR[i].at] = RR[i].opts[v]; }, [a, t, d] = [k.slice(0, 2), k[2], k[3]], fin = k === 'wide10', clock = k === 'clock10'; let only = [];
+      if (a === 'gt') { set(1, +t); if (d) set(2, +d); only = ['tree']; } if (a === 'gk') { if (+t) set(4, +t - 1); only = ['girl', 'boy', 'tv']; } if (a === 'gf') { set(3, +t); only = ['table', 'food']; } if (a === 'gw') { set(5, +t); only = ['funny']; } if (a === 'gm') { set(0, +k.slice(2)); only = ['month']; } if (a === 'gu') { set(6, Math.min(2, +t)); if (t === '3') set(5, 2); only = ['must']; } if (fin) { set(1, 2); set(2, 1); set(3, 1); set(4, 0); }
+      st.place('must'); st.wide(); w.tower.set(720); w.goto(clock ? 'tower' : fin ? 'final' : 'flat', 0); st.only(fin || clock ? null : only, k === 'gu3'); st.flakes(k === 'globe' || fin); E.T = 100; R.render = () => {}; for (let i = 0; i < 50; i++) E.frame(.05, 9); R.render = real; E.frame(.001, 9); E.frame(.001, 9); };
+  });
+  const all = ['globe', 'globe0', ...[0, 1, 2].flatMap(t => ['', 0, 1, 2].map(d => 'gt' + t + d)), 'gk0', 'gk1', 'gk2', 'gk3', 'gf0', 'gf1', 'gf2', 'gw0', 'gw1', 'gw2', ...Array.from({ length: 12 }, (_, i) => 'gm' + i), 'gu0', 'gu1', 'gu2', 'gu3', 'wide10', 'clock10'];
+  for (const k of only ? only.split(',') : all) { if (/10$/.test(k) && !/^g/.test(k)) await p.setViewportSize({ width: W, height: 860 }); await p.evaluate(k => take(k), k); await p.screenshot({ path: `${out}/flat-${k}.png` }); }
+  await b.close();
+}

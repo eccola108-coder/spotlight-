@@ -73,11 +73,11 @@ export const Input = (() => {
     if (e.pointerType === 'pen') { penDown = false; penUntil = now() + 500; onPoint(null); }
     if (stroke && stroke.id === e.pointerId) {
       const s = stroke;
-      if (s.el && s.far < 8 && now() - s.t < 350 && !writing(s) && !cancel) { stroke = null; redraw(); onTap(s.el); return; }   // a quick tap on an answer; a dot in the middle of writing stays ink
+      if (s.el && s.far < 8 && now() - s.t < 350 && !writing(s) && !cancel) { stroke = null; redraw(); onTap(s.el, e.clientX, e.clientY); return; }   // a quick tap on an answer; a dot in the middle of writing stays ink
       if (cancel && s.type !== 'pen') { stroke = null; redraw(); } else finish(s);
       return;
     }
-    if (tap && tap.id === e.pointerId) { const { el, t } = tap; dropTap(); if (!cancel && !multi && now() - t < HOLD) onTap(el); }
+    if (tap && tap.id === e.pointerId) { const { el, t } = tap; dropTap(); if (!cancel && !multi && now() - t < HOLD) onTap(el, e.clientX, e.clientY); }
     if (!touches.size) multi = false;
   }
   addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);

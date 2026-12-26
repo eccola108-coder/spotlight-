@@ -18,7 +18,7 @@ export function sittingCat(E, u0) {
   part('head', neck, { fur: 1, head: 1 }); part('face', neck, { gloss: 1 }); part('eyes', neck, { eye: 1 }); part('sit', body, { fur: 1 }); part('tailS', body, { fur: 1, tail: 1 }); part('scarfS', body, { knit: 1 }); const bell = part('bell', body, { metal: 1 }); bell.position.set(.068, .362, .222); neck.position.set(0, POSE.sit.neck[0], POSE.sit.neck[1]);
   E.onQuality.push(q => { for (const g of furs) g.instanceCount = Math.max(3, q.sh - 1); });
   const S = { next: 2, at: -9, ear: 3.5, earT: -9, side: 0, happy: 0, half: 0, x: 0, y: 0, ry: 0, rx: 0 };
-  return { root: cat, C, mats, casters,
+  return { root: cat, neck, C, mats, casters,
     light(L, g = 1.14) { for (let i = 0; i < 6; i++) { C.uR.value[i].set(L.r[i * 3] * g, L.r[i * 3 + 1] * g, L.r[i * 3 + 2] * g); C.uFB.value[i].set(L.f[i], L.b[i]); } C.uKeyV.value = L.k; },
     /* o: ry, rx = where the head turns, x, y = where the eyes look, glad, half = eyes half closed, hop = 0..1 in a jump, shake = the head says no */
     live(T, dt, o) {

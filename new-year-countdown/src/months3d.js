@@ -2,7 +2,6 @@
 import { Mesh, Group, Scene, BufferGeometry, BufferAttribute, DataTexture, RGBAFormat, FloatType, NearestFilter, Vector2, Sphere, ShaderMaterial, InstancedBufferGeometry, InstancedBufferAttribute, Color, DynamicDrawUsage } from 'three';
 import * as SH from './shaders.js';
 import { V3, rad, lerp, clamp, pause, quads, over, add } from './engine.js';
-import { unpack } from './unpack.js';
 import { makeKid, palette, stand } from './kid.js';
 import { LOOKS } from './looks.js';
 import * as MV from './moves.js';
@@ -35,7 +34,7 @@ function openBox() {                                                            
 }
 
 export async function createMonths(E, step) {
-  const { U } = E, set = await E.place('house', { live: 4, snow: 480, uniforms: { uRim: { value: V3(.08, .12, .26) }, uLen: { value: .034 } } }, p => step(p * .6)), { u, scene, H } = set, { pack, geos } = E.figures(), net = E.lightNet(H.grid), box = unpack(E.A.bytes('months')), B = box.head, WIN = H.win, WW = H.w || .94, WH = H.h || .98, DEEP = H.depth || .5;
+  const { U } = E, set = await E.place('house', { live: 4, snow: 480, uniforms: { uRim: { value: V3(.08, .12, .26) }, uLen: { value: .034 } } }, p => step(p * .6)), { u, scene, H } = set, { pack, geos } = E.figures(), net = E.lightNet(H.grid), box = E.pack('months'), B = box.head, WIN = H.win, WW = H.w || .94, WH = H.h || .98, DEEP = H.depth || .5;
   u.uShR.value = .010; u.uCatK.value = .5; const cast = E.shadowMap(u, 1024, 19), casters = new Scene(), pairs = []; await step(.68); await pause();
   const zero = { value: 0 }, lampOf = () => ({ uR: { value: Array.from({ length: 6 }, () => V3()) }, uFB: { value: Array.from({ length: 6 }, () => new Vector2()) }, uKeyV: { value: 1 }, uDim: zero });
   function lit(l, x, z, h = .95, g = 1.12) { const L = net(x, h, z); for (let i = 0; i < 6; i++) { l.uR.value[i].set(L.r[i * 3] * g, L.r[i * 3 + 1] * g, L.r[i * 3 + 2] * g); l.uFB.value[i].set(L.f[i], L.b[i]); } l.uKeyV.value = L.k; }

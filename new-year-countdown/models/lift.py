@@ -10,4 +10,4 @@ for f in sys.argv[1:]:
     if al: q[np.asarray(al) == 0] = 0
     o = Image.fromarray(q)
     if al: o.putalpha(al)
-    o.save(f, quality=74, method=6)
+    o.save(f, quality=64, method=6)

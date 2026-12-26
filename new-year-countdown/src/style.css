@@ -97,6 +97,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .much #opts{grid-template-columns:repeat(2,1fr)}.much #say .gap{min-width:2.9em}
 .tail #opts{grid-template-columns:repeat(3,1fr)}.tail #say .gap{min-width:1.9em;margin-left:.06em}.tail.solved #say .gap{min-width:0;margin-left:0}
 .rules #opts{grid-template-columns:repeat(2,1fr)}.rules #say .gap{min-width:3.6em}.solved.rules #say .gap{min-width:0}
+/* task 10: the words stay on the card, another one may be chosen */
+.own #say .gap{min-width:3.4em;padding:0 .08em}.own.solved #say .gap{min-width:0}.own.solved #opts{opacity:1;pointer-events:auto}#app.own.busy #opts{opacity:.35;pointer-events:none}.own.solved #say{transform:none}
+.many #bErase{width:52px;padding:0}.many #bErase span{display:none}.many #bErase svg{display:block}
+.many #opts{grid-template-columns:repeat(6,1fr);gap:9px}#app.many{--card:min(980px,calc(100vw - 200px))}.many .opt{height:calc(var(--oh)*.80);font-size:min(24px,2.05vw);border-radius:17px;letter-spacing:-.01em;min-width:0}
 #clock{position:absolute;z-index:2;border-radius:50%}
 #clock::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}
 #clock.told{pointer-events:none}#clock.told::after{display:none}
@@ -127,8 +131,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #dot{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;z-index:10;pointer-events:none;opacity:0;transition:opacity .22s;background:radial-gradient(circle,#fff 0 14%,#ff4a4a 34%,#e0202b 58%,#e0202b00 72%);box-shadow:0 0 14px 5px #ff343b80;will-change:transform}
 #dot.on{opacity:1;transition-duration:.06s}
 
-/* the end: the whole house */
-.end #card{opacity:0;pointer-events:none}#card{transition:opacity .4s}
+/* the end: midnight, a touch of the sky lets off a firework */
+.end .top,.end #opts{display:none}#app.end{--card:min(760px,calc(100vw - 230px))}.end #say{transform:none!important;text-align:center;min-height:0;margin:0}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}#sky{position:absolute;left:0;width:100%;z-index:3}
+#sky::after{content:'';position:absolute;left:50%;top:32%;width:92px;height:92px;margin:-46px;border-radius:50%;border:3px solid #ffe2a8;animation:ring 2.6s ease-out infinite}#sky.used::after{display:none}
 
 /* loading: ten lamps light up as the scene really gets ready */
 #load{position:absolute;inset:0;z-index:20;background:radial-gradient(120% 90% at 50% 100%,#33467c,#17224a 60%,#0f1734);display:grid;place-content:center;justify-items:center;gap:6px;transition:opacity .7s}
@@ -154,6 +160,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .much .paw{width:min(38px,3.9vw)}
   .look #say{font-size:46px}.look .opt{font-size:min(30px,3.6vw)}.look.solved #say{transform:translateY(calc(var(--oh)*.44))}
   #app.order{--card:min(790px,calc(100vw - 32px));--pad:22px 18px 20px}.order #opts{grid-template-columns:repeat(4,1fr);gap:9px}.order .opt{font-size:min(29px,3.6vw);height:62px;border-radius:17px}.order #ask{white-space:nowrap;padding-left:8px}
+  #app.many{--s:min(42px,5.2vw);--card:min(790px,calc(100vw - 32px));--pad:22px 20px 22px}.many #opts{grid-template-columns:repeat(4,1fr)}.many .opt{font-size:min(29px,3.6vw);height:58px}#app.end{--card:min(760px,calc(100vw - 40px))}#app.own:not(.many) .opt{font-size:min(31px,3.75vw)}
   #bSound{bottom:calc(24px + var(--b));right:calc(96px + var(--r))}
   #bNext{bottom:calc(20px + var(--b))}
   .solved #say{transform:translateY(calc(var(--oh)*.44)) scale(1.02)}
@@ -170,6 +177,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .open #ask{font-size:19px}.open .paw{width:18px}.open .paw svg{width:15px;height:15px}.open #say,.open.solved #say{font-size:min(30px,7.7vw);min-height:46px;align-items:center;column-gap:.36em}.ipa{font-size:.66em}.pill{height:46px;font-size:21px;border-radius:23px}.ru{line-height:46px;font-size:27px}.open #opts,.open.solved #opts{min-height:46px;margin-top:8px}
   #app.order{--card:calc(100vw - 20px);--pad:14px 12px 14px}.order #opts{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.order .opt{font-size:min(20px,4.9vw);height:46px;border-radius:15px}.order .paw,.clue .paw{width:min(16px,4vw)}.order .paw svg,.clue .paw svg{width:13px;height:13px}.order #ask{font-size:min(20px,4.85vw);padding-left:4px}.order .paw.now svg,.clue .paw.now svg{transform:scale(1.15)}
   .clue #say,.clue.solved #say{font-size:30px}.ans{height:calc(var(--oh)*3 + 16px);font-size:40px}
+  #app.many{--card:calc(100vw - 20px);--pad:14px 12px 14px}.many #opts{grid-template-columns:repeat(3,1fr);gap:7px}.many .opt{font-size:min(19px,4.6vw);height:42px;border-radius:15px}.many #say{font-size:min(27px,7vw);min-height:2.4em}#app.own{--s:31px}#app.own:not(.many) .opt{font-size:25px}.own.solved #say{transform:none}#app.end{--card:calc(100vw - 20px)}
   .paw{width:24px;height:34px}.paw svg{width:17px;height:17px}.words .paw{width:20px}.words .paw svg{width:15px;height:15px}#paws{margin-right:-4px;gap:0}.top{gap:4px}#ask{white-space:nowrap}
   #garland{height:62px}.bulb{width:32px;height:40px;margin-left:-16px}.bulb b{font-size:14px;top:12px;line-height:18px}
   .often .opt{font-size:var(--o)}
@@ -182,5 +190,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #app{--q:22px;--s:34px;--o:25px;--oh:50px;--pad:12px 22px 14px;--gap:10px;--card:min(720px,calc(100vw - 200px))}
   #garland{height:62px}.bulb{width:36px;height:44px;margin-left:-18px}.bulb b{font-size:15px;top:14px;line-height:18px}.top{min-height:32px}.paw{height:32px}
   #app.often{--card:min(720px,calc(100vw - 200px));--s:min(34px,4.3vw);--o:min(23px,2.45vw)}
+  #app.many{--card:min(760px,calc(100vw - 176px));--pad:12px 14px 14px}.many #opts{gap:6px;margin-top:8px}.many .opt{font-size:min(18px,2.0vw);height:40px;border-radius:14px}
   #app.order{--card:min(760px,calc(100vw - 176px));--pad:12px 14px 14px}.order #opts{gap:6px;margin-top:8px}.order .opt{font-size:min(19px,2.12vw);height:42px;border-radius:14px}
 }
