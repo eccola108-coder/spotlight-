@@ -1,0 +1,5 @@
+{
+  "agx.bin": { "file": "assets/agx57.bin" },
+  "basis.js": { "file": "@modules/three/examples/jsm/libs/basis/basis_transcoder.js" },
+  "basis.wasm": { "file": "@modules/three/examples/jsm/libs/basis/basis_transcoder.wasm" }
+}
