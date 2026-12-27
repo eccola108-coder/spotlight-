@@ -1,0 +1,3 @@
+#!/bin/bash
+# several rooms, one photo each: shots.sh w h spp t room…
+O=/tmp/claude-0/s/935158527144/scratchpad/bh; w=$1; h=$2; p=$3; t=$4; shift 4; for s in "$@"; do python3 shoot.py $s $O/$s.png $t $w $h $p 2>&1 | grep "build\|Error\|line [0-9]" | grep -v CUEW; done
