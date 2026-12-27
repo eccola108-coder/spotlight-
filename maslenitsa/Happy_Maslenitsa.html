@@ -5803,12 +5803,11 @@ let page=0,scene=0,world=null,active=-1,rows=[];
 
 /* ---------- sound: the balalaika starts by itself, the voice only on a tap ---------- */
 jingle.src=intro;
-let introPending=true;
-function startIntro(){
- if(!introPending)return;introPending=false;
- jingle.play().catch(()=>{introPending=true}); // browser wants a touch first: the first touch starts it
-}
-function stopIntro(){introPending=false;jingle.pause()}
+let introHeard=false,introAsked=false;
+jingle.addEventListener("playing",()=>{introHeard=true});
+function playIntro(){introAsked=true;jingle.play().catch(()=>{})} // before the first touch the browser may refuse: then the next touch starts it
+function startIntro(){if(!introHeard&&page===0)playIntro()}
+function stopIntro(){introAsked=false;jingle.pause();jingle.currentTime=0}
 jingle.onplay=jingle.onpause=jingle.onended=()=>document.body.classList.toggle("music",!jingle.paused&&!jingle.ended);
 function mark(){rows.forEach((r,i)=>{const on=i===active;r.classList.toggle("speaking",on);r.setAttribute("aria-pressed",String(on))})}
 function hush(){active=-1;reader.pause();mark()}
@@ -5907,10 +5906,11 @@ function lift(e,ok){
  if(e.pointerType==="pen"){penDown=false;penEnd=performance.now()}
  if(!act||act.id!==e.pointerId)return;
  const a=act;act=null;
- if(a.stroke&&a.far>=10){ink.keep(a.stroke);if(ok)startIntro();return}
+ if(a.stroke&&a.far>=10){ink.keep(a.stroke);return}
  if(a.stroke)ink.redraw();
  if(!ok)return;
  if(!(a.btn&&a.btn.classList.contains("line")&&a.far<24))startIntro();
+ if(page===0&&introHeard&&jingle.paused&&a.far<10&&a.el.closest("h1,#model,#still")){hush();playIntro()} // a tap on the samovar or the title plays the balalaika again
  if(a.btn&&a.far<24&&a.btn.isConnected&&!a.btn.disabled)a.btn.click();
  else if(a.el===dlg&&a.far<24){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}
 }
@@ -5920,7 +5920,10 @@ const no=e=>{if(e.cancelable)e.preventDefault()},hard={passive:false,capture:tru
 document.addEventListener("click",e=>{if(e.isTrusted&&e.detail>0){e.preventDefault();e.stopPropagation()}},true); // taps are already handled on lift; keyboard clicks pass
 document.addEventListener("touchstart",e=>{if(e.touches.length>1)no(e)},hard);
 document.addEventListener("touchmove",e=>{if(e.touches.length>1||!e.target.closest("dialog"))no(e)},hard);
-document.addEventListener("touchend",no,hard);
+document.addEventListener("touchend",e=>{no(e); // Safari: ask once more here if the sound has not started on lift
+ if(e.touches.length)return;
+ if(introAsked&&jingle.paused&&!jingle.ended)playIntro();
+ if(active>=0&&reader.paused&&!reader.ended)reader.play().catch(()=>{})},hard);
 for(const t of["gesturestart","gesturechange","gestureend","dblclick","contextmenu","dragstart","selectstart"])document.addEventListener(t,no,hard);
 document.addEventListener("wheel",e=>{if(e.ctrlKey)no(e)},hard);
 
