@@ -22,6 +22,7 @@ if what[:4] == 'bld_': lamps(0, .8, .8); blind(N, what[4:]); pic(1.0, -.0);
 if what == 'track': lamps(.2, 1.2); track(N, -2.2, 2.2, gauge=.255, stones=900); pic(1.92, -.01, ortho=17)                               # eight sleepers; build.py joins the ends
 if what == 'engine':
     lamps(.8); e = engine(N, 0); D = raccoon((0, 0), .84, 0, '#c8506a'); flatcap(D, '#3f6b8f', '#345a7a'); seat(e, D, -.60, -.08, .525, 0, 11); roll(e, .35); place_all(); sill(e, D, -.44, None, .985, y=-.40); sill(e, D, None, -.82, zr=1.21, y=-.46); D.head.r = (2, 4, 16); pic(2.44, .86, .02)
+if what == 'wheel': lamps(0, .5); wheel(N, (0, 0, 0), .17); pic(.36, 0)
 if what == 'gift': lamps(.1, .5); G_ = gift(N, (0, 0, 0), .20, '#b8436a', '#f3d9a4', (0, 0, -16)); bow(G_, (0, -.01, .235), '#f3d9a4', .105); pic(.66, .06)
 if what == 'gift2':
     lamps(.1, .5); c, rb = '#b8436a', '#f3d9a4'; K = Node(N, (0, 0, 0), (0, 0, -16)); a = .20; K.add(cut(box((0, 0, 0), (a, a, a), .010), box((0, 0, .03), (a - .014, a - .014, a), .006)), c, 'matte', .008); K.add(cut(uni(box((0, 0, 0), (a * .15, a * 1.014, a), .003), box((0, 0, 0), (a * 1.014, a * .15, a), .003)), box((0, 0, .03), (a - .014, a - .014, a), .006)), rb, 'cloth', .006); L = Node(N, (.23, -.10, -.10), (0, 58, -16)); L.add(box((0, 0, 0), (a * 1.05, a * 1.05, .030), .010), c, 'matte', .008); L.add(uni(box((0, 0, 0), (a * .16, a * 1.065, .0325), .003), box((0, 0, 0), (a * 1.065, a * .16, .0325), .003)), rb, 'cloth', .006)
