@@ -6,11 +6,13 @@ for n in sys.argv[5:]:
     need = [i for i in range(N_) if not os.path.exists(f'{d}/{i:02d}.png')]; sh = [i for i in range(N_) if (n in SHADOW or i == N_ // 4) and not os.path.exists(f'{d}/s{i:02d}.png')]
     if not need and not sh: continue
     RNG.bit_generator.state = np.random.default_rng(7).bit_generator.state; clean(); setup(w, h, spp); pose = S[n](); camera()
-    for i in need: pose(ts[i]); place_all(); shoot(f'{d}/tmp.png'); os.replace(f'{d}/tmp.png', f'{d}/{i:02d}.png')
+    for i in need:
+        if os.path.exists(f'{d}/{i:02d}.png'): continue
+        pose(ts[i]); place_all(); shoot(f'{d}/tmp{os.getpid()}.png'); os.replace(f'{d}/tmp{os.getpid()}.png', f'{d}/{i:02d}.png')
     if sh:
         for m in bpy.data.objects:
             if m.type not in ('CAMERA',) and not m.get('act'): m.hide_render = True
         k = bpy.data.materials.new('shadow'); k.use_nodes = True; k.node_tree.nodes.clear(); e = k.node_tree.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (0, 0, 0, 1); o = k.node_tree.nodes.new('ShaderNodeOutputMaterial'); k.node_tree.links.new(e.outputs[0], o.inputs[0]); SC.view_layers[0].material_override = k; SC.cycles.samples = 6; SC.cycles.use_denoising = False; SC.render.film_transparent = True; SC.render.image_settings.color_mode = 'RGBA'
-        for i in sh: pose(ts[i]); place_all(); shoot(f'{d}/tmp.png'); os.replace(f'{d}/tmp.png', f'{d}/s{i:02d}.png')
+        for i in sh: pose(ts[i]); place_all(); shoot(f'{d}/tmp{os.getpid()}.png'); os.replace(f'{d}/tmp{os.getpid()}.png', f'{d}/s{i:02d}.png')
         SC.view_layers[0].material_override = None; SC.cycles.use_denoising = True; SC.render.film_transparent = False; SC.render.image_settings.color_mode = 'RGB'
     print(n, len(need), len(sh), 'took %.0f' % (time.time() - T), flush=True)

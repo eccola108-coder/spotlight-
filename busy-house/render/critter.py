@@ -97,6 +97,7 @@ def apron(b, col='#f4ede1', top=.56, w=.16, m='cloth', off=.045, low=.0):
     b.body.add(both(both(cut(grow(b.bf, off), grow(b.bf, off - .012)), lambda P: np.maximum(P[:, 1] + .02, np.abs(P[:, 0]) - w - .30 * np.maximum(0, .44 - P[:, 2])), .006), lambda P: np.maximum(P[:, 2] - top, low - P[:, 2]), .006), col, m, .007)
 def held(b, q, p=(0, 0, 0), r=(0, 0, 0)): return b.grip(q, r, p)
 def steam(N, x, y, z, n=5, h=.35, r=.030):
+    return lambda t: None      # the steam is added to the finished frames: see build.py
     L = [(Node(N), RNG.uniform(-.05, .05), i / n) for i in range(n)]
     for k, *_ in L: k.add(ell((0, 0, 0), (r * 1.1, r, r * 1.35)), '#ffffff', 'steam:.20', .007, nrm=True)
     def go(t):

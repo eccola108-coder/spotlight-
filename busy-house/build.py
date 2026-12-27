@@ -13,6 +13,14 @@ def order(n, pp): i = list(range(n)); i = i + i[-2:0:-1] if pp else i; k = n // 
 def blind(h, w):
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); r = np.random.default_rng(3); g = np.exp(-(((x / w - .5) / .62) ** 2 + ((y / h - .52) / .66) ** 2)); a = np.array([214, 158, 92], np.float32) + (np.array([255, 233, 190], np.float32) - np.array([214, 158, 92], np.float32)) * g[..., None]; th = r.normal(0, 1, (h, w)).astype(np.float32); th = np.asarray(Image.fromarray(th).filter(ImageFilter.BoxBlur(0)))
     wv = np.repeat(r.normal(0, 1, (h, 1)), w, 1) * 1.7 + np.repeat(r.normal(0, 1, (1, w)), h, 0) * 1.4 + th * 1.2 + 1.5 * np.sin(x / 1.6) * np.sin(y / 1.6); return a + wv[..., None]
+STEAM = {'bake': [(607, 198, 135, -26, 1.)], 'tea': []}          # x, y, height, drift, size on the 960 x 720 frame
+def steam(a, t, spots):
+    h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype(np.float32); al = np.zeros((h, w), np.float32)
+    for X, Y, H, D, S in spots:
+        v = np.clip((Y - y) / H, 0, 1.3); wx = x - D * v ** 1.3 - S * 9 * np.sin(6.283 * (v * 1.25 - t)) * v - S * 3 * np.sin(6.283 * (v * 3.1 - 2 * t)) * v
+        for j in range(6):
+            u = (t + j / 6) % 1; r = S * (4 + 15 * u); cy = Y - H * u; al += .62 * np.sin(np.pi * u) ** .75 * np.exp(-((wx - X - S * 4 * np.sin(j * 2.4) * u) / r) ** 2 - ((y - cy) / (r * 1.5)) ** 2)
+    al = (1 - np.exp(-al * .75))[..., None]; return np.clip(a * (1 - al) + np.array([255, 250, 243], np.float32) * al + .5, 0, 255).astype(np.uint8)
 def one(n):
     N, pp, fps = INFO[n]; src = [f'{fr}/{n}/{i:02d}.png' for i in range(N)]
     if not all(map(os.path.exists, src)): return n, None
@@ -21,6 +29,7 @@ def one(n):
         A = np.stack([np.asarray(Image.open(s).convert('RGB')) for s in src]); med = np.median(A, 0).astype(np.float32); F = []
         for a in A:      # what stands still is the middle of all the frames: no flicker, less noise
             d = np.abs(a.astype(np.float32) - med).max(-1); m = Image.fromarray(np.clip((d - 5) * 28, 0, 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4)); m = np.clip(np.asarray(m, np.float32) / 255 * 1.5, 0, 1)[..., None]; F.append(np.clip(med + (a - med) * m + .5, 0, 255).astype(np.uint8))
+        if STEAM.get(n): F = [steam(a.astype(np.float32), i / N, STEAM[n]) for i, a in enumerate(F)]
         [encode([F[i] for i in o], fps, f1, q) for q in (25, 28, 31) if q == 25 or os.path.getsize(f1) > 430e3]; open(f2, 'wb').write(jpg(F[o[0]], (800, 600), 80)); open(f3, 'wb').write(jpg(F[o[0]], (400, 300), 80))
     sh = [f'{fr}/{n}/s{i:02d}.png' for i in range(N)]
     if all(map(os.path.exists, sh)):
