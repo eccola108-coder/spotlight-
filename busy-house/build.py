@@ -13,7 +13,7 @@ def order(n, pp): i = list(range(n)); i = i + i[-2:0:-1] if pp else i; k = n // 
 def blind(h, w):
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); r = np.random.default_rng(3); g = np.exp(-(((x / w - .5) / .62) ** 2 + ((y / h - .52) / .66) ** 2)); a = np.array([214, 158, 92], np.float32) + (np.array([255, 233, 190], np.float32) - np.array([214, 158, 92], np.float32)) * g[..., None]; th = r.normal(0, 1, (h, w)).astype(np.float32); th = np.asarray(Image.fromarray(th).filter(ImageFilter.BoxBlur(0)))
     wv = np.repeat(r.normal(0, 1, (h, 1)), w, 1) * 1.7 + np.repeat(r.normal(0, 1, (1, w)), h, 0) * 1.4 + th * 1.2 + 1.5 * np.sin(x / 1.6) * np.sin(y / 1.6); return a + wv[..., None]
-STEAM = {'bake': [(607, 198, 135, -26, 1.)], 'tea': []}          # x, y, height, drift, size on the 960 x 720 frame
+STEAM = {'bake': [(607, 198, 135, -26, 1.)], 'tea': [(616, 464, 120, 22, 1.)]}          # x, y, height, drift, size on the 960 x 720 frame
 def steam(a, t, spots):
     h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype(np.float32); al = np.zeros((h, w), np.float32)
     for X, Y, H, D, S in spots:
