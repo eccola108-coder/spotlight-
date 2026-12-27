@@ -2,6 +2,8 @@
 const M = JSON.parse(document.getElementById('media').textContent), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+// do and make never come in a row of more than `run`: the pupil has to think each time
+const verb = w => /^(do|make) /.test(w.en) ? w.en.split(' ')[0] : '', mixed = (L, run) => { let a, n = 0; do a = shuffle(L); while (++n < 5000 && a.some((w, i) => verb(w) && i >= run && a.slice(i - run, i).every(q => verb(q) === verb(w)))); return a; };
 const jpg = b => 'data:image/jpeg;base64,' + b, mark = s => s.replace(/\*([^*]+)\*/g, '<em>$1</em>'), plain = s => s.replace(/\*/g, '');
 const later = (f, ms) => { const p = page; return setTimeout(() => p === page && f(), ms); };
 const X = '<svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', AGAIN = '<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4.2h-4.2"/></svg>', PLAY = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="#3d3552"/></svg>';
@@ -90,7 +92,7 @@ function torch() {
   });
 }
 function doMake() {
-  const Q = shuffle(DO_MAKE.map(i => W[i])), p = el(`<section class="page"><h2>Do or make?</h2><div class="dm"><button class="col do" data-t data-v="do"><span>do</span><ul></ul></button><div class="mid"><div class="hold"></div><div class="word"></div><div class="ru ruh"></div></div><button class="col make" data-t data-v="make"><span>make</span><ul></ul></button></div></section>`); let i = 0, lock = false;
+  const Q = mixed(DO_MAKE.map(i => W[i]), 2), p = el(`<section class="page"><h2>Do or make?</h2><div class="dm"><button class="col do" data-t data-v="do"><span>do</span><ul></ul></button><div class="mid"><div class="hold"></div><div class="word"></div><div class="ru ruh"></div></div><button class="col make" data-t data-v="make"><span>make</span><ul></ul></button></div></section>`); let i = 0, lock = false;
   const show = () => { const w = Q[i], h = $('.hold', p); lock = false; hideRu(); stopFilms(h); h.innerHTML = room(w.id); live($('.room', h), w.id); $('.mid .word', p).innerHTML = `<span class="gap">&nbsp;</span> ${w.en.replace(/^\w+ /, '')}`; $('.mid .ru', p).textContent = w.ru; };
   p.addEventListener('hit', e => {
     const c = e.target.closest('.col'); if (!c || lock || i >= Q.length) return; const w = Q[i], v = w.en.split(' ')[0];
@@ -138,13 +140,13 @@ function finale() {
   return { el: p, start: show, stop: () => stopFilms(p) };
 }
 function all() {
-  const p = el(`<section class="page"><h2>All my words</h2><div class="list">${WORDS.map(w => `<button class="cell" data-t data-go="${w.id}">${room(w.id, '', w.id)}<span class="lab"><b>${w.en}</b><small class="ruh" lang="ru">${w.ru}</small></span></button>`).join('')}<button class="cell" data-t data-go="owl" aria-label="The owl">${room('owl')}</button></div></section>`); let card = null, at = 0;
+  const L = mixed(WORDS, 1), p = el(`<section class="page"><h2>All my words</h2><div class="list">${L.map(w => `<button class="cell" data-t data-go="${w.id}">${room(w.id, '', w.id)}<span class="lab"><b>${w.en}</b><small class="ruh" lang="ru">${w.ru}</small></span></button>`).join('')}<button class="cell" data-t data-go="owl" aria-label="The owl">${room('owl')}</button></div></section>`); let card = null, at = 0;
   $$('.list img', p).forEach(i => { const id = i.parentNode.dataset.id; i.src = jpg(M.t[id]); });
-  const open = i => { at = i; hideRu(); if (card) { stopFilms(card); card.remove(); } const w = WORDS[i]; card = el(`<div class="card"><button class="x" data-t aria-label="Close">${X}</button><div class="duo">${room(w ? w.id : 'owl')}<div class="side">${w ? about(w) : '<div class="word">Well done!</div>'}</div></div></div>`); p.append(card); live($('.room', card), w ? w.id : 'owl'); Snd.light(); $('.x', card).addEventListener('hit', e => { e.stopPropagation(); shut(); }); };
+  const open = i => { at = i; hideRu(); if (card) { stopFilms(card); card.remove(); } const w = L[i]; card = el(`<div class="card"><button class="x" data-t aria-label="Close">${X}</button><div class="duo">${room(w ? w.id : 'owl')}<div class="side">${w ? about(w) : '<div class="word">Well done!</div>'}</div></div></div>`); p.append(card); live($('.room', card), w ? w.id : 'owl'); Snd.light(); $('.x', card).addEventListener('hit', e => { e.stopPropagation(); shut(); }); };
   const shut = () => { stopFilms(card); card.remove(); card = null; Snd.tap(); };
-  p.addEventListener('hit', e => { const g = e.target.closest('[data-go]'); if (g && !card) open(g.dataset.go === 'owl' ? WORDS.length : WORDS.findIndex(w => w.id === g.dataset.go)); });
+  p.addEventListener('hit', e => { const g = e.target.closest('[data-go]'); if (g && !card) open(g.dataset.go === 'owl' ? L.length : L.findIndex(w => w.id === g.dataset.go)); });
   const fit = () => { const H0 = $('main').clientHeight - $('h2', p).offsetHeight - 34; let w = Math.min($('main').clientWidth - 40, 1240); do p.style.setProperty('--lw', w + 'px'); while ($('.list', p).offsetHeight > H0 && (w -= 12) > 280); };
-  return { el: p, fit, start: () => burst(40), stop: () => stopFilms(p), next() { if (!card) return false; if (at < WORDS.length - 1) open(at + 1); else shut(); return true; }, prev() { if (!card) return false; shut(); return true; } };
+  return { el: p, fit, start: () => burst(40), stop: () => stopFilms(p), next() { if (!card) return false; if (at < L.length - 1) open(at + 1); else shut(); return true; }, prev() { if (!card) return false; shut(); return true; } };
 }
 
 /* ---------- confetti: a few pieces, muted ---------- */
