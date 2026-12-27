@@ -1332,6 +1332,10 @@ dt{font-family:NS,Arial,sans-serif}
  [data-page='8'] #sun{left:50%;top:78%}
  [data-page='8'] #wash{background:radial-gradient(ellipse 50% 24% at 50% 78%,#ffc15977,transparent)}
 }
+
+#notes i{position:relative}
+#notes .ans{position:absolute;left:.25em;bottom:0;font-style:normal;color:#1c6a5c;opacity:0;transform:translateY(.15em);transition:opacity .22s,transform .22s;pointer-events:none}
+#notes .shown .ans{opacity:1;transform:none}
 </style>
 </head>
 <body data-page="0">
@@ -5923,7 +5927,7 @@ const icons={
 const svg=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[n]+'"/></svg>';
 /* two more slides from the same unit: study skills and exercise 4 */
 Ks.push({name:"Making notes for a speech",brand:"Study skills",scene:8,text:["When you make a speech, have notes of the main points written down in front of you.","This helps you remember what you want to say in the right order."]},
- {name:"Notes about a special day",brand:"Exercise 4 \u00b7 ICT",scene:9,notes:["Name:","Date/Season:","Country:","Activities/Food:","","Feelings:"],text:["Use the Internet to prepare a speech about a special day in Russia.","Complete the notes about this day."]});
+ {name:"Notes about a special day",brand:"Exercise 4 \u00b7 ICT",scene:9,notes:[["Name:", "Maslenitsa (Pancake Week)"], ["Date/Season:", "late winter"], ["Country:", "Russia"], ["Activities/Food:", "sing, dance, play games,"], ["", "burn a straw doll, eat pancakes"], ["Feelings:", "happy, excited"]],text:["Use the Internet to prepare a speech about a special day in Russia.","Complete the notes about this day."]});
 jc.pages.push([["make a speech","выступать с речью"],["notes","заметки, записи"],["main points","главные мысли"],["written down","записанные"],["remember","помнить"],["in the right order","в правильном порядке"]],
  [["use the Internet","пользоваться интернетом"],["prepare a speech","подготовить речь"],["special day","особый день, праздник"],["complete the notes","дополнить заметки"],["season","время года"],["activities","занятия"],["feelings","чувства"]]);
 const brand=$(".brand span"),unit=brand.textContent;
@@ -5986,7 +5990,7 @@ function go(n){
  dots.forEach((d,i)=>d.setAttribute("aria-current",i===n?"step":"false"));
  if(n)$("h1").textContent=p.name;else $("h1").innerHTML="<em>Happy</em> Maslenitsa!";
  rows=p.text.map((t,i)=>{const b=document.createElement("button");b.type="button";b.className="line";b.innerHTML=svg("speaker")+"<span></span>";b.lastChild.textContent=t;b.onclick=()=>say(i);return b});
- passage.replaceChildren(...rows);$("#notes").hidden=!p.notes;$("#notes").innerHTML=(p.notes||[]).map(t=>"<div>"+t+"<i></i></div>").join("");mark();fit();paint();ink.redraw();
+ passage.replaceChildren(...rows);$("#notes").hidden=!p.notes;$("#notes").innerHTML=(p.notes||[]).map((([t,a],i)=>'<div data-g="'+(i===4?3:i)+'">'+t+'<i><span class="ans" aria-hidden="true">'+a+"</span></i></div>")).join("");mark();fit();noteFit();paint();ink.redraw();
  story.getAnimations().forEach(a=>a.cancel());
  if(!calm)story.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"});
 }
@@ -5994,15 +5998,22 @@ document.addEventListener("keydown",e=>{
  startIntro();if(dlg.open||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==="ArrowRight")go(page+1);if(e.key==="ArrowLeft")go(page-1);if(e.key==="Home")go(0);if(e.key==="End")go(last)});
 
+/* ---------- the notes: a tap on a line shows the answer, one more tap hides it; the pupil's own writing on that line waits underneath ---------- */
+let wroteAt=-1e4; // a tap right after writing is a dot over "i", not a question
+function noteShow(row,on){document.querySelectorAll('#notes [data-g="'+row.dataset.g+'"]').forEach(r=>{r.classList.toggle("shown",on);r.querySelector(".ans").setAttribute("aria-hidden",String(!on))});ink.redraw()}
+function noteHidden(){return[...document.querySelectorAll("#notes .shown")].map(r=>{const b=r.getBoundingClientRect();return[b.top/innerHeight,b.bottom/innerHeight]})}
+function noteCovers(rows,s){if(!rows.length)return false;let y=0;for(const p of s)y+=p[1];y/=s.length;return rows.some(r=>y>=r[0]&&y<r[1])}
+function noteFit(){document.querySelectorAll("#notes .ans").forEach(a=>{a.style.fontSize="";const k=(a.parentElement.clientWidth-6)/(a.offsetWidth+a.offsetLeft);if(k<1)a.style.fontSize=k*.98+"em"})}
+
 /* ---------- red pen: Apple Pencil always writes, a finger or the mouse only when the pen button is on ---------- */
 const ink=(()=>{
  const c=$("#ink"),g=c.getContext("2d"),all=Ks.map(()=>[]);let w=1,h=1;
  function seg(s,i){const a=s[Math.max(0,i-2)],b=s[i-1],d=s[i];g.lineWidth=(b[2]+d[2])/2;g.beginPath();g.moveTo((a[0]+b[0])/2*w,(a[1]+b[1])/2*h);g.quadraticCurveTo(b[0]*w,b[1]*h,(b[0]+d[0])/2*w,(b[1]+d[1])/2*h);g.stroke()}
  function end(s){if(s.length<2){const p=s[0];g.beginPath();g.arc(p[0]*w,p[1]*h,p[2]*.6,0,7);g.fillStyle=g.strokeStyle;g.fill();return}const a=s[s.length-2],b=s[s.length-1];g.lineWidth=b[2];g.beginPath();g.moveTo((a[0]+b[0])/2*w,(a[1]+b[1])/2*h);g.lineTo(b[0]*w,b[1]*h);g.stroke()}
- function redraw(){g.clearRect(0,0,w,h);for(const s of all[page]){for(let i=1;i<s.length;i++)seg(s,i);end(s)}$("#erase").hidden=!all[page].length}
+ function redraw(){g.clearRect(0,0,w,h);const under=noteHidden();for(const s of all[page]){if(noteCovers(under,s))continue;for(let i=1;i<s.length;i++)seg(s,i);end(s)}$("#erase").hidden=!all[page].length}
  function size(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*d);c.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin="round";g.strokeStyle="#dc2a2c";redraw()}
  const pt=e=>[e.clientX/w,e.clientY/h,e.pointerType==="pen"?2+4*(e.pressure||.5):4.4];
- return{size,redraw,any:()=>all[page].length>0,start:e=>[pt(e)],
+ return{size,redraw,start:e=>[pt(e)],
   add(s,e){const L=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of L.length?L:[e]){const p=pt(q),l=s[s.length-1];if(Math.hypot((p[0]-l[0])*w,(p[1]-l[1])*h)<1)continue;s.push(p);seg(s,s.length-1)}},
   keep(s){all[page].push(s);end(s);$("#erase").hidden=false},clear(){all[page]=[];redraw()}}})();
 let penOn=false;
@@ -6024,7 +6035,7 @@ document.addEventListener("pointerdown",e=>{
  else if(e.button!==0)return;
  const btn=e.target.closest("button"),bar=e.target.closest("header,footer,dialog");
  const note=!!e.target.closest("#notes"); // the card is for writing: ink without switching the pen on
- act={id:e.pointerId,type:t,note,x:e.clientX,y:e.clientY,btn,el:e.target,far:0};
+ act={id:e.pointerId,type:t,note,x:e.clientX,y:e.clientY,btn,el:e.target,far:0,t:performance.now()};
  if((t==="pen"||penOn||note)&&!bar){act.stroke=ink.start(e);e.stopPropagation()}
 },true);
 document.addEventListener("pointermove",e=>{
@@ -6039,9 +6050,11 @@ function lift(e,ok){
  if(e.pointerType==="pen"){penDown=false;penEnd=performance.now()}
  if(!act||act.id!==e.pointerId)return;
  const a=act;act=null;
- if(a.stroke&&(a.far>=10||a.note&&ink.any())){ink.keep(a.stroke);return}
+ const row=a.note&&a.el.closest("#notes div"),now=performance.now();
+ if(a.stroke&&(a.far>=10||a.note&&now-wroteAt<1500)){if(a.note)wroteAt=now;ink.keep(a.stroke);if(row&&row.classList.contains("shown"))noteShow(row,false);return}
  if(a.stroke)ink.redraw();
  if(!ok)return;
+ if(row&&now-a.t<900)noteShow(row,!row.classList.contains("shown"));
  if(!(a.btn&&a.btn.classList.contains("line")&&a.far<24))startIntro();
  if(page===0&&introHeard&&jingle.paused&&a.far<10&&a.el.closest("h1,#model,#still")){hush();playIntro()} // a tap on the samovar or the title plays the balalaika again
  if(a.btn&&a.far<24&&a.btn.isConnected&&!a.btn.disabled)a.btn.click();
@@ -6062,8 +6075,8 @@ document.addEventListener("wheel",e=>{if(e.ctrlKey)no(e)},hard);
 
 /* ---------- start ---------- */
 yx();ink.size();go(0);
-addEventListener("resize",()=>{ink.size();fit()});
-if(document.fonts)document.fonts.ready.then(fit);
+addEventListener("resize",()=>{ink.size();fit();noteFit();ink.redraw()});
+if(document.fonts)document.fonts.ready.then(()=>{fit();noteFit()});
 requestAnimationFrame(()=>{
  if(!document.hidden)startIntro();
  requestAnimationFrame(()=>{try{
