@@ -26,5 +26,5 @@ const FLOORS = [WORDS.slice(0, 4), WORDS.slice(4, 9), ['dusting', 'cake', 'shopp
 // every room of the dolls' house: five in a row, the ground floor is the last row; the owl keeps the front door
 const HOUSE = [['preparations', 'gardening', 'phone', 'washing', 'drums'], ['dusting', 'cake', 'shopping', 'tea', 'luck'], ['asfor', 'busy', 'excited', 'horn', 'council'], ['bake', 'dance', 'owl', 'grapes', 'wish']];
 const DO_MAKE = ['dusting', 'gardening', 'shopping', 'washing', 'preparations', 'cake', 'phone', 'tea'];
-// recordings come later: VOICE.bake = 'data:audio/mpeg;base64,…'; a word without a recording shows no ▶
+// build.py puts src/voice/*.mp3 here: VOICE.bake = the word, VOICE.s_bake = its sentence; without a recording there is no ▶
 const VOICE = {};
