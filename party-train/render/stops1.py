@@ -99,9 +99,9 @@ def cool():
 @scene(12, True, 9)
 def joingame():
     """join in a game: the mouse wants to play too"""
-    N = green(bunting=False); act(); A = rabbit((-.68, .28), 1.08, 24, '#5f86a8'); B = bear((.68, .28), 1.12, -24, '#c9583f'); M_ = mouse((.0, -.12), .86, 0, '#e0a63c'); bl = Node(N); bl.add(sph((0, 0, 0), .115), lambda P: np.where((np.floor((np.arctan2(P[:, 1], P[:, 0]) / TAU + .5) * 6).astype(int) % 2 == 0)[:, None], rgb('#fbf4e8'), rgb('#e58a3a')), 'gloss', .007)
+    N = green(bunting=False); act(); A = rabbit((-.83, .26), 1.06, 26, '#5f86a8'); B = bear((.83, .26), 1.08, -26, '#c9583f'); M_ = mouse((.0, -.10), .82, 0, '#e0a63c'); bl = Node(N); bl.add(sph((0, 0, 0), .095), lambda P: np.where((np.floor((np.arctan2(P[:, 1], P[:, 0]) / TAU + .5) * 6).astype(int) % 2 == 0)[:, None], rgb('#fbf4e8'), rgb('#e58a3a')), 'gloss', .007)
     def pose(t):
-        u = t; p = Vector((-.37, -.09, .72)).lerp(Vector((.37, -.09, .72)), u) + Vector((0, 0, .62 * 4 * u * (1 - u) * .92)); bl.p = tuple(p); bl.r = (0, 260 * u, 0); e0 = 1 - min(1, u / .28); e1 = max(0, (u - .72) / .28); la = Vector((-.38, -.08, .66 + .06 * (1 - e0))); lb = Vector((.38, -.08, .66 + .06 * (1 - e1)))
+        u = t; p = Vector((-.43 * cos(math.pi * u), -.12, .72 + .68 * sin(math.pi * u))); bl.p = tuple(p); bl.r = (0, 260 * u, 0); e0 = 1 - min(1, u / .28); e1 = max(0, (u - .72) / .28); la = Vector((-.45, -.11, .66 + .06 * (1 - e0))); lb = Vector((.45, -.11, .66 + .06 * (1 - e1)))
         reach(A.b, la + Vector((.02, .11, -.02)), la + Vector((-.06, -.11, -.04)), (.6, .1, -.7), (-.6, .1, -.8)); reach(B.b, lb + Vector((.06, -.11, -.04)), lb + Vector((-.02, .11, -.02)), (.6, .1, -.8), (-.6, .1, -.7)); j = sin(math.pi * u); M_.root.p = (.0, -.12, .16 * j); M_.pose((.36, -.13, .62 + .08 * j), (-.36, -.13, .62 + .08 * j), (1, .1, -.4), (-1, .1, -.4)); [l.__setattr__('r', (24 * j, 0, 0)) for l in M_.b.L.values()]; M_.head.r = (-14 * j, 0, 14 * (u - .5)); A.head.r = (-6 * j, 5, 6); B.head.r = (-6 * j, -5, -6); [e.__setattr__('r', (-10 * j, s * (14 + 6 * j), 0)) for e, s in zip(A.er, (-1, 1))]; [rest(q.E) for q in (A, B, M_)]
     return pose
 # ---------------------------------------------------------------- 3. May Day
