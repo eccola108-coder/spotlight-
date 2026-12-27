@@ -15,15 +15,16 @@ const WORDS = [
   { id: 'washing', en: 'do the washing up', ru: 'мыть посуду', s: 'The raccoon is *doing the washing up*.', sr: 'Енот моет посуду.', o: ['make', 'down'] },
   { id: 'luck', en: 'Good luck!', ru: 'Удачи!', s: '“*Good luck!*” says the piglet.', sr: '«Удачи!» — говорит поросёнок.', o: ['Happy', 'do'] },
   { id: 'preparations', en: 'make preparations', ru: 'готовиться', s: 'The giraffe is *making preparations* for the party.', sr: 'Жираф готовится к празднику.' },
-  { id: 'cake', en: 'make a cake', ru: 'печь торт, пирожное', s: 'The cat is *making a cake*.', sr: 'Кошка делает торт.' },
+  { id: 'cake', en: 'make a cake', ru: 'печь торт, пирожное', s: 'The cat is *making a cake*.', sr: 'Кошка делает торт.', o: ['do', 'the'] },
   { id: 'phone', en: 'make a phone call', ru: 'звонить по телефону', s: 'The parrot is *making a phone call*.', sr: 'Попугай звонит по телефону.' },
-  { id: 'tea', en: 'make tea', ru: 'заваривать чай', s: 'The panda is *making tea*.', sr: 'Панда заваривает чай.' },
+  { id: 'tea', en: 'make tea', ru: 'заваривать чай', s: 'The panda is *making tea*.', sr: 'Панда заваривает чай.', o: ['do', 'a'] },
   { id: 'drums', en: 'play the drums', ru: 'играть на барабанах', s: 'The monkey is *playing the drums*.', sr: 'Обезьяна играет на барабанах.' }
 ];
 const W = Object.fromEntries(WORDS.map(w => [w.id, w]));
-const FLOORS = [WORDS.slice(0, 4), WORDS.slice(4, 9), WORDS.slice(9, 14), WORDS.slice(14)];
+// the two upper floors mix the do and the make phrases, so the verb has to be remembered and not guessed
+const FLOORS = [WORDS.slice(0, 4), WORDS.slice(4, 9), ['dusting', 'cake', 'shopping', 'tea', 'luck'].map(i => W[i]), ['preparations', 'gardening', 'phone', 'washing', 'drums'].map(i => W[i])];
 // every room of the dolls' house: five in a row, the ground floor is the last row; the owl keeps the front door
-const HOUSE = [['preparations', 'cake', 'phone', 'tea', 'drums'], ['dusting', 'gardening', 'shopping', 'washing', 'luck'], ['asfor', 'busy', 'excited', 'horn', 'council'], ['bake', 'dance', 'owl', 'grapes', 'wish']];
+const HOUSE = [['preparations', 'gardening', 'phone', 'washing', 'drums'], ['dusting', 'cake', 'shopping', 'tea', 'luck'], ['asfor', 'busy', 'excited', 'horn', 'council'], ['bake', 'dance', 'owl', 'grapes', 'wish']];
 const DO_MAKE = ['dusting', 'gardening', 'shopping', 'washing', 'preparations', 'cake', 'phone', 'tea'];
 // recordings come later: VOICE.bake = 'data:audio/mpeg;base64,…'; a word without a recording shows no ▶
 const VOICE = {};
