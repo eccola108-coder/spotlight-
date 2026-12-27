@@ -174,7 +174,7 @@ Use a current Three.js release and WebGL 2, which is the safe choice for iPad Sa
 - Block page scroll, pinch and double-tap zoom, long-press menus and text selection.
 
 **Sound**
-- Voice only on demand: the word or sentence sounds when it is tapped, never by itself. Natural British English at normal speed, recorded through the Vibi connector (suggested voice: "Annabella - Calm & Kind"). Record from ordinary spelling, not IPA, and check every recording by transcribing it. If Vibi is not available, tell me; do not replace it with another voice or a robot voice.
+- Voice only on demand: the word or sentence sounds when it is tapped, never by itself. Natural British English at normal speed, recorded through the Vibi connector with the voice "Annabella - Calm & Kind" (voice ID `zfq0mjESBX0oZFsBn17V`, model `eleven_v4`, speed 1.0). I have heard it and chosen it. Record from ordinary spelling, not IPA, and check every recording by transcribing it. If Vibi is not available, tell me; do not replace it with another voice or a robot voice.
 - Effects are quiet, low, soft water drops. No music, no beeps.
 
 ---
