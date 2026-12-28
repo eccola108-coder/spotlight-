@@ -21,7 +21,7 @@ document.addEventListener('visibilitychange', () => !document.hidden && $$('vide
 const EAR = `<i class="ear">${PLAY}</i>`, talk = (id, h) => Voice.has(id) ? `<button class="talk" data-t data-say="${id}">${EAR}${h}</button>` : h.replace(/^<span/, '<div').replace(/span>$/, 'div>');
 const word = (w, h = w.en) => talk(w.id, `<span class="word">${h}</span>`), sent = w => talk('s_' + w.id, `<span class="sent">${mark(w.s)}</span>`), speaks = (e, id) => { if (Voice.has(id)) { e.dataset.t = ''; e.dataset.say = id; } };
 document.addEventListener('hit', e => { const t = e.target.closest('[data-say]'); if (t) Voice.play(t.dataset.say, t); }, true);   // first of all: an answer becomes a ▶ only after its own tap
-const about = w => `${word(w)}${w.ipa ? `<div class="ipa">${w.ipa}</div>` : ''}${w.alt ? `<div class="alt">${w.alt}</div>` : ''}<div class="ru ruh">${w.ru}</div>${sent(w)}<div class="srt ruh">${w.sr}</div>`;
+const about = w => `${word(w)}${w.ipa ? `<div class="ipa">${w.ipa}</div>` : ''}${w.alt ? `<div class="alt">${w.alt}</div>` : ''}<div class="ru ruh">${w.ru}</div>${sent(w)}`;
 const fly = (from, to, ms = 420, end = {}) => { const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), c = from.cloneNode(true); Object.assign(c.style, { position: 'fixed', left: a.x + 'px', top: a.y + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, zIndex: 40, pointerEvents: 'none' }); document.body.append(c); return c.animate([{ transform: 'none' }, { transform: `translate(${b.x + b.width / 2 - a.x - a.width / 2}px,${b.y + b.height / 2 - a.y - a.height / 2}px) scale(${(end.k || 1) * b.width / a.width})` }], { duration: ms, easing: 'cubic-bezier(.3,.1,.2,1)' }).finished.catch(() => { }).then(() => c.remove()); };
 const wrong = (e, ms = 750) => { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); Snd.bad(); setTimeout(() => e.classList.remove('bad'), ms); };
 
@@ -83,8 +83,8 @@ const fresh = (box, h) => { const b = el(h); box.append(b); return b; };
 /* 1: give the presents */
 function gifts() {
   const L = book(STOPS[0].w), Q = [...shuffle(L).map(w => ({ w, t: w.en })), ...shuffle(L).map(w => ({ w, t: G.gifts[w.id], m: 1 }))], ok = []; let i = 0, busy = false;
-  const p = el(`<section class="page"><h2>Who is the present for?</h2><div class="gifts"><div class="give"><div class="tag"><span></span></div><img class="gift" src="${P.gift}" alt="" draggable="false"></div><div class="four">${L.map(w => `<button class="cell" data-t data-id="${w.id}" aria-label="A window">${room(w.id)}</button>`).join('')}</div></div>${dots(8)}</section>`), tag = $('.tag', p), box = $('.gift', p);
-  const show = () => { setDots(p, i, ok); if (i >= Q.length) { tag.hidden = true; box.style.visibility = 'hidden'; ready(true); Snd.done(); burst(30); return; } const q = Q[i]; tag.classList.toggle('mean', !!q.m); $('span', tag).textContent = q.t; box.style.visibility = ''; $('.give', p).animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.25,1)' }); busy = false; };
+  const p = el(`<section class="page"><h2>Who is the present for?</h2><div class="gifts"><div class="give"><div class="tag"><span></span></div><img class="gift" src="${P.gift}" alt="" draggable="false"><div class="ru ruh"></div></div><div class="four">${L.map(w => `<button class="cell" data-t data-id="${w.id}" aria-label="A window">${room(w.id)}</button>`).join('')}</div></div>${dots(8)}</section>`), tag = $('.tag', p), box = $('.gift', p);
+  const show = () => { setDots(p, i, ok); if (i >= Q.length) { tag.hidden = true; $('.give .ru', p).textContent = ''; box.style.visibility = 'hidden'; ready(true); Snd.done(); burst(30); return; } const q = Q[i]; tag.classList.toggle('mean', !!q.m); $('span', tag).textContent = q.t; $('.give .ru', p).textContent = RU(q.w); box.style.visibility = ''; $('.give', p).animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.25,1)' }); busy = false; };
   p.addEventListener('hit', e => {
     const c = e.target.closest('.cell'); if (!c || busy || i >= Q.length) return; if (c.dataset.id !== Q[i].w.id) return wrong(c);
     busy = true; ok[i++] = true; $$('.got', p).forEach(g => g.remove()); $$('.pane', p).forEach(stopFilms); const g = el(`<img class="got" src="${P.gift2}" alt="">`); g.style.opacity = 0; c.append(g); fly(box, g, 520).then(() => { g.style.opacity = 1; g.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 380 }); }); box.style.visibility = 'hidden'; live($('.pane', c), c.dataset.id); c.classList.add('yes'); Snd.good(); setDots(p, i, ok);
@@ -96,14 +96,14 @@ function gifts() {
 function gang() {
   const L = book(STOPS[1].w), who = ['raccoon', 'cat', 'mouse', 'bear', 'beaver'];
   return rounds(shuffle(L), 'Get the gang together!', (box, w, i, win) => {
-    const s = G.gang[w.id], b = fresh(box, `<div class="ask2"><div class="sent big">${gap(s)}</div><div class="srt ruh">${w.ru}</div>${opts(L)}</div>`);
+    const s = G.gang[w.id], b = fresh(box, `<div class="ask2"><div class="sent big">${gap(s)}</div><div class="ru">${RU(w)}</div>${opts(L)}</div>`);
     choose(b, w.id, () => { $('.sent', b).outerHTML = talk('a_' + w.id, `<span class="sent big">${mark(s)}</span>`); win(); });
   }, { c: 'gang', foot: `<div class="pals">${who.map(k => `<img src="${P['pal_' + k]}" class="${k}" alt="">`).join('')}</div>`, step: (p, n) => $$('.pals img', p).forEach((m, i) => m.classList.toggle('in', i < n)) });
 }
 /* 3: every letter is a flower of the wreath */
 function wreath() {
   return rounds(shuffle(book(STOPS[2].w)), 'Make a wreath', (box, w, i, win) => {
-    const words = w.en.split(' '), L = [...words.join('')], N = L.length, b = fresh(box, `<div class="duo sp wr"><div class="crown"><img class="leaves" src="${P.ring}" alt=""><div class="pane">${`<img src="${P['j_' + w.id]}" alt="">`}</div>${L.map((c, j) => { const a = j / N * 2 * Math.PI - Math.PI / 2; return `<i class="spot" style="left:${50 + 42.2 * Math.cos(a)}%;top:${50 + 42.2 * Math.sin(a)}%"></i>`; }).join('')}</div><div class="side"><div class="ru ruh">${w.ru}</div><div class="slots letters">${words.map(q => `<span class="wd">${[...q].map(() => '<span class="slot"></span>').join('')}</span>`).join('')}</div><div class="keys">${shuffle([...L, ...G.odd[w.id]]).map((c, j) => `<button class="key fl" data-t style="background-image:var(--fl${j % 5})" data-f="${j % 5}">${c}</button>`).join('')}</div><div class="after">${sent(w)}</div></div></div>`);
+    const words = w.en.split(' '), L = [...words.join('')], N = L.length, b = fresh(box, `<div class="duo sp wr"><div class="crown"><img class="leaves" src="${P.ring}" alt=""><div class="pane">${`<img src="${P['j_' + w.id]}" alt="">`}</div>${L.map((c, j) => { const a = j / N * 2 * Math.PI - Math.PI / 2; return `<i class="spot" style="left:${50 + 42.2 * Math.cos(a)}%;top:${50 + 42.2 * Math.sin(a)}%"></i>`; }).join('')}</div><div class="side"><div class="ru">${RU(w)}</div><div class="slots letters">${words.map(q => `<span class="wd">${[...q].map(() => '<span class="slot"></span>').join('')}</span>`).join('')}</div><div class="keys">${shuffle([...L, ...G.odd[w.id]]).map((c, j) => `<button class="key fl" data-t style="background-image:var(--fl${j % 5})" data-f="${j % 5}">${c}</button>`).join('')}</div><div class="after">${sent(w)}</div></div></div>`);
     live($('.pane', b), w.id); line(box, L, win, w.id, (n, k) => { const s = $$('.spot', b)[n]; s.style.backgroundImage = `var(--fl${k.dataset.f})`; s.textContent = L[n]; fly(k, s, 520).then(() => s.classList.add('in')); });
   });
 }
@@ -111,14 +111,14 @@ function wreath() {
 function apples() {
   const L = book(STOPS[3].w), col = ['red', 'green', 'gold', 'red', 'green', 'gold'];
   return rounds(shuffle(L), 'Take the right apple', (box, w, i, win) => {
-    const s = G.apples[w.id], b = fresh(box, `<div class="fish"><div class="duo">${room(w.id)}<div class="side"><div class="sent big">${gap(s)}</div><div class="ru ruh">${w.ru}</div></div></div><div class="tub"><img src="${P.tub}" alt="" draggable="false">${L.map((q, j) => `<button class="opt apple" data-t data-id="${q.id}"><img src="${P['app_' + col[j]]}" alt="" draggable="false"><span>${q.en}</span></button>`).join('')}</div></div>`);
+    const s = G.apples[w.id], b = fresh(box, `<div class="fish"><div class="duo">${room(w.id)}<div class="side"><div class="sent big">${gap(s)}</div><div class="ru">${RU(w)}</div></div></div><div class="tub"><img src="${P.tub}" alt="" draggable="false">${L.map((q, j) => `<button class="opt apple" data-t data-id="${q.id}"><img src="${P['app_' + col[j]]}" alt="" draggable="false"><span>${q.en}</span></button>`).join('')}</div></div>`);
     live($('.pane', b), w.id); choose(b, w.id, () => { $('.sent', b).outerHTML = talk('b_' + w.id, `<span class="sent big">${mark(s)}</span>`); win(); });
   }, { c: 'tubs' });
 }
 /* 5: a sentence sends up a rocket */
 function rocket() {
   return rounds(G.rocket, 'Send up the rocket!', (box, q, i, win) => {
-    const w = W[q.id], b = fresh(box, `<div class="duo sp rk">${room(q.id)}<div class="sky5"><img src="${P.rocket}" alt="" draggable="false"></div><div class="side"><div class="ru ruh">${q.r}</div><div class="slots">${q.t.map(() => '<span class="slot"></span>').join('')}<span class="mk">${q.e}</span></div><div class="keys">${mixed(q.t).map(c => `<button class="key" data-t>${c}</button>`).join('')}</div></div></div>`), r = $('.sky5 img', b); let off = 0;
+    const w = W[q.id], b = fresh(box, `<div class="duo sp rk">${room(q.id)}<div class="sky5"><img src="${P.rocket}" alt="" draggable="false"></div><div class="side"><div class="ru">${q.r}</div><div class="slots">${q.t.map(() => '<span class="slot"></span>').join('')}<span class="mk">${q.e}</span></div><div class="keys">${mixed(q.t).map(c => `<button class="key" data-t>${c}</button>`).join('')}</div></div></div>`), r = $('.sky5 img', b); let off = 0;
     live($('.pane', b), q.id); line(box, q.t, () => { win(); const a = r.getBoundingClientRect(); r.style.visibility = 'hidden'; const c = r.cloneNode(); c.className = 'up5'; Object.assign(c.style, { visibility: 'visible', left: a.x + 'px', top: a.y + 'px', width: a.width + 'px' }); document.body.append(c); c.animate([{ transform: 'none' }, { transform: `translateY(${-a.bottom - 40}px)` }], { duration: 1100, easing: 'cubic-bezier(.5,0,.8,.6)' }).finished.catch(() => { }).then(() => { c.remove(); if (box.contains(b)) stars(a.x + a.width / 2); }); }, 'r_' + i, n => { r.style.transform = `translateY(${-(n + 1) * 5}%)`; });
   }, { c: 'five', sky: 'night' });
 }
@@ -126,20 +126,20 @@ function rocket() {
 function table() {
   const now = ['guest', 'offer', 'runout', 'thanks'], old = ['exchange', 'gang', 'pumpkin', 'wreath'];
   return rounds([...shuffle(now), ...shuffle(old)].map(i => W[i]), 'Lay the table', (box, w, i, win) => {
-    const L = book(now.includes(w.id) ? now : old), b = fresh(box, `<div class="ask2 six"><div class="def">${G.table[w.id]}</div><div class="srt ruh">${w.ru}</div>${opts(L)}</div>`); choose(b, w.id, () => { $('.def', b).outerHTML = talk('m_' + w.id, `<span class="def">${G.table[w.id]}</span>`); win(); });
+    const L = book(now.includes(w.id) ? now : old), b = fresh(box, `<div class="ask2 six"><div class="def">${G.table[w.id]}</div><div class="srt ruh">${RU(w)}</div>${opts(L)}</div>`); choose(b, w.id, () => { $('.def', b).outerHTML = talk('m_' + w.id, `<span class="def">${G.table[w.id]}</span>`); win(); });
   }, { c: 'lay', foot: `<div class="feast">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<img src="${P['table' + k]}" alt="">`).join('')}</div>`, step: (p, n) => $$('.feast img', p).forEach((m, i) => m.classList.toggle('on', i === n)) });
 }
 /* 7: the little word is the tail of the verb */
 function donkey() {
   return rounds(shuffle(G.donkey), 'Pin the tail on the donkey', (box, q, i, win) => {
-    const b = fresh(box, `<div class="duo dk"><div class="poster"><img src="${P.poster}" alt="" draggable="false"><b class="verb">${q.v}</b><i class="here"></i></div><div class="side"><div class="sent big">${gap(q.s)}</div><div class="srt ruh">${q.r}</div><div class="tails">${G.tails.map(t => `<button class="opt tl" data-t data-id="${t}"><img src="${P.tail}" alt="" draggable="false"><span>${t}</span></button>`).join('')}</div></div></div>`);
+    const b = fresh(box, `<div class="duo dk"><div class="poster"><img src="${P.poster}" alt="" draggable="false"><b class="verb">${q.v}</b><i class="here"></i></div><div class="side"><div class="sent big">${gap(q.s)}</div><div class="ru">${q.r || RU(W[q.id])}</div><div class="tails">${G.tails.map(t => `<button class="opt tl" data-t data-id="${t}"><img src="${P.tail}" alt="" draggable="false"><span>${t}</span></button>`).join('')}</div></div></div>`);
     choose(b, q.t, o => { const h = $('.here', b); const t = el(`<div class="tailon"><img src="${P.tail}" alt=""><b>${q.t}</b></div>`); t.style.opacity = 0; $('.poster', b).append(t); fly($('img', o), $('img', t), 560).then(() => { t.style.opacity = 1; h.classList.add('off'); t.classList.add('sway'); }); $('.sent', b).outerHTML = talk('d_' + q.id, `<span class="sent big">${mark(q.s)}</span>`); win(); });
   });
 }
 /* the story: every picture comes at its time */
 function story() {
   const T = G.story, pics = mixed(T), p = el(`<section class="page"><h2>One party day</h2><div class="tale"><div class="six3">${pics.map(q => `<button class="cell" data-t data-id="${q.id}" aria-label="A picture">${room(q.id)}</button>`).join('')}</div><ol>${T.map((q, i) => `<li data-id="${q.id}"></li>`).join('')}</ol></div></section>`), li = $$('li', p); let i = 0;
-  const show = () => { li.forEach((l, j) => { const q = T[j]; l.className = j === i ? 'now' : j < i ? 'ok' : ''; if (j === i) l.innerHTML = `<div class="sent">${gap(q.s)}</div><div class="srt ruh">${q.r}</div>`; else if (j < i && !l.dataset.w) { l.dataset.w = 1; l.innerHTML = talk('t_' + q.id, `<span class="sent">${mark(q.s)}</span>`) + `<div class="srt ruh">${q.r}</div>`; } }); };
+  const show = () => { li.forEach((l, j) => { const q = T[j]; l.className = j === i ? 'now' : j < i ? 'ok' : ''; if (j === i) l.innerHTML = `<div class="sent">${gap(q.s)}</div><div class="srt">${RU(W[q.id])}</div>`; else if (j < i && !l.dataset.w) { l.dataset.w = 1; l.innerHTML = talk('t_' + q.id, `<span class="sent">${mark(q.s)}</span>`) + `<div class="srt ruh">${RU(W[q.id])}</div>`; } }); };
   p.addEventListener('hit', e => {
     const c = e.target.closest('.cell'); if (!c || i >= T.length || c.classList.contains('done')) return; if (c.dataset.id !== T[i].id) return wrong(c);
     c.classList.add('done'); c.append(el(`<b class="num">${i + 1}</b>`)); $$('.pane', p).forEach(stopFilms); live($('.pane', c), c.dataset.id); i++; show(); if (i === T.length) { Snd.done(); burst(30); ready(true); } else Snd.good();
@@ -149,20 +149,20 @@ function story() {
 /* the owl looks at the tickets: two words from every stop */
 function tickets() {
   let Q = shuffle(STOPS.flatMap(s => shuffle(s.w).slice(0, 2)).map(i => W[i])), got = 0; const all = Q.length;
-  const p = el(`<section class="page"><h2>Tickets, please!</h2><div class="punch">${Array.from({ length: all }, () => '<i></i>').join('')}</div><div class="duo tk">${`<div class="room owl" style="--fr:var(--win_valentine)"><div class="pane"><img src="${P.j_conductor}" alt=""></div></div>`}<div class="ticket"><div class="hold"></div><div class="ln"></div><div class="ru ruh"></div></div></div><div class="two"></div></section>`);
+  const p = el(`<section class="page"><h2>Tickets, please!</h2><div class="punch">${Array.from({ length: all }, () => '<i></i>').join('')}</div><div class="duo tk">${`<div class="room owl" style="--fr:var(--win_valentine)"><div class="pane"><img src="${P.j_conductor}" alt=""></div></div>`}<div class="ticket"><div class="hold"></div><div class="ln"></div><div class="ru"></div></div></div><div class="two"></div></section>`);
   const first = w => w.en.replace(/[A-Za-z]+/g, a => a[0] + '<span class="un">' + '_'.repeat(a.length - 1) + '</span>');
-  const show = () => { hideRu(); const w = Q[0], h = $('.hold', p); stopFilms(h); h.innerHTML = room(w.id); live($('.pane', h), w.id); $('.ln', p).innerHTML = `<span class="word">${first(w)}</span>`; $('.ticket .ru', p).textContent = w.ru; $('.two', p).innerHTML = '<button data-t data-a="see">Check</button>'; };
+  const show = () => { hideRu(); const w = Q[0], h = $('.hold', p); stopFilms(h); h.innerHTML = room(w.id); live($('.pane', h), w.id); $('.ln', p).innerHTML = `<span class="word">${first(w)}</span>`; $('.ticket .ru', p).textContent = RU(w); $('.two', p).innerHTML = '<button data-t data-a="see">Check</button>'; };
   p.addEventListener('hit', e => {
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, w = Q[0];
     if (a === 'see') { Snd.tap(); $('.ln', p).innerHTML = word(w, `<em>${w.en}</em>`); $('.two', p).innerHTML = `<button class="no" data-t data-a="no">${AGAIN}Once more</button><button class="yes" data-t data-a="yes">${OK}I knew it</button>`; }
     if (a === 'no') { Snd.tap(); Q.push(Q.shift()); show(); }
-    if (a === 'yes') { Q.shift(); $$('.punch i', p)[got++].className = 'ok'; if (Q.length) { Snd.good(); show(); } else { Snd.done(); burst(70); ready(true); $('.ticket', p).classList.add('end'); stopFilms($('.hold', p)); $('.hold', p).innerHTML = `<img class="eng" src="${P.engine}" alt="">`; $('.ln', p).innerHTML = '<div class="word"><em>Have a good trip!</em></div>'; $('.ticket .ru', p).textContent = 'Счастливого пути!'; hideRu(); $('.two', p).textContent = ''; } }
+    if (a === 'yes') { Q.shift(); $$('.punch i', p)[got++].className = 'ok'; if (Q.length) { Snd.good(); show(); } else { Snd.done(); burst(70); ready(true); $('.ticket', p).classList.add('end'); stopFilms($('.hold', p)); $('.hold', p).innerHTML = `<img class="eng" src="${P.engine}" alt="">`; $('.ln', p).innerHTML = '<div class="word"><em>Have a good trip!</em></div>'; $('.ticket .ru', p).textContent = ''; hideRu(); $('.two', p).textContent = ''; } }
   });
   return { el: p, start() { live($('.owl .pane', p), 'conductor'); show(); }, stop: () => stopFilms(p) };
 }
 /* the words of several stops at once */
 function list(from, to, title) {
-  const L = STOPS.slice(from, to).flatMap(s => s.w).map(i => W[i]), p = el(`<section class="page"><h2>${title}</h2><div class="list n${L.length}">${L.map(w => `<button class="cell" data-t data-go="${w.id}">${room(w.id, '', 1)}<span class="lab"><b>${w.en}</b><small class="ruh" lang="ru">${w.ru.replace(/ из таза.*/, '').replace(' (театральный)', '').replace(' (игра)', '')}</small></span></button>`).join('')}</div></section>`); let card = null, at = 0;
+  const L = STOPS.slice(from, to).flatMap(s => s.w).map(i => W[i]), p = el(`<section class="page"><h2>${title}</h2><div class="list n${L.length}">${L.map(w => `<button class="cell" data-t data-go="${w.id}">${room(w.id, '', 1)}<span class="lab"><b>${w.en}</b><small class="ruh" lang="ru">${RU(w)}</small></span></button>`).join('')}</div></section>`); let card = null, at = 0;
   const open = i => { at = i; hideRu(); if (card) { stopFilms(card); card.remove(); } const w = L[i]; card = el(`<div class="card"><button class="x" data-t aria-label="Close">${X}</button><div class="duo">${room(w.id)}<div class="side">${about(w)}</div></div></div>`); p.append(card); document.body.classList.add('carded'); live($('.pane', card), w.id); Snd.light(); $('.x', card).addEventListener('hit', e => { e.stopPropagation(); shut(); }); };
   const shut = () => { document.body.classList.remove('carded'); Voice.stop(); stopFilms(card); card.remove(); card = null; Snd.tap(); };
   p.addEventListener('hit', e => { const g = e.target.closest('[data-go]'); if (g && !card) open(L.findIndex(w => w.id === g.dataset.go)); });
