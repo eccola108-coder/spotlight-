@@ -35,9 +35,17 @@ const list = (a, and) => a.length > 1 && given.length === GOOD.length ? a.slice(
 function answer() {
   const all = given.length === GOOD.length, days = [...given].sort((a, b) => a - b); $('.say', side).innerHTML = `<span>In Russia, people offer flowers ${given.length ? list(days.map(d => `<em>${nb(DAYS[d].t)}</em>`), 'and') : ''}${all ? '.' : '\u00a0…'}</span>`; $('.sayru', side).textContent = given.length ? 'В России цветы дарят ' + list(days.map(d => DAYS[d].ru), 'и') + (all ? '.' : '…') : '';
 }
+// the days stand in a new order every time: the right ones in both columns, never three together
+let order = [];
+function mix() {
+  const look = a => a.map(k => DAYS[k].f === undefined ? '.' : 'x').join(''), old = look(order); let q, s;
+  do { q = DAYS.map((d, k) => k); for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } s = [q, q.filter((k, i) => i % 2 === 0), q.filter((k, i) => i % 2)].map(look); } while (s[0] === old || s.some(t => t.includes('xxx') || t.split('x').length < 3));
+  order = q;
+}
+mix();
 function bouquet() {
   viewer.className = 'giftbox'; viewer.setAttribute('aria-label', 'A bouquet'); side.className = 'days';
-  side.innerHTML = `<h2><span>When do people offer flowers in Russia?</span></h2><p class="ru" lang="ru">Когда в России дарят цветы?</p><div class="cards">${DAYS.map((d, k) => `<button class="opt${given.includes(k) ? ' good' : ''}" data-t data-d="${k}"><span>${nb(d.t)}</span><small lang="ru">${d.ru}</small></button>`).join('')}</div><p class="say" aria-live="polite"></p><p class="sayru ru" lang="ru"></p>`; answer(); speaks($('h2', side), 'when'); given.forEach(k => speaks($(`[data-d="${k}"]`, side), 'day' + k)); side.classList.toggle('done', given.length === GOOD.length); whole(); ready(given.length === GOOD.length); viewer.style.setProperty('--done', given.length / GOOD.length);
+  side.innerHTML = `<h2><span>When do people offer flowers in Russia?</span></h2><p class="ru" lang="ru">Когда в России дарят цветы?</p><div class="cards">${order.map(k => [DAYS[k], k]).map(([d, k]) => `<button class="opt${given.includes(k) ? ' good' : ''}" data-t data-d="${k}"><span>${nb(d.t)}</span><small lang="ru">${d.ru}</small></button>`).join('')}</div><p class="say" aria-live="polite"></p><p class="sayru ru" lang="ru"></p>`; answer(); speaks($('h2', side), 'when'); given.forEach(k => speaks($(`[data-d="${k}"]`, side), 'day' + k)); side.classList.toggle('done', given.length === GOOD.length); whole(); ready(given.length === GOOD.length); viewer.style.setProperty('--done', given.length / GOOD.length);
 }
 // the finished answer can be heard too
 const whole = () => { const p = $('.say', side); if (given.length === GOOD.length && Voice.has('answer')) speaks(p, 'answer'); };
@@ -61,7 +69,7 @@ document.addEventListener('hit', e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
   if (b.id === 'pen') { Snd.tap(); Input.pen(!Input.penOn); b.classList.toggle('on', Input.penOn); return b.setAttribute('aria-pressed', Input.penOn); } if (b.id === 'wipe') { Snd.tap(); return Input.clear(); }
   if (b.id === 'rus') { Snd.tap(); return rus(!ru); } if (b.id === 'back') { Snd.tap(); return go(page - 1); }
-  if (b.id === 'next') { Snd.tap(); if (page === LAST) { named.clear(); given = []; Flowers.empty(); return go(0); } return go(page + 1); }
+  if (b.id === 'next') { Snd.tap(); if (page === LAST) { named.clear(); given = []; mix(); Flowers.empty(); return go(0); } return go(page + 1); }
   if (b.dataset.k) return choose(b); if (b.dataset.d) return give(b); if (b.dataset.i) { Snd.tap(); go(+b.dataset.i, b.closest('#board') && b); }
 });
 addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); page < LAST && go(page + 1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(page - 1); } });
