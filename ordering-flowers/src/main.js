@@ -3,6 +3,11 @@ const main = $('#main'), home = $('#home'), work = $('#work'), side = $('#side')
 let page = -1, named = new Set(), given = [], ru = false;
 for (const [k, f] of Object.entries({ thumbs: 'thumbs', wall: 'wall', cut: 'flowers_cut_out', gift: 'bouquet_photo', 'green-paper': 'paper' })) document.documentElement.style.setProperty('--' + k, `url(data:image/webp;base64,${MEDIA.pictures[f]})`);
 
+// a text with its ▶: a tap anywhere on it says it; nothing speaks by itself
+const EAR = `<i class="ear"><svg viewBox="0 0 24 24"><path d="M8.6 6.2v11.6l9.4-5.8z"/></svg></i>`, speaks = (e, id) => { if (!Voice.has(id) || e.dataset.say) return; e.dataset.t = ''; e.dataset.say = id; e.classList.add('talk'); if (e.matches('.opt')) e.insertAdjacentHTML('beforeend', EAR); else { const s = $('span', e); s.innerHTML = s.innerHTML.replace(/((?:<em>)?[^ >]+)$/, `<b class="nb">$1${EAR}</b>`); } };
+document.addEventListener('hit', e => { const t = e.target.closest('[data-say]'); if (t) Voice.play(t.dataset.say, t); }, true);   // first of all: a day becomes a ▶ only after its own tap
+$$('#home [data-id]').forEach(e => speaks(e, e.dataset.id));
+
 $('#board').innerHTML = WORDS.map((w, i) => `<button class="pic ${w.id}" data-t data-i="${i + 1}" aria-label="${w.id}"><img alt="" src="data:image/webp;base64,${MEDIA.pictures['card_' + w.id]}">${w.id === 'daisies' ? '' : '<i class="tape"></i>'}<span class="label"><b>${w.id}</b><small lang="ru">${stress(w.ru)}</small></span></button>`).join('');
 row.innerHTML = WORDS.map((w, i) => `<button data-t data-i="${i + 1}" aria-label="${w.id}"><i style="--i:${i}"></i></button>`).join('') + '<button data-t data-i="6" aria-label="The bouquet"><i class="gift"></i></button>';
 
@@ -20,7 +25,7 @@ function fly(i, from) {
 }
 function flower(i) {
   const w = WORDS[i], done = named.has(i); viewer.style.setProperty('--i', i); viewer.className = 'photo ' + w.id; viewer.setAttribute('aria-label', w.id);
-  side.className = 'word'; side.innerHTML = `<h2>${w.id}</h2><p class="ipa">${w.ipa}</p><div class="opts" lang="ru">${w.opts.map(k => `<button class="opt${done ? k === i ? ' good' : ' old' : ''}" data-t data-k="${k}">${done && k === i ? stress(w.ru) : plain(WORDS[k].ru)}</button>`).join('')}</div>`; ready(done);
+  side.className = 'word'; side.innerHTML = `<h2><span>${w.id}</span></h2><p class="ipa">${w.ipa}</p><div class="opts" lang="ru">${w.opts.map(k => `<button class="opt${done ? k === i ? ' good' : ' old' : ''}" data-t data-k="${k}">${done && k === i ? stress(w.ru) : plain(WORDS[k].ru)}</button>`).join('')}</div>`; speaks($('h2', side), w.id); ready(done);
 }
 function choose(b) {
   const i = page - 1, k = +b.dataset.k; if (named.has(i) || b.matches('.old,.bad')) return; if (k !== i) return wrong(b);
@@ -28,16 +33,18 @@ function choose(b) {
 }
 const list = (a, and) => a.length > 1 && given.length === GOOD.length ? a.slice(0, -1).join(', ') + ` ${and} ` + a[a.length - 1] : a.join(', ');
 function answer() {
-  const all = given.length === GOOD.length; $('.say', side).innerHTML = `<span>In Russia, people offer flowers ${given.length ? list(given.map(d => `<em>${nb(DAYS[d].t)}</em>`), 'and') : ''}${all ? '.' : '\u00a0…'}</span>`; $('.sayru', side).textContent = given.length ? 'В России цветы дарят ' + list(given.map(d => DAYS[d].ru), 'и') + (all ? '.' : '…') : '';
+  const all = given.length === GOOD.length, days = [...given].sort((a, b) => a - b); $('.say', side).innerHTML = `<span>In Russia, people offer flowers ${given.length ? list(days.map(d => `<em>${nb(DAYS[d].t)}</em>`), 'and') : ''}${all ? '.' : '\u00a0…'}</span>`; $('.sayru', side).textContent = given.length ? 'В России цветы дарят ' + list(days.map(d => DAYS[d].ru), 'и') + (all ? '.' : '…') : '';
 }
 function bouquet() {
   viewer.className = 'giftbox'; viewer.setAttribute('aria-label', 'A bouquet'); side.className = 'days';
-  side.innerHTML = `<h2>When do people offer flowers in Russia?</h2><p class="ru" lang="ru">Когда в России дарят цветы?</p><div class="cards">${DAYS.map((d, k) => `<button class="opt${given.includes(k) ? ' good' : ''}" data-t data-d="${k}"><span>${nb(d.t)}</span><small lang="ru">${d.ru}</small></button>`).join('')}</div><p class="say" aria-live="polite"></p><p class="sayru ru" lang="ru"></p>`; answer(); side.classList.toggle('done', given.length === GOOD.length); ready(given.length === GOOD.length); viewer.style.setProperty('--done', given.length / GOOD.length);
+  side.innerHTML = `<h2><span>When do people offer flowers in Russia?</span></h2><p class="ru" lang="ru">Когда в России дарят цветы?</p><div class="cards">${DAYS.map((d, k) => `<button class="opt${given.includes(k) ? ' good' : ''}" data-t data-d="${k}"><span>${nb(d.t)}</span><small lang="ru">${d.ru}</small></button>`).join('')}</div><p class="say" aria-live="polite"></p><p class="sayru ru" lang="ru"></p>`; answer(); speaks($('h2', side), 'when'); given.forEach(k => speaks($(`[data-d="${k}"]`, side), 'day' + k)); side.classList.toggle('done', given.length === GOOD.length); whole(); ready(given.length === GOOD.length); viewer.style.setProperty('--done', given.length / GOOD.length);
 }
+// the finished answer can be heard too
+const whole = () => { const p = $('.say', side); if (given.length === GOOD.length && Voice.has('answer')) speaks(p, 'answer'); };
 function give(b) {
   const k = +b.dataset.d, d = DAYS[k]; if (given.includes(k) || b.matches('.old,.bad')) return; if (d.f === undefined) return wrong(b);
-  given.push(k); b.classList.add('good'); answer(); Flowers.piece(d.f); viewer.style.setProperty('--done', given.length / GOOD.length);
-  if (given.length < GOOD.length) return Snd.good(); const me = page; setTimeout(() => { if (page !== me || given.length < GOOD.length) return; Flowers.piece(6); Snd.done(); burst(34); marks(); ready(true); side.classList.add('done'); rise($('.say', side)); }, calm.matches ? 0 : 1050); Snd.good();
+  given.push(k); b.classList.add('good'); speaks(b, 'day' + k); answer(); Flowers.piece(d.f); viewer.style.setProperty('--done', given.length / GOOD.length);
+  if (given.length < GOOD.length) return Snd.good(); const me = page; setTimeout(() => { if (page !== me || given.length < GOOD.length) return; Flowers.piece(6); Snd.done(); burst(34); marks(); ready(true); side.classList.add('done'); whole(); rise($('.say', side)); }, calm.matches ? 0 : 1050); Snd.good();
 }
 // the tapped photograph leaves the board and becomes the big one
 function unfold(a, odd) {
@@ -45,7 +52,7 @@ function unfold(a, odd) {
   viewer.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) rotate(${odd ? -4 : 4}deg) scale(${s})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.25,.8,.25,1)' });
 }
 function go(n, photo) {
-  n = Math.max(0, Math.min(LAST, n)); if (n === page) return; const from = page; page = n; Input.clear(); rus(false); $$('.fly').forEach(f => f.remove()); document.body.dataset.page = n; history.replaceState(null, '', '#page-' + n);
+  n = Math.max(0, Math.min(LAST, n)); if (n === page) return; const from = page; page = n; Voice.stop(); Input.clear(); rus(false); $$('.fly').forEach(f => f.remove()); document.body.dataset.page = n; history.replaceState(null, '', '#page-' + n);
   const spot = photo && photo.getBoundingClientRect(); home.hidden = n !== 0; work.hidden = row.hidden = n === 0; $('#back').disabled = n === 0; $('#rus').hidden = n > 0 && n < LAST; $('span', next).textContent = n === 0 ? 'Start' : n === LAST ? 'Again' : 'Next'; marks(); if (n === 0) { ready(true); from < 0 ? $$('.pic').forEach((p, i) => calm.matches || p.animate([{ opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1 }], { duration: 460, delay: 120 + i * 110, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' })) : rise(home, 10); return; }
   n < LAST ? flower(n - 1) : bouquet(); if (from > 0) rise(side); else if (spot) { rise(side, 10, 700); unfold(spot, n % 2); } else rise(work, 12);
   if (n === LAST) { Flowers.show(5); if (!given.length) Flowers.empty(); Flowers.piece(5, given.length > 0); given.forEach(k => Flowers.piece(DAYS[k].f, true)); if (given.length === GOOD.length) Flowers.piece(6, true); } else Flowers.show(n - 1);
