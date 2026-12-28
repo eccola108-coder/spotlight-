@@ -1900,7 +1900,7 @@ function render(){
   if(slide===10&&seq.length)world.seek([.15,1.49,2.035,2.61][seq.length-1]);
  }
 }
-function spin(){$('#spin').innerHTML=ic('rotate')+tr(' Drag to rotate ',' Поверните модель ')+(calm?'<button aria-label="Toggle animation" data-do="motion">'+ic(paused||stepPaused?'play':'pause')+'</button>':'')}
+function spin(){$('#spin').innerHTML=(calm?'<button aria-label="Toggle animation" data-do="motion">'+ic(paused||stepPaused?'play':'pause')+'</button>':'')}
 function page(){
  switch(slide){
  case 0:if(translated)return `<div class="hero">${tag('Бремар · Шотландия')}<h1>Игры<br><span>горцев</span></h1><p>Что общего у ствола дерева, каната и волынки?</p><div class="actions">${btn('go:1','Начать '+ic('next'),'cta')}</div></div>`;
