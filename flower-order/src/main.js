@@ -32,7 +32,7 @@ function beside() {
   if (read) { side.innerHTML = `<div class="talk">${TURNS.map((t, n) => `<button class="turn t${n}" data-t data-turn="${n}">${face(n)}<span><span class="en">${t.t.replace(/\[/g, '<mark>').replace(/\]/g, '</mark>')}</span>${rusl(t.ru)}</span></button>`).join('')}</div>`; seen(); }
   else side.innerHTML = `${framed('florist', 'The shop assistant writes down the order')}<div class="cards" aria-label="${FIELDS[now].t}"></div>`, cards();
 }
-const cards = () => { const c = $('.cards'), used = new Set(vals[now]); c.innerHTML = right(now) ? '' : deck[now].map(k => `<button class="wc${used.has(k) ? ' used' : ''}" data-t data-k="${k}">${FIELDS[now].cards[k].replace(',', '')}</button>`).join(''); };
+const cards = () => { const c = $('.cards'), used = new Set(vals[now]); c.innerHTML = right(now) ? '' : deck[now].map(k => `<button class="wc${used.has(k) ? ' used' : ''}" data-t data-k="${k}"><b>${FIELDS[now].cards[k].replace(',', '')}</b>${(FIELDS[now].say || [])[k] ? `<small lang="ru">${FIELDS[now].say[k]}</small>` : ''}</button>`).join(''); };
 const seen = () => $$('.turn').forEach((e, n) => e.classList.toggle('seen', heard.has(n)));
 function pick(i) { if (right(i)) return; const was = now; now = i; if (page === READ) { if (fixing && was === i) return shut(); fixing = true; hush(); } if (known(i) && full(i)) vals[i] = vals[i].map((v, s) => FIELDS[i].cards[v] === FIELDS[i].key[s] ? v : null); lines(); beside(); rise($('.cards'), 8, 260); }
 const shut = () => { fixing = false; lines(); beside(); rise($('.talk'), 8, 260); };

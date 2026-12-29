@@ -1,9 +1,9 @@
-// the order form: the words of every line, the cards they are chosen from, the place in the line where each card belongs (at), and the line of the dialogue that tells
+// the order form: the words of every line, the cards they are chosen from, the place in the line where each card belongs (at), what a card means in Russian (say), and the line of the dialogue that tells
 const FIELDS = [
-  { t: 'Flower Type', ru: 'Какие цветы?', key: ['red', 'roses'], cards: ['tulips', 'red', 'white', 'roses'], at: [1, 0, 0, 1], line: 2 },
+  { t: 'Flower Type', ru: 'Какие цветы?', key: ['red', 'roses'], cards: ['tulips', 'red', 'white', 'roses'], at: [1, 0, 0, 1], say: ['тюльпаны', 'красные', 'белые', 'розы'], line: 2 },
   { t: 'Quantity', ru: 'Сколько?', key: ['12'], cards: ['10', '12', '20'], at: [0, 0, 0], line: 2 },
-  { t: 'Name', ru: 'Кому?', key: ['Ms', 'Laura', 'Johnson'], cards: ['Lauren', 'Johnson', 'Ms', 'Jackson', 'Laura'], at: [1, 2, 0, 2, 1], line: 6 },
-  { t: 'Full Address', ru: 'Куда доставить?', key: ['25', 'Blackheath', 'Green,', 'London'], cards: ['52', 'Road,', 'London', '25', 'Blackheath', 'Green,'], at: [0, 2, 3, 0, 1, 2], line: 6 },
+  { t: 'Name', ru: 'Кому?', key: ['Ms', 'Laura', 'Johnson'], cards: ['Lauren', 'Johnson', 'Ms', 'Jackson', 'Laura'], at: [1, 2, 0, 2, 1], say: ['Лорен', 'Джонсон', 'госпожа', 'Джексон', 'Лора'], line: 6 },
+  { t: 'Full Address', ru: 'Куда доставить?', key: ['25', 'Blackheath', 'Green,', 'London'], cards: ['52', 'Road,', 'London', '25', 'Blackheath', 'Green,'], at: [0, 2, 3, 0, 1, 2], say: ['', 'Роуд', 'Лондон', '', 'Блэкхит', 'Грин'], line: 6 },
   { t: 'Price', ru: 'Сколько стоит?', key: ['£40'], cards: ['£14', '£40', '£44'], at: [0, 0, 0], line: 9 }
 ];
 const TURNS = [
