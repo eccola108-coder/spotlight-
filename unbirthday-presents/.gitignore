@@ -1,0 +1,5 @@
+# The textbook recording belongs to the publisher and this repository is public: its cuts and the finished page with them stay out.
+# tools/cut.py makes the cuts again from the class CD track, then node build.mjs builds the page.
+voice/d*.mp3
+voice/L*.mp3
+Unbirthday_Presents.html

@@ -2,8 +2,8 @@
 const $ = id => document.getElementById(id), stage = $('stage'), page = $('page'), text = $('text');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let at = -1, step = 0, busy = false, chosen = null, ru = false, penMode = false, W = 1648, H = 1008, tall = false, scale = 1;
-let S; const fresh = () => ({open:{}, turned:{}, found:false, right:{}, gifts:[], row:0, ink:{}}); S = fresh();     // what the pupil has done so far
-const last = PAGES.length-1, P = () => PAGES[at], picOf = i => i<0 ? 'rabbit' : PAGES[i].pic || 'blank', stepsOf = p => p.kind==='ask' ? p.steps.length : p.kind==='find' ? 2 : 1;
+let S; const fresh = () => ({open:{}, turned:{}, found:false, ink:{}}); S = fresh();     // what the pupil has done so far
+const last = PAGES.length-1, P = () => PAGES[at], picOf = i => i<0 ? 'rabbit' : PAGES[i].pic || 'blank', stepsOf = p => p.kind==='find' ? 2 : 1;
 const pics = {}; for(const n of ['rabbit','blank',...PAGES.map(p=>p.pic).filter(Boolean)]){ pics[n] = new Image(); pics[n].src = IMG[n]; pics[n].decode?.().catch(()=>{}); }
 
 /* ---------- size of the stage ---------- */
@@ -36,14 +36,12 @@ function say(n, wait){ hush(); choose(n); wait ? later = setTimeout(()=>speak(n)
 player.addEventListener('ended', () => { if(queue.length){ const n = queue.shift(); later = setTimeout(()=>{ if(reading){ choose(n); speak(n); } }, 420); } else { reading = false; showPlay(); } });
 // what ▶ reads on this page, in order
 function reads(){
-  const p = P(), s = p.steps?.[step];
+  const p = P();
   if(p.kind==='read') return p.list || [p.head,...p.text].filter(Boolean);
   if(p.kind==='check') return p.rows.flatMap(([q,a],i)=>S.open[a]?[q,a]:[q]);
   if(p.kind==='books') return p.books.flatMap(b=>[b[2],b[3]]);
   if(p.kind==='find') return step ? ['u0','u1',...(S.open.u1a?['u1a']:[]),'u2',...(S.open.u2a?['u2a']:[])] : ['d6','d7','d8'];
-  if(p.kind==='cards') return [...p.words.map(w=>S.turned[w]?'un'+w:w),'inaccurate','independent'];
-  if(p.kind==='ask') return S.right[s.q] ? [s.q,s.o[s.ok],s.line[1]] : [s.q,...s.o];
-  return [p.task,...p.chips];
+  return [...p.words.map(w=>S.turned[w]?'un'+w:w),'inaccurate','independent'];
 }
 
 /* ---------- pages ---------- */
@@ -51,7 +49,6 @@ $('dots').innerHTML = PAGES.map(()=>'<i></i>').join('');
 const say_ = (n,cls='') => `<span class="say soft ${cls}" data-do="say" data-n="${n}" role="button" tabindex="0">${SAY[n][0]}</span>`;
 const task = p => p.task ? `<div class="task up"><b class="ex">${p.ex}</b><span>${say_(p.task)}</span></div>` : '';
 const up = i => `class="up" style="--i:${i}"`, face = w => `<img alt="${w==='A'?'Alice':'Humpty Dumpty'}" src="${IMG[w==='A'?'f-alice':'f-humpty']}">`;
-const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const reveal = (a,pic) => `<div class="ans ${S.open[a]?'':'shut'}"><p>${say_(a)}</p>${pic?`<img alt="" src="${IMG['f-'+pic]}">`:''}<button class="ask soft" data-do="open" data-n="${a}" aria-label="Check the answer">?</button></div>`;
 const MAKE = {
   cover: () => `<div id="cover"><h1 id="title">Lewis<br>Carroll<br><span>and Alice</span></h1><button id="start" data-do="start">Start <svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2.600"><path d="M9 5l7 7-7 7"/></svg></button></div>`,
@@ -63,19 +60,15 @@ const MAKE = {
     `<div id="plain"><div class="side"><div class="left">${task(p)}${[['H','d6'],['A','d7'],['H','d8']].map(([w,n],i)=>`<div class="talk ${w} up" style="--i:${i+1}">${face(w)}<div data-n="${n}" class="line">${SAY[n][0].split(' ').map(x=>`<span class="word soft${/^un/.test(x)&&S.found?' yes':''}" data-do="word">${/^un/.test(x)&&S.found?SAY.u0[0]:x}</span>`).join(' ')}</div></div>`).join('')}</div>${shot(p.pics[0])}</div></div>` :
     `<div id="plain"><div class="side"><div class="left"><div class="big up">${say_('u0')}</div>${[['u1','u1a'],['u2','u2a']].map(([q,a],i)=>`<div class="card reveal up" style="--i:${i+1}"><div class="qq">${say_(q)}</div>${reveal(a)}</div>`).join('')}</div>${shot(p.pics[0])}</div></div>`,
   cards: p => `<div id="plain">${task(p)}<div class="six">${p.words.map((w,i)=>`<button class="card flip soft up${S.turned[w]?' turned':''}" style="--i:${i+1}" data-do="turn" data-w="${w}"><span class="pic"><img alt="" src="${IMG['w-'+w]}"><img alt="" src="${IMG['w-un'+w]}"></span><span class="w">${un(w)}</span></button>`).join('')}<div class="card but up" style="--i:6"><small>but:</small><p>${say_('inaccurate')}</p><p>${say_('independent')}</p></div></div></div>`,
-  ask: p => { const s = p.steps[step], ok = S.right[s.q]; return `<div id="plain"><div class="side"><div class="left${ok?' done':''}">${task(p)}<div class="steps up">${p.steps.map((x,i)=>`<i class="${i===step?'now':S.right[x.q]?'ok':''}">${i+1}</i>`).join('')}</div><div class="quest up" style="--i:1">${say_(s.q)}</div>`+
-    s.o.map((o,i)=>`<button class="opt soft up${ok&&i===s.ok?' yes':''}" style="--i:${i+2}" data-do="answer" data-i="${i}" data-n="${o}"><span>${SAY[o][0]}</span>${TICK}</button>`).join('')+
-    `<div class="talk quote ${s.line[0]}${ok?'':' wait'}">${face(s.line[0])}<div>${say_(s.line[1])}</div></div></div>${shot(s.pic,s.then,ok)}</div></div>`; },
-  gifts: p => `<div id="plain">${task(p)}<div class="gift"><div class="card list up" style="--i:1"><div class="row top"><span>Name</span><span>Birthday</span><span>Present</span></div>${Array.from({length:p.rows},(_,i)=>`<div class="row"><span></span><span></span><span class="slot soft" data-do="slot" data-i="${i}" role="button" tabindex="0"></span></div>`).join('')}</div><div class="chips">${p.chips.map((c,i)=>`<button class="chip soft up" style="--i:${2+i*.4}" data-do="gift" data-n="${c}">${SAY[c][0]}</button>`).join('')}</div></div></div>`,
 };
-const shot = (a,b,done) => `<div class="shot up" style="--i:1"><img alt="" src="${IMG[a]}">${b?`<img id="then" alt="" src="${IMG[b]}" class="${done?'':'off'}">`:''}</div>`;
+const shot = pic => `<div class="shot up" style="--i:1"><img alt="" src="${IMG[pic]}"></div>`;
 function draw(){
   const kind = at<0 ? 'cover' : P().kind; text.innerHTML = MAKE[kind](at<0?null:P()); page.classList.toggle('painted', kind==='cover'||kind==='read');
-  if(kind==='gifts') gifts(); lay(); ring();
+  lay(); ring();
   $('dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('now',i===at));
   $('next').firstElementChild.textContent = at===last ? 'Again' : 'Next'; ready();
 }
-function ready(){ const p = at<0 ? {} : P(), v = p.kind==='ask' ? S.right[p.steps[step].q] : p.kind==='find' ? (step ? S.open.u1a&&S.open.u2a : S.found) : p.kind==='check' ? p.rows.every(r=>S.open[r[1]]) : p.kind==='cards' ? p.words.every(w=>S.turned[w]) : false; $('next').classList.toggle('ready',!!v); }
+function ready(){ const p = at<0 ? {} : P(), v = p.kind==='find' ? (step ? S.open.u1a&&S.open.u2a : S.found) : p.kind==='check' ? p.rows.every(r=>S.open[r[1]]) : p.kind==='cards' ? p.words.every(w=>S.turned[w]) : false; $('next').classList.toggle('ready',!!v); }
 // the largest letters that fit
 function lay(){
   if(at<0) return; const p = P(), body = $('body');
@@ -89,13 +82,12 @@ function lay(){
 }
 function ring(){ const r = at>=0 && P().pic==='boat' && RING[chosen], c = $('ring').firstElementChild; if(r){ c.setAttribute('cx',r[0]); c.setAttribute('cy',r[1]); c.setAttribute('r',r[2]); } $('ring').classList.toggle('on',!!r); }
 function choose(n){
-  chosen = n; text.querySelectorAll('.say[data-n],.chip').forEach(s=>s.classList.toggle('on',s.dataset.n===n));
+  chosen = n; text.querySelectorAll('.say[data-n]').forEach(s=>s.classList.toggle('on',s.dataset.n===n));
   text.querySelectorAll('.flip').forEach(f=>f.classList.toggle('on',n===f.dataset.w||n==='un'+f.dataset.w));
   const show = ru && n; if(show) $('sub').firstElementChild.textContent = SAY[n][1]; $('sub').classList.toggle('on',!!show); $('bar').classList.toggle('ru',!!show); ring();
 }
-function setRu(v){ ru = v; $('ru').classList.toggle('lit',v); $('ru').setAttribute('aria-pressed',v); const p = at<0 ? {} : P(); choose(v && !chosen ? (p.kind==='ask' ? p.steps[step].q : p.kind==='find'&&step ? 'u0' : p.task || reads()[0]) : chosen); }
+function setRu(v){ ru = v; $('ru').classList.toggle('lit',v); $('ru').setAttribute('aria-pressed',v); const p = at<0 ? {} : P(); choose(v && !chosen ? (p.kind==='find'&&step ? 'u0' : p.task || reads()[0]) : chosen); }
 function setPen(v){ penMode = v; $('pen').classList.toggle('lit',v); $('pen').setAttribute('aria-pressed',v); }
-function gifts(){ text.querySelectorAll('.slot').forEach((s,i)=>{ const g = S.gifts[i]; s.textContent = g ? SAY[g][0] : ''; s.classList.toggle('now',!g && i===S.row); }); }
 
 /* ---------- turning the pages ---------- */
 const HOLE = '92.500% 68.500%', play = (el,frames,ms,easing='ease-in-out') => el.animate(frames,{duration:ms,easing,fill:'both'});
@@ -138,11 +130,6 @@ const DO = {
   open: el => { S.open[el.dataset.n] = true; el.parentElement.classList.remove('shut'); drops(GOOD); say(el.dataset.n,350); ready(); },
   word: el => { hush(); if(!/^un/.test(el.textContent)){ drops(WRONG); shake(el); return; } S.found = true; el.innerHTML = SAY.u0[0]; el.classList.add('yes'); drops(GOOD); say('u0',350); ready(); },
   turn: el => { const w = el.dataset.w, v = S.turned[w] = !S.turned[w]; el.classList.toggle('turned',v); say(v?'un'+w:w); ready(); },
-  answer: el => { const s = P().steps[step], i = +el.dataset.i, n = s.o[i]; if(S.right[s.q]){ if(i===s.ok) say(n); return; }
-    hush(); choose(n); if(i!==s.ok){ drops(WRONG); el.classList.add('bad'); shake(el); setTimeout(()=>el.classList.remove('bad'),900); return; }
-    S.right[s.q] = true; el.classList.add('yes'); el.parentElement.classList.add('done'); text.querySelector('.quote').classList.remove('wait'); $('then')?.classList.remove('off'); drops(GOOD); say(n,350); ready(); },
-  gift: el => { say(el.dataset.n); if(S.row>=P().rows) return; S.gifts[S.row] = el.dataset.n; const free = [...Array(P().rows).keys()].filter(i=>!S.gifts[i]); S.row = free.length ? (free.find(i=>i>S.row) ?? free[0]) : P().rows; gifts(); },
-  slot: el => { const i = +el.dataset.i; if(S.gifts[i]) S.gifts[i] = null; S.row = i; gifts(); },
 };
 const ink = startInput({stage, canvas:$('ink'), act:el=>{ if(!busy) DO[el.dataset.do](el); }, canDraw:()=>at>=0&&!busy, penOn:()=>penMode, onInk:v=>{ $('erase').hidden = !v; }});
 addEventListener('keydown', e => {

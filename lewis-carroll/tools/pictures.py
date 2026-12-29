@@ -1,6 +1,7 @@
 # python3 pictures.py <uploads dir> <carroll.jpg> <tall frame .webp from alice-looking-glass/tools/frame.py with OW, OH = 690, 860> <out dir>
 # Paintings -> webp, the portrait hung in the golden frame, the ten un- pictures cut from their two sheets, small round vignettes, and the quiet paper of the task pages.
 # carroll.jpg: Lewis Carroll's self-portrait, public domain, commons.wikimedia.org/wiki/File:LewisCarrollSelfPhoto.jpg
+# paper.webp belongs to ../unbirthday-presents/img (exercises 3 and 4)
 import sys, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import gaussian_filter as G

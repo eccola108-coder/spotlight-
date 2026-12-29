@@ -1,4 +1,4 @@
-// Spotlight 6, Extensive Reading 5, page 53: texts and tasks as in the book.
+// Spotlight 6, Extensive Reading 5, page 53, Study skills and exercises 1 and 2: texts and tasks as in the book (exercises 3 and 4 are in ../unbirthday-presents).
 // id: [English on the page, Russian (only with RU), what the voice says if it differs]. Its recording is voice/<id>.mp3.
 const un = w => `<b class="un">un</b>${w}`;
 const SAY = {
@@ -46,33 +46,15 @@ const SAY = {
   real:     ['real', 'настоящий'],          unreal:     [un('real'), 'ненастоящий, сказочный', 'unreal'],
   inaccurate:  ['<b class="un in">in</b>accurate', 'неточный', 'inaccurate'],
   independent: ['<b class="un in">in</b>dependent', 'независимый', 'independent'],
-  // exercise 3
-  t3:  ['Listen, read and answer questions 1-4.', 'Послушай, прочитай и ответь на вопросы 1–4.', 'Listen, read and answer questions one to four.'],
-  r1:  ['What is Humpty Dumpty’s present?', 'Какой подарок у Шалтая-Болтая?'],
-  r1a: ['It’s a belt.', 'Это пояс.'], r1b: ['It’s a cravat.', 'Это шейный платок.'], r1c: ['It’s a crown.', 'Это корона.'],
-  d2:  ['It’s a cravat, child, and a beautiful one, as you say.', 'Это шейный платок, дитя, и, как ты говоришь, красивый.'],
-  r2:  ['Is it his birthday today?', 'У него сегодня день рождения?'],
-  r2a: ['Yes, it is.', 'Да.'], r2b: ['No, it isn’t.', 'Нет.'],
-  d10: ['A present people give you when it isn’t your birthday, of course!', 'Конечно же, это подарок, который тебе дарят не в день рождения!'],
-  r3:  ['Who gave the unbirthday present to him?', 'Кто подарил ему подарок на день нерождения?'],
-  r3a: ['Alice.', 'Алиса.'], r3b: ['The White Rabbit.', 'Белый Кролик.'], r3c: ['The White King and Queen.', 'Белый Король и Белая Королева.'],
-  d3:  ['It’s a present from the White King and Queen!', 'Это подарок от Белого Короля и Белой Королевы!'],
-  r4:  ['Why does Humpty Dumpty like unbirthday presents?', 'Почему Шалтаю-Болтаю нравятся подарки на день нерождения?'],
-  r4a: ['Because he can get them 364 days a year.', 'Потому что их можно получать 364 дня в году.', 'Because he can get them three hundred and sixty-four days a year.'],
-  r4b: ['Because they are very big.', 'Потому что они очень большие.'], r4c: ['Because Alice likes them.', 'Потому что они нравятся Алисе.'],
-  d19: ['Then that shows that there are three hundred and <span class="nb">sixty-four</span> days when you might get unbirthday presents …', 'Значит, есть триста шестьдесят четыре дня, когда ты можешь получать подарки на день нерождения…'],
-  // exercise 4
-  t4:  ['Write the names of your family members and their birthdays. Then make a list of presents for them.', 'Напиши имена членов своей семьи и их дни рождения. Затем составь для них список подарков.'],
-  p1: ['a book', 'книга'], p2: ['flowers', 'цветы'], p3: ['a scarf', 'шарф'], p4: ['a cup', 'чашка'], p5: ['chocolates', 'шоколадные конфеты'],
-  p6: ['a board game', 'настольная игра'], p7: ['a photo album', 'фотоальбом'], p8: ['a toy', 'игрушка'], p9: ['a T-shirt', 'футболка'], p10: ['a puzzle', 'пазл'],
   // study skills
   s0:  ['Reading widely', 'Читай много и разное'],
   s1:  ['Reading outside class will help you increase your vocabulary and improve your English.', 'Чтение вне уроков поможет тебе расширить словарный запас и улучшить английский.'],
   s2:  ['Read books, newspapers and magazines or browse the net.', 'Читай книги, газеты и журналы или заходи в интернет.'],
 };
 // These sentences of the dialogue sound with the voices of the storybook "Through the Looking Glass" (alice-looking-glass/voice).
-const TALE = {d2:2, d3:3, d6:6, d7:7, d8:8, d10:10, d19:19};
+const TALE = {d6:6, d7:7, d8:8};
 const PAGES = [
+  {kind:'read',  pic:'mirror',     study:true, head:'s0', text:['s1','s2']},
   {kind:'read',  pic:'cravat',     ex:'1a', task:'t1a', list:['q1','q2','q3','q4']},
   {kind:'read',  pic:'portrait',   ex:'1b', task:'t1b', text:['c1','c2','c3']},
   {kind:'read',  pic:'unbirthday', ex:'1b', task:'t1b', text:['c4','c5']},
@@ -81,13 +63,6 @@ const PAGES = [
   {kind:'books', books:[['cat','1865','k1t','k1'],['mirror','1871','k2t','k2']]},
   {kind:'find',  ex:'2a', task:'t2a', pics:['king-queen']},
   {kind:'cards', ex:'2b', task:'t2b', words:['friendly','happy','lucky','kind','real']},
-  {kind:'ask',   ex:'3', task:'t3', steps:[
-    {q:'r1', o:['r1a','r1b','r1c'], ok:1, pic:'cravat',     line:['H','d2']},
-    {q:'r2', o:['r2a','r2b'],       ok:1, pic:'unbirthday', line:['H','d10']},
-    {q:'r3', o:['r3a','r3b','r3c'], ok:2, pic:'unbirthday', then:'king-queen', line:['H','d3']},
-    {q:'r4', o:['r4a','r4b','r4c'], ok:0, pic:'paper',   line:['H','d19']}]},
-  {kind:'gifts', ex:'4', task:'t4', rows:4, chips:['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']},
-  {kind:'read',  pic:'mirror',     study:true, head:'s0', text:['s1','s2']},
 ];
 // Left outline of the figures in each painting (x, y in its own 1672 x 941 pixels): the text flows around it.
 const OUTLINE = {
