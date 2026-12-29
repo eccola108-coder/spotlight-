@@ -100,7 +100,8 @@ const player = new Audio(); let queue = [], reading = false;   // reading = the 
 const ICON = {play:'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></svg>', pause:'<svg viewBox="0 0 24 24" stroke-width="3"><path d="M9 6v12M15 6v12"/></svg>'};
 const showPlay = () => { const on = reading && !player.paused; $('play').innerHTML = on ? ICON.pause : ICON.play; $('play').classList.toggle('lit',on); };
 function hush(){ player.pause(); queue = []; reading = false; showPlay(); }
-function speak(n){ if(!VOICE[n]) return; player.src = VOICE[n]; player.play().catch(()=>{}); showPlay(); }
+function speak(n){ if(n===18){ const el = $('sheet'); el.classList.remove('write'); void el.getBoundingClientRect(); el.classList.add('write'); }   // she writes while she says it
+  if(!VOICE[n]) return; player.src = VOICE[n]; player.play().catch(()=>{}); showPlay(); }
 player.addEventListener('ended', () => { if(queue.length){ const n = queue.shift(); setTimeout(()=>{ if(reading){ choose(n); speak(n); } }, 420); } else { reading = false; showPlay(); } });
 const onPage = () => PAGES[at].turns.flatMap(t=>t.slice(1));
 $('play').hidden = !Object.keys(VOICE).length; showPlay();
@@ -186,7 +187,7 @@ const DO = {
   ru: () => setRu(!ru),
   pen: () => setPen(!penMode),
   erase: () => { ink.lines = []; },
-  say: el => { const n = +el.dataset.n; hush(); choose(n); speak(n); if(n===18){ el.classList.remove('write'); void el.offsetWidth; el.classList.add('write'); } },
+  say: el => { const n = +el.dataset.n; hush(); choose(n); speak(n); },
   play: () => { if(reading){ player.paused ? player.play().catch(()=>{}) : player.pause(); showPlay(); return; } const l = onPage().filter(n=>VOICE[n]); if(!l.length) return; queue = l.slice(1); reading = true; choose(l[0]); speak(l[0]); },
 };
 const ink = startInput({stage, canvas:$('ink'), act:el=>{ if(!busy) DO[el.dataset.do](el); }, canDraw:()=>at>=0&&!busy, penOn:()=>penMode, onInk:v=>{ $('erase').hidden = !v; }});
