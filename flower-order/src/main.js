@@ -25,7 +25,7 @@ function paper() {
   $('h2').innerHTML = read ? title('Read the dialogue and check', 'Прочитайте диалог и проверьте') : title('Listen and fill in the order form', 'Послушайте и заполните бланк'); fixing = false; if (!read) now = Math.max(0, FIELDS.findIndex((f, i) => !full(i) || known(i) && !good(i))); lines(); beside(); done();
 }
 function lines() {      // the form as it is now
-  FIELDS.forEach((f, i) => { const e = $(`.fr[data-f="${i}"]`), ok = right(i), no = known(i) && full(i) && !ok, act = i === now && (page === FILL || fixing) && !ok, empty = vals[i].indexOf(null); e.classList.toggle('act', act); e.classList.toggle('good', ok); e.classList.toggle('no', no); $('.val', e).innerHTML = f.key.map((k, s) => vals[i][s] === null ? `<i class="gap${act && s === empty ? ' here' : ''}" style="--n:${Math.max(3, k.length)}"></i>` : `<b class="w" ${ok ? '' : 'data-t'} data-w="${s}" data-of="${i}">${word(i, s)}</b>`).join(' '); });
+  FIELDS.forEach((f, i) => { const e = $(`.fr[data-f="${i}"]`), ok = right(i), no = known(i) && full(i) && !ok, act = i === now && (page === FILL || fixing) && !ok; e.classList.toggle('act', act); e.classList.toggle('good', ok); e.classList.toggle('no', no); $('.val', e).innerHTML = f.key.map((k, s) => vals[i][s] === null ? `<i class="gap${act ? ' here' : ''}" style="--n:${Math.max(3, k.length)}"></i>` : `<b class="w" ${ok ? '' : 'data-t'} data-w="${s}" data-of="${i}">${word(i, s)}</b>`).join(' '); });
 }
 function beside() {
   const side = $('.side'), read = page === READ && !fixing; main.classList.toggle('reads', read); Input.keep($('.sheet').getBoundingClientRect());
@@ -36,8 +36,8 @@ const cards = () => { const c = $('.cards'), used = new Set(vals[now]); c.innerH
 const seen = () => $$('.turn').forEach((e, n) => e.classList.toggle('seen', heard.has(n)));
 function pick(i) { if (right(i)) return; const was = now; now = i; if (page === READ) { if (fixing && was === i) return shut(); fixing = true; hush(); } if (known(i) && full(i)) vals[i] = vals[i].map((v, s) => FIELDS[i].cards[v] === FIELDS[i].key[s] ? v : null); lines(); beside(); rise($('.cards'), 8, 260); }
 const shut = () => { fixing = false; lines(); beside(); rise($('.talk'), 8, 260); };
-function put(b) {      // a card with a word goes to the next free place
-  const i = now, s = vals[i].indexOf(null), k = +b.dataset.k; if (s < 0 || vals[i].includes(k)) return; const from = b.getBoundingClientRect(); vals[i][s] = k; lines(); cards(); fly(from, $(`.w[data-of="${i}"][data-w="${s}"]`)); clearTimeout(timer);
+function put(b) {      // a card with a word goes to its own place in the line
+  const i = now, k = +b.dataset.k, s = FIELDS[i].at[k]; if (right(i) || vals[i].includes(k)) return; const from = b.getBoundingClientRect(); vals[i][s] = k; lines(); cards(); fly(from, $(`.w[data-of="${i}"][data-w="${s}"]`)); clearTimeout(timer);
   if (!full(i)) return Snd.tap(); if (known(i)) return settle(i); Snd.tap(); marks(); done(); if (page === READ) { timer = setTimeout(() => page === READ && fixing && now === i && full(i) && shut(), calm.matches ? 60 : 620); return; } const n = FIELDS.findIndex((f, j) => !full(j)); if (n < 0) return; timer = setTimeout(() => { if (page === FILL && now === i && full(i)) { now = n; lines(); beside(); rise($('.cards'), 8, 260); } }, calm.matches ? 60 : 620);
 }
 function off(b) { const i = +b.dataset.of, s = +b.dataset.w; if (page === READ && !fixing || i !== now) return pick(i); clearTimeout(timer); vals[i][s] = null; Snd.tap(); lines(); cards(); marks(); done(); }
