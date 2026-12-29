@@ -1,15 +1,15 @@
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion: reduce)'), main = $('#main'), row = $('#row'), next = $('#next');
-const FILL = 1, READ = 2, LAST = 5, PICS = [['florist', 'Listen and fill in the order form'], ['people', 'Read the dialogue and check'], ['van', 'The delivery'], ['card', 'The card'], ['roses', 'Ready for delivery']];
-let page = -1, ru = false, vals, heard, now = 0, fixing = false, deck, picks, told = false, watch = 0, timer = 0;
+const FILL = 1, READ = 2, LAST = 3, PICS = [['florist', 'Listen and fill in the order form'], ['people', 'Read the dialogue and check'], ['roses', 'Ready for delivery']];
+let page = -1, ru = false, vals, heard, now = 0, fixing = false, deck, watch = 0, timer = 0;
 const full = i => vals[i].every(v => v !== null), word = (i, s) => FIELDS[i].cards[vals[i][s]], good = i => full(i) && FIELDS[i].key.every((k, s) => word(i, s) === k), known = i => heard.has(FIELDS[i].line), right = i => known(i) && good(i), all = () => FIELDS.every((f, i) => right(i)), filled = () => FIELDS.every((f, i) => full(i));
 const mixed = (a, ready) => { let q; do { q = a.map((v, i) => i); for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } } while (a.length > 1 && q.every((v, i) => v === i) || ready && ready(q)); return q; };
-const start = () => { vals = FIELDS.map(f => f.key.map(() => null)); heard = new Set(); deck = FIELDS.map(f => mixed(f.cards, f.key.length > 2 && (q => q.map(k => f.cards[k]).filter(w => f.key.includes(w)).join() === f.key.join()))); picks = ASKS.map(() => ({ out: new Set(), ok: false })); told = false; now = 0; };
+const start = () => { vals = FIELDS.map(f => f.key.map(() => null)); heard = new Set(); deck = FIELDS.map(f => mixed(f.cards, f.key.length > 2 && (q => q.map(k => f.cards[k]).filter(w => f.key.includes(w)).join() === f.key.join()))); now = 0; };
 const EAR = `<svg viewBox="0 0 24 24"><path d="M8.6 6.2v11.6l9.4-5.8z"/></svg>`, OK = `<i class="tick"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></i>`;
-const eared = s => s.replace(/(\S+)$/, `<b class="nb">$1<i class="ear">${EAR}</i></b>`), rusl = s => `<span class="ru" lang="ru">${s}</span>`, face = n => `<i class="face ${n % 2 ? 'SA' : 'C'}" role="img" aria-label="${n % 2 ? 'Shop assistant' : 'Customer'}"></i>`;
+const rusl = s => `<span class="ru" lang="ru">${s}</span>`, face = n => `<i class="face ${n % 2 ? 'SA' : 'C'}" role="img" aria-label="${n % 2 ? 'Shop assistant' : 'Customer'}"></i>`;
 const framed = (p, alt) => `<div class="frame"><figure class="photo" role="img" aria-label="${alt}" style="background-image:var(--p-${p})"></figure></div>`;
 
 row.innerHTML = PICS.map(([p, t], i) => `<button data-t data-go="${i + 1}" aria-label="${t}"><i style="background-image:var(--p-${p})"></i></button>`).join('');
-const marks = () => $$('button', row).forEach((b, i) => { const ok = [filled(), all(), picks[0].ok, picks[1].ok, told][i]; b.classList.toggle('now', i + 1 === page); b.classList.toggle('done', ok); b.classList.toggle('ok', ok && i > 0 && i < 4); });
+const marks = () => $$('button', row).forEach((b, i) => { const ok = [filled(), all(), page === LAST][i]; b.classList.toggle('now', i + 1 === page); b.classList.toggle('done', ok); b.classList.toggle('ok', ok && i === 1); });
 const ready = v => next.classList.toggle('ring', !!v), rus = v => { ru = v; document.body.classList.toggle('rus', v); $('#rus').classList.toggle('on', v); $('#rus').setAttribute('aria-pressed', v); };
 const rise = (e, dy = 12, ms = 380) => calm.matches || !e || e.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.8,.25,1)' });
 const shake = b => { if (!b) return; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); };
@@ -57,34 +57,26 @@ function follow() {
   const t = Voice.time, n = STARTS.findIndex((s, k) => t >= s - .12 && t < ENDS[k] + .1); $$('.turn').forEach((e, k) => e.classList.toggle('now', k === n)); ENDS.forEach((e, k) => { if (t >= e - .02) tellLine(k); }); watch = requestAnimationFrame(follow);
 }
 function play() {
-  if (Voice.talking) { Voice.pause(); return follow(); } $('#play').classList.remove('ring'); if (page === READ && fixing) shut(); const me = page, was = all(), id = page > READ ? ASKS[page - 3].voice : 'dialogue';
-  Voice.talk(id, ok => { if (ok && me === READ && page === READ) { TURNS.forEach((t, n) => tellLine(n)); if (all() && !was) win(); } follow(); }); follow();
+  if (Voice.talking) { Voice.pause(); return follow(); } $('#play').classList.remove('ring'); if (page === READ && fixing) shut(); const me = page, was = all();
+  Voice.talk('dialogue', ok => { if (ok && me === READ && page === READ) { TURNS.forEach((t, n) => tellLine(n)); if (all() && !was) win(); } follow(); }); follow();
 }
 function turn(n, e) { const me = page, was = all(); Voice.pause(); follow(); $('#play').classList.remove('ring'); Voice.play('t' + n, e, ok => { if (!ok || page !== me) return; tellLine(n); if (all() && !was) win(); }); }
 
-/* two questions */
-function ask(i) {
-  const q = ASKS[i], p = picks[i]; main.className = 'ask'; main.innerHTML = `<div class="say"><h2>${q.q}${rusl(q.ru)}</h2><div class="opts">${q.a.map(([t, r], k) => `<button class="opt${p.ok ? k === q.ok ? ' good' : ' old' : p.out.has(k) ? ' old' : ''}" data-t data-a="${k}"><span>${t}${rusl(r)}</span>${OK}</button>`).join('')}</div><div class="why" aria-live="polite"></div></div>${framed(q.pic, q.alt)}`; because(i); ready(p.ok);
-}
-function because(i) { const q = ASKS[i]; if (picks[i].ok) $('.why').innerHTML = `<button class="quote" data-t data-say="${q.say}">${eared(q.why)}</button>${rusl(q.whyru)}`; }
-function answer(b) { const i = page - 3, k = +b.dataset.a, p = picks[i]; if (p.ok || p.out.has(k)) return; if (k !== ASKS[i].ok) { p.out.add(k); Snd.bad(); shake(b); return void setTimeout(() => { b.classList.remove('bad'); b.classList.add('old'); }, 480); } p.ok = true; $$('.opt').forEach((o, j) => o.classList.add(j === k ? 'good' : 'old')); Snd.good(); because(i); rise($('.why'), 8); ready(true); marks(); }
-
-/* the order is read back */
-function ticket() { main.className = 'last'; main.innerHTML = `<div class="say"><h2>Ready for delivery!${rusl('Готово к доставке!')}</h2><dl class="ticket">${TICKET.map(([k, v, r]) => `<div><dt>${k}${rusl(r)}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="lead">Read the order back to the customer.${rusl('Повторите заказ покупателю вслух.')}</p><div class="back"></div></div>${framed('roses', 'A bouquet of red roses')}`; model(); ready(told); }
-function model() { $('.back').innerHTML = told ? `<p>${BACK.all}</p>${rusl(BACK.ru)}` : `<p>${BACK.start}</p><button class="show" data-t>Show</button>`; $('.last .say').classList.toggle('told', told); }
+/* the finished order */
+function ticket() { main.className = 'last'; main.innerHTML = `<div class="say"><h2>Ready for delivery!${rusl('Готово к доставке!')}</h2><dl class="ticket">${TICKET.map(([k, v, r]) => `<div><dt>${k}${rusl(r)}</dt><dd>${v}</dd></div>`).join('')}</dl></div>${framed('roses', 'A bouquet of red roses')}`; ready(true); }
 
 function go(n) {
   n = Math.max(0, Math.min(LAST, n)); if (n === page) return; const from = page, stay = (from === FILL || from === READ) && (n === FILL || n === READ); page = n; clearTimeout(timer); Voice.quiet(); Voice.reset(); cancelAnimationFrame(watch); document.body.classList.remove('playing'); if (!stay) Input.fresh(); rus(false); document.body.dataset.page = n; history.replaceState(null, '', '#page-' + n);
-  row.hidden = !n; $('#play').hidden = !n || n === LAST; $('#back').disabled = !n; $('span', next).textContent = !n ? 'Start' : n === LAST ? 'Again' : 'Next'; ready(!n); $('#play').classList.toggle('ring', n === FILL && !filled() || n === READ && !all()); $('#play').setAttribute('aria-label', n > READ ? 'Play this part of the dialogue' : 'Play the dialogue');
-  if (!n) cover(); else if (n <= READ) { if (!stay) main.innerHTML = ''; paper(); } else if (n < LAST) ask(n - 3); else ticket(); marks(); if (from >= 0) rise(stay ? $('.side') : main.firstElementChild);
+  row.hidden = !n; $('#play').hidden = !n || n === LAST; $('#back').disabled = !n; $('span', next).textContent = !n ? 'Start' : n === LAST ? 'Again' : 'Next'; ready(!n); $('#play').classList.toggle('ring', n === FILL && !filled() || n === READ && !all());
+  if (!n) cover(); else if (n <= READ) { if (!stay) main.innerHTML = ''; paper(); } else ticket(); marks(); if (from >= 0) rise(stay ? $('.side') : main.firstElementChild);
 }
 document.addEventListener('hit', e => {
   const b = e.target.closest('[data-t]'); if (!b) return; const d = b.dataset;
   if (b.id === 'pen') { Snd.tap(); Input.pen(!Input.penOn); b.classList.toggle('on', Input.penOn); return b.setAttribute('aria-pressed', Input.penOn); } if (b.id === 'wipe') { Snd.tap(); return Input.clear(); } if (b.id === 'play') return play();
   if (b.id === 'rus') { Snd.tap(); return rus(!ru); } if (b.id === 'back') { Snd.tap(); return page === READ && fixing ? shut() : go(page - 1); }
   if (b.id === 'next') { Snd.tap(); if (page === LAST) { start(); return go(0); } return go(page + 1); }
-  if (d.go) { Snd.tap(); return page === +d.go && fixing ? shut() : go(+d.go); } if (d.clip) { Voice.pause(); follow(); return Voice.play('t' + FIELDS[+d.clip].line, b); } if (d.say) { Voice.pause(); follow(); return Voice.play(d.say, b); } if (d.turn) return turn(+d.turn, b);
-  if (d.k) return put(b); if (d.w) return off(b); if (d.f) { if (!right(+d.f)) { Snd.tap(); pick(+d.f); } return; } if (d.a) return answer(b); if (b.matches('.show')) { Snd.tap(); told = true; model(); rise($('.back'), 8); ready(true); marks(); }
+  if (d.go) { Snd.tap(); return page === +d.go && fixing ? shut() : go(+d.go); } if (d.clip) { Voice.pause(); follow(); return Voice.play('t' + FIELDS[+d.clip].line, b); } if (d.turn) return turn(+d.turn, b);
+  if (d.k) return put(b); if (d.w) return off(b); if (d.f) { if (!right(+d.f)) { Snd.tap(); pick(+d.f); } return; }
 });
 addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; const k = { ArrowRight: '#next', PageDown: '#next', ArrowLeft: '#back', PageUp: '#back' }[e.key]; if (k && !(k === '#next' && page === LAST)) { e.preventDefault(); $(k).dispatchEvent(new CustomEvent('hit', { bubbles: true })); } });
 // a few muted rose petals

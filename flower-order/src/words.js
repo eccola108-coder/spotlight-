@@ -20,9 +20,4 @@ const TURNS = [
   { t: 'Here you are. Thank you very much.', ru: 'Вот, пожалуйста. Большое спасибо.' }
 ];
 const STARTS = [.14, 3.41, 6.46, 8.27, 10.71, 13.04, 14.40, 18.68, 20.83, 22.84, 26.35], ENDS = [2.77, 5.64, 7.77, 9.96, 12.59, 13.86, 17.99, 20.32, 22.47, 25.89, 28.06];   // seconds in voice/dialogue.mp3
-const ASKS = [
-  { q: 'When should the flowers arrive?', ru: 'Когда нужно доставить букет?', a: [['On the evening of February 14th.', 'Вечером 14 февраля.'], ['On the morning of February 14th.', 'Утром 14 февраля.'], ['On the morning of February 15th.', 'Утром 15 февраля.']], ok: 1, voice: 'delivery', pic: 'van', alt: 'A green van with roses in a London street', why: '“On the morning of February 14th.”', whyru: 'Покупатель просит привезти цветы утром 14 февраля.', say: 't4' },
-  { q: 'Who has the card ready?', ru: 'Кто уже подготовил открытку?', a: [['The customer.', 'Покупатель.'], ['The shop assistant.', 'Продавец.'], ['The delivery driver.', 'Водитель.']], ok: 0, voice: 'cards', pic: 'card', alt: 'A card and an envelope', why: '“Yes, please. I have it ready.”', whyru: 'Покупатель уже приготовил открытку.', say: 't8' }
-];
-const TICKET = [['Flowers', '12 red roses', 'цветы'], ['Name', 'Ms Laura Johnson', 'имя'], ['Address', '25 Blackheath Green, London, E1', 'адрес'], ['Delivery', 'February 14th, in the morning', 'доставка'], ['Card', 'Yes, the customer has it ready.', 'открытка'], ['Price', '£40 including delivery', 'цена']];
-const BACK = { start: '“That’s a dozen red roses for …”', all: '“That’s a dozen red roses for Ms Laura Johnson at 25 Blackheath Green, London. We’ll send them on the morning of February 14th. That will be £40 including delivery.”', ru: 'Итак, дюжина красных роз для Лоры Джонсон, Блэкхит-Грин, 25, Лондон. Мы отправим их утром 14 февраля. С вас 40 фунтов, включая доставку.' };
+const TICKET = [['Flowers', '12 red roses', 'цветы'], ['Name', 'Ms Laura Johnson', 'имя'], ['Address', '25 Blackheath Green, London,\u00a0E1', 'адрес'], ['Price', '£40', 'цена']];
