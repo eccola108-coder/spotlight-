@@ -12,7 +12,9 @@ const lily = '<div class="frame"><figure class="photo" role="img" aria-label="Li
 
 row.innerHTML = Array.from({ length: LAST }, (_, i) => `<button data-t data-go="${i + 1}" aria-label="${i < N ? 'Row ' + (i + 1) : i === N ? 'Listen again and repeat' : 'What do the words mean? ' + (i - N)}">${i < N ? `<i class="disc">${i + 1}</i>` : `<i class="pict" style="background-image:var(--p-${i === N ? 'phones' : ['brake', 'hear', 'meet', 'sun'][i - REP]})"></i>`}</button>`).join('');
 const marks = () => $$('button', row).forEach((b, i) => { const ok = solved(i + 1); b.classList.toggle('now', i + 1 === page); b.classList.toggle('done', ok); b.classList.toggle('ok', ok); });
-const ready = v => next.classList.toggle('ring', !!v), rus = v => { ru = v; document.body.classList.toggle('rus', v); $('#rus').classList.toggle('on', v); $('#rus').setAttribute('aria-pressed', v); };
+// a page opens with the Russian of its words; after a few seconds it fades, RU brings it back
+let glimpse = 0; const unpeek = () => { clearTimeout(glimpse); document.body.classList.remove('peek'); }, peek = ms => { unpeek(); document.body.classList.add('peek'); glimpse = setTimeout(unpeek, ms); };
+const ready = v => next.classList.toggle('ring', !!v), rus = v => { unpeek(); ru = v; document.body.classList.toggle('rus', v); $('#rus').classList.toggle('on', v); $('#rus').setAttribute('aria-pressed', v); };
 const rise = (e, dy = 12, ms = 380) => calm.matches || !e || e.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.8,.25,1)' });
 const wrong = b => { Snd.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 700); };
 
@@ -39,7 +41,7 @@ function odd(i) {
   main.className = 'odd'; main.innerHTML = `<h2>${two(TASK.a)}</h2><div class="shelf">${ROWS[i].w.map(([w], k) => `<div class="col" data-w="${w}"><button class="rec" data-t data-say="${w}" aria-label="Listen to ${LETTERS[k]}"><i class="label"><b>${LETTERS[k]}</b></i>${EAR}</button><button class="word" data-t data-k="${k}"></button></div>`).join('')}<div class="links"></div></div><p class="why ru" lang="ru"></p>`; dress(i);
 }
 function dress(i) {
-  const ok = found.has(i), r = ROWS[i], [p, q] = twins(i); $$('.col').forEach((c, k) => { c.classList.toggle('lone', ok && k === r.odd); c.classList.toggle('twin', ok && k !== r.odd); $('.word', c).innerHTML = (ok && k === r.odd ? OK : '') + `<span>${r.w[k][0]}</span>`; });
+  const ok = found.has(i), r = ROWS[i], [p, q] = twins(i); $$('.col').forEach((c, k) => { c.classList.toggle('lone', ok && k === r.odd); c.classList.toggle('twin', ok && k !== r.odd); $('.word', c).innerHTML = (ok && k === r.odd ? OK : '') + `<span class="both"><span class="en">${r.w[k][0]}</span><span class="ru tr" lang="ru">${r.w[k][2]}</span></span>`; });
   $('.links').innerHTML = ok ? `<div class="same" style="left:${(2 * p + 1) / 6 * 100}%;width:${(q - p) / 3 * 100}%"><button data-t data-both aria-label="Listen to the two words that sound the same">${ipa(r.w[p][1])}${EAR}</button></div><p class="alone" style="left:${r.odd / 3 * 100}%">${ipa(r.w[r.odd][1])}</p>` : ''; $('.why').innerHTML = ok ? signs(r.why) : ''; ready(ok); marks();
 }
 function choose(b, k) {
@@ -50,7 +52,7 @@ const both = () => play(twins(page - 1).map(k => ROWS[page - 1].w[k][0]).map(w =
 
 /* listen again and repeat: the word is heard, then its place turns green and waits for the pupil */
 function repeat() {
-  main.className = 'rep'; main.innerHTML = `<h2>${two(TASK.again)}</h2>${lily}<div class="table">${ROWS.map((r, i) => `<div class="line"><button class="num" data-t data-line="${i}" aria-label="Listen to row ${i + 1}">${i + 1}</button>${r.w.map(([w, , t], k) => `<button class="cell${found.has(i) && k === r.odd ? ' lone' : ''}" data-t data-w="${w}" data-say="${w}"><b>${LETTERS[k]}</b><span>${w}<span class="ru" lang="ru">${t}</span></span>${MIC}</button>`).join('')}</div>`).join('')}</div>`; ready(solved(REP));
+  main.className = 'rep'; main.innerHTML = `<h2>${two(TASK.again)}</h2>${lily}<div class="table">${ROWS.map((r, i) => `<div class="line"><button class="num" data-t data-line="${i}" aria-label="Listen to row ${i + 1}">${i + 1}</button>${r.w.map(([w, , t], k) => `<button class="cell${found.has(i) && k === r.odd ? ' lone' : ''}" data-t data-w="${w}" data-say="${w}"><b>${LETTERS[k]}</b><span class="both"><span class="en">${w}</span><span class="ru tr" lang="ru">${t}</span></span>${MIC}</button>`).join('')}</div>`).join('')}</div>`; ready(solved(REP));
 }
 
 /* b) what do the words that sound similar mean? A picture, a sentence, two words to choose from */
@@ -59,7 +61,7 @@ function mean(p) {
 }
 function fill(w) {
   const c = place(w), ok = put.has(w), [en, r] = SAY[w], i = home(w); c.classList.toggle('good', ok);
-  $('.sen', c).innerHTML = `<span class="en">${en.replace(/\S*#\S*/, t => `<span class="nb">${t.replace('#', `<b class="gap">${ok ? w : ''}</b>`)}</span>`)}</span><span class="ru" lang="ru">${r.replace(/\*(.+?)\*/, '<b>$1</b>')}</span>`;
+  $('.sen', c).innerHTML = `<span class="en">${en.replace(/\S*#\S*/, t => `<span class="nb">${t.replace('#', `<b class="gap">${ok ? w : ''}</b>`)}</span>`)}</span><span class="ru tr" lang="ru">${r.replace(/\*(.+?)\*/, '<b>$1</b>')}</span>`;
   $('.opts', c).innerHTML = ok ? `<button class="opt full" data-t data-say="${w}"><b>${w}</b>${ipa(ipaOf(w))}${EAR}</button>` : twins(i).map(k => ROWS[i].w[k][0]).map(o => `<button class="opt" data-t data-o="${o}">${o}</button>`).join('');
 }
 function pick(b, o) {
@@ -69,7 +71,7 @@ function pick(b, o) {
 function go(n) {
   n = Math.max(0, Math.min(LAST, n)); if (n === page) return; const from = page; page = n; silence(); Input.fresh(); rus(false); document.body.dataset.page = n; history.replaceState(null, '', '#page-' + n);
   row.hidden = !n; $('#play').hidden = !n || n > REP; $('#back').disabled = !n; $('span', next).textContent = !n ? 'Start' : n === LAST ? 'Again' : 'Next'; ready(!n);
-  if (!n) cover(); else if (n <= N) odd(n - 1); else if (n === REP) repeat(); else mean(n - REP - 1); marks(); if (from >= 0) rise(n && n <= N ? $('.shelf') : n > REP ? $('.cards') : main.firstElementChild);
+  if (!n) cover(); else if (n <= N) odd(n - 1); else if (n === REP) repeat(); else mean(n - REP - 1); marks(); if (n) peek(n <= N || n === LAST ? 5000 : 8000); if (from >= 0) rise(n && n <= N ? $('.shelf') : n > REP ? $('.cards') : main.firstElementChild);
 }
 document.addEventListener('hit', e => {
   const b = e.target.closest('[data-t]'); if (!b) return; const d = b.dataset;
