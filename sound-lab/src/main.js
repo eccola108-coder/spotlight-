@@ -12,16 +12,17 @@ const lily = '<div class="frame"><figure class="photo" role="img" aria-label="Li
 
 row.innerHTML = Array.from({ length: LAST }, (_, i) => `<button data-t data-go="${i + 1}" aria-label="${i < N ? 'Row ' + (i + 1) : i === N ? 'Listen again and repeat' : 'What do the words mean? ' + (i - N)}">${i < N ? `<i class="disc">${i + 1}</i>` : `<i class="pict" style="background-image:var(--p-${i === N ? 'phones' : ['brake', 'hear', 'meet', 'sun'][i - REP]})"></i>`}</button>`).join('');
 const marks = () => $$('button', row).forEach((b, i) => { const ok = solved(i + 1); b.classList.toggle('now', i + 1 === page); b.classList.toggle('done', ok); b.classList.toggle('ok', ok); });
-// a page opens with the Russian of its words; after a few seconds it fades, RU brings it back
+// the sentences open with their Russian; after a few seconds it fades, RU brings it back
 let glimpse = 0; const unpeek = () => { clearTimeout(glimpse); document.body.classList.remove('peek'); }, peek = ms => { unpeek(); document.body.classList.add('peek'); glimpse = setTimeout(unpeek, ms); };
 const ready = v => next.classList.toggle('ring', !!v), rus = v => { unpeek(); ru = v; document.body.classList.toggle('rus', v); $('#rus').classList.toggle('on', v); $('#rus').setAttribute('aria-pressed', v); };
 const rise = (e, dy = 12, ms = 380) => calm.matches || !e || e.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.8,.25,1)' });
 const wrong = b => { Snd.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 700); };
 
-/* the sound: one word, or a list of words with pauses. The record turns while its word is heard */
+/* the sound: one word, or a list of words with pauses. While a word is heard its record turns and its Russian rises; the Russian stays a moment longer, then fades */
+const tell = e => { if (!e) return; clearTimeout(e.tell); e.tell = 0; e.classList.add('told'); }, untell = () => $$('.told').forEach(e => { if (!e.tell) e.tell = setTimeout(() => { e.tell = 0; e.classList.remove('told'); }, 1800); });
 const TURN = 1700, spin = e => { const l = e && $('.label', e); if (!l || calm.matches) return; l.turn && l.turn.cancel(); l.turn = l.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: TURN, iterations: Infinity }); };
-const rest = () => $$('.label').forEach(l => { if (!l.turn) return; const d = l.turn.currentTime % TURN / TURN * 360; l.turn.cancel(); l.turn = null; l.animate([{ transform: `rotate(${d}deg)` }, { transform: 'rotate(360deg)' }], { duration: 420 + (360 - d) * 2.6, easing: 'cubic-bezier(.2,.7,.35,1)' }); });
-const speak = (w, e, end) => { rest(); spin(e); Voice.play(w, e, ok => { rest(); end && end(ok); }); };
+const rest = () => { untell(); $$('.label').forEach(l => { if (!l.turn) return; const d = l.turn.currentTime % TURN / TURN * 360; l.turn.cancel(); l.turn = null; l.animate([{ transform: `rotate(${d}deg)` }, { transform: 'rotate(360deg)' }], { duration: 420 + (360 - d) * 2.6, easing: 'cubic-bezier(.2,.7,.35,1)' }); }); };
+const speak = (w, e, end) => { rest(); spin(e); tell(e); Voice.play(w, e, ok => { rest(); end && end(ok); }); };
 const still = () => { clearTimeout(timer); Voice.quiet(); rest(); $$('.echo').forEach(e => e.classList.remove('echo')); }, bar = () => document.body.classList.toggle('playing', !!list && list.on), silence = () => { still(); list = null; $$('.line.now').forEach(e => e.classList.remove('now')); bar(); };
 const one = (w, e) => { silence(); speak(w, e, ok => ok && page === REP && say(w)); };
 const say = w => { if (said.has(w)) return; said.add(w); if (solved(REP)) { ready(true); marks(); } };
@@ -71,7 +72,7 @@ function pick(b, o) {
 function go(n) {
   n = Math.max(0, Math.min(LAST, n)); if (n === page) return; const from = page; page = n; silence(); Input.fresh(); rus(false); document.body.dataset.page = n; history.replaceState(null, '', '#page-' + n);
   row.hidden = !n; $('#play').hidden = !n || n > REP; $('#back').disabled = !n; $('span', next).textContent = !n ? 'Start' : n === LAST ? 'Again' : 'Next'; ready(!n);
-  if (!n) cover(); else if (n <= N) odd(n - 1); else if (n === REP) repeat(); else mean(n - REP - 1); marks(); if (n) peek(n <= N || n === LAST ? 5000 : 8000); if (from >= 0) rise(n && n <= N ? $('.shelf') : n > REP ? $('.cards') : main.firstElementChild);
+  if (!n) cover(); else if (n <= N) odd(n - 1); else if (n === REP) repeat(); else mean(n - REP - 1); marks(); if (n > REP) peek(n === LAST ? 5000 : 8000); if (from >= 0) rise(n && n <= N ? $('.shelf') : n > REP ? $('.cards') : main.firstElementChild);
 }
 document.addEventListener('hit', e => {
   const b = e.target.closest('[data-t]'); if (!b) return; const d = b.dataset;
