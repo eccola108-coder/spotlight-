@@ -16,7 +16,7 @@ const rise = (e, dy = 12, ms = 380) => calm.matches || !e || e.animate([{ opacit
 const shake = b => { if (!b) return; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); };
 
 /* the cover */
-const cover = () => { main.className = 'cover'; main.innerHTML = `<div class="hello"><p class="tag">Exercise 4</p><h1>Flowers<br>for Mum</h1><div class="swap"><p class="task">It’s Mother’s Day and you want to order some flowers for your mother. Make the dialogue. Take roles and act it out.</p><p class="task ru" lang="ru">Сегодня День матери, и вы хотите заказать цветы для мамы. Составьте диалог и разыграйте его по ролям.</p></div></div>${framed('lily', 'Lily is calling a flower shop')}`; };
+const cover = () => { main.className = 'cover'; main.innerHTML = `<div class="hello"><p class="tag">Exercise 4</p><h1>Flowers<br>for Mum</h1><div class="swap"><p class="task">It’s Mother’s Day and you want to order some flowers for your mother. Work in pairs. Take roles and act out the dialogue between you and the shop assistant. Use the sentences in Ex. 2.</p><p class="task ru" lang="ru">Сегодня День матери, и вы хотите заказать цветы для мамы. Работайте в парах. Распределите роли и разыграйте диалог с продавцом. Используйте предложения из упражнения 2.</p></div></div>${framed('lily', 'Lily is calling a flower shop')}`; };
 
 /* one step of the call: the shop assistant asks, a ready answer goes into the empty place */
 function step(i) {
@@ -25,8 +25,8 @@ function step(i) {
 }
 function dress(i) {      // the answer stands in the dialogue, its card is empty; the picture shows what was ordered
   const a = ans(i); $('.mine').innerHTML = a ? `<button class="put" data-t data-off>${two(a)}</button>` : '<i class="gap"></i><i class="gap short"></i>'; $('.mine').classList.toggle('full', !!a); $$('.ready').forEach((b, k) => b.classList.toggle('used', k === picks[i])); ready(!!a); marks();
-  const over = $('.over'), own = i === NOTE && picks[i] === 2; if (!over) return; over.className = 'over' + (i === NOTE ? ' note' : i === TILL ? ' price' : ''); over.innerHTML = i === NOTE && a && !own ? `${CARD[picks[i]]}<br>Love, Lily` : i === TILL ? priced('£#', '') : '';
-  if (i === NOTE) { const p = $('.photo'); p.style.backgroundImage = `var(--p-${own ? 'lily' : 'card'})`; p.setAttribute('aria-label', own ? 'Lily and the card she has made' : STEPS[i].alt); }
+  const over = $('.over'), own = i === NOTE && picks[i] === 0; if (!over) return; over.className = 'over' + (i === NOTE ? ' note' : i === TILL ? ' price' : ''); over.innerHTML = i === NOTE && a && !own ? `${CARD[picks[i]]}<br>Love, Lily` : i === TILL ? priced('£#', '') : '';
+  if (i === NOTE) { const p = $('.photo'); p.style.backgroundImage = `var(--p-${own ? 'lily' : 'card'})`; p.setAttribute('aria-label', own ? 'Lily and the card she has ready' : STEPS[i].alt); }
 }
 function put(b) { const i = page - 1, k = +b.dataset.k; if (picks[i] === k) return; const from = b.getBoundingClientRect(); picks[i] = k; dress(i); fly(from, $('.put')); all() ? Snd.good() : Snd.tap(); }
 function fly(a, to) { if (calm.matches || !to) return; const b = to.getBoundingClientRect(); to.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px)`, opacity: .85 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,.75,.25,1)' }); }

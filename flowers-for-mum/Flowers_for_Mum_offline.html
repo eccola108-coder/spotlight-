@@ -37,7 +37,7 @@ h1, h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.015em } h2 { font
 .tag { font-weight: 700; color: var(--rose); font-size: clamp(21px, calc(var(--s) * 2.2), 34px) } h1 { font-size: clamp(42px, calc(var(--s) * 6.7), 112px); margin: .12em 0 .2em; line-height: 1.02 } .sub { font-weight: 700; font-size: clamp(25px, calc(var(--s) * 3), 48px) } .task { font-size: clamp(18px, calc(var(--s) * 2), 32px); line-height: 1.36; text-wrap: pretty } .swap { display: grid; margin-top: 1.5em } .swap > * { grid-area: 1 / 1; margin: 0 } .rus .swap > :first-child { visibility: hidden }
 main.cover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) }
 /* English and Russian share one place: RU changes the words, nothing moves */
-.face.L { background-image: var(--p-l) } .two { display: grid; align-items: center } .two > * { grid-area: 1 / 1 } .two > .ru { display: block !important; visibility: hidden; font-size: max(16px, .94em); margin: 0; line-height: inherit } .rus .two > .ru { visibility: visible } .rus .two > .en { visibility: hidden }
+.face.L { background-image: var(--p-l) } .two { display: grid; align-items: center } .two > * { grid-area: 1 / 1 } .two > .ru { display: block !important; visibility: hidden; font-size: max(16px, .94em); margin: 0; line-height: inherit } .rus .two > .ru { visibility: visible } .rus .two > .en { visibility: hidden } .swap > .ru { display: block !important; visibility: hidden } .rus .swap > .ru { visibility: visible }
 .tick { display: none; place-items: center; border-radius: 50%; background: var(--green); color: #fff } .tick svg { width: 66%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round } .good .tick { display: grid }
 .bad { animation: shake .4s } @keyframes shake { 20%, 60% { transform: translateX(-7px) } 40%, 80% { transform: translateX(7px) } }
 .gap { display: block; height: 1.25em; border-bottom: 3px dotted var(--gold) }
@@ -83,8 +83,8 @@ main.act { grid-template: "talk head" minmax(0, .62fr) "talk pair" minmax(0, 1fr
 <script>// the telephone call: six times the shop assistant asks and Lily answers; every answer is ready, the pupil chooses it and puts it into the dialogue. [English, Russian]
 const STEPS = [
   { t: 'Make the call', ru: 'Позвоните в магазин', pic: 'phone', alt: 'A telephone in the flower shop', ask: ['Good morning. Daisy Flowers. How can I help you?', 'Доброе утро. Магазин «Дейзи». Чем могу помочь?'], ans: [
-    ['Hello. I’d like to send some flowers, please. They’re for Mother’s Day.', 'Здравствуйте. Я хотела бы отправить цветы ко Дню матери.'],
-    ['Good morning. I’d like to order some flowers for my mum.', 'Доброе утро. Я хотела бы заказать цветы для мамы.'],
+    ['Good morning. I’d like to send some flowers, please.', 'Доброе утро. Я хотела бы отправить цветы, пожалуйста.'],
+    ['Hello. I’d like to order some flowers for my mum, please.', 'Здравствуйте. Я хотела бы заказать цветы для мамы.'],
     ['Hi! Can I order a bouquet for Mother’s Day, please?', 'Здравствуйте! Можно заказать букет ко Дню матери?']] },
   { t: 'Choose a bouquet', ru: 'Выберите букет', pic: 'b1', ask: ['Of course. What do you have in mind?', 'Конечно. Какие цветы вы хотите?'], ans: [
     ['A dozen red roses.', 'Дюжину красных роз.'],
@@ -95,21 +95,21 @@ const STEPS = [
     ['This morning, please.', 'Сегодня утром, пожалуйста.'],
     ['This afternoon, please.', 'Сегодня днём, пожалуйста.'],
     ['At five o’clock today, please.', 'Сегодня в пять часов, пожалуйста.']] },
-  { t: 'Give the address', ru: 'Назовите адрес', pic: 'florist', alt: 'The shop assistant writes down the address', ask: ['Who are they for? And what’s the address?', 'Для кого цветы? И какой адрес?'], ans: [
-    ['They’re for my mum, Emma Green, at 12 Rose Lane, London.', 'Для моей мамы, Эммы Грин, Роуз-лейн, 12, Лондон.'],
+  { t: 'Give the address', ru: 'Назовите адрес', pic: 'florist', alt: 'The shop assistant writes down the address', ask: ['Who are they for?', 'Для кого они?'], ans: [
+    ['For my mum, Emma Green, at 12 Rose Lane, London.', 'Для моей мамы, Эммы Грин, Роуз-лейн, 12, Лондон.'],
     ['For my mum, Lucy Brown, at 7 Park Road, London.', 'Для моей мамы, Люси Браун, Парк-роуд, 7, Лондон.'],
-    ['My mum’s name is Anna Hill. She lives at 20 King Street, London.', 'Мою маму зовут Анна Хилл. Она живёт в Лондоне, Кинг-стрит, 20.']] },
+    ['For my mum, Anna Hill, at 20 King Street, London.', 'Для моей мамы, Анны Хилл, Кинг-стрит, 20, Лондон.']] },
   { t: 'Add a card', ru: 'Добавьте открытку', pic: 'card', alt: 'A card and an envelope', ask: ['Would you like to include a card?', 'Хотите добавить открытку?'], ans: [
+    ['Yes, please. I have it ready.', 'Да, пожалуйста. Она уже готова.'],
     ['Yes, please. Could you write “Happy Mother’s Day, Mum! Love, Lily”?', 'Да, пожалуйста. Напишите: «С Днём матери, мамочка! С любовью, Лили».'],
-    ['Yes, please. Please write “You’re the best mum in the world! Love, Lily”.', 'Да, пожалуйста. Напишите: «Ты лучшая мама на свете! С любовью, Лили».'],
-    ['No, thank you. I’ve made my own.', 'Нет, спасибо. Я сама сделала открытку.']] },
-  { t: 'Finish the call', ru: 'Закончите разговор', pic: 'till', alt: 'An old cash till', ask: ['That will be £# including delivery.', 'С вас # фунтов, включая доставку.'], ans: [
+    ['Yes, please. Please write “You’re the best mum in the world! Love, Lily”.', 'Да, пожалуйста. Напишите: «Ты лучшая мама на свете! С любовью, Лили».']] },
+  { t: 'Finish the call', ru: 'Закончите разговор', pic: 'till', alt: 'An old cash till', ask: ['Right. That will be £# including delivery.', 'Хорошо. С вас # фунтов, включая доставку.'], ans: [
     ['Thank you very much. Goodbye!', 'Большое спасибо. До свидания!'],
     ['That’s great. Thanks for your help. Bye!', 'Отлично. Спасибо за помощь. До свидания!']] }
 ];
 const BYE = ['You’re welcome. Goodbye!', 'Пожалуйста. До свидания!'];
 const BUNCH = ['Red roses', 'Pink tulips', 'Yellow daffodils', 'White daisies'], PRICE = [40, 18, 20, 16];   // the price tells the shop assistant’s last sentence
-const CARD = ['Happy Mother’s Day, Mum!', 'You’re the best mum in the world!'];   // what stands on the card in the picture
+const CARD = ['', 'Happy Mother’s Day, Mum!', 'You’re the best mum in the world!'];   // what stands on the card in the picture; the first answer: Lily has her own card ready
 
 // Water drops: short, low and quiet.
 const Snd = (() => {
@@ -183,7 +183,7 @@ const rise = (e, dy = 12, ms = 380) => calm.matches || !e || e.animate([{ opacit
 const shake = b => { if (!b) return; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); };
 
 /* the cover */
-const cover = () => { main.className = 'cover'; main.innerHTML = `<div class="hello"><p class="tag">Exercise 4</p><h1>Flowers<br>for Mum</h1><div class="swap"><p class="task">It’s Mother’s Day and you want to order some flowers for your mother. Make the dialogue. Take roles and act it out.</p><p class="task ru" lang="ru">Сегодня День матери, и вы хотите заказать цветы для мамы. Составьте диалог и разыграйте его по ролям.</p></div></div>${framed('lily', 'Lily is calling a flower shop')}`; };
+const cover = () => { main.className = 'cover'; main.innerHTML = `<div class="hello"><p class="tag">Exercise 4</p><h1>Flowers<br>for Mum</h1><div class="swap"><p class="task">It’s Mother’s Day and you want to order some flowers for your mother. Work in pairs. Take roles and act out the dialogue between you and the shop assistant. Use the sentences in Ex. 2.</p><p class="task ru" lang="ru">Сегодня День матери, и вы хотите заказать цветы для мамы. Работайте в парах. Распределите роли и разыграйте диалог с продавцом. Используйте предложения из упражнения 2.</p></div></div>${framed('lily', 'Lily is calling a flower shop')}`; };
 
 /* one step of the call: the shop assistant asks, a ready answer goes into the empty place */
 function step(i) {
@@ -192,8 +192,8 @@ function step(i) {
 }
 function dress(i) {      // the answer stands in the dialogue, its card is empty; the picture shows what was ordered
   const a = ans(i); $('.mine').innerHTML = a ? `<button class="put" data-t data-off>${two(a)}</button>` : '<i class="gap"></i><i class="gap short"></i>'; $('.mine').classList.toggle('full', !!a); $$('.ready').forEach((b, k) => b.classList.toggle('used', k === picks[i])); ready(!!a); marks();
-  const over = $('.over'), own = i === NOTE && picks[i] === 2; if (!over) return; over.className = 'over' + (i === NOTE ? ' note' : i === TILL ? ' price' : ''); over.innerHTML = i === NOTE && a && !own ? `${CARD[picks[i]]}<br>Love, Lily` : i === TILL ? priced('£#', '') : '';
-  if (i === NOTE) { const p = $('.photo'); p.style.backgroundImage = `var(--p-${own ? 'lily' : 'card'})`; p.setAttribute('aria-label', own ? 'Lily and the card she has made' : STEPS[i].alt); }
+  const over = $('.over'), own = i === NOTE && picks[i] === 0; if (!over) return; over.className = 'over' + (i === NOTE ? ' note' : i === TILL ? ' price' : ''); over.innerHTML = i === NOTE && a && !own ? `${CARD[picks[i]]}<br>Love, Lily` : i === TILL ? priced('£#', '') : '';
+  if (i === NOTE) { const p = $('.photo'); p.style.backgroundImage = `var(--p-${own ? 'lily' : 'card'})`; p.setAttribute('aria-label', own ? 'Lily and the card she has ready' : STEPS[i].alt); }
 }
 function put(b) { const i = page - 1, k = +b.dataset.k; if (picks[i] === k) return; const from = b.getBoundingClientRect(); picks[i] = k; dress(i); fly(from, $('.put')); all() ? Snd.good() : Snd.tap(); }
 function fly(a, to) { if (calm.matches || !to) return; const b = to.getBoundingClientRect(); to.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px)`, opacity: .85 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,.75,.25,1)' }); }
