@@ -12,7 +12,7 @@ async function open(vp={width:1180,height:820}){
  p.tap2=async(q,r=8)=>{const a=typeof q==='string'?await p.at(q):q;await T('touchStart',[{...a,radiusX:r,radiusY:r,id:1}]);await T('touchEnd',[])};
  p.T=T;p.M=M;
  p.penLine=async(x,y,dx=120)=>{await M('mousePressed',x,y);for(let i=1;i<=6;i++)await M('mouseMoved',x+dx*i/6,y+(i%2)*6);await M('mouseReleased',x+dx,y)};
- p.S=f=>p.evaluate(f);return p
+ p.S=(f,a)=>p.evaluate(f,a);return p
 }
 const word=w=>`.tray [data-w="${w}"]`,lines=p=>p.S(()=>(Input.book[s.page]?.lines||[]).length);
 const jobs={
@@ -36,31 +36,38 @@ async whole(){                       // the whole test with a finger only
  is('cannot change after',await p.S(()=>{go(0);return document.querySelectorAll('[data-w],[data-g],[data-n]').length}),0);
  is('no errors',p.errs,[])
 },
-async words(){                       // moving words about
- const p=await open();await p.tap2('#begin');
- await p.tap2(word('cake'));await p.tap2(word('phone'));await p.tap2('[data-g="5"]');await p.tap2(word('cake'));
- is('a used word moves',await p.S(()=>[s.a[1],s.a[5],on]),['','cake',6]);
- await p.tap2('[data-g="5"]');await p.tap2('[data-g="5"]');is('second tap empties the gap',await p.S(()=>s.a[5]),'');
- await p.S(()=>go(5));await p.tap2('[data-k="2"]');await p.tap2('[data-k="0"]');await p.tap2('[data-x="31-0"]');is('a word goes back',await p.S(()=>s.a[31]),'Is');
+async words(){                       // words, mistakes shown at once
+ const p=await open();await p.tap2('#begin');is('nothing to explain yet',await p.S(()=>document.querySelector('#why').style.visibility),'hidden');const red=n=>p.S(n=>[...document.querySelectorAll('.wrong')].map(e=>+(e.dataset.g||e.dataset.n)));
+ await p.tap2(word('cake'));is('a wrong word is red at once, its gap waits',[await red(),await p.S(()=>[s.a[1],on])],[[1],['cake',1]]);
+ await p.tap2('#why');is('why: at once, in the middle of the work',await p.S(()=>[told,!document.querySelector('#tip').hidden,on]),[1,true,1]);
+ await p.tap2(word('costumes'));is('the next card closes the note',await p.S(()=>document.querySelector('#tip').hidden));is('another word takes its place',[await red(),await p.S(()=>[s.a[1],on])],[[],['costumes',2]]);
+ await p.tap2(word('costumes'));is('a right word stays',await p.S(()=>[s.a[1],s.a[2]]),['costumes','']);
+ await p.tap2(word('cake'));await p.tap2('[data-g="5"]');await p.tap2(word('cake'));
+ is('a wrong word moves',[await red(),await p.S(()=>[s.a[2],s.a[5],on])],[[5],['','cake',5]]);
+ await p.tap2('[data-g="5"]');is('a tap empties the gap',[await red(),await p.S(()=>s.a[5])],[[],'']);
+ await p.S(()=>go(5));for(const k of [0,1,2])await p.tap2(`[data-k="${k}"]`);is('an unfinished sentence is not judged',await red(),[]);
+ await p.tap2('[data-k="3"]');is('a wrong sentence is red',[await red(),await p.S(()=>on)],[[31],31]);
+ await p.S(()=>{s.f[31]=[];sentence(31);paint()});
+await p.tap2('[data-k="2"]');await p.tap2('[data-k="0"]');await p.tap2('[data-x="31-0"]');is('a word goes back',await p.S(()=>s.a[31]),'Is');
  await p.S(()=>{s.f[34]=[4,3,0,2,5,6,1];sentence(34)});is('Today … counts too',await p.S(()=>[s.a[34],correct(34)]),['Today Cynthia is not playing the drums.',true]);
- await p.S(()=>go(1));await p.tap2('[data-n="11"][data-v="make"]');await p.tap2('[data-n="11"][data-v="do"]');is('choice changes',await p.S(()=>s.a[11]),'do');
+ await p.S(()=>go(1));await p.tap2('[data-n="11"][data-v="make"]');is('a wrong choice is red',await red(),[11]);await p.tap2('[data-n="11"][data-v="do"]');is('red is gone',await red(),[]);is('choice changes',await p.S(()=>s.a[11]),'do');
  await p.tap2('#home');await p.tap2('#begin');is('comes back to the same page',await p.S(()=>s.page),1);
  await p.waitForTimeout(400);await p.reload();await p.waitForTimeout(500);is('answers live after a reload',await p.S(()=>[s.page,s.a[11],s.started]),[1,'do',true]);
  is('no errors',p.errs,[])
 },
 async touch(){
- const p=await open();await p.tap2('#begin');const a=await p.at(word('cake')),b=await p.at(word('phone')),n=()=>p.S(()=>s.a.filter(Boolean).length);
+ const p=await open();await p.tap2('#begin');const a=await p.at(word('costumes')),b=await p.at(word('gardening')),n=()=>p.S(()=>s.a.filter(Boolean).length);
  await p.T('touchStart',[{...a,id:1},{...b,id:2}]);await p.T('touchEnd',[]);is('two fingers do nothing',await n(),0);
  await p.T('touchStart',[{...a,id:1}]);await p.T('touchMove',[{x:a.x+60,y:a.y+10,id:1}]);await p.T('touchEnd',[]);is('a slide is not a tap',await n(),0);
  await p.tap2({x:20,y:600},70);is('a palm on empty paper',await n(),0);
- await p.tap2(word('cake'),45);is('a big finger still taps',await n(),1);
- await p.tap2(word('phone'));await p.tap2(word('phone'));is('double tap: no zoom',await p.S(()=>[visualViewport.scale,scrollY]),[1,0]);
+ await p.tap2(word('costumes'),45);is('a big finger still taps',await n(),1);
+ await p.tap2(word('gardening'));await p.tap2(word('gardening'));is('double tap: no zoom',await p.S(()=>[visualViewport.scale,scrollY]),[1,0]);
  const k=await n();
- await p.M('mousePressed',500,500);await p.M('mouseMoved',540,505);await p.tap2(word('dusting'),30);await p.M('mouseMoved',600,510);await p.M('mouseReleased',600,510);
+ await p.M('mousePressed',500,500);await p.M('mouseMoved',540,505);await p.tap2(word('fireworks'),30);await p.M('mouseMoved',600,510);await p.M('mouseReleased',600,510);
  is('palm while the Pencil writes',[await n(),await lines(p)],[k,1]);
- await p.tap2(word('dusting'),30);is('palm just after the Pencil',await n(),k);await p.waitForTimeout(600);await p.tap2(word('dusting'));is('later a finger taps again',await n(),k+1);
- const d=await p.at(word('homework'));await p.T('touchStart',[{...d,id:1,radiusX:40,radiusY:40}]);await p.penLine(300,640);await p.T('touchEnd',[]);is('palm lies before the Pencil',[await n(),await lines(p)],[k+1,2]);
- await p.waitForTimeout(600);const g=await p.at(word('homework'));await p.M('mousePressed',g.x,g.y);await p.M('mouseReleased',g.x,g.y);is('Pencil taps a card, no dot',[await n(),await lines(p)],[k+2,2]);
+ await p.tap2(word('fireworks'),30);is('palm just after the Pencil',await n(),k);await p.waitForTimeout(600);await p.tap2(word('fireworks'));is('later a finger taps again',await n(),k+1);
+ const d=await p.at(word('special dish'));await p.T('touchStart',[{...d,id:1,radiusX:40,radiusY:40}]);await p.penLine(300,640);await p.T('touchEnd',[]);is('palm lies before the Pencil',[await n(),await lines(p)],[k+1,2]);
+ await p.waitForTimeout(600);const g=await p.at(word('special dish'));await p.M('mousePressed',g.x,g.y);await p.M('mouseReleased',g.x,g.y);is('Pencil taps a card, no dot',[await n(),await lines(p)],[k+2,2]);
  // Safari tells of the Pencil in touch events too
  is('Pencil and palm as in Safari',await p.S(()=>{const P=(t,o)=>document.elementFromPoint(600,560).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,...o})),pen={pointerType:'pen',pointerId:77,clientX:600,clientY:560,isPrimary:true},palm={pointerType:'touch',pointerId:78,clientX:900,clientY:700,isPrimary:true},c=Input.book[0].lines.length;
   P('pointerdown',pen);P('pointermove',{...pen,clientX:640});P('pointerdown',palm);P('pointermove',{...pen,clientX:700});P('pointerup',palm);P('pointerup',{...pen,clientX:700});return[Input.book[0].lines.length-c,Input.book[0].lines.at(-1).p.length>=3]}),[1,true]);
@@ -89,7 +96,7 @@ async sound(){
  await p.tap2('#play');await p.waitForTimeout(500);is('plays after a tap',await p.S(()=>!player.paused&&player.currentTime>0));
  await p.S(()=>{player.currentTime=42.6});await p.waitForTimeout(1400);is('after the example comes 46',await st(),[1,false,1]);
  await p.S(()=>{player.currentTime=86.2});await p.waitForTimeout(1300);is('no answer: the recording goes on to 47',await st(),[2,false,2]);
- await p.tap2('.card[data-n="46"][data-v="B"]');is('46 can still be answered',await p.S(()=>[s.a[46],s.a[47],player.paused]),['B','',false]);
+ await p.tap2('.card[data-n="46"][data-v="C"]');is('a wrong picture is red',await p.S(()=>all('.card.wrong').map(e=>e.dataset.n+e.dataset.v)),['46C']);await p.tap2('.card[data-n="46"][data-v="B"]');is('46 can still be answered',await p.S(()=>[s.a[46],s.a[47],player.paused]),['B','',false]);
  await p.S(()=>{player.currentTime=122.3});await p.waitForTimeout(1300);is('then 48',await st(),[3,false,3]);
  await p.tap2('#play');await p.waitForTimeout(100);is('pause',(await st())[1]);
  await p.tap2('#again');await p.waitForTimeout(500);is('once more from the start of 48',await p.S(()=>!player.paused&&player.currentTime>122.7&&player.currentTime<124.4));
@@ -106,6 +113,11 @@ async time(){
  const p=await open();await p.tap2('#begin');await p.waitForTimeout(1300);is('clock runs',await p.S(()=>left()<2400));
  await p.tap2('#clock');const a=await p.S(()=>left());await p.waitForTimeout(1300);is('clock stands',await p.S(()=>[left(),document.querySelector('#time').textContent.slice(0,4)]),[a,'стоп']);
  await p.tap2('#clock');is('and goes on',await p.S(()=>s.deadline>0));
+ // notes in the middle of the work: inside the sheet, the word cards stay free
+ const keep=await p.S(()=>JSON.stringify(s));
+ for(const v of [[1180,820],[1024,690],[820,1180],[1600,900]]){await p.setViewportSize({width:v[0],height:v[1]});await p.waitForTimeout(80);
+  const out=await p.S(()=>{const o=[],bad={A:'phone',E:'are having',H:'Happy music.'};for(let i=0;i<9;i++){const c=chapters[i];for(const n of c.ids){for(const m of c.ids)s.a[m]=solutions[m];if(i===5)c.ids.forEach(m=>{s.f[m]=tokens(m).map((_,k)=>k);sentence(m)});s.a[n]=bad[c.id]||s.a[n];go(i);tell(n);const T=document.querySelector('#tip');T.style.animation='none';const r=T.getBoundingClientRect(),P=page.getBoundingClientRect(),y=document.querySelector('.tray')?.getBoundingClientRect().bottom||0;if(T.hidden||r.left<0||r.right>innerWidth+1||r.top<Math.max(P.top,y)-1||r.bottom>P.bottom+1||page.scrollHeight>page.clientHeight+1)o.push(n)}}return o});is('notes at work '+v,out,[])}
+ await p.S(k=>{s=JSON.parse(k);go(0)},keep);await p.setViewportSize({width:1180,height:820});
  await p.S(()=>{s.deadline=Date.now()+600});await p.waitForTimeout(1400);is('time is over: a window',await p.S(()=>[!veil.hidden,s.elapsed]),[true,true]);
  await p.tap2('[data-do=shut]');await p.tap2(word('costumes'));is('work goes on',await p.S(()=>s.a[1]),'costumes');
  await p.S(()=>submit());await p.tap2('[data-do=miss]');is('to the first empty place',await p.S(()=>[s.page,on]),[0,2]);

@@ -4,7 +4,7 @@ let c,out;
 const on=()=>{try{if(!c){c=new(window.AudioContext||window.webkitAudioContext)();out=c.createGain();out.gain.value=.24;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1700;out.connect(f);f.connect(c.destination)}if(c.state!=='running')c.resume()}catch(e){}return c};
 const drop=(hz,at=0,v=1)=>{if(!player.paused||!on())return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(hz*1.7,t);o.frequency.exponentialRampToValueAtTime(hz,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+.33)};
 ['touchend','click','keydown'].forEach(n=>addEventListener(n,on,true));   // the iPad lets a page sound only after a touch
-return{tap:()=>drop(330,0,.5),soft:()=>drop(262,0,.35),end:()=>[392,494,587,784].forEach((h,i)=>drop(h,.1+i*.14,.6))}
+return{tap:()=>drop(330,0,.5),no:()=>{drop(247,0,.45);drop(185,.12,.45)},soft:()=>drop(262,0,.35),end:()=>[392,494,587,784].forEach((h,i)=>drop(h,.1+i*.14,.6))}
 })();
 
 /* One door for every touch. The Pencil always writes; a finger taps, or writes when the red pen is on.

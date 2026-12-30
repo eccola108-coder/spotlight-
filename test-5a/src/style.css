@@ -31,7 +31,7 @@ header{flex:none;display:flex;align-items:center;gap:1.1em;min-height:2.7em;padd
 nav{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6em;min-height:3.5em;padding:.3em var(--side);border-top:1px solid #dbe5ea}
 .pill{padding:.62em 1.35em;border-radius:2em;font-weight:700;white-space:nowrap;line-height:1.25;border:1px solid #c9d7de;background:#fff;color:var(--ink);box-shadow:0 1px 4px #2b2f3c14}
 .pill.main{background:var(--blue);border-color:var(--blue);color:#fff}
-.done h2{font-size:.82em}
+h2+.soft{flex:none}.head h2{font-size:.86em}
 .soft{padding:.34em 1em;border-radius:2em;background:var(--tint);color:var(--deep);font-weight:700;font-size:.74em;white-space:nowrap}
 .quiet{padding:.62em .6em;font-weight:700;color:var(--blue);white-space:nowrap}
 #prev{justify-self:start}
@@ -92,11 +92,19 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 .mark.no{background:var(--red)}.mark svg{width:.66em;height:.66em}
 .told{background:#fff3d6;border-radius:.25em;box-shadow:0 0 0 .22em #fff3d6}
 
+/* a wrong answer while the pupil works */
+.wrong{position:relative}
+.wrong:before{content:'';position:absolute;z-index:1;right:0;top:-.5em;width:.86em;height:.86em;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/68% no-repeat;box-shadow:0 0 0 .1em #fff}
+.gap.gap.wrong,.ln.ln.wrong{color:var(--red);border-color:var(--red);background:#fdebe7}
+.shake{animation:no .3s ease-in-out}
+@keyframes no{25%{transform:translateX(-.16em)}60%{transform:translateX(.16em)}}
+
 /* B, D: underline the word */
 .pick{position:relative;font-weight:700;padding:.1em .42em;border-radius:.3em;background:var(--pale);color:var(--deep)}
 .pick:after{content:'';position:absolute;inset:-.22em 0}
 .slash{color:var(--line);padding:0 .12em}
 .pick[aria-pressed=true]{background:var(--tint);text-decoration:underline .1em;text-underline-offset:.17em}
+.pick.wrong[aria-pressed=true]{color:var(--red);background:#fdebe7}
 .done .pick{background:none}
 .done .pick[aria-pressed=true]{color:var(--red);background:#fcebe7}
 .done .pick.key{color:var(--green)}.done .pick.key[aria-pressed=true]{background:#e7f3ec}
@@ -108,6 +116,7 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 .opt b{display:grid;place-items:center;width:1.62em;height:1.62em;border-radius:50%;border:1.5px solid #c1ced6;color:var(--deep);font-size:.88em}
 .opt[aria-pressed=true]{font-weight:700;color:var(--deep);background:var(--tint)}
 .opt[aria-pressed=true] b{border:2.5px solid var(--blue);background:#fff}
+.opt.wrong[aria-pressed=true]{color:var(--red);background:#fdebe7}.opt.wrong[aria-pressed=true] b{border-color:var(--red);color:var(--red)}
 .done .opt[aria-pressed=true]{color:var(--red);background:#fcebe7}.done .opt[aria-pressed=true] b{border-color:var(--red);color:var(--red)}
 .done .opt.key{color:var(--green);font-weight:700}.done .opt.key b{border-color:var(--green);color:var(--green)}
 .done .opt.key[aria-pressed=true]{background:#e7f3ec}
@@ -179,6 +188,8 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 .card .tick span{border-top:1.5px solid var(--ink)}
 .card:not([aria-pressed=true]):not(.key) .tick svg{visibility:hidden}
 .card[aria-pressed=true] .tick span{color:var(--blue)}
+.card.wrong[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1.5px var(--red);background:#fdf3f1}.card.wrong[aria-pressed=true] .tick span{color:var(--red)}
+.card.wrong:before{right:.3em;top:.3em;width:1.1em;height:1.1em}
 .art{display:block;background:url({{art.webp}}) no-repeat;mix-blend-mode:multiply}
 .card .art{height:5.7em;margin:0 auto;max-width:calc(100% - 1.4em)}
 .words .card{min-height:calc(6.1em + 3px);padding:.2em;gap:.3em}.words .card>span:last-child{flex:1;font-size:.8em;font-weight:700;line-height:1.25;text-align:center}

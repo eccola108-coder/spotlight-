@@ -16,6 +16,7 @@ const cur=()=>chapters[s.page],chapterOf=n=>chapters.find(c=>c.ids.includes(n));
 const tokens=n=>prompts[n-31].slice(0,-1).split('/');
 const answered=n=>n>30&&n<36?s.f[n].length===tokens(n).length:!!s.a[n];
 const correct=n=>!!s.a[n]&&(s.a[n]===solutions[n]||s.a[n]===also[n]);
+const wrong=n=>answered(n)&&!correct(n);   // shown at once, while the pupil works
 const points=c=>c.ids.filter(correct).length*c.per,score=()=>chapters.reduce((t,c)=>t+points(c),0);
 const grade=c=>points(c)===c.max?'right':points(c)*2>=c.max?'some':'miss';
 const filled=()=>solutions.filter((_,n)=>n&&answered(n)).length;
@@ -64,7 +65,7 @@ function go(n){
  else if(n===SUM)page.innerHTML=results();
  else{
   const tray=s.finished?(n===8?'':'<div class="tray after"></div>'):'ADEFH'.includes(c.id)&&c.id!=='D'?'<div class="tray"></div>':'';
-  page.innerHTML='<div class="head"><b class="letter">'+c.id+'</b><h2>'+c.task+'</h2>'+(s.finished?'<button class="soft" id="why" data-t lang="ru">Почему так?</button>':'')+
+  page.innerHTML='<div class="head"><b class="letter">'+c.id+'</b><h2>'+c.task+'</h2>'+'<button class="soft" id="why" data-t lang="ru">Почему так?</button>'+
   (n===8?'<div class="bar"><button id="play" data-t aria-label="Слушать"></button><button id="again" class="pill" data-t lang="ru">Ещё раз</button></div>':'')+'<div class="marks"><span>Marks:\n'+c.ids.length+'×'+c.per+'</span><span><b>'+(s.finished?points(c):'&nbsp;')+'</b>'+c.max+'</span></div></div>'+(s.finished?'':tray)+'<div class="body">'+views[n]()+'</div>';
   if(!s.finished)on=follow(c.to);
   if(n===8)sync();
@@ -76,16 +77,17 @@ function paint(fresh){
  const c=cur();
  if(c&&!s.finished){
   const tray=$('.tray'),v=c.ids.map(n=>s.a[n]);
-  all('.gap').forEach(g=>{const n=+g.dataset.g;g.classList.toggle('on',n===on);g.innerHTML=s.a[n]?'<span'+(n===fresh?' class="new" style="display:inline-block"':'')+'>'+esc(s.a[n])+'</span>':'';g.setAttribute('aria-label','Пропуск '+n+': '+(s.a[n]||'пусто'))});
-  all('.ln').forEach(l=>{const n=+l.dataset.g,w=tokens(n),a=s.f[n];l.classList.toggle('on',n===on);l.setAttribute('aria-label','Предложение '+n+': '+(s.a[n]||'пусто'));
+  all('.gap').forEach(g=>{const n=+g.dataset.g;g.classList.toggle('on',n===on);flag(g,wrong(n),n===fresh);g.innerHTML=s.a[n]?'<span'+(n===fresh?' class="new" style="display:inline-block"':'')+'>'+esc(s.a[n])+'</span>':'';g.setAttribute('aria-label','Пропуск '+n+': '+(s.a[n]||'пусто')+(wrong(n)?', неверно':''))});
+  all('.ln').forEach(l=>{const n=+l.dataset.g,w=tokens(n),a=s.f[n];l.classList.toggle('on',n===on);flag(l,wrong(n),n===fresh);l.setAttribute('aria-label','Предложение '+n+': '+(s.a[n]||'пусто')+(wrong(n)?', неверно':''));
    l.innerHTML=a.map((k,i)=>'<button data-t data-x="'+n+'-'+i+'"'+(n===fresh&&i===a.length-1?' class="new"':'')+'>'+(i?w[k]:w[k][0].toUpperCase()+w[k].slice(1))+(a.length===w.length&&i===a.length-1?prompts[n-31].slice(-1):'')+'</button>').join('')});
-  all('[data-n]').forEach(b=>b.setAttribute('aria-pressed',s.a[b.dataset.n]===b.dataset.v));
+  all('[data-n]').forEach(b=>{const n=+b.dataset.n,my=s.a[n]===b.dataset.v;b.setAttribute('aria-pressed',my);flag(b,my&&wrong(n),n===fresh)});
   if(c.id==='A')tray.innerHTML=bank.map(w=>w==='celebrate'?'<del>celebrate</del>':tile(w,v.includes(w))).join('');
   if(c.id==='H')tray.innerHTML=answersH.map(w=>tile(w,v.includes(w))).join('');
   if(c.id==='E')tray.innerHTML=answersE.map(w=>tile(w,v.includes(w))).join('');
   if(c.id==='F'){const n=on||lastF;tray.innerHTML=tokens(n).map((w,k)=>'<button class="tile'+(s.f[n].includes(k)?' used':'')+'" data-t data-k="'+k+'">'+w+'</button>').join('');if(on)lastF=on}
   if(c.id==='G')all('.reply[data-w]').forEach(b=>b.classList.toggle('used',v.includes(b.dataset.w)));
-  if(tray)tray.classList.toggle('wait',!on)
+  if(tray)tray.classList.toggle('wait',!on);
+  $('#why').style.visibility=c.ids.some(answered)?'':'hidden'   // there is something to explain
  }
  $('#count').textContent=s.finished?score()+' / 80':filled()+' / 50';
  $('#count').title=s.finished?'Баллы':'Ответов';
@@ -95,6 +97,8 @@ function paint(fresh){
  clock()
 }
 let lastF=31;
+// a wrong answer: red, with a cross; it moves a little only at the moment when it is given
+function flag(e,no,now){e.classList.toggle('wrong',no);e.classList.remove('shake');if(no&&now){void e.offsetWidth;e.classList.add('shake')}}
 const tile=(w,used)=>'<button class="tile'+(used?' used':'')+'" data-t data-w="'+esc(w)+'">'+w+'</button>';
 
 /* ---------- answers ---------- */
@@ -106,23 +110,25 @@ function choose(n){                         // a gap is tapped
 function word(w){                           // a word card is tapped
  if(!on)return;
  const n=on,k=cur().ids.find(i=>s.a[i]===w);
- if(k===n)return;
+ if(k===n||k&&correct(k))return;             // a word that stands in its right place stays there
  if(k)s.a[k]='';
- s.a[n]=w;on=follow(n);Snd.tap();paint(n);save()
+ s.a[n]=w;if(!wrong(n))on=follow(n);         // after a mistake the same gap waits for another word
+ said(n);paint(n);save()
 }
 const sentence=n=>{const w=tokens(n),a=s.f[n];s.a[n]=a.map((k,i)=>i?w[k]:w[k][0].toUpperCase()+w[k].slice(1)).join(' ')+(a.length===w.length?prompts[n-31].slice(-1):'')};
 function token(k){
  if(!on)return;
  const n=on,a=s.f[n],i=a.indexOf(k);
  if(i>=0)a.splice(i,1);else a.push(k);
- sentence(n);if(answered(n))on=follow(n);Snd.tap();paint(i<0?n:0);save()
+ sentence(n);if(correct(n))on=follow(n);said(n);paint(i<0?n:0);save()
 }
 function back(d){                           // a word in the line is tapped: it goes back to the cards
  const [n,i]=d.split('-').map(Number);Snd.soft();
  if(n===on||answered(n)&&!on){s.f[n].splice(i,1);sentence(n)}
  on=n;paint();save()
 }
-function choice(n,v){s.a[n]=s.a[n]===v?'':v;Snd.tap();paint();save()}
+function choice(n,v){s.a[n]=s.a[n]===v?'':v;said(n);paint(n);save()}
+const said=n=>wrong(n)?Snd.no():Snd.tap();
 
 /* ---------- listening ---------- */
 let asked=-1e9,want=false;
@@ -190,9 +196,10 @@ const full=n=>{const c=chapterOf(n).id,v=solutions[n];
 const rule=n=>n>10&&n<16?doMake:n>20&&n<26?beRule:n>30&&n<36?now:'';
 function shut(){told=0;const t=$('#tip');t.hidden=true;all('.told').forEach(e=>e.classList.remove('told'));all('.lit').forEach(e=>e.classList.remove('lit'))}
 function tell(n){
- if(!s.finished)return;
+ if(!s.finished&&!answered(n))return;
  if(told===n)return shut();
- shut();told=n;
+ shut();if(!s.finished&&$('[data-g]')){on=n;paint()}
+ told=n;
  const [,ru,text,own]=why[n],t=$('#tip'),note=!correct(n)&&s.a[n]&&own&&own[s.a[n]],r=rule(n);
  t.innerHTML='<p class="say" lang="en">'+(n>45?'«'+why[n][0]+'»':esc(full(n)))+'</p><p>'+ru+'</p>'+(r?'<p class="rule">'+r.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>':'')+(note?'<p class="own">'+note+'</p>':'')+(n>40?'':'<p>'+text.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>');   // for the reading the place in the text is lit
  t.hidden=false;t.removeAttribute('style');
@@ -204,12 +211,12 @@ function tell(n){
  const L='BD'.includes(c)?Math.max(...all('.s').map(e=>e.getBoundingClientRect().right))+f:'GE'.includes(c)?box.left+box.width*(c==='G'?.585:.61):A.left<R-9?R-.3*f:box.left-.3*f;
  const W='BDGE'.includes(c)||A.left<R-9?P.right-.5*f-L:R-L-.8*f;
  if(innerWidth>innerHeight&&W>8*f)for(const k of [.88,.82,.76,.7]){
-  t.style.fontSize=k*f+'px';t.style.width=Math.min(W,22*f)+'px';const h=t.offsetHeight,lo=cur().id==='H'?top0():$('.head').getBoundingClientRect().bottom+4;
+  t.style.fontSize=k*f+'px';t.style.width=Math.min(W,22*f)+'px';const h=t.offsetHeight,lo=top0();
   if(lo+h<=P.bottom-10){t.style.left=L+'px';t.style.top=Math.max(lo,Math.min(A.top+A.height/2-h/2,P.bottom-h-10))+'px';return}
  }
  t.removeAttribute('style');
  // below its sentence or above it; the text about Paul stays in sight
- const top=cur().id==='H'?top0():P.top+4;
+ const top=top0();
  for(const k of [.92,.86,.8,.74,.68]){
   t.style.fontSize=k*f+'px';
   for(const w of [23,30,38]){
@@ -221,11 +228,11 @@ function tell(n){
   }
  }
 }
-const top0=()=>$('.passage').getBoundingClientRect().bottom+4;
+const top0=()=>($('.passage')||$('.tray:not(.after)')||$('.head')).getBoundingClientRect().bottom+4;   // the word cards and the text about Paul stay in sight
 // first the mistakes one by one; without mistakes every answer in turn
 function explain(){
  Snd.soft();
- const ids=cur().ids,bad=ids.filter(n=>!correct(n)),list=bad.length?bad:ids,n=list.find(x=>x>told);
+ const ids=cur().ids.filter(n=>s.finished||answered(n)),bad=ids.filter(n=>!correct(n)),list=bad.length?bad:ids,n=list.find(x=>x>told);
  n?tell(n):shut()
 }
 
@@ -293,7 +300,10 @@ function fit(){
  if(!upright&&/^[BD]/.test(page.className))f*=.9;   // room for the note beside the sentences
  if(!upright&&/^G/.test(page.className))f*=.88;   // fewer broken lines
  const set=()=>page.style.fontSize=f+'px',over=()=>page.scrollHeight>page.clientHeight+1||page.scrollWidth>page.clientWidth+1||all('.body>*,.q>div,.passage p,.cards,.line,.row,.opts,.list div,.start,.id>div',page).some(e=>e.scrollWidth>e.clientWidth+1);
+ // F: there is room for whole sentences from the start
+ const lines=s.finished?[]:all('.ln');lines.forEach(l=>{l.innerHTML=solutions[l.dataset.g].split(' ').map(w=>'<button>'+w+'</button>').join('')});
  for(set();over()&&f>8;set())f-=.5;
+ if(lines.length)paint();
  Input.size()
 }
 addEventListener('resize',fit);
