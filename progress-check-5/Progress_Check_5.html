@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Spotlight 6 · Progress Check 5</title>
-<meta name="claude:search" content="Interactive test page Progress Check 5 for Spotlight 6, Module 5: make or do, word pairs, missing words, Present Continuous, everyday English. The pupil taps a word card and it goes into the marked gap, no typing. Each exercise is checked and scored, 100 points in all, with a Now I Can list, a Smile joke picture, a results page and a red pen for notes.">
+<meta name="claude:search" content="Interactive test page Progress Check 5 for Spotlight 6, Module 5: make or do, word pairs, missing words, Present Continuous, everyday English. The pupil taps a word card and it goes into the marked gap, no typing. Each exercise is checked and scored, 100 points in all; after the check a short note in Russian by each gap tells why the answer is so. There are quiet water-drop sounds, a Now I Can list, a Smile joke picture, a results page and a red pen for notes.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
@@ -49,6 +49,22 @@ button:focus-visible{outline:3px solid orange;outline-offset:2px}
 .nb{white-space:nowrap}
 @keyframes land{from{transform:translateY(-.35em) scale(1.12);opacity:.2}}
 @keyframes ask{50%{background:#ffd9a8}}
+
+/* the marks come one by one, each with its water drop */
+.gap.good,.gap.bad{transition:color .2s calc(var(--i)*.11s),border-color .2s calc(var(--i)*.11s)}
+.gap mark{animation:pop .22s calc(var(--i)*.11s) both ease-out}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+
+/* why it is so: a note by the gap */
+#tip{position:fixed;left:0;top:0;z-index:6;width:max-content;max-width:min(24em,94vw);padding:.65em .95em .7em;background:white;border:1.5px solid #8fc6dc;border-radius:.6em;box-shadow:0 .3em 1.3em #14385340;font-size:.8em;line-height:1.36;color:#222329;animation:tip .18s ease-out}
+#tip p{margin:0}#tip p+p{margin-top:.42em}
+#tip .say{color:#147452;font-size:1.06em}
+#tip .rule{color:#0a5f86}
+#tip .own{color:#a82e20}
+#tip:after{content:'';position:absolute;left:var(--x);top:-.5em;width:.85em;height:.85em;background:white;border:solid #8fc6dc;border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}
+#tip.up:after{top:auto;bottom:-.5em;border-width:0 1.5px 1.5px 0}
+#tip.side:after{display:none}
+@keyframes tip{from{opacity:0;transform:translateY(.3em)}}
 
 /* the word cards */
 .tray{display:flex;flex-wrap:wrap;gap:.45em .55em;min-height:1.9em}
@@ -141,12 +157,23 @@ nav{grid-template-columns:minmax(0,1fr);justify-items:center}
 nav div,nav div+div{grid-column:1}
 button{font-size:.76em}nav button{padding:.62em .5em}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,#tip,.gap mark{animation:none!important;transition:none!important}}
 </style>
 <body><main><header><h1>P<span>rogress</span> C<span>heck</span> 5</h1></header>
 <section id="page"></section><nav aria-label="Разделы"><div id="pages"></div><div><button id="wipe" data-t lang="ru">Стереть</button><button id="pen" data-t aria-pressed="false" aria-label="Красная ручка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.4 6.2l3.4 3.4"/></svg></button></div></nav></main>
+<div id="tip" data-t role="status" lang="ru" hidden></div>
 <canvas id="ink"></canvas>
 <script>
+// Water drops: short, low and quiet
+const Snd=(()=>{
+let c,out;
+const on=()=>{try{if(!c){c=new(window.AudioContext||window.webkitAudioContext)();out=c.createGain();out.gain.value=.26;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1700;out.connect(f);f.connect(c.destination)}if(c.state!=='running')c.resume()}catch(e){}return c};
+const drop=(hz,at=0,v=1)=>{if(!on())return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(hz*1.7,t);o.frequency.exponentialRampToValueAtTime(hz,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+.33)};
+['touchend','click','keydown'].forEach(n=>addEventListener(n,on,true));   // the iPad lets a page sound only after a touch
+return{tap:()=>drop(330,0,.5),soft:()=>drop(262,0,.35),
+ marks(m){m.forEach((x,i)=>x==='good'?drop(523,i*.11,.6):drop(233,i*.11,.55));if(m.every(x=>x==='good'))[392,494,587,784].forEach((h,k)=>drop(h,m.length*.11+.15+k*.13,.7))}}
+})();
+
 /* One door for every touch. The Pencil always writes; a finger taps, or writes when the red pen is on.
    Palms, two fingers, zoom and long presses do nothing. Each page keeps its own ink. */
 const Input=(()=>{
@@ -182,7 +209,7 @@ const up=e=>{
  fingers.delete(e.pointerId);if(e.pointerType==='pen'){penDown=false;penAt=performance.now()}
  if(stroke&&stroke.id===e.pointerId){const s=stroke,p=s.l;stroke=null;
   if(s.pen&&s.t&&performance.now()-s.at<350&&!p.some(q=>Math.hypot(q[0]-p[0][0],q[1]-p[0][1])>7)){lines.splice(lines.indexOf(p),1);redraw();fire(s.t)}return}
- if(tap&&tap.id===e.pointerId){const t=tap.t;tap=null;press();if(e.type==='pointerup'&&t&&hit(e)===t)fire(t)}
+ if(tap&&tap.id===e.pointerId){const t=tap.t;tap=null;press();if(e.type==='pointerup')t?hit(e)===t&&fire(t):shut()}
 };
 addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
 const no=e=>e.cancelable&&e.preventDefault();
@@ -202,13 +229,52 @@ const keys=[['make','do','do','make','do','make','do'],[...'cabedgf'],['fun','up
 const weights=[2,4,3,4,4],names=['Make or do','Word pairs','Missing words','Present Continuous','Everyday English'];
 const once=[false,true,true,false,true];   // here every word is used one time only
 const can=['talk about festivals, preparations & celebrations','ask for and express my opinion','talk about actions happening now','write an invitation card','write a short description of a scene','write/make a speech about a special day','make a webpage to advertise an annual event in my school'];
+// Why it is so. '@' stands for the pupil's own right word; the reason leads to the answer but does not name it
+const rules=['<b>make</b> — создаём что-то новое.<br><b>do</b> — выполняем дело, работу.','Сначала переведи глагол, потом спроси: что? кого?','Маленькое слово меняет смысл глагола, поэтому их учат вместе.','Прямо сейчас: <b>am / is / are</b> + глагол с <b>-ing</b>.','Прочитай соседнюю реплику: в ней подсказка.'];
+const why=[
+[['@ a special dish','приготовить особое блюдо','Блюда ещё не было. Мы готовим, и оно появляется.'],
+['@ the shopping','ходить за покупками','Покупки — это дело, которое надо выполнить. Мы ничего не создаём.'],
+['@ your homework','делать домашнее задание','Уроки — это задание, работа. Работу выполняют.'],
+['@ the decorations','делать украшения','Украшения мастерят своими руками. Появляется новая вещь.'],
+['@ the washing-up','мыть посуду','Мытьё посуды — домашняя работа. Тарелки уже есть, мы их только моем.'],
+['@ tea','заваривать чай','Были вода и заварка, а получился чай.'],
+['@ the dusting','вытирать пыль','Вытирать пыль — домашняя работа. Новая вещь не появляется.']],
+[['light lamps','зажигать лампы','<b>light</b> — зажигать. Ищем то, что светит.'],
+['exchange gifts','обмениваться подарками','<b>exchange</b> — обмениваться. Чем обмениваются друзья на праздник?'],
+['decorate the house','украшать дом','<b>decorate</b> — украшать. К празднику украшают место, где живут.'],
+['make preparations','готовиться к празднику','Здесь <b>make</b> — часть выражения «вести приготовления». Его запоминают целиком.'],
+['wear a costume','быть в костюме','<b>wear</b> — носить, быть одетым. Подходит только одежда.'],
+['visit people','ходить в гости','<b>visit</b> — навещать, ходить в гости. К кому?'],
+['watch the fireworks','смотреть салют','<b>watch</b> — смотреть на то, что движется и меняется.']],
+[['have @','веселиться','<b>have …</b> — хорошо проводить время. Не хватает слова «веселье».'],
+['dress @','наряжаться','<b>dress</b> — одеваться. Со словом «вверх» получается «наряжаться».'],
+['come @ here','подойди сюда','Кого-то зовут к себе: «Иди к нам!»'],
+['join @ the game','включиться в игру','<b>join</b> — присоединяться. Со словом «в» получается «включиться в игру».'],
+['pop @','заскочить ненадолго','<b>pop</b> — заскочить. Сосед хочет зайти на минутку за сахаром.'],
+['It’s run @','он закончился','Сахара больше нет, он весь «вышел». Нужно слово «наружу».']],
+[['What @ right now?','Что Лиззи делает сейчас?','<b>Lizzie</b> — она одна, значит <b>is</b>. Это вопрос: <b>is</b> стоит перед именем.'],
+['She @ tea.','Она заваривает чай.','<b>She</b> — значит <b>is</b>. В слове <b>make</b> буква e уходит, добавляем -ing.'],
+['You @ the fireworks.','Ты не смотришь салют.','<b>You</b> — всегда <b>are</b>. «Не» прячется в <b>are + not</b>.'],
+['I @ some pictures.','Я фотографирую.','<b>I</b> — всегда <b>am</b>. В слове <b>take</b> буква e уходит, добавляем -ing.'],
+['@ the bread?','Близнецы режут хлеб?','<b>the twins</b> — их двое, значит <b>are</b>. Это вопрос: <b>are</b> впереди. В <b>cut</b> буква t удваивается.']],
+[['@','','Спрашивают про яблоки в карамели. Их много, значит в ответе нужно слово «их».'],
+['@','','Спрашивают, хороший ли фестиваль. Нужна оценка: «неплохо» или «так себе».'],
+['@','','Спрашивают мнение о костюме. Нужна оценка: «неплохо» или «так себе».'],
+['@','','Дальше сказано: «Мне совсем не нравится». Значит, оценка очень плохая.'],
+['@','','Ответ — «моей маме». Значит, спросили: «Для кого?»']]];
+const ru=['Для кого они?','Ничего особенного.','Совсем неплохо.','Ужасно.','Они мне не нравятся.'];
+// what is wrong with the form that the pupil has chosen
+const own={'does Lizzie do':'<b>does … do</b> говорят о том, что бывает обычно.','Lizzie is doing':'Это не вопрос: порядок слов как в рассказе.','makes':'<b>makes</b> говорят о том, что бывает обычно.','is make':'После <b>is</b> не хватает -ing.','don’t watch':'<b>don’t watch</b> говорят о том, что бывает обычно.','isn’t watching':'<b>isn’t</b> — для he, she, it.','am take':'После <b>am</b> не хватает -ing.','take':'<b>take</b> говорят о том, что бывает обычно.','Do the twins cut':'<b>Do … cut</b> говорят о том, что бывает обычно.','Are the twins cut':'После <b>are</b> не хватает -ing.'};
+// said so in English too, but that word is needed in another line (exercise - gap - word)
+const also={'1-3-d':'<b>make a costume</b> тоже говорят, но костюм нужен слову <b>wear</b>.','1-3-a':'<b>make gifts</b> тоже говорят, но подарки нужны слову <b>exchange</b>.','1-6-g':'<b>watch people</b> тоже говорят, но люди нужны слову <b>visit</b>.'};
+[[0,1],[0,2],[1,3],[2,3]].forEach(([i,j])=>also['4-'+i+'-'+prompts[j]]='Так ответить можно, но эта фраза нужна в другой строке.');
 let state=keys.map(k=>({v:k.map(()=>''),m:k.map(()=>''),checked:false,score:null})),ticks=can.map(()=>false);
-let p=0,on=0,last=0,gaps=[],sure=0;
+let p=0,on=0,last=0,gaps=[],sure=0,told=-1;
 
 function nav(){
 $('#pages').innerHTML=['1','2','3','4','5','Now I Can','Smile','Итоги'].map((n,i)=>'<button data-t data-go="'+i+'" aria-label="'+(i<5?'Упражнение ':'')+n+'" '+(i===p?'aria-current="page"':'')+' class="'+(state[i]?.checked?'scored':'')+'">'+n+'</button>').join('')
 }
-function slot(i,after=''){return '<span class="nb"><button type="button" class="gap" data-t data-g="'+i+'"><i></i><mark></mark></button>'+after+'</span>'}
+function slot(i,after=''){return '<span class="nb"><button type="button" class="gap" data-t data-g="'+i+'" style="--i:'+i+'"><i></i><mark></mark></button>'+after+'</span>'}
 function tile(x,j){return '<button type="button" class="tile" data-t data-w="'+j+'">'+x+'</button>'}
 function lines(a){return a.map((x,i)=>'<div class="line"><span class="num">'+(i+1)+'</span><div>'+x+'</div></div>').join('')}
 function options(){return[['make','do'],letters,words,grammar[on<0?last:on],prompts][p]}
@@ -221,7 +287,7 @@ case 3:return lines(['A: What '+slot(0)+' <b>(Lizzie/do)</b> right now?<br>B: Sh
 case 4:return lines(['A: What are the toffee apples like?<br>B: '+slot(0),'A: Is the festival good?<br>B: '+slot(1),'A: What do you think of my costume?<br>B: '+slot(2),'A: How do you like the food?<br>B: '+slot(3)+' I really don’t like it.','A: '+slot(4)+'<br>B: My mother.']);
 }}
 function go(n){
-p=n;sure=0;nav();page.className='p'+(p+1)+([' beside',' beside',' above',' above',' beside'][p]||'');gaps=[];
+p=n;sure=0;shut();nav();page.className='p'+(p+1)+([' beside',' beside',' above',' above',' beside'][p]||'');gaps=[];
 if(p===5)page.innerHTML='<h3>Now I Can …</h3><div class="work">'+can.map((x,i)=>'<button class="can" role="checkbox" data-t data-c="'+i+'" aria-checked="'+ticks[i]+'"><i></i><span>'+x+'</span></button>').join('')+'</div><h3 style="text-align:right">… in English!</h3>';
 else if(p===6)page.innerHTML='<img src="'+smile+'" alt="Smile. Dad: Would you like a pocket calculator for Christmas, son? Son: No thanks, Dad. I know how many pockets I’ve got."><div><button id="why" data-t aria-expanded="false" lang="ru">В чём шутка?</button><div id="joke" lang="ru" hidden>Папа предлагает карманный калькулятор (<i>pocket calculator</i>). Сын думает, что этот прибор считает карманы, а сколько у него карманов, он и так знает.</div></div>';
 else if(p===7){const done=state.filter(a=>a.checked).length;page.innerHTML='<h3>My score: '+state.reduce((s,a)=>s+(a.score||0),0)+' / 100</h3><div class="work">'+state.map((a,i)=>'<button class="sum" data-t data-go="'+i+'">'+(i+1)+'. '+names[i]+'<span>'+(a.score??'…')+' / '+weights[i]*keys[i].length+'</span></button>').join('')+'</div><footer><span lang="ru">Проверено упражнений: '+done+' из 5</span><button id="again" data-t lang="ru">Начать заново</button></footer>'}
@@ -237,6 +303,7 @@ const s=state[p],n=s.v.length,round=[...Array(n)].map((_,k)=>(i+1+k)%n);
 return round.find(k=>!s.v[k])??round.find(k=>s.m[k]==='bad')??-1
 }
 function paint(){
+shut();
 const s=state[p],o=options();
 gaps.forEach((g,i)=>{
 g.classList.remove('new','ask');g.classList.toggle('on',i===on);g.classList.toggle('good',s.m[i]==='good');g.classList.toggle('bad',s.m[i]==='bad');
@@ -246,7 +313,7 @@ g.setAttribute('aria-label','Пропуск '+(i+1)+': '+(s.v[i]||'пусто')+
 if($('.tray'))$('.tray').innerHTML=o.map(tile).join('');
 page.classList.toggle('wait',on<0);
 page.querySelectorAll('.tile').forEach((t,j)=>t.classList.toggle('used',once[p]?s.v.some((x,i)=>x===o[j]&&s.m[i]!=='bad'):on<0));
-$('#score').innerHTML=s.score??'&nbsp;';$('#key').hidden=!s.checked;
+$('#score').innerHTML=s.score??'&nbsp;';$('#key').hidden=!s.checked;$('#check').textContent=s.checked?'Почему так?':'Проверить';
 if(!s.checked)answers(false);
 nav()
 }
@@ -255,10 +322,11 @@ if(on<0)return;
 const s=state[p],x=options()[j],k=once[p]?s.v.indexOf(x):-1,i=on;
 if(k===i||s.m[k]==='good')return;
 if(k>=0)s.v[k]=s.m[k]='';
-s.v[i]=x;s.m[i]='';s.checked=false;s.score=null;last=i;on=follow(i);paint();gaps[i].classList.add('new')
+s.v[i]=x;s.m[i]='';s.checked=false;s.score=null;last=i;on=follow(i);paint();gaps[i].classList.add('new');Snd.tap()
 }
 function pick(i){
-const s=state[p];if(s.m[i]==='good')return;
+const s=state[p];Snd.soft();
+if(s.m[i])return told===i?shut():tell(i);
 if(i===on&&s.v[i]){s.v[i]=s.m[i]='';s.checked=false;s.score=null}
 on=i;paint()
 }
@@ -271,22 +339,52 @@ if(p===2&&(i===2||i===4))ok=x==='round'||x==='over';
 if(p===4&&(i===1||i===2))ok=x===prompts[1]||x===prompts[2];
 s.m[i]=ok?'good':'bad'
 });
-s.score=s.m.filter(x=>x==='good').length*weights[p];s.checked=true;on=follow(-1);paint()
+s.score=s.m.filter(x=>x==='good').length*weights[p];s.checked=true;on=follow(-1);paint();Snd.marks(s.m)
+}
+// «Почему так?»: the first mistake, then the next one; when all is right, every answer in turn
+function explain(){
+const m=state[p].m,all=m.map((_,i)=>i),bad=all.filter(i=>m[i]==='bad'),i=(bad.length?bad:all).find(i=>i>told);
+Snd.soft();i===undefined?shut():tell(i)
+}
+function shut(){told=-1;$('#tip').hidden=true}
+function tell(i){
+const s=state[p],good=s.m[i]==='good',[say,tr,text]=why[p][i],t=$('#tip'),note=good?'':own[s.v[i]]||also[p+'-'+i+'-'+s.v[i]];
+if(!good&&on!==i){on=i;paint()}
+told=i;
+t.innerHTML=(good?'<p class="say"><b lang="en">'+say.replace('@',s.v[i])+'</b> — '+(tr||ru[prompts.indexOf(s.v[i])])+'</p>':'')+(p===2&&!i?'':'<p class="rule">'+rules[p]+'</p>')+(note?'<p class="own">'+note+'</p>':'')+'<p>'+text+'</p>';
+t.hidden=true;t.className='';t.removeAttribute('style');t.hidden=false;
+// below the gap or above it, never over the cards and the buttons
+const f=parseFloat(getComputedStyle(document.body).fontSize),q=e=>e.getBoundingClientRect(),g=q(gaps[i]),P=q(page),W=q($('.work')),F=q($('footer')),card=p===1&&q($('.tile'));
+if(card&&P.right-card.right>9*f){
+t.className='side';t.style.width=F.right-card.right-.7*f+'px';
+const h=t.offsetHeight;t.style.left=card.right+.9*f+'px';t.style.top=Math.max(P.top+.4*f,Math.min(g.top+g.height/2-h/2,F.top-h-.5*f))+'px';return
+}
+const T=$('.tray'),top=T&&!T.hidden&&q(T).left<W.right?q(T).bottom:P.top,end=F.left>=W.right?P.bottom:F.top;
+let w,h,below=true;
+for(const m of [19.2,24,29,34]){   // wider and lower until it fits below the gap or above it
+t.style.maxWidth=Math.min(W.width,m*f)+'px';w=t.offsetWidth;h=t.offsetHeight;
+below=g.bottom+h+.55*f<=end;if(below||g.top-h-.6*f>=top)break
+}
+const x=Math.max(W.left,Math.min(g.left+g.width/2-w*.3,W.right-w));
+t.className=below?'':'up';t.style.left=x+'px';t.style.top=(below?g.bottom+.5*f:Math.max(P.top,g.top-h-.6*f))+'px';
+t.style.setProperty('--x',g.left+g.width/2-x-.34*f+'px')
 }
 function answers(show){
-const a=$('#answers');if(a.hidden===!show)return;
+const a=$('#answers');if(a.hidden===!show)return;shut();
 a.hidden=!show;if($('.tray'))$('.tray').hidden=show;$('#key').textContent=show?'Скрыть':'Ответы';
 a.innerHTML=keys[p].map((x,i)=>'<span class="nb"><b>'+(i+1)+'.</b> '+(p===1?x+' ('+right[letters.indexOf(x)]+')':x)+'</span>').join('');fit()
 }
 function wipe(s){s.v.fill('');s.m.fill('');s.checked=false;s.score=null}
 function hitOn(t){
 const d=t.dataset;
-if(d.go)return go(+d.go);
+if(d.go){Snd.soft();return go(+d.go)}
 if(d.w)return put(+d.w);
 if(d.g)return pick(+d.g);
-if(d.c){ticks[d.c]=!ticks[d.c];return t.setAttribute('aria-checked',ticks[d.c])}
+if(d.c){Snd.tap();ticks[d.c]=!ticks[d.c];return t.setAttribute('aria-checked',ticks[d.c])}
+if(t.id==='tip')return shut();
+if(t.id==='check')return state[p].checked?explain():check();
+if(t.id!=='wipe'&&t.id!=='pen')Snd.soft();
 switch(t.id){
-case 'check':return check();
 case 'reset':wipe(state[p]);Input.clear();return go(p);
 case 'key':return answers($('#answers').hidden);
 case 'why':{const j=$('#joke');j.hidden=!j.hidden;t.setAttribute('aria-expanded',!j.hidden);return fit()}
@@ -296,7 +394,7 @@ case 'wipe':return Input.clear()
 }}
 // the page never scrolls: if something does not fit, the whole sheet gets a little smaller
 function fit(){
-const b=document.body;b.style.fontSize='';
+shut();const b=document.body;b.style.fontSize='';
 let f=parseFloat(getComputedStyle(b).fontSize);
 const over=()=>page.scrollHeight>page.clientHeight+1||[page,...page.children].some(e=>e.scrollWidth>e.clientWidth+2)||$('nav').scrollWidth>innerWidth;
 while(over()&&f>8)b.style.fontSize=(f-=.5)+'px';
