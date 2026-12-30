@@ -129,7 +129,7 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 .swing{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:1.4em;align-items:center}
 .story{line-height:1.95}
 .story .gap{min-width:5.9em}
-.photo{border:.28em solid #fff;box-shadow:0 .15em .7em #2b2f3c40;transform:rotate(1.5deg);width:100%;display:block}
+.photo{border:.28em solid #fff;box-shadow:0 .15em .7em #2b2f3c40;transform:rotate(1.5deg);width:95%;margin:auto;display:block}
 
 /* F: a line for the sentence */
 .set{color:#2c3547}
@@ -190,7 +190,7 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 .card[aria-pressed=true] .tick span{color:var(--blue)}
 .card.wrong[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1.5px var(--red);background:#fdf3f1}.card.wrong[aria-pressed=true] .tick span{color:var(--red)}
 .card.wrong:before{right:.3em;top:.3em;width:1.1em;height:1.1em}
-.art{display:block;background:url({{art.webp}}) no-repeat;mix-blend-mode:multiply}
+.art{display:block;background-repeat:no-repeat;mix-blend-mode:multiply}
 .card .art{height:5.7em;margin:0 auto;max-width:calc(100% - 1.4em)}
 .words .card{min-height:calc(6.1em + 3px);padding:.2em;gap:.3em}.words .card>span:last-child{flex:1;font-size:.8em;font-weight:700;line-height:1.25;text-align:center}
 .done .card{border-color:#d5dfe6}
@@ -244,7 +244,9 @@ ins{text-decoration:none;font-weight:700;color:var(--green);margin-left:.3em}
 #veil>div{max-width:30em;background:#fff;border-radius:.8em;padding:1.5em 1.6em 1.3em;box-shadow:0 .5em 3em #0004;font-size:1.12em}
 #veil h1{margin:0 0 .4em;font-size:1.3em}#veil p{margin:0 0 1.2em}
 #veil div div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6em}
-#plain{padding:12vh 8vw;font:20px/1.6 Arial,sans-serif;text-align:center}
+#plain,.noplay{padding:12vh 8vw;font:20px/1.6 Arial,sans-serif;text-align:center}
+#plain .late{opacity:0;animation:late 0s 20s forwards}@keyframes late{to{opacity:1}}
+#play:disabled{opacity:.4}
 
 /* held upright */
 @media(max-aspect-ratio:1/1){

@@ -9,7 +9,7 @@ return{tap:()=>drop(330,0,.5),no:()=>{drop(247,0,.45);drop(185,.12,.45)},soft:()
 
 /* One door for every touch. The Pencil always writes; a finger taps, or writes when the red pen is on.
    On the cover the lines NAME and CLASS are written by hand, with a finger too.
-   Palms, two fingers, zoom and long presses do nothing. Each page keeps its own ink. */
+   Palms, two fingers, zoom and long presses do nothing. A touch is never judged by its size: on an iPad a finger can be as wide as a palm. Each page keeps its own ink. */
 const Input=(()=>{
 const ink=document.getElementById('ink'),g=ink.getContext('2d'),fingers=new Set();
 let book={},penOn=false,penDown=false,penAt=-1e9,stroke=null,tap=null,sheet={lines:[]};
@@ -33,7 +33,7 @@ addEventListener('pointerdown',e=>{
  const t=hit(e),bar=!veil.hidden||(t&&t.closest('nav,header')),hand=!penOn&&veil.hidden&&e.target.closest('[data-hand]');
  if(pen){off();penDown=true;penAt=performance.now();if(!bar)return begin(e,true,t,hand)}
  else if((penOn||hand)&&!bar)return begin(e,false,null,hand);
- tap={id:e.pointerId,t,x:e.clientX,y:e.clientY};press(t)
+ tap={id:e.pointerId,t,x:e.clientX,y:e.clientY,at:performance.now()};press(t)
 },true);
 addEventListener('pointermove',e=>{
  if(e.pointerType==='pen')penAt=performance.now();
@@ -45,7 +45,7 @@ const up=e=>{
  if(stroke&&stroke.id===e.pointerId){const s=stroke,p=s.l.p;stroke=null;
   // a short touch of the Pencil on a button is a tap, not a dot
   if(s.pen&&s.t&&performance.now()-s.at<350&&!p.some(q=>Math.hypot(q[0]-p[0][0],q[1]-p[0][1])>7)){sheet.lines.splice(sheet.lines.indexOf(s.l),1);redraw();fire(s.t)}else keep();return}
- if(tap&&tap.id===e.pointerId){const t=tap.t;tap=null;press();if(e.type==='pointerup')t?hit(e)===t&&fire(t):shut()}
+ if(tap&&tap.id===e.pointerId){const t=tap.t,rest=e.pointerType==='touch'&&performance.now()-tap.at>1000;tap=null;press();if(e.type==='pointerup'&&!rest)t?hit(e)===t&&fire(t):shut()}   // a hand that rests on the glass is not a tap
 };
 addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
 const no=e=>e.cancelable&&e.preventDefault();

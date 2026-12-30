@@ -1,5 +1,10 @@
 'use strict';
 // The test itself: words, order and marks as in the Test Booklet, pages 35-38
+// What only this variant has: its name, its pages in the booklet, the story and the photos
+const TEST={letter:'A',key:'spotlight6-test5a-v2',from:35,binCols:3,
+ story:'This <i>e.g.</i> <i><b>is</b></i> <b>(be)</b> Craig Bellows and his mother, Claire. They {26} from Scunthorpe. Craig and Claire {27} the same blond hair and blue eyes. In the picture, Craig {28} on a swing and Claire {29} him. They {30} a great time.',
+ E:{alt:'Craig on a swing and his mother Claire',size:'4/3'},H:{alt:'Paul in a party hat',size:'1/1'},
+ example:['What is Paul wearing?','His favourite T-shirt.']};
 const chapters=[
 ['A','Vocabulary','Fill in the correct word.',1,10,1],
 ['B','Vocabulary','Underline the correct word.',11,15,1],

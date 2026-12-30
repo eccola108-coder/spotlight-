@@ -2,7 +2,7 @@ const $=(q,r=document)=>r.querySelector(q),all=(q,r=document)=>[...r.querySelect
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const icon=(d,w=2.4)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const OK=icon('M5 13l4.5 4.5L19 7',3.4),NO=icon('M6.5 6.5l11 11M17.5 6.5l-11 11',3.4),PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>';
-const key='spotlight6-test5a-v2',COVER=-1,SUM=9;
+const key=TEST.key,COVER=-1,SUM=9;
 const pad=n=>String(n).padStart(2,'0'),fmt=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
 const today=()=>{const d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
 const defaults=()=>({a:Array(51).fill(''),f:{31:[],32:[],33:[],34:[],35:[]},page:COVER,at:0,started:false,finished:false,li:0,timed:true,deadline:0,left:2400,elapsed:false,date:today()});
@@ -42,15 +42,19 @@ const views=[
 ()=>eg('It’s a great party! Come …… and have some fun.<span class="egopt"><b class="ring">A</b>over</span><span class="egopt"><b>B</b> under</span><span class="egopt"><b>C</b> to</span>')+
  halves(three.map(([t,...o],j)=>q(16+j,'<div>'+tail(t,badge(16+j))+'</div><div class="opts">'+o.map((x,k)=>pick(16+j,letters[k],'<b>'+letters[k]+'</b>'+x,'opt')).join('')+'</div>')),3),
 ()=>pairs('It <b><u>is</u>/are</b> raining today.'),
-()=>'<div class="swing"><div class="story">This <i>e.g.</i> <i><b>is</b></i> <b>(be)</b> Craig Bellows and his mother, Claire. They '+verb(26)+' from Scunthorpe. Craig and Claire '+verb(27)+' the same blond hair and blue eyes. In the picture, Craig '+verb(28)+' on a swing and Claire '+verb(29)+' him. They '+verb(30)+' a great time.</div><img class="photo" src="'+IMG.craig+'" alt="Craig on a swing and his mother Claire"></div>',
+()=>'<div class="swing"><div class="story">'+TEST.story.replace(/\{(\d+)\}/g,(_,n)=>verb(+n))+'</div>'+photo('E','photo')+'</div>',
 ()=>eg('to/Peter/going/the/festival/is. &ensp;<em>Peter is going to the festival.</em>')+halves(prompts.map((t,j)=>{const n=31+j,ok=correct(n);
  return q(n,'<div class="set">'+t.split('/').join('/<wbr>')+'</div>'+(s.finished?'<div class="ln '+(ok?'good':'bad')+'"><span>'+tail(esc(s.a[n])||'—',badge(n))+'</span></div>'+(ok?'':'<ins class="fix">'+solutions[n]+'</ins>'):'<div class="ln" data-t data-g="'+n+'" role="button" tabindex="0"></div>'))}),3),
 ()=>'<div class="match"><div><div class="q eg"><i>e.g.</i><div>Are you having fun?<span class="letterF">F</span></div></div>'+matchQ.map((t,j)=>q(36+j,t+gap(36+j))).join('')+'</div><div>'+
  matchA.map((t,i)=>'<button class="tile reply'+(i===5?' used':'')+'" data-t '+(i===5||s.finished?'disabled':'data-w="'+letters[i]+'"')+'><b>'+letters[i]+'</b><span>'+t+'</span></button>').join('')+'</div></div>',
-()=>'<div class="passage"><p>'+story.replace(/\[(\d+):(.+?)\]/g,'<mark data-h="$1">$2</mark>')+'</p><img src="'+IMG.paul+'" alt="Paul in a party hat"></div>'+
- halves(['<div class="q eg"><i>e.g.</i><div>What is Paul wearing?<br><em>His favourite T-shirt.</em></div></div>',...reading.map((t,j)=>q(41+j,'<div>'+t+'</div>'+gap(41+j)))],3),
+()=>'<div class="passage"><p>'+story.replace(/\[(\d+):(.+?)\]/g,'<mark data-h="$1">$2</mark>')+'</p>'+photo('H')+'</div>'+
+ halves(['<div class="q eg"><i>e.g.</i><div>'+TEST.example[0]+'<br><em>'+TEST.example[1]+'</em></div></div>',...reading.map((t,j)=>q(41+j,'<div>'+t+'</div>'+gap(41+j)))],3),
 ()=>sounds()
 ];
+// the photos come after the page has opened: each has its room from the start
+const photo=(k,cls='')=>'<img'+(cls?' class="'+cls+'"':'')+' data-img="'+k+'" style="aspect-ratio:'+TEST[k].size+'"'+(IMG[k]?' src="'+IMG[k]+'"':'')+' alt="'+(IMG[k]?TEST[k].alt:'')+'">';
+const ready=[];   // unpacked beforehand, so that a photo is there as soon as its page opens
+function arrived(k){const i=new Image();i.src=IMG[k];i.decode?.().catch(()=>{});ready.push(i);all('[data-img="'+k+'"]').forEach(e=>{e.src=IMG[k];e.alt=TEST[k].alt})}
 const verb=n=>'<span class="nb" id="q'+n+'"'+(s.finished?' data-t data-why="'+n+'"':'')+'><b>'+n+')</b> '+gap(n)+'</span> <b>('+verbs[n-26]+')</b>';
 const pairs=e=>eg(e)+cur().ids.map(n=>{const [t,a,b]=two[n],[x,y]=t.split('_');return q(n,'<span class="s">'+x+'<span class="nb">'+pick(n,a,a,'pick')+'<span class="slash">/</span>'+pick(n,b,b,'pick')+'</span>'+tail(y,badge(n))+'</span>')}).join('');
 
@@ -137,8 +141,8 @@ function play(){want=true;asked=performance.now();const p=player.play();if(p)p.c
 // if Safari did not count the first sign of the touch, the end of the touch starts the recording
 addEventListener('touchend',()=>{if(want&&player.paused&&performance.now()-asked<500)player.play().catch(()=>{})},true);
 function pause(){want=false;player.pause()}
-function part(i,start){s.li=i;seek(marks[i]);if(start)play();sync();save()}
-// all the questions with all their pictures on one sheet, as on page 38
+function part(i,start){s.li=i;seek(marks[i]);if(start&&player.src)play();sync();save()}
+// all the questions with all their pictures on one sheet, as in the booklet
 const sounds=()=>halves(soundQ.map(([t,...o],i)=>{const n=45+i;
  return '<div class="q sq"'+(i?' id="q'+n+'"':'')+' data-i="'+i+'"><button class="line" data-t data-part="'+i+'">'+(i?'<b class="num">'+n+'</b>':'<b class="num"><i>e.g.</i></b>')+'<span>'+tail(t,i?badge(n):'')+'</span><u></u></button><div class="cards'+(i?'':' words')+'">'+o.map((x,k)=>{const v=letters[k];
   return '<button class="card'+(s.finished&&(i?v===solutions[n]:k===1)?' key':'')+'" '+(i?s.finished?'data-t data-why="'+n+'"':'data-t data-n="'+n+'" data-v="'+v+'"':'disabled')+' aria-pressed="'+(i?s.a[n]===v:k===1)+'" aria-label="'+v+'. '+x+'"><span class="tick"><b>'+v.toLowerCase()+'</b><span>'+OK+'</span></span>'+(i?art(i-1,k):'<span>'+x+'</span>')+'</button>'}).join('')+'</div></div>'}),3);
@@ -150,6 +154,7 @@ function sync(){
  if(!player.paused&&!player.seeking)while(s.li<5&&t>=marks[s.li+1]-.05)s.li++;
  const end=marks[s.li+1]||player.duration||1e9;
  all('.sq').forEach((e,i)=>{e.classList.toggle('now',i===s.li);if(i===s.li)$('u',e).style.setProperty('--k',Math.max(0,Math.min(1,(t-marks[i])/(end-marks[i]))))});
+ b.disabled=!player.src;   // the recording is the last to arrive
  const mode=player.paused?'play':'pause';
  if(b.dataset.m!==mode){b.dataset.m=mode;b.innerHTML=player.paused?PLAY:PAUSE;b.setAttribute('aria-label',player.paused?'Слушать':'Пауза')}
 }
@@ -215,7 +220,7 @@ function tell(n){
   if(lo+h<=P.bottom-10){t.style.left=L+'px';t.style.top=Math.max(lo,Math.min(A.top+A.height/2-h/2,P.bottom-h-10))+'px';return}
  }
  t.removeAttribute('style');
- // below its sentence or above it; the text about Paul stays in sight
+ // below its sentence or above it; the text for reading stays in sight
  const top=top0();
  for(const k of [.92,.86,.8,.74,.68]){
   t.style.fontSize=k*f+'px';
@@ -228,7 +233,7 @@ function tell(n){
   }
  }
 }
-const top0=()=>($('.passage')||$('.tray:not(.after)')||$('.head')).getBoundingClientRect().bottom+4;   // the word cards and the text about Paul stay in sight
+const top0=()=>($('.passage')||$('.tray:not(.after)')||$('.head')).getBoundingClientRect().bottom+4;   // the word cards and the text for reading stay in sight
 // first the mistakes one by one; without mistakes every answer in turn
 function explain(){
  Snd.soft();
@@ -240,8 +245,8 @@ function explain(){
 const framed=(()=>{try{return self!==top}catch(e){return true}})();   // printing works only in the file itself
 const HAND=icon('M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8zM14.4 6.2l3.4 3.4',1.8);
 function cover(){
- return '<div class="band">TEST 5 A <small>(Module 5)</small></div><div class="id"><div data-hand>NAME:<span class="dots">'+HAND+'</span></div><div>DATE:<span class="dots">'+s.date+'</span></div><div data-hand>CLASS:<span class="dots">'+HAND+'</span></div><div>MARK:<span class="frac"><b>'+(s.finished?score():'')+'</b>80</span></div><div class="time">(Time: 40 minutes)</div></div>'+
- '<div class="low"><div class="list">'+[['A–C','Vocabulary','1–20'],['D–F','Grammar','21–35'],['G','Everyday English','36–40'],['H','Reading','41–45'],['I','Listening','46–50']].map(r=>'<div><b>'+r[0]+'</b><span>'+r[1]+'</span><span>'+r[2]+'</span></div>').join('')+'</div><img src="'+IMG.paul+'" alt=""></div>'+
+ return '<div class="band">TEST 5 '+TEST.letter+' <small>(Module 5)</small></div><div class="id"><div data-hand>NAME:<span class="dots">'+HAND+'</span></div><div>DATE:<span class="dots">'+s.date+'</span></div><div data-hand>CLASS:<span class="dots">'+HAND+'</span></div><div>MARK:<span class="frac"><b>'+(s.finished?score():'')+'</b>80</span></div><div class="time">(Time: 40 minutes)</div></div>'+
+ '<div class="low"><div class="list">'+[['A–C','Vocabulary','1–20'],['D–F','Grammar','21–35'],['G','Everyday English','36–40'],['H','Reading','41–45'],['I','Listening','46–50']].map(r=>'<div><b>'+r[0]+'</b><span>'+r[1]+'</span><span>'+r[2]+'</span></div>').join('')+'</div>'+photo('H')+'</div>'+
  '<div class="start" lang="ru"><button class="pill main" id="begin" data-t>'+(s.finished?'К результатам':s.started?'Продолжить':'Начать тест')+'</button>'+(s.finished?'':'<button class="check" id="timed" role="checkbox" data-t aria-checked="'+s.timed+'"><i>'+OK+'</i>40 минут на время</button>')+(framed?'':'<button class="quiet" id="blank" data-t>Печать бланка</button>')+'</div>'
 }
 function results(){
@@ -309,12 +314,21 @@ function fit(){
 addEventListener('resize',fit);
 
 /* ---------- start ---------- */
-function start(d){
- let o=d&&d.s?d:null;
- if(!o)try{o=JSON.parse(sessionStorage.getItem(key))}catch(e){}
- if(o&&o.s&&Array.isArray(o.s.a)&&o.s.a.length===51){s=Object.assign(defaults(),o.s);Input.load(o.ink);
-  if(!s.finished)for(const c of [chapters[4],chapters[7]])c.ids.forEach(n=>{if(!(c.id==='E'?answersE:answersH).includes(s.a[n]))s.a[n]=''})}   // cards that an earlier version had
- $('#full').hidden=!document.fullscreenEnabled;
- $('#plain').remove();$('main').hidden=false;
- seek(marks[s.li]);go(s.page);document.fonts?.ready.then(fit)
+// The page opens as soon as the test itself is here; the photos, the pictures and the recording follow.
+let touched=false;
+function restore(o){
+ if(!o||!o.s||!Array.isArray(o.s.a)||o.s.a.length!==51)return false;
+ s=Object.assign(defaults(),o.s);Input.load(o.ink);
+ if(!s.finished)for(const c of [chapters[4],chapters[7]])c.ids.forEach(n=>{if(!(c.id==='E'?answersE:answersH).includes(s.a[n]))s.a[n]=''});   // cards that an earlier version had
+ return true
 }
+function show(){seek(marks[s.li]);go(s.page)}
+function start(){
+ let o=null;try{o=JSON.parse(sessionStorage.getItem(key))}catch(e){}
+ $('#full').hidden=!document.fullscreenEnabled;$('main').hidden=false;
+ try{restore(o);show()}catch(e){s=defaults();Input.load({});show()}   // a spoilt memory never keeps the test shut
+ $('#plain').remove();document.fonts?.ready.then(fit);
+ addEventListener('pointerdown',()=>{touched=true},{once:true,capture:true})
+}
+// after an update of the page the viewer hands the answers over; they are taken if nobody has begun to work
+function handed(d){if(!touched&&d&&d.s)try{if(restore(d))show()}catch(e){s=defaults();Input.load({});show()}}
