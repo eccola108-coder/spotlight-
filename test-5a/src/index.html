@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spotlight 6 · Test 5 A</title>
+<meta name="claude:search" content="Interactive test page Test 5 A for Spotlight 6, Module 5, set like the pages of the test booklet: nine tasks A to I, 50 questions, 80 marks, 40 minutes. The pupil taps ready word cards, nothing is typed; listening with the recording, red pen for handwriting, result by task and a short explanation in Russian for each answer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test 5 A"><meta name="robots" content="noindex,nofollow">
+<style>
+{{style.css}}
+{{print.css}}
+</style></head>
+<body>
+<p id="plain" lang="ru">Здесь тест не запускается. Откройте файл в браузере: Safari или Chrome.</p>
+<main hidden>
+<header hidden><button id="home" data-t title="Титульный лист">TEST 5 A <small>(Module 5)</small></button><span id="sect"></span>
+<div id="tools"><span id="count"></span><button id="clock" data-t hidden lang="ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2.2"/></svg><span id="time"></span></button><button id="full" data-t aria-label="На весь экран" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div></header>
+<section id="page"></section>
+<nav aria-label="Задания"><button id="prev" class="quiet" data-t lang="ru">Назад</button><div id="tabs"></div><div class="ends"><button id="wipe" class="quiet" data-t lang="ru">Стереть</button><button id="pen" data-t aria-pressed="false" aria-label="Красная ручка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.4 6.2l3.4 3.4"/></svg></button><button id="next" class="pill main" data-t lang="ru">Дальше</button></div></nav>
+</main>
+<canvas id="ink"></canvas>
+<div id="tip" data-t role="status" lang="ru" hidden></div>
+<div id="veil" hidden></div>
+<section id="paper" hidden></section>
+<audio id="player" preload="auto" playsinline></audio>
+<script>
+{{data.js}}
+const page=document.getElementById('page'),veil=document.getElementById('veil'),player=document.getElementById('player');
+{{input.js}}
+{{app.js}}
+{{print.js}}
+</script>
+<script>
+const IMG={craig:'{{craig.webp}}',paul:'{{paul.webp}}'};
+// the recording goes to the player as a file, so that Safari can move along it
+player.src=URL.createObjectURL(new Blob([Uint8Array.from(atob('{{test5a.mp3|raw}}'),c=>c.charCodeAt(0))],{type:'audio/mpeg'}));
+const hot=window.claude?.hot;   // a new version of the page keeps the answers
+hot?.snapshot?.(()=>dump());
+hot?.ready?hot.ready(start):start(hot?.data);
+</script></body></html>

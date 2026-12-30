@@ -1,0 +1,111 @@
+@page{size:A4 portrait;margin:11mm 14mm 11mm}
+@media print{
+ :root{font-size:10.4pt;background:white;color:black}
+ body{min-height:0;display:block;background:white}
+ main,#ink,#tip,#veil,#plain,audio{display:none!important}
+ #paper[hidden]{display:block!important}
+ #paper{width:100%;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;line-height:1.42}
+ .leaf{width:100%;height:273mm;position:relative;break-after:page;overflow:visible;margin:0;padding:0}
+ .leaf:last-child{break-after:auto}
+ .printBand{background:#474747;color:white;font-size:13pt;line-height:1.06;font-weight:700;width:72mm;padding:4mm 0;text-align:center;margin:0 auto 5.5mm}
+ .page1 .printBand{font-size:18pt;letter-spacing:.03em}
+ .printBand small{font-size:.67em}
+ .printID{display:grid;grid-template-columns:1.7fr 1fr;border:1.4pt solid #222;padding:2.6mm;gap:4mm 7mm;font-weight:700}
+ .printID>div{display:flex;align-items:baseline;gap:1mm}
+ .printID i{flex:1;border-bottom:1pt dotted #222}
+ .printID span{grid-column:2;text-align:right;font-size:.95em;font-weight:400;margin-top:-1.4mm}
+ .leaf h3{margin:4.7mm 0 2.8mm;font-size:13.6pt;letter-spacing:-.3pt}
+ .printTask,.peq,.pq{display:grid;grid-template-columns:8.5mm auto;margin:0 0 1.5mm;break-inside:avoid}
+ .printTask{margin:2.5mm 0 3mm;font-size:1.02em}
+ .printTask strong,.pq>b{text-align:center}
+ .wordList{padding:0 0 0 8.5mm;line-height:1.8}
+ .wordList span{white-space:nowrap;margin-right:3.3mm}
+ .peq{margin:3mm 0}
+ .twoCols,.printMatch{display:grid;grid-template-columns:1fr 1fr}
+ .twoCols>div:first-child{padding-right:3.3mm}
+ .twoCols>div+div{padding-left:2mm;border-left:1pt solid #313131}
+ .leaf .dots{display:inline-block;width:17mm;border-bottom:1pt dotted black}
+ .scoreline{font-size:8.3pt;display:flex;gap:3mm;justify-content:flex-end;align-items:center;margin:1.1mm .5mm 2mm auto}
+ .scoreline span:last-child{order:-1}
+ .abc{display:flex;justify-content:flex-start;gap:4mm;flex-wrap:wrap;font-size:.96em;margin:1mm 0}
+ .abc b{margin-right:.5mm}
+ .abc span{white-space:nowrap}
+ .circled{border:.8pt solid black;padding:0 .36em;border-radius:100%}
+ .photoBlock{display:grid;grid-template-columns:1fr 58mm;align-items:center;border:.8pt solid #555;box-shadow:.8mm .8mm #aaa;line-height:1.72;gap:5mm;padding:2.4mm 1.8mm 2.4mm 5.5mm;margin:4mm 0 2mm}
+ .photoBlock img{width:100%;height:auto;transform:rotate(1.7deg);filter:grayscale(1)}
+ .photoBlock .dots{width:21mm}
+ .photoBlock .pgap{white-space:normal}
+ .photoBlock .pgap b{white-space:nowrap}
+ .answerRule{border-bottom:1pt dotted #111;width:100%;margin:6mm 0 1.2mm}
+ .page2 .printTask{margin:3.7mm 0}
+ .page2 .printMatch{grid-template-columns:1.62fr 1fr;gap:5mm}
+ .printMatch .dots{float:right;width:10mm;position:relative;top:1em}
+ .printMatch .peq em{float:right;padding-right:3.5mm}
+ .printMatch .peq,.printMatch .pq{margin:0 0 2.8mm}
+ .page3 .printTask{margin-block:4mm 9mm}
+ .readBlock{grid-template-columns:1fr 57mm;margin-bottom:12mm;line-height:1.72}
+ .readBlock img{border-radius:50%;transform:none;border:1.2pt solid #333}
+ .page3 .pq,.page3 .peq{margin-block:0 5mm}
+ .page3 .answerRule{margin-top:7mm}
+ .printChoices{display:grid;grid-template-columns:repeat(3,1fr);margin:0 7mm 0 8mm}
+ .printSound{margin-top:1.75mm}
+ .printSound .pq{margin-bottom:1.35mm;grid-template-columns:10mm auto}
+ .printChoices>div{display:flex;align-items:flex-end;justify-content:center;gap:2mm}
+ .printChoices .art{display:block;width:25.5mm}
+ .printChoices .tick{font-size:9.6pt;flex:none}
+ .printChoices .tick>*{border-color:black}
+ .printChoices .tick i{font-family:Arial,sans-serif}
+ .exOpt{width:30mm;text-align:center;font-size:11.2pt;line-height:1.25}
+ .page4 .scoreline{margin-top:2mm}
+ .sourceFoot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:7.7pt;color:#333}
+ .sourceFoot b{font-size:12pt;font-weight:400}
+ .leaf:nth-of-type(even) .sourceFoot{flex-direction:row-reverse;text-align:right}
+ #paper.report{font-size:10pt}
+ .report h1{display:block;background:white;color:black;font-size:18pt;padding:2mm 0}
+ .report h2{margin-block:2mm 3mm;font-size:14pt}
+ .report table{border-collapse:collapse;width:100%;font-size:9.3pt}
+ .report table+table{break-before:page}
+ .report td,.report th{border-bottom:.5pt solid #666;padding:1.55mm;text-align:left;overflow-wrap:anywhere;max-width:70mm}
+ .report th:first-child{width:8mm}
+ .report th:last-child{width:14mm}
+ .report tr{break-inside:avoid}
+}
+@media print{
+ .page1 .printTask{margin-block:2.1mm}
+ .page1 .peq{margin:2.3mm 0}
+ .page2 .printBand{margin-bottom:3.6mm}
+ .page2 .printTask{margin-block:2.3mm}
+ .page2 h3{margin-block:2.6mm}
+ .page2 .peq{margin:1.75mm 0}
+ .page2 .scoreline{margin-block:.45mm 1.4mm}
+ .page2 .photoBlock{margin-block:2.8mm 1.5mm;padding-block:2mm;line-height:1.62}
+ .page2 .printMatch .peq,.page2 .printMatch .pq{margin:0 0 1.7mm}
+ .page2 .answerRule{margin:5mm 0 .4mm}
+ .page4 .printSound{margin-top:3mm}
+ .page4 .printChoices .art{width:28.2mm}
+ .page4 .printChoices>div{flex-direction:row-reverse}
+ .printChoices .tick i{width:1.73em;text-align:center}
+ .printChoices .tick b{text-align:center}
+ .page4 .printSound .pq{margin-bottom:1.8mm}
+ .printChoices .art,.photoBlock img{filter:none}
+}
+@media print{
+ .page2 .photoBlock .pgap{white-space:nowrap;display:inline-block}
+ .page2 .photoBlock .dots{width:24mm}
+ .page2 .photoBlock{line-height:1.55}
+ .page2 .photoBlock>div{min-width:0}
+}
+@media print{
+ /* pages 35 and 36 hold the most: a little smaller and closer, so that nothing runs over to the next sheet */
+ .page1,.page2{font-size:.93em;line-height:1.36}
+ .page1{font-size:.9em}
+ .page1 .printBand{margin-bottom:3.4mm;padding-block:3.2mm}
+ .page1 .printID{gap:2.6mm 7mm;padding-block:2.2mm}
+ .page2 .pq{margin-bottom:1.2mm}
+ .page1 h3{margin-block:3mm 2mm}
+ .page1 .pq{margin-bottom:1mm}
+ .page1 .abc{margin:.6mm 0}
+ .page1 .scoreline{margin-block:.4mm 1.2mm}
+ .page1 .wordList{line-height:1.6}
+ .page2 .photoBlock .pgap{display:inline}
+}

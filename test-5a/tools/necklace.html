@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:white"><svg id="v" width="650" height="690" viewBox="0 0 325 345"></svg><script>
+// a string of pearls lying as in the book: open at the top, narrow waist, round bottom
+const P=[[196,48],[232,50],[262,74],[274,112],[262,150],[240,182],[238,216],[252,250],[238,288],[200,308],[158,308],[122,288],[110,252],[122,218],[116,184],[86,156],[62,124],[56,88],[78,58],[112,46],[144,46]];
+const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+let d='M'+P[0];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],e=P[Math.min(P.length-1,i+2)];d+=`C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c}`}
+path.setAttribute('d',d);const L=path.getTotalLength(),n=38;let s='<defs><radialGradient id="g" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f1f1f1"/><stop offset="1" stop-color="#a9a9a9"/></radialGradient></defs>';
+s+=`<path d="${d}" fill="none" stroke="#222" stroke-width="2"/>`;
+s+='<g fill="none" stroke="#222" stroke-width="3"><circle cx="164" cy="42" r="6.5"/><path d="M171 44q10-9 17 0q-6 9-17 3"/><path d="M144 46l14-3"/></g>';
+for(let i=0;i<n;i++){const p=path.getPointAtLength(L*(i+.4)/n),r=9.8+2.4*Math.sin(Math.PI*(i+.5)/n);s+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="url(#g)" stroke="#222" stroke-width="2.6"/><path d="M${p.x-r*.5},${p.y-r*.1}a${r*.5},${r*.5} 0 0 1 ${r*.4},${-r*.45}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}
+v.innerHTML=s</script>
