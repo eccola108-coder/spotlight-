@@ -18,17 +18,17 @@ const two={
 21:['He _ washing the car.','is','are'],22:['We _ having a party.','is','are'],23:['I _ eating a sandwich.','is','am'],24:['_ they watching TV?','Is','Are'],25:['_ she listening to music?','Is','Are']};
 const three=[['On St Patrick’s Day, we like to …… the parade.','listen','watch','eat'],['That looks like a great game. Can I …… in?','join','go','come'],['After the party you can help me to …… up.','work','take','clean'],['It’s great fun when we …… gifts.','exchange','lose','return'],['Let’s play a game of …… chairs.','talented','musical','dramatic']];
 const verbs=['be','have','sit','hold','have'];
-// ready forms to choose from: the keyboard is not needed
-const forms={26:['is','are','am'],27:['has','are having','have'],28:['is sitting','sits','are sitting'],29:['holds','is hold','is holding'],30:['is having','are having','have']};
+// the answers to E, mixed: the keyboard is not needed
+const answersE=['is holding','are having','are','is sitting','have'];
 const prompts=['is/wearing/what/she?','watching/not/Susan/is/a/film.','you/enjoying/your/holiday/are?','is/drums/not/Cynthia/today/playing/the.','the/eating/are/why/not/sandwiches/they?'];
 const matchQ=['What do you think of the party?','Are you doing anything at the moment?','What do you have in mind?','What are the sandwiches like?','Would you like to include a card?'];
 const matchA=['A dozen white roses.','No, not really.','It’s brilliant.','Yes, please. I have it ready.','They’re horrible.','Yes, we are.'];
 const story='This is a picture of my brother at his birthday party. His name is Paul and in this picture [41:he is wearing his favourite T-shirt and a party hat]. Our house is full of decorations and Paul is having a great time. [42:He is blowing a party horn and drinking some orange juice.] [43:His friends are eating sandwiches] and [44:everybody is listening to happy music]. You can’t see our parents in this picture because [45:they are in the kitchen]. They are making all the food and drinks.';
 const reading=['What kind of hat is Paul wearing?','What is Paul drinking?','What are Paul’s friends eating?','What is everybody listening to?','Where are Paul’s parents?'];
-// five answers and two that do not fit
-const answersH=['In the kitchen.','Orange juice.','A party horn.','Happy music.','A party hat.','In the picture.','Sandwiches.'];
+// the answers to H, mixed
+const answersH=['Sandwiches.','In the kitchen.','A party hat.','Orange juice.','Happy music.'];
 const soundQ=[['What is Marian doing to prepare for the party?','making the decorations','doing the dusting','doing the shopping'],['What is Gladys buying Brenda for her birthday?','a necklace','a watch','a handbag'],['What is Ian wearing?','a T-shirt','a suit','a tie'],['What is Leroy taking to the party?','sandwiches','a cake','soft drinks'],['What is the weather like in Wigan today?','snowy','sunny','rainy'],['What date is the festival?','17 November','18 November','21 March']];
-const marks=[0,55.78,99.32,135.42,172.01,202.49],soundEnd=237.7;   // where each question begins in the recording
+const marks=[0,43.18,86.72,122.82,159.41,189.89];   // where the example and each question begin in the recording
 const letters='ABCDEF';
 const solutions=[null,'costumes','gardening','fireworks','special dish','flowers','decorations','phone','dusting','homework','cake','do','do','do','making','making','B','A','C','A','B','is','are','am','Are','Is','are','have','is sitting','is holding','are having',
 'What is she wearing?','Susan is not watching a film.','Are you enjoying your holiday?','Cynthia is not playing the drums today.','Why are they not eating the sandwiches?','C','B','A','E','D','A party hat.','Orange juice.','Sandwiches.','Happy music.','In the kitchen.','B','A','B','C','B'];
@@ -62,11 +62,11 @@ const why={
 23:['','Я ем бутерброд.','С <b>I</b> всегда <b>am</b>.'],
 24:['','Они смотрят телевизор?','<b>they</b> — их несколько, значит <b>Are</b>. Это вопрос, поэтому <b>Are</b> стоит впереди.'],
 25:['','Она слушает музыку?','<b>she</b> — она одна, значит <b>Is</b>. Это вопрос, поэтому <b>Is</b> стоит впереди.'],
-26:['They are from Scunthorpe.','Они из Сканторпа.','Их двое, значит <b>are</b>. Они оттуда родом, это факт, поэтому без <b>-ing</b>.',{is:'<b>is</b> — когда кто-то один: he, she, it.',am:'<b>am</b> — только с <b>I</b>.'}],
-27:['Craig and Claire have the same blond hair and blue eyes.','У Крейга и Клэр одинаковые светлые волосы и голубые глаза.','<b>have</b> здесь — «иметь». Это не действие, поэтому без <b>-ing</b>. Их двое, значит <b>have</b>.',{has:'<b>has</b> — когда кто-то один: he, she, it.','are having':'Когда <b>have</b> значит «иметь», <b>-ing</b> не добавляют.'}],
-28:['In the picture, Craig is sitting on a swing.','На фотографии Крейг сидит на качелях.',now+' <b>In the picture</b> — на фото, это происходит сейчас. Крейг один, значит <b>is</b>. В <b>sit</b> буква t удваивается.',{sits:'<b>sits</b>'+usual,'are sitting':'<b>are</b> — когда их несколько, а Крейг один.'}],
-29:['Claire is holding him.','Клэр держит его.',now+' Это тоже видно на фото. Клэр одна, значит <b>is</b>.',{holds:'<b>holds</b>'+usual,'is hold':'После <b>is</b> не хватает <b>-ing</b>.'}],
-30:['They are having a great time.','Они отлично проводят время.',now+' <b>have a great time</b> — веселиться. Это действие, поэтому <b>-ing</b> можно. Их двое, значит <b>are</b>.',{'is having':'<b>is</b> — когда кто-то один, а их двое.',have:'<b>have</b> здесь'+usual}],
+26:['They are from Scunthorpe.','Они из Сканторпа.','Их двое, значит <b>are</b>. Они оттуда родом, это факт, поэтому без <b>-ing</b>.'],
+27:['Craig and Claire have the same blond hair and blue eyes.','У Крейга и Клэр одинаковые светлые волосы и голубые глаза.','<b>have</b> здесь — «иметь». Это не действие, поэтому без <b>-ing</b>. Их двое, значит <b>have</b>.',{'are having':'Когда <b>have</b> значит «иметь», <b>-ing</b> не добавляют.'}],
+28:['In the picture, Craig is sitting on a swing.','На фотографии Крейг сидит на качелях.',now+' <b>In the picture</b> — на фото, это происходит сейчас. Крейг один, значит <b>is</b>. В <b>sit</b> буква t удваивается.'],
+29:['Claire is holding him.','Клэр держит его.',now+' Это тоже видно на фото. Клэр одна, значит <b>is</b>.'],
+30:['They are having a great time.','Они отлично проводят время.',now+' <b>have a great time</b> — веселиться. Это действие, поэтому <b>-ing</b> можно. Их двое, значит <b>are</b>.',{have:'<b>have</b> здесь'+usual}],
 31:['','Во что она одета?','Вопрос: сначала <b>What</b>, потом <b>is</b>, потом <b>she</b> и глагол с <b>-ing</b>.'],
 32:['','Сьюзан не смотрит фильм.','Сначала кто: <b>Susan</b>. Потом <b>is + not</b>, глагол с <b>-ing</b> и в конце что: <b>a film</b>.'],
 33:['','Тебе нравятся твои каникулы?','Вопрос без вопросительного слова: <b>Are</b> стоит впереди, потом <b>you</b> и глагол с <b>-ing</b>.'],
@@ -77,11 +77,11 @@ const why={
 38:['','Что вы хотите? — Дюжину белых роз.','<b>What do you have in mind?</b> — так спрашивает продавец цветов. Покупатель называет цветы.'],
 39:['','Как бутерброды? — Они ужасные.','<b>What are … like?</b> — какие они? Бутербродов несколько, поэтому <b>They’re</b>.',{C:'<b>It’s</b> говорят об одном предмете, а бутербродов несколько.'}],
 40:['','Хотите добавить открытку? — Да, пожалуйста. Она у меня готова.','<b>Would you like …?</b> — вам предлагают. Вежливый ответ: <b>Yes, please</b>. Слово <b>it</b> — это открытка.',{B:'Так отвечают на вопрос <b>Are you …?</b>'}],
-41:['','Какая шляпа на Поле? — Праздничный колпак.','В тексте: <b>he is wearing his favourite T-shirt and a party hat</b>.',{'A party horn.':'<b>party horn</b> — праздничная дудочка, в неё дуют.'}],
+41:['','Какая шляпа на Поле? — Праздничный колпак.','В тексте: <b>he is wearing his favourite T-shirt and a party hat</b>.'],
 42:['','Что пьёт Пол? — Апельсиновый сок.','В тексте: <b>drinking some orange juice</b>.'],
 43:['','Что едят друзья Пола? — Бутерброды.','В тексте: <b>His friends are eating sandwiches</b>.'],
-44:['','Что все слушают? — Весёлую музыку.','В тексте: <b>everybody is listening to happy music</b>.',{'A party horn.':'В дудочку дует Пол, а слушают все музыку.'}],
-45:['','Где родители Пола? — На кухне.','В тексте: <b>they are in the kitchen</b>.',{'In the picture.':'В тексте: <b>You can’t see our parents in this picture</b>. На фотографии их нет.'}],
+44:['','Что все слушают? — Весёлую музыку.','В тексте: <b>everybody is listening to happy music</b>.'],
+45:['','Где родители Пола? — На кухне.','В тексте: <b>they are in the kitchen</b>.'],
 46:['No, that’s my handbag. I’m buying her this <u>lovely watch</u>.','Нет, это моя сумочка. Я покупаю ей эти красивые часы.'],
 47:['Why? That <u>T-shirt</u> looks great. — Thanks, but my boss likes me to wear a suit and a tie.','Зачем? Эта футболка отлично смотрится. — Спасибо, но начальнику нравится, когда я в костюме и галстуке. Сейчас на Иэне футболка.'],
 48:['Well, Jane is making some sandwiches and I’m <u>bringing a cake</u>.','Джейн делает бутерброды, а я несу торт.'],

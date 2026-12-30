@@ -3,7 +3,7 @@
 media/test5a.mp3 is the textbook's own recording and is not in git: see README.md."""
 import base64, pathlib, re
 R = pathlib.Path(__file__).parent
-MIME = {'.woff': 'font/woff', '.webp': 'image/webp', '.mp3': 'audio/mpeg'}
+MIME = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.mp3': 'audio/mpeg'}
 
 def put(m):
     name, raw = m.group(1), m.group(2)

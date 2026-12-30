@@ -9,4 +9,8 @@ One HTML page: tasks A–I, 50 questions, 80 marks, 40 minutes. Everything is do
 - `tools/necklace.html` – the drawing for question 46 a.
 
 **Not in git:** `media/test5a.mp3` (the textbook's recording) and the finished `Test_5A.html` that contains it.
-To build, put the recording there: mono, 80 kbit/s, about −18.5 LUFS, 237.7 s. The starts of the questions in it are `marks` in `data.js`.
+To build, make it from the full track. The announcement at the start is cut off, so that it begins with the example:
+
+    ffmpeg -ss 12.6 -i full.mp3 -af "volume=-5dB,afade=t=in:d=0.15" -ac 1 -b:a 80k media/test5a.mp3
+
+The starts of the questions in it are `marks` in `data.js`.

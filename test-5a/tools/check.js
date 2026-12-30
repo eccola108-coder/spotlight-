@@ -29,7 +29,8 @@ async whole(){                       // the whole test with a finger only
  is('F filled',await p.S(()=>s.a.slice(31,36)),sol.slice(31,36));await p.tap2('#next');
  for(let n=36;n<=40;n++)await p.tap2(`.reply[data-w="${sol[n]}"]`);await p.tap2('#next');
  for(let n=41;n<=45;n++)await p.tap2(word(sol[n]));await p.tap2('#next');
- for(let n=46;n<=50;n++){await p.tap2(`[data-part="${n-45}"]`);await p.tap2(`.card[data-v="${sol[n]}"]`)}
+ is('all 15 pictures are in sight',await p.S(()=>{const P=page.getBoundingClientRect();return all('.art').filter(e=>{const r=e.getBoundingClientRect();return r.width>60&&r.top>=P.top&&r.bottom<=P.bottom&&r.left>=0&&r.right<=innerWidth}).length}),15);
+ for(let n=46;n<=50;n++)await p.tap2(`.card[data-n="${n}"][data-v="${sol[n]}"]`);is('answers do not start the sound',await p.S(()=>player.paused))
  is('50 answers',await p.S(()=>filled()),50);await p.tap2('#next');is('window asks',await p.S(()=>!veil.hidden));
  await p.tap2('[data-do=finish]');is('80 of 80',await p.S(()=>[score(),s.page,s.finished]),[80,9,true]);
  is('cannot change after',await p.S(()=>{go(0);return document.querySelectorAll('[data-w],[data-g],[data-n]').length}),0);
@@ -83,17 +84,16 @@ async pen(){
 },
 async sound(){
  const p=await open();await p.tap2('#begin');await p.S(()=>go(8));
- is('recording is ready',await p.S(()=>new Promise(r=>{const t=()=>player.readyState>0?r(Math.round(player.duration)):setTimeout(t,50);t()})),238);
- const st=()=>p.S(()=>[s.li,player.paused,waiting]);
+ is('recording is ready',await p.S(()=>new Promise(r=>{const t=()=>player.readyState>0?r(Math.round(player.duration)):setTimeout(t,50);t()})),225);
+ const st=()=>p.S(()=>[s.li,player.paused,all('.sq').findIndex(e=>e.classList.contains('now'))]);
  await p.tap2('#play');await p.waitForTimeout(500);is('plays after a tap',await p.S(()=>!player.paused&&player.currentTime>0));
- await p.S(()=>{player.currentTime=55.2});await p.waitForTimeout(1400);is('after the example comes 46',await st(),[1,false,false]);
- await p.S(()=>{player.currentTime=98.8});await p.waitForTimeout(1300);is('no answer: the recording waits',await st(),[1,true,true]);
- await p.tap2('.card[data-v="B"]');is('answer goes to 46',await p.S(()=>[s.a[46],s.a[47]]),['B','']);
- await p.tap2('#play');await p.waitForTimeout(400);is('then 47',await st(),[2,false,false]);
- await p.tap2('.card[data-v="A"]');await p.S(()=>{player.currentTime=134.9});await p.waitForTimeout(1300);is('answered: goes on by itself',await st(),[3,false,false]);
+ await p.S(()=>{player.currentTime=42.6});await p.waitForTimeout(1400);is('after the example comes 46',await st(),[1,false,1]);
+ await p.S(()=>{player.currentTime=86.2});await p.waitForTimeout(1300);is('no answer: the recording goes on to 47',await st(),[2,false,2]);
+ await p.tap2('.card[data-n="46"][data-v="B"]');is('46 can still be answered',await p.S(()=>[s.a[46],s.a[47],player.paused]),['B','',false]);
+ await p.S(()=>{player.currentTime=122.3});await p.waitForTimeout(1300);is('then 48',await st(),[3,false,3]);
  await p.tap2('#play');await p.waitForTimeout(100);is('pause',(await st())[1]);
- await p.tap2('#again');await p.waitForTimeout(500);is('once more from the start of 48',await p.S(()=>!player.paused&&player.currentTime>135.3&&player.currentTime<137));
- await p.tap2('[data-part="5"]');await p.waitForTimeout(400);is('tap 50: the recording jumps there',await p.S(()=>s.li===5&&!player.paused&&player.currentTime>202));
+ await p.tap2('#again');await p.waitForTimeout(500);is('once more from the start of 48',await p.S(()=>!player.paused&&player.currentTime>122.7&&player.currentTime<124.4));
+ await p.tap2('[data-part="5"]');await p.waitForTimeout(400);is('tap 50: the recording jumps there',await p.S(()=>s.li===5&&!player.paused&&player.currentTime>189.8));
  await p.tap2('#prev');await p.waitForTimeout(100);is('leaving the page stops it',await p.S(()=>player.paused));
  is('no errors',p.errs,[])
 },
@@ -113,7 +113,7 @@ async time(){
  let c=0;await p.tap2('#tip');for(let i=0;i<12;i++){await p.tap2('#why');if(await p.S(()=>told))c++}is('why: every mistake in turn',c>=9);
  // every note stands inside the sheet on every page and at every size
  for(const v of [[1180,820],[1024,690],[820,1180],[1600,900],[390,844]]){await p.setViewportSize({width:v[0],height:v[1]});await p.waitForTimeout(120);
-  const out=await p.S(()=>{const o=[];for(let i=0;i<8;i++){go(i);for(const n of cur().ids){shut();for(const w of ['',...(why[n][3]?Object.keys(why[n][3]):[])]){s.a[n]=w;shut();tell(n);const T=document.querySelector('#tip');T.style.animation='none';const r=T.getBoundingClientRect(),P=page.getBoundingClientRect();if(r.left<0||r.right>innerWidth+1||r.top<P.top-1||r.bottom>P.bottom+1)o.push(n+':'+w)}}}return o});is('notes inside the sheet '+v,out,[])}
+  const out=await p.S(()=>{const o=[];for(let i=0;i<9;i++){go(i);for(const n of cur().ids){shut();for(const w of ['',...(why[n][3]?Object.keys(why[n][3]):[])]){s.a[n]=w;shut();tell(n);const T=document.querySelector('#tip');T.style.animation='none';const r=T.getBoundingClientRect(),P=page.getBoundingClientRect();if(r.left<0||r.right>innerWidth+1||r.top<P.top-1||r.bottom>P.bottom+1)o.push(n+':'+w)}}}return o});is('notes inside the sheet '+v,out,[])}
  await p.S(()=>{go(9)});await p.setViewportSize({width:1180,height:820});await p.tap2('#new');await p.tap2('[data-do=burn]');is('new test is clean',await p.S(()=>[s.page,s.a.join(''),s.finished,s.left]),[-1,'',false,2400]);
  is('no errors',p.errs,[])
 }};

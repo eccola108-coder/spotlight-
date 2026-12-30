@@ -6,7 +6,7 @@ const key='spotlight6-test5a-v2',COVER=-1,SUM=9;
 const pad=n=>String(n).padStart(2,'0'),fmt=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
 const today=()=>{const d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
 const defaults=()=>({a:Array(51).fill(''),f:{31:[],32:[],33:[],34:[],35:[]},page:COVER,at:0,started:false,finished:false,li:0,timed:true,deadline:0,left:2400,elapsed:false,date:today()});
-let s=defaults(),on=0,told=0,waiting=false;
+let s=defaults(),on=0,told=0;
 
 let saving=0;
 function dump(){const ink={};for(const [k,b] of Object.entries(Input.book))if(b.lines.length)ink[k]={...b,lines:b.lines.map(l=>({...l,p:l.p.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])}))};return{s,ink}}
@@ -48,7 +48,7 @@ const views=[
  matchA.map((t,i)=>'<button class="tile reply'+(i===5?' used':'')+'" data-t '+(i===5||s.finished?'disabled':'data-w="'+letters[i]+'"')+'><b>'+letters[i]+'</b><span>'+t+'</span></button>').join('')+'</div></div>',
 ()=>'<div class="passage"><p>'+story.replace(/\[(\d+):(.+?)\]/g,'<mark data-h="$1">$2</mark>')+'</p><img src="'+IMG.paul+'" alt="Paul in a party hat"></div>'+
  halves(['<div class="q eg"><i>e.g.</i><div>What is Paul wearing?<br><em>His favourite T-shirt.</em></div></div>',...reading.map((t,j)=>q(41+j,'<div>'+t+'</div>'+gap(41+j)))],3),
-()=>'<div class="bar"><button id="play" data-t aria-label="Слушать"></button><div class="segs"></div><button id="again" class="pill" data-t lang="ru">Ещё раз</button></div><div id="sound"></div>'
+()=>sounds()
 ];
 const verb=n=>'<span class="nb" id="q'+n+'"'+(s.finished?' data-t data-why="'+n+'"':'')+'><b>'+n+')</b> '+gap(n)+'</span> <b>('+verbs[n-26]+')</b>';
 const pairs=e=>eg(e)+cur().ids.map(n=>{const [t,a,b]=two[n],[x,y]=t.split('_');return q(n,'<span class="s">'+x+'<span class="nb">'+pick(n,a,a,'pick')+'<span class="slash">/</span>'+pick(n,b,b,'pick')+'</span>'+tail(y,badge(n))+'</span>')}).join('');
@@ -56,7 +56,7 @@ const pairs=e=>eg(e)+cur().ids.map(n=>{const [t,a,b]=two[n],[x,y]=t.split('_');r
 function go(n){
  if(n===SUM&&!s.finished||n<COVER||n>SUM)return;
  shut();if(s.page===8&&n!==8)pause();
- s.page=n;if(n>=0&&n<9)s.at=n;if(n!==8)waiting=false;
+ s.page=n;if(n>=0&&n<9)s.at=n;
  const c=cur();on=0;
  page.className=(c?c.id:n===COVER?'cover':'results')+(s.finished?' done':'');
  $('header').hidden=n===COVER;$('#sect').textContent=c?c.title:'Итоги';
@@ -65,9 +65,9 @@ function go(n){
  else{
   const tray=s.finished?(n===8?'':'<div class="tray after"></div>'):'ADEFH'.includes(c.id)&&c.id!=='D'?'<div class="tray"></div>':'';
   page.innerHTML='<div class="head"><b class="letter">'+c.id+'</b><h2>'+c.task+'</h2>'+(s.finished?'<button class="soft" id="why" data-t lang="ru">Почему так?</button>':'')+
-  '<div class="marks"><span>Marks:\n'+c.ids.length+'×'+c.per+'</span><span><b>'+(s.finished?points(c):'&nbsp;')+'</b>'+c.max+'</span></div></div>'+(s.finished?'':tray)+'<div class="body">'+views[n]()+'</div>';
+  (n===8?'<div class="bar"><button id="play" data-t aria-label="Слушать"></button><button id="again" class="pill" data-t lang="ru">Ещё раз</button></div>':'')+'<div class="marks"><span>Marks:\n'+c.ids.length+'×'+c.per+'</span><span><b>'+(s.finished?points(c):'&nbsp;')+'</b>'+c.max+'</span></div></div>'+(s.finished?'':tray)+'<div class="body">'+views[n]()+'</div>';
   if(!s.finished)on=follow(c.to);
-  if(n===8)sound();
+  if(n===8)sync();
  }
  paint();Input.page(n);fit();save()
 }
@@ -82,7 +82,7 @@ function paint(fresh){
   all('[data-n]').forEach(b=>b.setAttribute('aria-pressed',s.a[b.dataset.n]===b.dataset.v));
   if(c.id==='A')tray.innerHTML=bank.map(w=>w==='celebrate'?'<del>celebrate</del>':tile(w,v.includes(w))).join('');
   if(c.id==='H')tray.innerHTML=answersH.map(w=>tile(w,v.includes(w))).join('');
-  if(c.id==='E'){const n=on||lastE;tray.innerHTML=forms[n].map(w=>tile(w,!on)).join('');if(on)lastE=on}
+  if(c.id==='E')tray.innerHTML=answersE.map(w=>tile(w,v.includes(w))).join('');
   if(c.id==='F'){const n=on||lastF;tray.innerHTML=tokens(n).map((w,k)=>'<button class="tile'+(s.f[n].includes(k)?' used':'')+'" data-t data-k="'+k+'">'+w+'</button>').join('');if(on)lastF=on}
   if(c.id==='G')all('.reply[data-w]').forEach(b=>b.classList.toggle('used',v.includes(b.dataset.w)));
   if(tray)tray.classList.toggle('wait',!on)
@@ -94,7 +94,7 @@ function paint(fresh){
  next.textContent=s.page===8?s.finished?'Итоги':'Сдать тест':'Дальше';
  clock()
 }
-let lastE=26,lastF=31;
+let lastF=31;
 const tile=(w,used)=>'<button class="tile'+(used?' used':'')+'" data-t data-w="'+esc(w)+'">'+w+'</button>';
 
 /* ---------- answers ---------- */
@@ -105,7 +105,7 @@ function choose(n){                         // a gap is tapped
 }
 function word(w){                           // a word card is tapped
  if(!on)return;
- const n=on,once=cur().id!=='E',k=once?cur().ids.find(i=>s.a[i]===w):0;
+ const n=on,k=cur().ids.find(i=>s.a[i]===w);
  if(k===n)return;
  if(k)s.a[k]='';
  s.a[n]=w;on=follow(n);Snd.tap();paint(n);save()
@@ -122,7 +122,7 @@ function back(d){                           // a word in the line is tapped: it 
  if(n===on||answered(n)&&!on){s.f[n].splice(i,1);sentence(n)}
  on=n;paint();save()
 }
-function choice(n,v){s.a[n]=s.a[n]===v?'':v;Snd.tap();paint();if(s.page===8)segs();save()}
+function choice(n,v){s.a[n]=s.a[n]===v?'':v;Snd.tap();paint();save()}
 
 /* ---------- listening ---------- */
 let asked=-1e9,want=false;
@@ -131,38 +131,26 @@ function play(){want=true;asked=performance.now();const p=player.play();if(p)p.c
 // if Safari did not count the first sign of the touch, the end of the touch starts the recording
 addEventListener('touchend',()=>{if(want&&player.paused&&performance.now()-asked<500)player.play().catch(()=>{})},true);
 function pause(){want=false;player.pause()}
-function part(i,start){waiting=false;s.li=i;seek(marks[i]);sound();if(start)play();save()}
-function sound(){
- const i=s.li,n=45+i,[t,...o]=soundQ[i],w=why[n];
- $('#sound').innerHTML='<div class="ask">'+(i?'<span>'+n+'</span>&ensp;':'<i>e.g.</i>')+tail(t,i?badge(n):'')+'</div><div class="cards" style="margin-top:.6em">'+o.map((x,k)=>{const v=letters[k],p=i?s.a[n]===v:k===1;
-  return '<button class="card'+(i&&s.finished&&v===solutions[n]?' key':'')+'" '+(i&&!s.finished?'data-t data-n="'+n+'" data-v="'+v+'"':i?'data-t data-why="'+n+'"':'disabled')+' aria-pressed="'+p+'" aria-label="'+v+'. '+x+'">'+(i?art(i-1,k):'<span class="word">'+x+'</span>')+'<span class="tick"><b>'+v.toLowerCase()+'</b><span>'+OK+'</span></span></button>'}).join('')+'</div>'+
-  (i&&s.finished?'<div class="said" style="margin-top:.6em"><p lang="en">«'+w[0].replace(/<(\/?)u>/g,'<$1b>')+'»</p><p id="saidru" lang="ru" style="visibility:hidden">'+w[1]+'</p></div>':s.finished?'<div class="said" style="margin-top:.6em"></div>':'');
- segs()
-}
+function part(i,start){s.li=i;seek(marks[i]);if(start)play();sync();save()}
+// all the questions with all their pictures on one sheet, as on page 38
+const sounds=()=>halves(soundQ.map(([t,...o],i)=>{const n=45+i;
+ return '<div class="q sq"'+(i?' id="q'+n+'"':'')+' data-i="'+i+'"><button class="line" data-t data-part="'+i+'">'+(i?'<b class="num">'+n+'</b>':'<b class="num"><i>e.g.</i></b>')+'<span>'+tail(t,i?badge(n):'')+'</span><u></u></button><div class="cards'+(i?'':' words')+'">'+o.map((x,k)=>{const v=letters[k];
+  return '<button class="card'+(s.finished&&(i?v===solutions[n]:k===1)?' key':'')+'" '+(i?s.finished?'data-t data-why="'+n+'"':'data-t data-n="'+n+'" data-v="'+v+'"':'disabled')+' aria-pressed="'+(i?s.a[n]===v:k===1)+'" aria-label="'+v+'. '+x+'"><span class="tick"><b>'+v.toLowerCase()+'</b><span>'+OK+'</span></span>'+(i?art(i-1,k):'<span>'+x+'</span>')+'</button>'}).join('')+'</div></div>'}),3);
 function art(r,c){const Y=[6,354,689,1007,1332,1619],X=[0,325,640,971],w=X[c+1]-X[c],h=Y[r+1]-Y[r];return '<span class="art" style="aspect-ratio:'+w+'/'+h+';background-size:'+971/w*100+'% '+1619/h*100+'%;background-position:'+X[c]/(971-w)*100+'% '+Y[r]/(1619-h)*100+'%"></span>'}
-function segs(){
- const b=$('.segs');if(!b)return;
- b.innerHTML=soundQ.map((_,i)=>'<button class="seg" data-t data-part="'+i+'"'+(i===s.li?' aria-current="true"':'')+'>'+(i?45+i:'<em>e.g.</em>')+(!i?'':s.finished?correct(45+i)?OK:NO.replace('<svg','<svg class="no"'):answered(45+i)?OK:'')+'<i></i></button>').join('');
- sync()
-}
+// the question that sounds now is lit
 function sync(){
  const b=$('#play');if(!b||s.page!==8)return;
- const t=player.currentTime,i=s.li,next=i<5?marks[i+1]:soundEnd;
- if(!player.paused&&i<5&&t>=next-.05){
-  // no answer yet: the recording waits for it
-  if(s.finished||i&&!answered(45+i)){pause();waiting=true}else{s.li=i+1;Snd.soft();return sound()}
- }
- const k=waiting?1:Math.max(0,Math.min(1,(t-marks[i])/(next-marks[i])));
- $('.seg[aria-current] i')?.style.setProperty('--k',k);
+ const t=player.currentTime;
+ if(!player.paused&&!player.seeking)while(s.li<5&&t>=marks[s.li+1]-.05)s.li++;
+ const end=marks[s.li+1]||player.duration||1e9;
+ all('.sq').forEach((e,i)=>{e.classList.toggle('now',i===s.li);if(i===s.li)$('u',e).style.setProperty('--k',Math.max(0,Math.min(1,(t-marks[i])/(end-marks[i]))))});
  const mode=player.paused?'play':'pause';
  if(b.dataset.m!==mode){b.dataset.m=mode;b.innerHTML=player.paused?PLAY:PAUSE;b.setAttribute('aria-label',player.paused?'Слушать':'Пауза')}
- b.classList.toggle('wait',waiting&&!s.finished&&answered(45+i))
 }
 ['play','pause','timeupdate','seeked','ended','loadedmetadata'].forEach(n=>player.addEventListener(n,()=>{if(n==='ended')want=false;sync()}));
 function toggle(){
  if(!player.paused)return pause();
- if(waiting&&s.li<5&&!s.finished)return part(s.li+1,true);
- if(waiting||player.ended)return part(s.li,true);
+ if(player.ended)return part(0,true);
  play();sync()
 }
 
@@ -191,10 +179,10 @@ function submit(){
 const acts={
  shut(){},
  miss(){jump(missing())},
- finish(){s.finished=true;hold();pause();waiting=false;go(SUM);Snd.end()},
- burn(){pause();seek(0);const d=s.date;s=defaults();s.date=d;lastE=26;lastF=31;waiting=false;Input.burn();try{sessionStorage.removeItem(key)}catch(e){}go(COVER)}
+ finish(){s.finished=true;hold();pause();go(SUM);Snd.end()},
+ burn(){pause();seek(0);const d=s.date;s=defaults();s.date=d;lastF=31;Input.burn();try{sessionStorage.removeItem(key)}catch(e){}go(COVER)}
 };
-function jump(n){const c=chapterOf(n);if(c.ix===8){s.li=n-45;seek(marks[s.li]);waiting=false}go(c.ix);if(!s.finished&&c.ix!==8&&'AEFGH'.includes(c.id)){on=n;paint()}else if(s.finished)tell(n)}
+function jump(n){const c=chapterOf(n);if(c.ix===8){s.li=n-45;seek(marks[s.li])}go(c.ix);if(!s.finished&&c.ix!==8&&'AEFGH'.includes(c.id)){on=n;paint()}else if(s.finished)tell(n)}
 
 /* ---------- why it is so ---------- */
 const full=n=>{const c=chapterOf(n).id,v=solutions[n];
@@ -203,11 +191,10 @@ const rule=n=>n>10&&n<16?doMake:n>20&&n<26?beRule:n>30&&n<36?now:'';
 function shut(){told=0;const t=$('#tip');t.hidden=true;all('.told').forEach(e=>e.classList.remove('told'));all('.lit').forEach(e=>e.classList.remove('lit'))}
 function tell(n){
  if(!s.finished)return;
- if(s.page===8){const r=$('#saidru');if(r)r.style.visibility=r.style.visibility?'':'hidden';return}
  if(told===n)return shut();
  shut();told=n;
  const [,ru,text,own]=why[n],t=$('#tip'),note=!correct(n)&&s.a[n]&&own&&own[s.a[n]],r=rule(n);
- t.innerHTML='<p class="say" lang="en">'+esc(full(n))+'</p><p>'+ru+'</p>'+(r?'<p class="rule">'+r.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>':'')+(note?'<p class="own">'+note+'</p>':'')+(n>40?'':'<p>'+text.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>');   // for the reading the place in the text is lit
+ t.innerHTML='<p class="say" lang="en">'+(n>45?'«'+why[n][0]+'»':esc(full(n)))+'</p><p>'+ru+'</p>'+(r?'<p class="rule">'+r.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>':'')+(note?'<p class="own">'+note+'</p>':'')+(n>40?'':'<p>'+text.replace(/<b>-ing/g,'<b class="nb">-ing')+'</p>');   // for the reading the place in the text is lit
  t.hidden=false;t.removeAttribute('style');
  const a=$('#q'+n),A=a.getBoundingClientRect(),P=page.getBoundingClientRect(),f=parseFloat(getComputedStyle(page).fontSize);
  $('.num',a)?.classList.add('told');if(!$('.num',a))a.classList.add('told');
@@ -217,12 +204,12 @@ function tell(n){
  const L='BD'.includes(c)?Math.max(...all('.s').map(e=>e.getBoundingClientRect().right))+f:'GE'.includes(c)?box.left+box.width*(c==='G'?.585:.61):A.left<R-9?R-.3*f:box.left-.3*f;
  const W='BDGE'.includes(c)||A.left<R-9?P.right-.5*f-L:R-L-.8*f;
  if(innerWidth>innerHeight&&W>8*f)for(const k of [.88,.82,.76,.7]){
-  t.style.fontSize=k*f+'px';t.style.width=Math.min(W,22*f)+'px';const h=t.offsetHeight,lo=n>40?top0():$('.head').getBoundingClientRect().bottom+4;
+  t.style.fontSize=k*f+'px';t.style.width=Math.min(W,22*f)+'px';const h=t.offsetHeight,lo=cur().id==='H'?top0():$('.head').getBoundingClientRect().bottom+4;
   if(lo+h<=P.bottom-10){t.style.left=L+'px';t.style.top=Math.max(lo,Math.min(A.top+A.height/2-h/2,P.bottom-h-10))+'px';return}
  }
  t.removeAttribute('style');
  // below its sentence or above it; the text about Paul stays in sight
- const top=n>40?top0():P.top+4;
+ const top=cur().id==='H'?top0():P.top+4;
  for(const k of [.92,.86,.8,.74,.68]){
   t.style.fontSize=k*f+'px';
   for(const w of [23,30,38]){
@@ -237,7 +224,7 @@ function tell(n){
 const top0=()=>$('.passage').getBoundingClientRect().bottom+4;
 // first the mistakes one by one; without mistakes every answer in turn
 function explain(){
- Snd.soft();if(s.page===8)return s.li?tell(45+s.li):part(1);
+ Snd.soft();
  const ids=cur().ids,bad=ids.filter(n=>!correct(n)),list=bad.length?bad:ids,n=list.find(x=>x>told);
  n?tell(n):shut()
 }
@@ -270,7 +257,7 @@ function hitOn(t){
  if(d.k)return token(+d.k);
  if(d.x)return back(d.x);
  if(d.n)return choice(+d.n,d.v);
- if(d.part)return part(+d.part,!player.paused);
+ if(d.part)return part(+d.part,true);
  switch(t.id){
  case 'play':return toggle();
  case 'again':return part(s.li,true);
@@ -304,7 +291,8 @@ function fit(){
  shut();const upright=innerHeight>innerWidth;
  let f=Math.min(upright?innerHeight*.03:innerHeight*.043,innerWidth*(upright?.044:.031),64);
  if(!upright&&/^[BD]/.test(page.className))f*=.9;   // room for the note beside the sentences
- const set=()=>page.style.fontSize=f+'px',over=()=>page.scrollHeight>page.clientHeight+1||page.scrollWidth>page.clientWidth+1||all('.body>*,.q>div,.passage p,.cards,.row,.opts,.list div,.start,.id>div',page).some(e=>e.scrollWidth>e.clientWidth+1);
+ if(!upright&&/^G/.test(page.className))f*=.88;   // fewer broken lines
+ const set=()=>page.style.fontSize=f+'px',over=()=>page.scrollHeight>page.clientHeight+1||page.scrollWidth>page.clientWidth+1||all('.body>*,.q>div,.passage p,.cards,.line,.row,.opts,.list div,.start,.id>div',page).some(e=>e.scrollWidth>e.clientWidth+1);
  for(set();over()&&f>8;set())f-=.5;
  Input.size()
 }
@@ -314,7 +302,8 @@ addEventListener('resize',fit);
 function start(d){
  let o=d&&d.s?d:null;
  if(!o)try{o=JSON.parse(sessionStorage.getItem(key))}catch(e){}
- if(o&&o.s&&Array.isArray(o.s.a)&&o.s.a.length===51){s=Object.assign(defaults(),o.s);Input.load(o.ink)}
+ if(o&&o.s&&Array.isArray(o.s.a)&&o.s.a.length===51){s=Object.assign(defaults(),o.s);Input.load(o.ink);
+  if(!s.finished)for(const c of [chapters[4],chapters[7]])c.ids.forEach(n=>{if(!(c.id==='E'?answersE:answersH).includes(s.a[n]))s.a[n]=''})}   // cards that an earlier version had
  $('#full').hidden=!document.fullscreenEnabled;
  $('#plain').remove();$('main').hidden=false;
  seek(marks[s.li]);go(s.page);document.fonts?.ready.then(fit)
