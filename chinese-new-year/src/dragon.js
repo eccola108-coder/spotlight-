@@ -18,7 +18,7 @@ const Dragon = (() => {
     o += vec2(.018 * sin(t * .55), .035 * sin(t * .9)) * R * head;
     // the jaw
     float jaw = smoothstep(.12, .62, d.y / R) * (1. - smoothstep(.45, .85, abs(d.x) / R)) * (1. - smoothstep(1.1, 1.7, r));
-    o.y += jaw * R * (.035 * sin(t * 1.35 + 1.) + .11 * roar);
+    o.y += jaw * R * (.035 * sin(t * 1.35 + 1.) + .14 * roar);
     // hair and whiskers
     float hair = smoothstep(.72, 1.25, r) * (1. - smoothstep(1.6, 2.2, r));
     o += vec2(sin(t * 1.7 + a * 3. + r * 2.), cos(t * 1.45 + a * 4.)) * R * .022 * hair;
