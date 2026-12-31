@@ -6,6 +6,7 @@ run() { echo "$(date +%T) $*"; "$PY" "$@" 2>&1 | grep -E "Saved|Error|Traceback"
 W=2000; H=1400
 run stadium.py -- 1400 790 64 $F/tv.png $F/field.png
 run dining.py -- $W $H 60 $F/dining.png
+run flames.py $F/dining.png
 run living.py -- $W $H 56 $F/living.png $F/tv.png
 run hall.py -- $W $H 52 $F/hall.png
 run desk.py -- $W $H 56 $F/desk.png $F

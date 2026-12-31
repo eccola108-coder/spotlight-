@@ -209,9 +209,9 @@ def chair(x, y, rot, col):
 
 def fire(x, y, z, s=1):
     rnd = random.Random(4)
-    m1 = mat('fl1', '#ff7a1f', .6, emit='#ff4a08', estr=1.7)
-    m2 = mat('fl2', '#ffb23a', .6, emit='#ff7f12', estr=2.6)
-    m3 = mat('fl3', '#ffe08a', .6, emit='#ffb638', estr=4)
+    m1 = mat('fl1', '#000000', 1, spec=0, emit='#ff5206', estr=1.5)
+    m2 = mat('fl2', '#000000', 1, spec=0, emit='#ff8a10', estr=1.9)
+    m3 = mat('fl3', '#000000', 1, spec=0, emit='#ffc23c', estr=2.4)
     for mm, n, h, w, yy in ((m1, 7, .46, .075, .05), (m2, 6, .33, .055, 0), (m3, 5, .2, .035, -.05)):
         for i in range(n):
             xx = (i - (n - 1) / 2) * .085 * (1.1 if mm == m1 else .95)
@@ -427,4 +427,8 @@ if __name__ == '__main__':
     c = camera((-.62, -2.72, 1.62), (.02, -.1, .86), 34, (0, -.92, .85), 3.2)
     c.data.shift_x = -.13
     setup(int(a[0]), int(a[1]), int(a[2]), exposure=.15)
+    if len(a) > 4:      # only a part of the picture: x0,x1,y0,y1 in 0..1 from the lower left corner
+        r = bpy.context.scene.render
+        r.use_border = r.use_crop_to_border = True
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = [float(q) for q in a[4].split(',')]
     render(a[3])
