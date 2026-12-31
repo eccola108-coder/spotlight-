@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Everyday English · Exercise 2 · Spotlight 6</title>
-<meta name="claude:search" content="An English lesson page for Spotlight 6, Everyday English, exercise 2: five short exchanges at a festival are completed with phrases from a list. The pupil taps or drags a ticket with a phrase into a gap and sees at once if it is right; a short note in Russian tells why. Warm fairground look with a striped awning, painted pictures and a red pen to write on the page.">
+<meta name="claude:search" content="An English lesson page for Spotlight 6, Everyday English, exercise 2: five short exchanges at a festival are completed with phrases from a list. The pupil taps or drags a ticket with a phrase into a gap and sees at once if it is right; a short note in Russian tells why. A tap on a line reads it aloud, A and B in two voices. Warm fairground look with a striped awning, painted pictures and a red pen to write on the page.">
 <style>
 @font-face{font-family:Onest;src:url(@@onest.woff2@@) format("woff2");font-weight:100 900}
 :root{
@@ -86,6 +86,11 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
 .row .gap.bad{border:.32rem solid #dd8a7c;background:var(--badbg);color:var(--bad);box-shadow:none}
 .gap svg{font-size:3.4rem;stroke-width:2.8}
 .row.over .gap{box-shadow:0 0 0 .7rem #f2c36aaa}
+.spk{display:inline-grid;place-items:center;vertical-align:middle;width:4.8rem;height:4.8rem;margin:-.4rem 0 -.4rem .8rem;border-radius:50%;font-size:3.2rem;color:var(--a);transition:background .2s,color .2s}
+.line.vb .spk{color:var(--b);display:none}
+.solved .line.vb .spk{display:inline-grid}
+.line.playing .spk{background:var(--a);color:#fff}.line.vb.playing .spk{background:var(--b)}
+.line.playing .who{box-shadow:0 0 0 .5rem #7b4a8040}.line.vb.playing .who{box-shadow:0 0 0 .5rem #27665f40}
 .why{visibility:hidden;position:absolute;right:2.4rem;bottom:calc(50% - 5.8rem);height:5rem;padding:0 1.9rem;border-radius:2.7rem;border:.2rem solid var(--btnline);background:var(--btn);font-size:2.5rem;font-weight:650;white-space:nowrap}
 .solved .why{visibility:visible}
 .why[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:#fff8f0}
@@ -127,6 +132,7 @@ footer span.book{margin:0 auto 0 1rem;font-size:max(2.7rem,12px);font-weight:650
  .row{grid-template-columns:14rem minmax(0,1fr);column-gap:1.6rem}
  .line{grid-template-columns:3.6rem 1fr;column-gap:1rem;font-size:2.9rem}.line small{font-size:2.3rem}
  .who{width:3.6rem;height:3.6rem;font-size:2.2rem}
+ .spk{width:4.4rem;height:4.4rem;margin-left:.4rem;font-size:3rem}
  .gap{min-width:21rem;height:5rem;padding:0 1.1rem}
  .why{right:1.4rem;width:5rem;padding:0;overflow:hidden;color:#0000;display:grid;place-items:center}
  .why::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);font-size:3rem;font-weight:800}
@@ -184,12 +190,14 @@ const exchanges=[
 const $=id=>document.getElementById(id),root=document.body;
 const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const TICK='m4 12.5 5 5L20 6.5',CROSS='M6 6l12 12M6 18 18 6';
+const SPK='<button class="spk" aria-label="Listen">'+icon('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4zM15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8')+'</button>';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let ac,out;
 let answers=Array(5).fill(-1),active=0,noteOf=-1;
 const solved=i=>answers[i]===exchanges[i].key;
 
 $('bank').innerHTML=phrases.map(([en,ru],j)=>'<button class="ticket" data-ticket="'+j+'"><span class="n">'+icon(TICK)+'</span><span>'+en+'<small lang="ru">'+ru+'</small></span><em lang="ru">лишняя</em></button>').join('');
-$('rows').innerHTML=exchanges.map((x,i)=>'<div class="row" data-row="'+i+'"><div class="pic"><b>'+(i+1)+'</b></div><div class="talk"><div class="line"><span class="who a">A</span><p>'+x.q+'</p><small lang="ru">'+x.qr+'</small></div><div class="line"><span class="who b">B</span><p>'+x.before+'<button class="gap" data-gap="'+i+'"></button>'+x.after+'</p><small lang="ru" class="ar"></small></div></div><button class="why" data-why="'+i+'" aria-expanded="false" lang="ru">Почему?</button></div>').join('');
+$('rows').innerHTML=exchanges.map((x,i)=>'<div class="row" data-row="'+i+'"><div class="pic"><b>'+(i+1)+'</b></div><div class="talk"><div class="line va" data-say="a'+(i+1)+'"><span class="who a">A</span><p>'+x.q+SPK+'</p><small lang="ru">'+x.qr+'</small></div><div class="line vb" data-say="b'+(i+1)+'"><span class="who b">B</span><p>'+x.before+'<button class="gap" data-gap="'+i+'"></button>'+x.after+SPK+'</p><small lang="ru" class="ar"></small></div></div><button class="why" data-why="'+i+'" aria-expanded="false" lang="ru">Почему?</button></div>').join('');
 const tickets=[...document.querySelectorAll('.ticket')],rows=[...document.querySelectorAll('.row')],gaps=[...document.querySelectorAll('.gap')];
 rows.forEach((r,i)=>r.querySelector('.pic').style.backgroundImage=exchanges[i].pic);
 const FLAGS=['#b9505a','#d99a3a','#3b7f77','#8a5a90','#c96f4a'];
@@ -219,6 +227,7 @@ function paint(){
 }
 function put(i,j,from){
  if(i<0||solved(i)||tickets[j].classList.contains('used'))return;
+ hush();
  noteOf=-1;active=i;answers[i]=j;
  const ok=solved(i);
  $('live').textContent=phrases[j][0]+(ok?': correct':': wrong, try again');
@@ -242,7 +251,7 @@ function ghost(t){
  Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
  root.append(c);return c;
 }
-function restart(){answers.fill(-1);active=0;noteOf=-1;strokes=[];redraw();setPen(false);paint()}
+function restart(){hush();answers.fill(-1);active=0;noteOf=-1;strokes=[];redraw();setPen(false);paint()}
 
 /* ---------- what a tap does ---------- */
 function press(el){
@@ -250,6 +259,10 @@ function press(el){
  noteOf=-1;
  if(b?.dataset.ticket!=null){put(active,+b.dataset.ticket,b);if(had>=0)paint();return}
  if(b?.dataset.why!=null){noteOf=had===+b.dataset.why?-1:+b.dataset.why;drop([440]);paint();return}
+ const say=el.closest('.line');
+ if(say&&!(say.classList.contains('vb')&&!solved(+r.dataset.row))){
+  if(!solved(+r.dataset.row))active=+r.dataset.row;
+  speak(say);paint();return}
  if(b?.id==='ru'){const on=root.classList.toggle('ru');b.setAttribute('aria-pressed',on)}
  else if(b?.id==='again')restart();
  else if(b?.id==='pen')setPen(!root.classList.contains('pen'));
@@ -259,8 +272,22 @@ function press(el){
 }
 function setPen(on){root.classList.toggle('pen',on);$('pen').setAttribute('aria-pressed',on)}
 
+/* ---------- voices: a line is read when it is tapped, a second tap stops it ---------- */
+const clips={@@voices@@};
+const voice=new Audio();let talking=null,wanted=false;
+function hush(){voice.pause();wanted=false;talking?.classList.remove('playing');talking=null}
+function speak(l){
+ const same=talking===l;hush();if(same)return;
+ const id=l.dataset.say;
+ if(!clips[id].startsWith('blob:'))clips[id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(clips[id]),c=>c.charCodeAt(0))],{type:'audio/mpeg'}));
+ voice.src=clips[id];talking=l;wanted=true;l.classList.add('playing');
+ voice.play().catch(()=>{});
+}
+voice.onended=hush;
+/* Safari may allow sound only from touchend, which comes right after pointerup */
+document.addEventListener('touchend',()=>{if(wanted&&voice.paused)voice.play().catch(()=>{});if(ac&&ac.state!=='running')ac.resume()},{passive:true});
+
 /* ---------- quiet water drops ---------- */
-let ac,out;
 function sound(){
  try{
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.26;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;out.connect(f);f.connect(ac.destination)}
