@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>New Year’s Day by Sherry Grey</title>
+<meta name="claude:search" content="Interactive English lesson page for the reading text New Year's Day by Sherry Grey, Spotlight 6, page 31, exercise 3. The pupil reads the text room by room in a snowy 3D house, taps a sentence to see it in Russian, then marks seven statements Right, Wrong or Doesn't say; every right answer lights a window. Red pen included.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<div id="world">
+  <canvas id="house" aria-hidden="true"></canvas>
+  <div id="rooms"></div>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="stage">
+  <section class="page" id="cover"><div>
+    <p>Spotlight 6 · Reading · Exercise 3, p. 31</p>
+    <h1>New Year’s Day</h1>
+    <p class="by">by Sherry Grey</p>
+    <p class="do">Read the text and choose the correct answer.</p>
+    <button data-tap="start">Начать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+  </div></section>
+
+  <section class="page" id="read"><div class="card" id="ru" data-tap="ru" lang="ru"></div></section>
+
+  <section class="page" id="task">
+    <div class="sheet" id="sheet">
+      <div class="head"><h2>New Year’s Day</h2><p>by Sherry Grey</p></div>
+      <div class="txt" id="full"></div>
+    </div>
+    <div id="ask">
+      <button id="whyb" data-tap="whyb">Почему так?</button>
+      <div class="card" id="why" data-tap="why"></div>
+      <div id="chips"></div>
+      <div id="q"></div>
+      <div id="opts"></div>
+    </div>
+  </section>
+
+  <section class="page" id="key">
+    <div class="sheet" id="keysheet">
+      <div class="head"><h2>New Year’s Day</h2><p id="score"></p></div>
+      <ol id="list"></ol>
+    </div>
+  </section>
+
+  <nav id="bar">
+    <button class="rb" id="back" data-tap="back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+    <div id="lamps" aria-hidden="true"></div>
+    <button class="rb hide" id="wipe" data-tap="wipe" aria-label="Стереть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20H20M6.8 19.3l-3-3a1.6 1.6 0 0 1 0-2.3L14 3.8a1.6 1.6 0 0 1 2.3 0l4 4a1.6 1.6 0 0 1 0 2.3L11 19.4a2 2 0 0 1-1.4.6H8.4a2 2 0 0 1-1.6-.7zM9 8.8l6.2 6.2"/></svg></button>
+    <button class="rb" id="pen" data-tap="pen" aria-label="Красная ручка" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14.5 6.2l3.3 3.3"/></svg></button>
+    <button class="rb" id="next" data-tap="next"><span id="nextt">Дальше</span><svg id="nexti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<script>
+/*DATA*/
+/*INPUT*/
+/*APP*/
+</script>
+<!--PICTURES-->
+</body>
+</html>
