@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>New Year’s Day by Sherry Grey</title>
-<meta name="claude:search" content="Interactive English lesson page for the reading text New Year's Day by Sherry Grey, Spotlight 6, page 31, exercise 3. The pupil reads the text room by room in a snowy 3D house, taps a sentence to hear it and to see it in Russian, then marks seven statements Right, Wrong or Doesn't say; every right answer lights a window. Red pen included.">
+<meta name="claude:search" content="Interactive English lesson page for the reading text New Year's Day by Sherry Grey, Spotlight 6, page 31, exercise 3. The pupil reads the text room by room in a snowy 3D house, taps a sentence to hear it, opens its Russian translation with a button, then marks seven statements Right, Wrong or Doesn't say; every right answer lights a window. Red pen included.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>/*FONTS*/
 /*CSS*/</style>
@@ -23,7 +23,7 @@
     <button data-tap="start">Начать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
   </div></section>
 
-  <section class="page" id="read"><div class="card" id="ru" data-tap="ru" lang="ru"></div></section>
+  <section class="page" id="read"><button class="ask" id="rub" data-tap="rub">Перевод</button><div class="card" id="ru" data-tap="ru" lang="ru"></div></section>
 
   <section class="page" id="task">
     <div class="sheet" id="sheet">
@@ -31,7 +31,7 @@
       <div class="txt" id="full"></div>
     </div>
     <div id="ask">
-      <button id="whyb" data-tap="whyb">Почему так?</button>
+      <button class="ask" id="whyb" data-tap="whyb">Почему так?</button>
       <div class="card" id="why" data-tap="why"></div>
       <div id="chips"></div>
       <div id="q"></div>

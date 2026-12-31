@@ -169,8 +169,9 @@ function bar() {
 function hush() {
   spoken = null;
   player.pause();
+  $('rub').classList.remove('on');
   $('ru').classList.remove('on');
-  document.querySelectorAll('.s.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.s.on').forEach(e => e.classList.remove('on', 'tr'));
 }
 function go(p, first) {
   const from = page;
@@ -211,16 +212,22 @@ function back() {
   if (page > 0) { Drops.turn(); go(page - 1); }
 }
 function ask(i) { if (i === qi) return; qi = i; Drops.tap(); player.pause(); question(true); Ink.page('q' + qi); }
+function russian(open) {
+  $('ru').classList.toggle('on', open);
+  $('rub').classList.toggle('on', !open);
+  document.querySelector('#read .s.on').classList.toggle('tr', open);
+  Drops.tap();
+}
 function sentence(id) {
   const same = spoken === id;
-  if (same && VOICE[id]) return say(id);      // once more; a tap on the translation closes it
+  if (same && VOICE[id]) return say(id);      // once more
   hush();
   if (same) return;
   spoken = id;
   const t = TEXT.find(x => x.id === id);
   document.querySelector(`#read .s[data-id="${id}"]`).classList.add('on');
   $('ru').innerHTML = marked(t.ru, t.pairs.map((p, k) => [p[1], 'pr p' + k]));
-  $('ru').classList.add('on');
+  $('rub').classList.add('on');               // the Russian only on request
   if (VOICE[id]) say(id); else Drops.tap();
 }
 
@@ -278,7 +285,7 @@ Input.init({
     if (k === 'next') next();
     if (k === 'back') back();
     if (k === 's') sentence(el.dataset.id);
-    if (k === 'ru') hush();
+    if (k === 'rub' || k === 'ru') russian(k === 'rub');
     if (k === 'opt') answer(el.dataset.l);
     if (k === 'chip') ask(+el.dataset.i);
     if (k === 'q') say('q' + (qi + 1));

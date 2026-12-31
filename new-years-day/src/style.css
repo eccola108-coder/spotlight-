@@ -45,9 +45,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .txt span.s { cursor: pointer; border-radius: 9px; padding: 3px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .25s, box-shadow .25s; }
 .txt span.s.on { background: #fdeecb; box-shadow: 0 0 0 5px #fdeecb; }
 .pr { transition: color .3s; text-decoration: underline transparent; text-decoration-thickness: 3px; text-underline-offset: 7px; }
-.s.on .p0, #ru .p0 { color: var(--c0); text-decoration-color: currentColor; }
-.s.on .p1, #ru .p1 { color: var(--c1); text-decoration-color: currentColor; }
-.s.on .p2, #ru .p2 { color: var(--c2); text-decoration-color: currentColor; }
+.s.tr .p0, #ru .p0 { color: var(--c0); text-decoration-color: currentColor; }
+.s.tr .p1, #ru .p1 { color: var(--c1); text-decoration-color: currentColor; }
+.s.tr .p2, #ru .p2 { color: var(--c2); text-decoration-color: currentColor; }
 #ru { right: 48px; bottom: 122px; left: 800px; padding: 26px 34px 28px; font-size: 31px; line-height: 1.42; font-weight: 500; opacity: 0; transform: translateY(26px); transition: opacity .35s, transform .45s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
 #ru.on { opacity: 1; transform: none; pointer-events: auto; }
 #ru .pr { text-underline-offset: 6px; }
@@ -78,8 +78,11 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 #opts button svg { position: absolute; right: -9px; top: -13px; width: 36px; height: 36px; border-radius: 50%; padding: 8px; color: #fff; display: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 #opts button.no svg.x { display: block; background: var(--no); }
 #opts button.ok svg.v { display: block; background: var(--ok); outline: 3px solid var(--paper); }
-#whyb { position: absolute; right: 0; bottom: 100%; margin: 0 28px 20px 0; height: 60px; padding: 0 28px; border-radius: 30px; background: #fff; font-size: 27px; font-weight: 600; box-shadow: 0 8px 26px rgba(48, 24, 50, .3); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
-#whyb.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s .7s, transform .35s .7s; }
+.ask { position: absolute; height: 60px; padding: 0 28px; border-radius: 30px; background: #fff; font-size: 27px; font-weight: 600; box-shadow: 0 8px 26px rgba(48, 24, 50, .3); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+.ask.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s, transform .35s; }
+#whyb { right: 28px; bottom: 100%; margin-bottom: 20px; }
+#whyb.on { transition-delay: .7s; }
+#rub { right: 48px; bottom: 122px; }
 #why { left: 28px; right: 28px; bottom: 100%; margin-bottom: 20px; padding: 24px 32px 26px; font-size: 31px; line-height: 1.4; font-weight: 500; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
 #why.on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
 #why b { font-weight: 750; color: var(--c0); white-space: nowrap; }
