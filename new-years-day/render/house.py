@@ -90,11 +90,11 @@ def window(key, lit):
         for sx in (-1, 1):
             box('sv', (.06, .06, h), (cx + sx * (cw / 2 - .03), y - .02, z + h / 2), t, .01)
         for zz in (z + .04, z + h / 2, z + h - .04):
-            box('sh', (cw, .06, .07), (cx, y - .02, zz), t, .01)
-        box('mv', (.03, .04, h), (cx, y - .015, z + h / 2), t, .005)
+            box('sh', (cw, .052, .07), (cx, y - .02, zz), t, .01)
+        box('mv', (.03, .034, h), (cx, y - .015, z + h / 2), t, .005)
         if h > 1.2:
             for q in (.25, .75):
-                box('mh', (cw, .04, .03), (cx, y - .015, z + h * q), t, .005)
+                box('mh', (cw, .028, .03), (cx, y - .015, z + h * q), t, .005)
     g = box('gl', (w, .012, h), (x, y + .02, z + h / 2), MATS['glass'], 0)
     g.visible_shadow = False
     # a small room behind
@@ -124,8 +124,8 @@ def window(key, lit):
         box('tv', (1.2, .06, .7), (x + .1, y + 1.3, z + .75), MATS['dark'], .02)
         b = lathe('sofa', [(.2, -.9), (.24, -.85), (.24, .85), (.2, .9)], (x, y + .55, z + .02), MATS['curtain2'], 24, (0, pi / 2, 0))
     if lit:
-        power = {'w1': 210, 'w2': 210, 'w4': 130}.get(key, 105)
-        q = point((x, y + .62, z + h * .95), power, '#ff9430', .14)
+        power = {'w1': 126, 'w2': 126, 'w4': 78}.get(key, 63)
+        q = point((x, y + .62, z + h * .95), power, '#ffb043', .14)
         q.visible_transmission = q.visible_glossy = False
 
 

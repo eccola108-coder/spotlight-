@@ -8,6 +8,9 @@ F, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 
 
+TINT = np.array([float(x) for x in os.environ.get('TINT', '1,1,1').split(',')], np.float32)
+
+
 def grade(a, sat=1.06, con=.1):
     """A gentle S-curve and a little more colour; a in 0..1."""
     a = a + con * (a - .5) * 4 * a * (1 - a) * .9
@@ -70,6 +73,8 @@ if os.path.exists(F + '/base.exr'):
         if not os.path.exists(f'{F}/{k}.exr'):
             continue
         L = np.maximum(load_exr(f'{F}/{k}.exr'), 0)
+        if k != 'gar':
+            L = L * TINT      # light is linear: this equals another lamp colour
         f1 = grade(view(base + L))
         s = np.clip(1 - (1 - f1) / np.maximum(1 - b0, 1e-3), 0, 1)
         s = np.clip((s - .006) / .994, 0, 1)
