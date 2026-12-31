@@ -9,7 +9,8 @@
 
 ## Voice
 
-Put `s1.mp3` ... `s9.mp3` (sentences, ids in `src/data.js`) and `q1.mp3` ... `q7.mp3` (statements) into `voice/` and run the build: they sound after a tap.
+`voice/s1.mp3` ... `s9.mp3` (sentences) and `q1.mp3` ... `q7.mp3` (statements): Vibi, "Emmaline - young British girl", eleven_v4, normal speed, -18 LUFS.
+They sound only after a tap; one more tap says the sentence again, a tap on the translation closes it.
 
 ## Build
 
@@ -18,4 +19,4 @@ Put `s1.mp3` ... `s9.mp3` (sentences, ids in `src/data.js`) and `q1.mp3` ... `q7
 ## Pictures
 
 3D scenes made with Blender's Python module (`pip install bpy`, Cycles on the CPU): `render/render_all.sh` renders everything,
-`render/compose.py <rendered> img` makes the webp files. The house is one dark picture and a separate layer of light for every window and the garland.
+`render/compose.py <rendered> img` makes the webp files (`flames.py` first, for the fire in the dining room). The house is one dark picture and a separate layer of light for every window and the garland.

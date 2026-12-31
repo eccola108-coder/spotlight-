@@ -34,10 +34,15 @@ const Drops = (() => {
   return { wake, turn: () => drop(392, 0, .5), right: () => { drop(523); drop(659, .13); drop(784, .26, .8); }, wrong: () => { drop(330, 0, .8); drop(262, .14, .7); }, tap: () => drop(440, 0, .35), all: () => [523, 587, 659, 784, 880].forEach((f, i) => drop(f, i * .12, .8)) };
 })();
 
-/* ---------- voice: VOICE = { s1: 'data:audio/mpeg;base64,...', ... q1 ... }; empty for now ---------- */
+/* ---------- voice: VOICE = { s1: 'data:audio/mpeg;base64,...', ... q1 ... }, only after a tap ---------- */
 const VOICE = window.VOICE || {};
 const player = new Audio();
-const say = id => { player.pause(); if (VOICE[id]) { player.src = VOICE[id]; player.play().catch(() => {}); } };
+const clip = {};                      // Safari plays a blob more reliably than a long data: address
+const blob = id => clip[id] || (clip[id] = URL.createObjectURL(new Blob([Uint8Array.from(atob(VOICE[id].split(',')[1]), c => c.charCodeAt(0))], { type: 'audio/mpeg' })));
+let saying = null;
+const play = src => { player.src = src; player.play().catch(() => {}); };
+const say = id => { player.pause(); if (VOICE[id]) { saying = id; play(blob(id)); } };
+player.addEventListener('error', () => { if (saying && player.src.startsWith('blob:')) play(VOICE[saying]); });
 
 /* ---------- the house: one picture, seven windows and the garland as layers of light ---------- */
 const House = (() => {
@@ -208,6 +213,7 @@ function back() {
 function ask(i) { if (i === qi) return; qi = i; Drops.tap(); player.pause(); question(true); Ink.page('q' + qi); }
 function sentence(id) {
   const same = spoken === id;
+  if (same && VOICE[id]) return say(id);      // once more; a tap on the translation closes it
   hush();
   if (same) return;
   spoken = id;
