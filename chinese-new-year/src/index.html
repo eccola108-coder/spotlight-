@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Chinese New Year</title>
+<meta name="claude:search" content="Interactive English lesson page for the article Chinese New Year, Spotlight 6 workbook, page 32, unit 5d, exercise 1. The pupil reads the article in golden 3D scenes with a dragon, taps a sentence to see it in the picture, opens its Russian translation with a button, then matches paragraphs 1-4 to the headings A-D; every right answer lights a lantern of the greeting Gung Hay Fat Choy. Red pen included.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<div id="world">
+  <div id="street"><canvas id="dragon" aria-hidden="true"></canvas></div>
+  <div id="rooms"></div>
+</div>
+<canvas id="paper" aria-hidden="true"></canvas>
+<div id="stage">
+  <section class="page" id="cover"><button id="pet" data-tap="pet" aria-label="Дракон"></button><div>
+    <p class="src">Spotlight 6 · Workbook, p. 32 · Exercise 1</p>
+    <h1>Chinese New Year</h1>
+    <p class="do" id="do"></p>
+    <button data-tap="start">Начать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+  </div></section>
+
+  <section class="page" id="read"><button class="pill" id="rub" data-tap="rub">Перевод</button><div class="card" id="ru" data-tap="ru" lang="ru"></div></section>
+
+  <section class="page" id="task">
+    <div class="sheet" id="sheet">
+      <h2>Chinese New Year</h2>
+      <div id="full"></div>
+    </div>
+    <div id="lan"><canvas id="lamps4" width="1400" height="1400" aria-hidden="true"></canvas><div id="words" aria-hidden="true"></div></div>
+    <div id="ask">
+      <div class="card" id="why" data-tap="why" lang="ru"></div>
+      <div id="q"><p>Match the paragraphs to what they are about.</p><button class="pill in" id="whyb" data-tap="whyb"></button></div>
+      <div id="opts"></div>
+    </div>
+  </section>
+
+  <section class="page" id="key">
+    <div class="sheet" id="keysheet">
+      <h2>Gung Hay Fat Choy!</h2>
+      <p id="score"></p>
+      <ol id="list"></ol>
+    </div>
+  </section>
+
+  <nav id="bar">
+    <button class="rb" id="back" data-tap="back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+    <div id="lamps" aria-hidden="true"></div>
+    <button class="rb hide" id="wipe" data-tap="wipe" aria-label="Стереть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20H20M6.8 19.3l-3-3a1.6 1.6 0 0 1 0-2.3L14 3.8a1.6 1.6 0 0 1 2.3 0l4 4a1.6 1.6 0 0 1 0 2.3L11 19.4a2 2 0 0 1-1.4.6H8.4a2 2 0 0 1-1.6-.7zM9 8.8l6.2 6.2"/></svg></button>
+    <button class="rb" id="pen" data-tap="pen" aria-label="Красная ручка" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14.5 6.2l3.3 3.3"/></svg></button>
+    <button class="rb" id="next" data-tap="next"><span id="nextt">Дальше</span><svg id="nexti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<script>
+/*DATA*/
+/*INPUT*/
+/*DRAGON*/
+/*APP*/
+</script>
+<!--PICTURES-->
+</body>
+</html>
