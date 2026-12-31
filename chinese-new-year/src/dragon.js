@@ -36,12 +36,15 @@ const Dragon = (() => {
     }
     gl_FragColor = k;
   }`;
-  let gl, U = {}, count = 0, id = 0, ready = false, pic = null, lid = false, t0 = 0, roarAt = -9, blinkAt = 2.2, on = false;
+  let gl, U = {}, count = 0, id = 0, ready = false, pic = null, lidPic = null, t0 = 0, roarAt = -9, blinkAt = 2.2, on = false;
+  // a tablet may take the drawing memory away while the page is in the background: draw everything anew
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(id); id = 0; ready = false; });
+  cv.addEventListener('webglcontextrestored', () => { if (pic) { start(pic); } });
   function start(im) {
     pic = im;
     cv.width = im.naturalWidth; cv.height = im.naturalHeight;
     gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
-    if (!gl) { cv.getContext('2d').drawImage(im, 0, 0); return; }
+    if (!gl) { cv.getContext('2d').drawImage(im, 0, 0); return; }          // without WebGL: a still dragon
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
     const P = gl.createProgram();
     gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS));
@@ -56,6 +59,7 @@ const Dragon = (() => {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     tex(0, im); tex(1, im);
+    if (lidPic) tex(1, lidPic);
     gl.uniform1i(U.a, 0); gl.uniform1i(U.b, 1);
     gl.uniform2f(U.size, cv.width, cv.height);
     gl.uniform2f(U.c, DRAGON.face[0], DRAGON.face[1]); gl.uniform1f(U.R, DRAGON.face[2] * cv.width);
@@ -75,13 +79,13 @@ const Dragon = (() => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  function draw(t) {
+  function draw(t, shut) {
     const r = t - roarAt, roar = r > 0 && r < 1.8 ? Math.sin(Math.min(1, r / .45) * Math.PI / 2) * (1 - Math.max(0, (r - .9) / .9)) ** 1.5 : 0;
     if (t > blinkAt + .26) blinkAt = t + 2.4 + Math.random() * 3.4;
-    const b = t - blinkAt, blink = lid && b > 0 ? Math.min(1, Math.min(b, .26 - b) / .07) : 0;
+    const b = t - blinkAt, blink = lidPic && b > 0 ? Math.min(1, Math.min(b, .26 - b) / .07) : 0;
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(U.t, t); gl.uniform1f(U.roar, roar); gl.uniform1f(U.blink, Math.max(0, blink));
+    gl.uniform1f(U.t, t); gl.uniform1f(U.roar, roar); gl.uniform1f(U.blink, shut === undefined ? Math.max(0, blink) : shut);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
   }
   const frame = n => { draw((n - t0) / 1000); id = requestAnimationFrame(frame); };
@@ -92,9 +96,9 @@ const Dragon = (() => {
   }
   return {
     run, start,
-    lid(im) { if (ready) { tex(1, im); lid = true; } },
+    lid(im) { lidPic = im; if (ready) tex(1, im); },
     roar() { roarAt = (performance.now() - t0) / 1000; blinkAt = roarAt + 1.5; },
-    at(t) { if (ready) { cancelAnimationFrame(id); draw(t); } },     // for checks
+    at(t, shut) { if (ready) { cancelAnimationFrame(id); draw(t, shut); } },     // for checks
     ok: () => ready,
   };
 })();
