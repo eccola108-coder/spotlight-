@@ -35,7 +35,7 @@ const OPTIONS = [['A', 'Right'], ['B', 'Wrong'], ['C', 'Doesn’t say']];
 /* a = key, proof = the words in the text, key = the words in the statement that decide */
 const TASK = [
   { q: 'Sherry doesn’t really enjoy New Year’s Day.', a: 'B', key: 'doesn’t really enjoy', proof: ['s1', 'I love New Year’s Day!'],
-    why: 'Шерри пишет: <b>I love</b> New Year’s Day! Она обожает этот день, а в предложении всё наоборот.' },
+    why: 'Шерри пишет: <b>I love</b> New Year’s Day! Значит, этот день Шерри очень нравится, а в предложении всё наоборот.' },
   { q: 'New Year’s Day is on the first day of January.', a: 'A', key: 'the first day of January', proof: ['s3', 'On January 1st'],
     why: '<b>January 1st</b> и <b>the first day of January</b> — это одно и то же: 1 января.' },
   { q: 'New Year’s Day is celebrated all over the world.', a: 'C', key: 'all over the world', proof: null,
