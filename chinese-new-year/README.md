@@ -20,6 +20,7 @@ Not recorded yet. Put `voice/s1.mp3` ... `s16.mp3` (the sentences in `src/data.j
 
 3D scenes made with Blender's Python module (`pip install bpy`, Cycles on the CPU): `render/render_all.sh <raw>` renders everything,
 `python render/compose.py <raw> img` makes the webp files. The yellow-gold sky, as on the textbook page, is painted in `render/grade.py`.
+The parade (sentences 13 and 14) shows what the book says: one big dragon carried on poles, lion dancers, a drummer, people with lanterns. The people are in `render/people.py` (joints, sculpted heads, clothes), the lion mask and its two dancers in `render/lion.py`.
 The four lanterns are one dark picture and a separate layer of light for every lantern.
 
 Fonts: Golos Text (`fonts/OFL.txt`); the Chinese signs in the pictures are Ma Shan Zheng (OFL), only the characters used.

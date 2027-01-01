@@ -405,7 +405,7 @@ def scraps(n=700, x=4.2, y0=-6, y1=16, seed=3):
         add(nm, v, f, mat(nm, col, .6))
 
 
-def drum(loc, r=.6, h=.75, rot=0, parent=None):
+def drum(loc, r=.6, h=.75, rot=0, parent=None, sticks=True):
     """A big red drum on a stand, with sticks."""
     E = empty('drum', loc, (0, 0, rot), 1, parent)
     red = mat('col', RED, .32, coat=.5)
@@ -422,7 +422,7 @@ def drum(loc, r=.6, h=.75, rot=0, parent=None):
         a = pi / 4 + pi / 2 * i
         lathe('handle', [(.1, 0), (.12, .02), (.1, .04)], (r * 1.1 * math.cos(a), r * 1.1 * math.sin(a), z + h * .5), gold, 20, (0, pi / 2, a), parent=E)
         tube('leg', [(r * 1.0 * math.cos(a), r * 1.0 * math.sin(a), z + .15), (r * .9 * math.cos(a), r * .9 * math.sin(a), z - .1), (r * 1.12 * math.cos(a), r * 1.12 * math.sin(a), .04)], .055, mat('latt', '#7c231c', .45, coat=.3), E)
-    for s in (-1, 1):
+    for s in (-1, 1) if sticks else ():
         S = empty('st', (s * .16, -.1, z + h + .08), (0, 0, s * .45 + .2), 1, E)
         tube('stick', [(0, -.34, .02), (0, .3, .0)], .024, wood('stick', '#d9a662', '#b97f3c', axis='y'), S)
         sphere('knob', .05, (0, .32, 0), mat('tassel', '#c4342a', .6, sheen=.5), parent=S)

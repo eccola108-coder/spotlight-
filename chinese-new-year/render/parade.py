@@ -1,77 +1,14 @@
-"""Paragraph 3, the parade: dragons, a lion in a colourful costume, drums, lanterns on sticks."""
+"""Paragraph 3, the parade: lion dancers in a colourful costume, a drummer, people with lanterns, a big dragon carried on poles."""
 import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cn import *
+from lion import *
 from cover import street
 
 
-def lion(loc, rot=0, s=1.0, detail=.6, jaw=.3):
-    """The dancing lion: a big head, a body of silk with fur fringes, furry trousers."""
-    E = empty('lion', loc, (0, 0, rot), s)
-    head((0, -.55, 1.95), (.1, 0, .34), .82, jaw=jaw, look=(.1, 0), detail=detail, style='lion', parent=E)
-    path = curve([(0, -.1, 1.95), (.05, .7, 2.02), (.12, 1.5, 1.92), (.1, 2.3, 1.98), (0, 2.85, 1.72)], 60)
-    red, gol, wh = furmat('furr', '#7a1015', '#cf3a2a'), furmat('fury', '#d98a12', '#ffd866'), furmat('furw', '#e6cfa0', '#fffaf0')
-    T, U, R = frames(path)
-
-    def cloth(u, v):
-        i = min(int(v * 59), 58)
-        k = v * 59 - i
-        P = path[i] * (1 - k) + path[i + 1] * k
-        a = (u - .5) * 2 * 1.32 * pi / 1.6
-        w = .72 * (1 - .22 * v ** 3) * (1 + .03 * math.sin(v * 40))
-        x, z = w * math.sin(a) * (1 + .18 * abs(math.sin(a))), .62 * math.cos(a)
-        z -= .12 * max(0, abs(a) - 1.2)
-        q = P + R[i] * x + U[i] * z
-        return tuple(q)
-    o = grid('silk', 60, 140, cloth, paint('silkcloth', .42, .15, .12), parent=E, solid=.03)
-    n = len(o.data.vertices)
-    u, v = (np.arange(n) % 60) / 59, (np.arange(n) // 60) / 139
-    Y, Rd, G = [np.array(srgb(c)[:3]) for c in ('#eda72a', '#b3231c', '#1f7a6a')]
-    gx, gy = u * 12, v * 16 + .5 * (np.floor(u * 12) % 2)
-    r = np.hypot((gx % 1) - .5, (gy % 1) - .2)
-    col = np.repeat(Y[None], n, 0)
-    col = blend(col, Rd, (1 - step(np.abs(r - .52), .05, .1)))
-    col = blend(col, G, (1 - step(r, .16, .22)))
-    at = o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT')
-    at.data.foreach_set('color', np.c_[col, np.ones(n)].astype(np.float32).ravel())
-    rg = np.random.default_rng(4)
-    for j, vv in enumerate(np.linspace(.12, .98, 6)):        # fringes across the back
-        N = int(5200 * detail)
-        uu = rg.uniform(.0, 1, N)
-        P = np.array([cloth(a, min(1, max(0, vv + b))) for a, b in zip(uu, rg.normal(0, .006, N))])
-        i = int(vv * 59)
-        nrm = P - path[i]
-        nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
-        fur('fringe', P, nrm + T[i] * .9, .27, [wh, red][j % 2], E, .006, 7, (0, 0, -.5), .05, .6, 18, j + 2)
-    N = int(9000 * detail)                                     # hem
-    vv, sd = rg.uniform(0, 1, N), rg.integers(0, 2, N)
-    P = np.array([cloth(float(b), a) for a, b in zip(vv, sd)])
-    fur('hem', P, np.stack([(sd - .5) * .8, np.zeros(N), np.full(N, -1.)], 1), .3, wh, E, .006, 7, (0, 0, -.2), .05, .6, 18, 20)
-    # legs
-    boot, sole = mat('boot', '#b3231c', .4, coat=.4), mat('soles', '#f3ead8', .7)
-    for x, y, ln, kn in ((-.36, .15, -.3, -.16), (.38, -.05, -.1, -.12), (-.34, 2.35, .2, .1), (.36, 2.05, .05, .02)):
-        L_ = curve([(x, y, 1.6), (x * 1.1, y + kn, 1.0), (x * 1.05, y + ln * .5, .5), (x * 1.05, y + ln * .4, .16)], 40)
-        rr = np.interp(np.linspace(0, 1, 40), [0, .5, .85, 1], [.23, .22, .2, .13])
-        tube('leg', [tuple(p) for p in L_[::3]], 1, mat('trous', '#e49a22', .7, sheen=.4), E, radii=list(rr[::3]))
-        for k, (a0, b0, mm) in enumerate(((.1, .42, gol), (.4, .68, red), (.64, .92, wh))):
-            N = int(3600 * detail)
-            t = rg.uniform(a0, b0, N)
-            a = rg.uniform(0, 2 * pi, N)
-            i = (t * 39).astype(int)
-            nn = np.stack([np.cos(a), np.sin(a), np.zeros(N)], 1)
-            fur('lg', L_[i] + nn * rr[i][:, None], nn + [0, 0, -.8], .17, mm, E, .006, 6, (0, 0, -.7), .05, .6, 16, 30 + k)
-        q = L_[-1]
-        sphere('boot', .16, (q[0], q[1] - .07, .13), boot, (.85, 1.5, .8), parent=E)
-        lathe('sole', [(0, 0), (.15, 0), (.15, .05), (0, .05)], (q[0], q[1] - .07, 0), sole, 32, scale=(.88, 1.52, 1), parent=E)
-    N = int(3000 * detail)
-    fur('tail', path[-1] + rg.normal(0, .05, (N, 3)) + [0, .05, .35], rg.normal(0, .4, (N, 3)) + [0, .7, 1.0], .75, wh, E, .007, 9, (0, .2, -.5), .1, .6, 24, 50)
-    return E
-
-
-def onpole(loc, kind, h=2.1, lean=(0, 0), s=1.0, light=6):
+def onpole(loc, kind, h=2.1, lean=(0, 0), s=1.0, light=6, parent=None, r=.022):
     """A lantern on a stick."""
-    E = empty('pole', loc, (lean[0], lean[1], 0), 1)
-    tube('stick', [(0, 0, 0), (0, 0, h * .6), (0, 0, h)], .022, wood('bamb', '#dcb868', '#b98f45', axis='z'), E)
+    E = empty('pole', loc, (lean[0], lean[1], 0), 1, parent)
+    tube('stick', [(0, 0, 0), (0, 0, h * .6), (0, 0, h)], r, wood('bamb', '#dcb868', '#b98f45', axis='z'), E)
     if kind == 'fish':
         def f(P):
             x, y, z = P[..., 0], P[..., 1], P[..., 2]
@@ -115,31 +52,75 @@ def emis(name, c, s):
     return mat(name, c, .5, emit=c, estr=s)
 
 
+def carrier(loc, rot, s, kind, h=1.55, lean=(.1, 0), ls=.8, light=5, st=1.0, step_=.2, side=1, **kw):
+    """Somebody walking with a lantern on a stick; the stick runs through both hands."""
+    base = np.array([.02 * side, -.27, .82])
+    ax = np.array(Euler((lean[0], lean[1], 0)).to_matrix() @ Vector((0, 0, 1)))
+    lo, hi = base + ax * .16, base + ax * .36
+    hd = (hi, lo) if side > 0 else (lo, hi)
+    E = person(loc, rot, s, hands=(tuple(hd[0]), tuple(hd[1])), grips=(tuple(ax), tuple(ax)), elbows=((-1, .1, -.7), (1, .1, -.7)),
+               feet=((-.1, -step_, 0), (.1, step_ * .8, 0)), pelvis=(0, 0, .81), st=.0095 * st, **kw)
+    onpole(tuple(base), kind, h, lean, ls, light, E, .016)
+    return E
+
+
+def bearer(loc, rot, top, st=1.5, ph=1, look=(0, 0), headrot=(-.12, 0, 0), top_='#1f8f86', trim='#f1c04a'):
+    """Carries the dragon: top = height of the end of the pole over the street."""
+    E = person(loc, rot, 1, hands=((-.08, -.24, 1.02), (.06, -.25, 1.32)), grips=((0, 0, 1), (0, 0, 1)), elbows=((-1, .1, -.6), (1, .1, -.4)),
+               feet=((-.13, -.2 * ph, 0), (.13, .2 * ph, 0)), top=top_, trim=trim, sash='#c9322a', legs='#f0ddb4', wrap='#1f8f86', head_=dict(band='#c9322a', hair='up', st=.016, look=look), headrot=headrot, st=.0095 * st, buttons=False)
+    tube('pole', [(0, -.25, .8), (0, -.25, 1.6), (0, -.25, top)], .034, mat('latt', '#7c231c', .45, coat=.3), E)
+    return E
+
+
+def drummer(loc, rot, s=1.0, st=1.0):
+    E = empty('drummer', loc, (0, 0, rot), s)
+    drum((0, -.5, -.06), .43, .5, .4, E, sticks=False)
+    up, dn = np.array([-.4, -.24, 1.68]), np.array([.24, -.4, 1.24])
+    a1, a2 = unit([.42, -.25, .8]), unit([-.45, -.5, -.5])
+    p = person((0, 0, 0), 0, 1, hands=(tuple(up), tuple(dn)), grips=(tuple(a1), tuple(a2)), elbows=((-1, .1, -.35), (1, .2, -.4)), lean=(.05, -.06, 1), turn=.12,
+               feet=((-.2, .02, 0), (.2, .06, 0)), top='#f0ddb4', vest='#c9322a', trim='#f1c04a', sash='#1f8f86', legs='#2f5d66', head_=dict(band='#1f8f86', hair='up', look=(-.05, -.12)),
+               headrot=(.02, .06, -.12), st=.0095 * st, parent=E)
+    rb = mat('ribbon', '#c3271f', .5, sheen=.4)
+    for g, a in ((up, a1), (dn, a2)):
+        tube('stick', [tuple(g - a * .09), tuple(g + a * .14), tuple(g + a * .34)], .019, mat('stickr', '#8f2a1c', .4, coat=.4), E, radii=[1, 1, .9])
+        sphere('knob', .038, tuple(g + a * .36), mat('knobw', '#fff0d2', .6, sheen=.5), parent=E, seg=16)
+        for k in (-1, 1):
+            q = g - a * .09
+            tube('rib', [tuple(q), tuple(q + [.05 * k, .05, -.05]), tuple(q + [.09 * k, .1, -.17]), tuple(q + [.07 * k, .15, -.3])], .011, rb, E, res=3)
+    return E
+
+
 def scene(det):
+    st = 1.0 if det > .7 else 1.6
     street(lit=.9, lamp=.8, pt=9)
     gate((0, 18.5, 0), 0, scale=1.12)
     cloud((-6, 58, 24), 2.4)
     cloud((16, 60, 31), 2.8, -1)
     scraps(900, 4.2, -6, 12, 5)
-    # the red dragon
-    loc, rot = (2.55, 3.3, 3.35), (.12, .0, -.42)
-    head(loc, rot, 1.0, jaw=.42, look=(-.2, -.1), detail=.8 * det)
-    M = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4()
+    # one big dragon, carried on poles down the street
+    loc, rot = (2.75, 5.3, 4.95), (.14, .0, -.34)
+    head(loc, rot, .88, jaw=.36, look=(-.12, -.2), detail=.75 * det, step_=.026 * min(st, 1.3))
+    M = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(.88, 4)
     a, b = M @ Vector((0, .35, .3)), M @ Vector((0, 1.7, .35))
-    body([tuple(a), tuple(b), (3.7, 6.8, 5.0), (3.3, 9.6, 7.4), (1.0, 11.6, 8.7), (-1.7, 11.8, 8.4), (-3.6, 10.6, 7.0), (-4.0, 9.0, 6.4), (-3.2, 7.8, 7.0), (-2.2, 7.6, 7.9)], .8, detail=.8 * det, m=900)
-    # the jade dragon further down the street
-    loc, rot = (-.25, 8.0, 3.35), (.05, 0, .12)
-    head(loc, rot, .78, jaw=.3, look=(.1, 0), detail=.45 * det, style='jade', step_=.032)
-    M = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(.78, 4)
-    a, b = M @ Vector((0, .35, .3)), M @ Vector((0, 1.7, .35))
-    body([tuple(a), tuple(b), (-.9, 11.4, 4.6), (-2.6, 13, 5.8), (-1.6, 15.4, 6.6), (1.2, 16.4, 5.6), (3, 17, 4.4)], .62, detail=.4 * det, m=600, style='jade')
-    lion((.62, .55, 0), -.92, .84, .8 * det)
-    drum((2.62, -.95, 0), .56, .72, .3)
-    drum((3.7, .9, 0), .5, .62, .9)
+    way = [tuple(a), tuple(b), (3.0, 9.0, 6.6), (1.9, 10.9, 7.6), (.1, 11.6, 7.2), (-1.4, 11.3, 5.9), (-2.7, 10.7, 5.5), (-3.9, 10.6, 6.6), (-4.5, 11.5, 7.9), (-3.7, 12.7, 8.6), (-2.6, 13.0, 8.8)]
+    body(way, .7, detail=.7 * det, m=900)
+    for x, y, top, r, ph in ((2.5, 5.9, 4.3, -.3, 1), (3.0, 9.1, 6.0, -.2, -1), (.2, 11.4, 6.6, 0, 1), (-1.5, 11.1, 5.3, .1, -1), (-2.8, 10.5, 5.0, .2, 1)):
+        bearer((x, y, 0), r, top, 1.5 if y < 7 else 1.9, ph)
+    # the lion dancers, the drummer
+    lion((.1, -.45, 0), -.86, .96, .95 * det, st, look=(.12, -.06), face_look=(.14, 0), headrot=(0, 0, .34), backyaw=.62)
+    point((.95, -.55, 1.0), 5, '#ffdcb0', .2)
+    drummer((2.05, -.45, 0), -.5, 1.0, st)
+    # people with lanterns
     rnd = lantern(.24, .8, tag='p')
     rnd.location = (0, 0, -50)
-    for x, y, k, h, l in ((-.98, 1.6, 'lotus', 2.35, .05), (-1.75, 2.9, 'fish', 2.7, -.06), (-2.7, 3.8, rnd, 2.7, .04), (3.3, -.05, 'fish', 1.95, .04), (4.0, 1.9, rnd, 2.2, -.03), (-3.3, 5.6, 'lotus', 2.7, .03), (1.75, 5.2, 'lotus', 2.0, .05)):
-        onpole((x, y, 0), k, h, (.03, l), 1.05)
+    carrier((-1.72, 1.2, 0), .0, .76, 'lotus', 1.62, (.12, -.08), .66, st=st, hs=.46, top='#e58a9c', trim='#fff0d8', sash=None, skirt=('#b3231c', '#e2a93a'), fur_=True, head_=dict(hair='buns', slim=.5))
+    carrier((-2.55, 1.7, 0), .12, .8, 'fish', 1.66, (.1, .08), .66, st=st, side=-1, hs=.45, top='#2f669c', trim='#f1c04a', sash=None, fur_=True, puff=1.12, legs='#3a3440', head_=dict(hat=('#b3231c', 'w')))
+    carrier((-1.28, 2.9, 0), -.05, .98, rnd, 1.75, (.08, .08), .95, st=st, top='#1f7a6a', trim='#e2a93a', sash=None, skirt=('#f0dcb4', '#b3231c'), pattern='#e2a93a', fur_=True, head_=dict(hair='long', slim=1, lady=True))
+    carrier((-2.25, 3.9, 0), .1, 1.04, 'fish', 1.85, (.08, -.06), .85, st=1.3 * st, side=-1, top='#7d2f48', trim='#e2a93a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
+    carrier((-3.0, 3.1, 0), .25, 1.0, 'lotus', 1.8, (.08, .05), .75, st=1.3 * st, top='#d98a3a', trim='#fff0d8', sash=None, skirt=('#7a2438', '#e2a93a'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
+    carrier((3.05, 2.5, 0), -.42, .97, rnd, 1.8, (.08, .05), .95, st=1.2 * st, top='#4a6fa5', trim='#f0ddb4', sash=None, skirt=('#e9d3a4', '#4a6fa5'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
+    carrier((1.95, 3.3, 0), -.25, 1.0, 'lotus', 1.95, (.08, -.05), .75, st=1.3 * st, side=-1, top='#3c6e8f', trim='#f1c04a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
+    carrier((-1.5, 5.6, 0), .05, 1.0, rnd, 1.9, (.06, .05), .95, st=1.6 * st, top='#b3433a', trim='#f1c04a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
 
 
 if __name__ == '__main__':
@@ -150,11 +131,16 @@ if __name__ == '__main__':
     scene(float(os.environ.get('DET', '1')))
     goldworld(.5)
     sun((.45, .75, -.35), 1.2, '#ffd09a', 8)
-    area((-2.6, -4.6, 5.0), (1.2, .8, 1.7), 2.4, 620, '#ffd9ae')
+    area((-2.8, -4.8, 4.6), (.6, .4, 1.6), 2.4, 640, '#ffdfb8')
     area((5.4, -2.6, 3.4), (2.2, 1.6, 2.0), 2.0, 260, '#ff9a5c')
     area((1.5, 6.4, 7.6), (1.6, 2.6, 2.6), 2.4, 420, '#fff0c8')
-    camera((-1.0, -6.6, 1.75), (-.55, 4, 2.55), 27, focus=(1.2, .2, 1.8), fstop=3.2, shift=(-.05, .0))
+    camera((-1.0, -6.6, 1.75), (-.55, 4, 2.5), 28, focus=(.3, -.3, 1.8), fstop=4, shift=(-.05, .0))
     setup(w, h, spp, .2)
+    if os.environ.get('CROP'):                                                  # a part only: x0,x1,y0,y1 from the top left
+        c = [float(v) for v in os.environ['CROP'].split(',')]
+        q = bpy.context.scene.render
+        q.use_border = q.use_crop_to_border = True
+        q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = c[0], c[1], 1 - c[3], 1 - c[2]
     print('build', time.time() - t)
     render(out, alpha=True)
     print('all', time.time() - t)
