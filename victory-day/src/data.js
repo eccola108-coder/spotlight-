@@ -32,16 +32,16 @@ const TEXT = [
 
   { p: 2, plan: [3], c: ['Before the holiday,', 'people', 'clean and decorate', 'streets', 'and monuments.'], k: [2, 4, 1, 0, 3], n: 'Before the holiday,',
     ru: 'Перед праздником люди убирают и украшают улицы и памятники.', m: ['Before the New Year, families clean their houses and decorate the doors with texts on red paper.', 'Before the', 'clean', 'and decorate'],
-    why: '<b>people</b> — «люди», их много, поэтому глаголы без -s: people <b>clean</b> and <b>decorate</b>.', f: [.5, .62], fx: 'bubbles' },
+    why: '<b>people</b> — «люди», их много, поэтому глаголы без -s: people <b>clean</b> and <b>decorate</b>.', f: [.7, .62], fx: 'bubbles' },
   { p: 2, plan: [3], c: ['They', 'buy', 'flowers', 'and cards.'], k: [3, 1, 0, 2], n: 'They buy',
     ru: 'Они покупают цветы и открытки.', m: ['Girls and boys get their hair cut and buy new clothes.', 'buy'],
-    why: '<b>They</b> — это люди (people) из предыдущего предложения.', f: [.5, .66], fx: 'petals' },
+    why: '<b>They</b> — это люди (people) из предыдущего предложения.', f: [.7, .66], fx: 'petals' },
   { p: 2, plan: [3], c: ['Children', 'learn', 'poems and songs', 'about the war.'], k: [2, 3, 0, 1], n: 'Children learn',
     ru: 'Дети учат стихи и песни о войне.',
     why: '<b>children</b> — «дети», их много, поэтому <b>learn</b> без -s. <b>about</b> the war — о войне.', f: [.5, .68], fx: 'notes' },
   { p: 2, plan: [3], c: ['Families', 'also', 'prepare food', 'for a special dinner.'], k: [1, 3, 2, 0], n: 'Families also',
     ru: 'Ещё семьи готовят еду для праздничного ужина.', m: ['On New Year’s Eve, families have big traditional meals.', 'families'],
-    why: '<b>also</b> («ещё», «также») стоит перед глаголом: families <b>also</b> prepare.', f: [.5, .68], fx: 'steam' },
+    why: '<b>also</b> («ещё», «также») стоит перед глаголом: families <b>also</b> prepare.', f: [.35, .68], fx: 'steam' },
 
   { p: 3, plan: [4], c: ['On 9 May,', 'there are', 'parades', 'in many cities.'], k: [3, 0, 2, 1], n: 'On 9 May,',
     ru: '9 мая во многих городах проходят парады.', m: ['They follow a parade that includes big dragons, lion dancers in colourful costumes and people playing drums.', 'parade'],
@@ -67,6 +67,6 @@ const TEXT = [
     why: '<b>but</b> — «но»: соединяет противоположные слова, <b>sad</b> и <b>happy</b>.', f: [.5, .62], fx: 'embers' },
   { p: 4, plan: [6], c: ['Russian people', 'are proud', 'of', 'their history.'], k: [1, 3, 0, 2], n: 'Russian people',
     ru: 'Русские люди гордятся своей историей.',
-    why: 'Гордиться чем-то — be proud <b>of</b>, всегда с <b>of</b>.', f: [.5, .74], fx: 'sparks' },
+    why: 'Гордиться чем-то — be proud <b>of</b>, всегда с <b>of</b>.', f: [.4, .74], fx: 'sparks' },
 ];
 TEXT.forEach((t, i) => { t.id = 's' + (i + 1); t.s = t.c.join(' '); });

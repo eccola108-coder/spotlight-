@@ -98,8 +98,9 @@ function marked(s, parts) {
   parts.forEach(p => { const at = out.toLowerCase().indexOf(p.toLowerCase(), from); if (at < 0) throw Error('no "' + p + '" in ' + s); out = out.slice(0, at) + '<b>' + out.slice(at, at + p.length) + '</b>' + out.slice(at + p.length); from = at + p.length + 7; });
   return out;
 }
-$('do').textContent = DO;
-$('ask').innerHTML = `<b>3</b>${DO}<span>${ABOUT}</span>`;
+const task = DO.replace('Ex. ', 'Ex.\u00a0');
+$('do').textContent = task;
+$('ask').innerHTML = `<b>3</b>${task}<span>${ABOUT}</span>`;
 $('points').innerHTML = PLAN.map((p, i) => `<button class="pt" data-tap="pt" data-i="${i}">${p.t}</button>`).join('');
 $('strip').innerHTML = PLAN.map(p => `<span>${p.t}</span>`).join('');
 $('read').innerHTML = [[1, 2], [3, 4]].map((ps, k) => `<div class="txt hide">${k ? '' : `<h2>${TITLE}</h2>`}${ps.map(p => `<p>${ofPar(p).map(i => `<span class="s" data-tap="s" data-i="${i}">${TEXT[i].s}</span>`).join(' ')}</p>`).join('')}</div>`).join('');
@@ -119,7 +120,7 @@ function lay() {                       // one size of letters for the whole para
   tray.style.height = th + 'px';
   par.innerHTML = list.map(i => TEXT[i].s).join(' ') + ' <u class="slot"></u>';
   const room = box.clientHeight - 44;
-  let f = $('stage').classList.contains('tall') ? 46 : 43;
+  let f = H > 1000 ? 46 : 43;
   do { par.style.fontSize = f + 'px'; f -= .5; } while (inn.offsetHeight > room && f > 24);
 }
 function draw() {                      // the paragraph as far as it is written, and the cards of the sentence
@@ -297,6 +298,7 @@ function size() {
   s.classList.toggle('tall', tall);
   Object.assign(s.style, { width: W + 'px', height: H + 'px', transform: `scale(${scale})` });
   s.style.setProperty('--w', W + 'px');
+  s.style.setProperty('--side', tall ? '0%' : Math.min(53, Math.max(45, 80 * H / W)) + '%');      // a wider picture on a tablet, so that nobody is cut off
   Petals.size(); Ink.size(scale);
   const v = $('view');
   Fx.size(v.clientWidth, v.clientHeight, Math.min(2, scale * (devicePixelRatio || 1)));
