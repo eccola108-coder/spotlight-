@@ -110,6 +110,17 @@ def locks(kind):
         for k in range(9):
             a1 = -.92 + 1.84 * k / 8
             lock(a1 * .85, 1.05, a1, .27 + .05 * math.cos(k * 2.1), .062)
+    if kind == 'bob':                                                           # a fresh haircut: an even fringe
+        for k in range(11):
+            a1 = -.98 + 1.96 * k / 10
+            lock(a1 * .85, 1.05, a1, .31, .058)
+    if kind == 'shaggy':                                                        # long ago it was cut: hair into the eyes
+        for k in range(10):
+            a1 = -1.15 + 2.3 * k / 9
+            lock(a1 * .7, 1.1, a1 + .1 * math.sin(k * 2.7), .06 + .12 * math.cos(k * 2.3), .075, .97, 1.08, .05)
+        for k in range(7):
+            a1 = -2.4 + 4.8 * k / 6
+            lock(a1, .75, a1 + .25 * math.cos(k * 3.1), .35 + .2 * math.sin(k * 1.7), .07, 1.0, 1.16, .05)
     if kind in ('bun', 'long'):
         for sd in (-1, 1):
             for k in range(5):
@@ -133,7 +144,13 @@ def f_hair(kind):
             d = smin(d, chain(P0, pts, rad, .03), .022)
         if kind == 'buns':
             d = smin(d, ell(P, (.36, .1, .52), (.17, .17, .17)) + .008 * np.cos(np.arctan2(z - .52, y - .1) * 12), .02)
-        if kind == 'long':                                                         # down over the shoulders
+        if kind == 'bob':                                                          # straight to the chin
+            q = ell(P, (0, .16, -.06), (.49, .42, .4))
+            q = smin(q, chain(P, curve([(.43, -.04, .12), (.49, -.1, -.1), (.47, -.12, -.3)], 6), [.09, .105, .11, .11, .11, .1], .03), .06)
+            q = smax(q, -ell(P, (0, -.62, -.1), (.405, .5, .6)), .04)
+            q = smax(q, -(z + .36), .02)
+            d = smin(d, q + .006 * np.cos(np.arctan2(x0, y - .1) * 30), .05)
+        if kind in ('long', 'shaggy'):                                             # down over the shoulders
             q = ell(P, (0, .3, -.22), (.4, .2, .62))
             q = smin(q, chain(P, curve([(.42, .0, .1), (.47, -.02, -.2), (.45, -.06, -.5), (.4, -.08, -.8)], 6), [.09, .1, .1, .09, .07, .02], .03), .06)
             d = smin(d, q + .009 * np.cos(np.arctan2(x0, y - .1) * 24 + z * 4), .05)
