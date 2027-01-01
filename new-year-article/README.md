@@ -16,7 +16,7 @@ The book asks for an article about a special celebration and gives only a plan o
 
     node build.mjs
 
-The recordings are `voice/s1.mp3` ... `voice/s12.mp3`, one for each sentence (about -19 LUFS), spoken only after a tap. So far there are two, `s6.mp3` and `s12.mp3`: these sentences are word for word the same in the deck "Happy New Year!", so its recordings are used. The other ten sentences are silent until they are recorded. `voice/tune.mp3` is the opening tune of that deck (5.9 s): it plays by itself on the first page when the browser allows it, otherwise with the first tap; later a tap on the title or the picture of the first page plays it again or stops it.
+The recordings are `voice/s1.mp3` ... `voice/s12.mp3`, one for each sentence (a young British voice, about -19 LUFS), spoken only after a tap. `s6.mp3` and `s12.mp3` come from the deck "Happy New Year!", where these sentences are word for word the same; the other ten were recorded for this lesson with the same voice. "31st December" is read "the 31st of December". `voice/tune.mp3` is the opening tune of that deck (5.9 s): it plays by itself on the first page when the browser allows it, otherwise with the first tap; later a tap on the title or the picture of the first page plays it again or stops it.
 
 ## Pictures
 
