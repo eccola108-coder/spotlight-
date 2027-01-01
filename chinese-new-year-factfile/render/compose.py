@@ -10,7 +10,7 @@ from grade import grade, ramp, rgb
 
 F, OUT = sys.argv[1], sys.argv[2]
 what = sys.argv[3] if len(sys.argv) > 3 else 'all'
-Q = int(os.environ.get('Q', '85'))
+Q = int(os.environ.get('Q', '90'))
 os.makedirs(OUT, exist_ok=True)
 GOLD = [(0, '#f0b036'), (.3, '#fac750'), (.62, '#ffdf82'), (1, '#fff3c6')]
 WINTER = [(0, '#dfc79a'), (.35, '#eedcb4'), (.7, '#f9edd0'), (1, '#fffaf0')]
@@ -36,19 +36,19 @@ def load(p):
     return b[..., :3], b[..., 3]
 
 
-def calm_alpha(a):
+def calm_alpha(a, top=0):
     """Far things dissolve in the silk: takes the grain out of the wide soft parts, leaves every sharp edge."""
     soft = ((a > .02) & (a < .98)).astype(np.float32)
     k = max(5, int(a.shape[1] / 110))
     wide = np.clip((nd.uniform_filter(soft, 2 * k + 1) - .5) * 4, 0, 1)
-    wide = nd.gaussian_filter(wide, k / 2)
+    wide = nd.gaussian_filter(wide, k / 2) * np.clip((np.arange(len(a))[:, None] / len(a) - top) / .03 + 1, 0, 1)      # not the thin twigs above
     return a * (1 - wide) + nd.gaussian_filter(a, k * .7) * wide
 
 
 def silk(h, w, seed=1, amount=.012):
     """Threads and faint clouds of old silk."""
     rg = np.random.default_rng(seed)
-    n = rg.normal(0, 1, (h, 1)) * .3 + rg.normal(0, 1, (1, w)) * .3
+    n = rg.normal(0, 1, (h, 1)) * .2 + rg.normal(0, 1, (1, w)) * .2
     c = nd.zoom(rg.normal(0, 1, (7, max(3, 7 * w // h))), (h / 7, w / max(3, 7 * w // h)), order=3)[:h, :w]
     return (1 + amount * n * .6 + amount * 1.6 * c[..., None][..., 0])[..., None]
 
@@ -63,7 +63,8 @@ def stars(bg, n, seed=4, top=.5):
     s = np.zeros((h, w), np.float32)
     y, x = (rg.uniform(0, 1, n) ** 1.3 * top * h).astype(int), (rg.uniform(0, 1, n) * w).astype(int)
     s[y, x] = rg.uniform(.3, 1, n)
-    s = nd.gaussian_filter(s, 1.0) * 4.5 + nd.gaussian_filter(s, 3) * 6
+    k = max(1, h / 1050)
+    s = (nd.gaussian_filter(s, k) * 4.5 + nd.gaussian_filter(s, 3 * k) * 6) * k * k
     return np.clip(bg + s[..., None] * rgb('#fff2cf'), 0, 1)
 
 
@@ -93,7 +94,7 @@ def close(i):
     g0 = grade(c0, 1.06 if i == 1 else sat)
     if i == 1:                                                       # cold light of the winter
         g0 = np.clip(g0 * np.array([.97, 1.0, 1.07], np.float32), 0, 1)
-    B = put(g0, calm_alpha(a0), b0)
+    B = put(g0, calm_alpha(a0, .5 if i == 1 else 0), b0)
     if i == 5:
         m = np.clip(1 - a0 * 1.2, 0, 1) * a1                          # only what burns in the sky
         A = A + (put(grade(c1, 2.1), a1, bg) - A) * m[..., None]
@@ -129,10 +130,13 @@ def pano():
     sky_ = np.clip((np.abs(flat(c1, a1) - up).max(2) - .1) * 5, 0, 1) * (np.abs(x - .5 - WHERE[5] / WIDTH) < .19) * (np.arange(h)[:, None] / h < .5)
     A = put(grade(c1, 1.14), calm_alpha(a1), bg)
     A = bloom(A, grade(c1, 1.5), sky_, w / 1500)
-    save(A, 'pano', Q - 1)
+    save(A, 'pano', Q - 3)
     small = np.asarray(Image.fromarray((A * 255).astype(np.uint8)).resize((w0, h0), Image.LANCZOS), np.float32) / 255
     Image.fromarray((A * 255).astype(np.uint8)).resize((1300, int(1300 * h / w)), Image.LANCZOS).save(f'{OUT}/pano0.webp', quality=62, method=6)
-    B = put(grade(c0, 1.14), calm_alpha(a0), np.asarray(Image.fromarray((np.clip(bg, 0, 1) * 255).astype(np.uint8)).resize((w0, h0), Image.LANCZOS), np.float32) / 255)
+    calm0 = calm_alpha(a0)                                           # the bare trees of the garden keep their twigs
+    tw = np.clip((.18 - np.arange(w0)[None] / w0) / .01, 0, 1) * np.clip((np.arange(h0)[:, None] / h0 - .6) / .02, 0, 1)
+    calm0 = calm0 + (a0 - calm0) * tw
+    B = put(grade(c0, 1.14), calm0, np.asarray(Image.fromarray((np.clip(bg, 0, 1) * 255).astype(np.uint8)).resize((w0, h0), Image.LANCZOS), np.float32) / 255)
     miss = []
     X = np.arange(w0)[None] / w0 * np.ones((h0, 1))
     Y = np.arange(h0)[:, None] / h0 * np.ones((1, w0))

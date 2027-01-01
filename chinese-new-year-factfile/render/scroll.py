@@ -732,14 +732,17 @@ def pano(on):
         n_ = np.clip((x - 1) / 9, 0, 1)
         massif(x, 27, .3 * h + 1.2, h, 700 + sd, haze=.7, snow=.5 if x < -16 and not on else .2, silk='#ffe3a0' if n_ < .3 else '#a678b4', foot=.45)
     for x, z_, s_, f in ((-17.6, 11.6, .62, 1), (-3.2, 13.2, .7, -1), (21.0, 13.6, .55, 1)):
+        old = set(bpy.data.objects)
         cloud((x, 23, z_), s_, f)
+        for o in set(bpy.data.objects) - old:
+            o.visible_shadow = False
     for k, (x, y) in WHERE.items():
         at(x, y, PLACE[k], on)
     ground(-16.9, 27, -4.5, 9)
     kerb = mat('stonel', '#ded5c4', .7, bump=.2, bscale=12, var=.2)            # the garden lies in a stone bed
-    box('bed', (11, 11.4, .5), (-22.2, 1.1, -.27), kerb, .02)
+    box('bed', (11, 1.3, .5), (-22.2, -4.0, -.27), kerb, .02)
     box('kerb1', (10.6, .26, .62), (-22.0, -4.5, .06), kerb, .04)
-    box('kerb2', (.26, 9.4, .5), (-16.72, .1, .0), kerb, .04)
+    box('kerb2', (.26, 7.0, .5), (-16.72, -1.1, .0), kerb, .04)
     river(-27, 27)
     quay(-27, 27)
     rg = np.random.default_rng(21)

@@ -63,7 +63,7 @@ function look(p, soft) {
   if (page === 0) return frame(el, PW, PH, { w: innerWidth, h: innerHeight }, [.765, .56], [innerWidth * .74, innerHeight * .56], 1, soft);
   const x = innerWidth && W * SIDE * scale, a = LOOK[p] || (page === 1 ? [.17, .6, 1] : [.66, .55, 1]);
   const b = { x, y: 0, w: innerWidth - x, h: innerHeight };
-  frame(el, PW, PH, b, a, [b.w / 2, b.h * .46], a[2], soft);
+  frame(el, PW, PH, b, a, [b.w / 2, b.h * .4], a[2], soft);      // above the card with the Russian
 }
 function glide(at, soft) {            // the finished scroll
   const b = $('band').firstElementChild, a = AT[at] || AT.all;
