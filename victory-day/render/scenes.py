@@ -671,12 +671,10 @@ def s9():
     for i, (x, y) in enumerate(((-2.35, -.9), (-2.6, .5))):
         M = soldier((x, y, 0), .25, 1.0, (BROWN, FAIR)[i], 'peak', hands=((-.08, -.38, 1.42), (.1, -.3, 1.4)), grips=((0, 0, 1), (0, 0, 1)), elbows=((-1, .1, -.4), (1, .1, -.4)))
         trumpet(M, (.0, -.46, 1.47), (-.06, 0, 0), 1.15)
-    for i, x in enumerate((1.75, 2.7, 3.6)):
-        pass
     bars('fence', [((2.05, .2, .86), (.05, 6, .05)), ((2.05, .2, .46), (.04, 6, .04))] + [((2.05, -2.7 + .6 * i, .44), (.035, .035, .84)) for i in range(11)], mat('fencew', '#f3ead6', .4, coat=.4))
-    G_ = folk((2.5, -.9, 0), -.75, .8, top='#d9838c', hair='buns', haircol=CHEST, skirt=('#d9838c', '#fbf7ee'), skirtz=.34, legs='#fbf7ee', hs=.46, slim=.5, hands=((-.3, -.2, 1.25), (.2, -.2, .9)))
-    hold(G_, (-.3, -.2, 1.25), 'flag', s=1.35)
-    W = folk((2.75, .2, 0), -.8, .98, top='#f3ead6', hair='long', haircol=RUST, lady=True, slim=1, skirt=('#4d7f62', '#f3ead6'), skirtz=.24, legs='#e9bd9c', hands=((-.3, -.22, 1.3), (.2, -.2, .9)))
+    G_ = folk((2.5, -.9, 0), -.75, .8, top='#d9838c', hair='buns', haircol=CHEST, skirt=('#d9838c', '#fbf7ee'), skirtz=.34, legs='#fbf7ee', hs=.46, slim=.5, hands=((-.34, -.2, 1.08), (.2, -.2, .9)))
+    hold(G_, (-.34, -.2, 1.08), 'flag', s=1.35)
+    W = folk((2.5, .75, 0), -.7, .98, top='#f3ead6', hair='long', haircol=RUST, lady=True, slim=1, skirt=('#4d7f62', '#f3ead6'), skirtz=.24, legs='#e9bd9c', hands=((-.3, -.22, 1.3), (.2, -.2, .9)))
     balloons((-.3, -.22, 1.3), ('#c42f2e', '#f5f2ea', '#4f86bf'), .22, .9, parent=W)
 
 
@@ -754,9 +752,10 @@ def s10():
     sit = dict(pelvis=(0, 0, .62), feet=((-.13, -.44, 0), (.13, -.44, 0)))
     R_ = .55
     f = lambda x, y: (-1.15 + x * math.cos(R_) - y * math.sin(R_), .2 + x * math.sin(R_) + y * math.cos(R_), 0)
-    A = folk(f(-.52, -.12), R_, 1.0, top='#4f6a86', hair='short', haircol=WHITE, old=1, smile=1.2, hs=.35, eye='#5a7488', legs='#4a4f5e', hands=((-.26, -.3, .74), (.24, -.34, .74)), look=(.15, 0), headrot=(0, 0, .15), collar_='#f4f1ea', **sit)
+    A = folk(f(-.52, -.12), R_, 1.0, hem=.08, top='#4f6a86', hair='short', haircol=WHITE, old=1, smile=1.2, hs=.35, eye='#5a7488', legs='#4a4f5e', hands=((-.26, -.3, .74), (.24, -.34, .74)), look=(.15, 0), headrot=(0, 0, .15), collar_='#f4f1ea', **sit)
     moustache(A)
-    B = folk(f(.5, -.12), R_, .95, top='#8a5f86', hair='bun', haircol=GREY, old=1, smile=1, lady=True, skirt=None, legs='#6a5a74', hands=((-.2, -.3, .78), (.34, -.24, 1.2)), look=(.15, 0), headrot=(0, 0, .15), **sit)
+    sit = dict(pelvis=(0, -.1, .74), feet=((-.13, -.5, 0), (.13, -.5, 0)), hem=.06)
+    B = folk(f(.5, -.1), R_, .95, top='#8a5f86', hair='bun', haircol=GREY, old=1, smile=1, lady=True, skirt=None, legs='#6a5a74', hands=((-.2, -.3, .78), (.34, -.24, 1.2)), look=(.15, 0), headrot=(0, 0, .15), **sit)
     glasses(B)
     K = folk((.34, -.62, 0), .75, .78, top='#e3a13c', hair='short', haircol=CHEST, hs=.46, legs='#3f5f7a', hands=((-.24, -.2, 1.2), (.32, -.22, 1.28)), look=(.15, 0), headrot=(0, 0, .1), pelvis=(0, 0, .82))
     hold(K, (.32, -.22, 1.28), 'flag', s=1.4)
@@ -803,14 +802,14 @@ def s11():
         o = inst(carnation(('#c01f2a', '#c01f2a', '#c01f2a', '#f3e9dc')[i % 4]), (rg.uniform(.15, 2.2), (.47 + .42 * st) + rg.uniform(.0, .1), .17 * (st + 1) + .045 + .03 * rg.uniform(0, 1)), (0, 0, 0), 1.25)
         o.rotation_euler = (pi / 2 - .12, 0, rg.uniform(-.7, .7))
     # the boy bends down, the girl and the mother wait
-    B = folk((-.35, -.5, 0), .95, .88, top='#fbf7ee', hair='short', haircol=CHEST, smile=.7, calm=True, hs=.44, legs='#34405a', pelvis=(0, .18, .7), lean=(0, -.62, 1), hands=((-.12, -.62, .6), (.14, -.64, .62)), grips=((0, -.5, .9), (0, -.5, .9)), feet=((-.12, .2, 0), (.12, -.16, 0)), headrot=(-.12, 0, -.2), look=(-.1, -.15), collar_='#fbf7ee')
+    B = folk((-.35, -.5, 0), .95, .88, top='#fbf7ee', hair='short', haircol=CHEST, smile=.7, calm=True, hs=.44, legs='#34405a', hem=.03, pelvis=(0, .18, .7), lean=(0, -.62, 1), hands=((-.12, -.62, .6), (.14, -.64, .62)), grips=((0, -.5, .9), (0, -.5, .9)), feet=((-.12, .2, 0), (.12, -.16, 0)), headrot=(-.12, 0, -.2), look=(-.1, -.15), collar_='#fbf7ee')
     bouquet(B, (.0, -.68, .62), (1.05, 0, 0), 2, 1.25, ribbon=False, spread=.12)
     G_ = folk((-1.22, -.85, 0), .5, .78, top='#fbf7ee', hair='bob', haircol=FAIR, smile=.8, calm=True, skirt=('#35548a', '#fbf7ee'), skirtz=.34, legs='#fbf7ee', shoe='#3a2a2a', hs=.46, slim=.5, eye='#4a7a9a', skin=2, hands=((-.1, -.3, .98), (.1, -.3, 1.02)), look=(.1, 0))
     for s_ in (-1, 1):
         bow(headof(G_), (.38 * s_, .06, .5), .32, rot=(.15, 0, -.4 * s_))
     bouquet(G_, (0, -.33, 1.0), (.2, 0, 0), 4, 1.1)
     M = folk((-1.75, .35, 0), .55, 1.0, top='#7a5a86', hair='long', haircol=CHEST, smile=.7, calm=True, lady=True, slim=1, skirt=('#4d3f5c', '#7a5a86'), skirtz=.24, legs='#e9bd9c', hands=((-.16, -.28, .95), (.2, -.3, .98)), look=(.1, -.15), headrot=(.05, 0, .1))
-    S_ = soldier((2.45, .55, 0), -.35, 1.05, BROWN, 'peak', hands=((-.24, .0, .8), (.24, .0, .8)))
+    S_ = soldier((2.22, .02, 0), -.35, 1.05, BROWN, 'peak', hands=((-.24, .0, .8), (.24, .0, .8)))
 
 
 def bench(loc, rot=0, w=1.9):
@@ -1083,7 +1082,7 @@ VIEW = {
     's6': (DAY, (.1, -5.6, 1.6), (.12, -1.1, 0, .05), 33, .1, (FILL,)),
     's7': (LAMPS, (0, -5.6, 1.45), (0, -1.5, 0, .04), 37, .05, (((-3.4, -5.6, 4.6), (0, 0, 1), 2.2, 520, '#ffe6c4'), ((3.6, -4.8, 4.4), (0, 0, 1), 2.0, 260, '#ffd2a6'), ((0, .6, 6.2), (0, 1.9, 2.6), 2.0, 260, '#fff0d0'))),
     's8': (ROOM, (.05, -3.2, 2.4), (.05, -.57, .7, .0), 41, .1, (((0, 3.4, 5.2), (0, 7, .2), 3.4, 900, '#fff4e0'), ((-2.8, -3.4, 3.1), (0, .3, 1.1), 2.2, 190, '#ffeed8'), ((2.8, -2.6, 2.8), (0, .3, 1.1), 1.8, 80, '#ffdcb4'))),
-    's9': (DAY, (-.1, -7.0, 1.8), (.02, -2.35, 0, .04), 35, .1, (FILL,)),
+    's9': (DAY, (-.1, -7.0, 1.8), (.06, -2.35, 0, .04), 32.6, .1, (FILL,)),
     's10': (ROOM, (.3, -4.9, 2.3), (.25, -1.6, 0, .02), 34, .1, (((-.5, 3.4, 6.5), (-.5, 9, .8), 4.0, 1500, '#fff4e0'), ((-2.4, -4.2, 3.2), (0, 0, .9), 2.4, 240, '#ffeed8'), ((3.0, -3.2, 2.8), (-.6, 0, .9), 1.8, 100, '#ffdcb4'))),
     's11': (DAY, (-.3, -5.9, 1.5), (.05, -1.25, 0, .04), 35, .1, (FILL,)),
     's12': (DAY, (.35, -4.6, 1.45), (.35, -.9, 0, .04), 36, .1, (FILL,)),

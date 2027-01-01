@@ -418,7 +418,7 @@ def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1)
             col = blend(col, tr, (1 - step(t, .048, .055)) * near_)
         return col
     pts = np.array([P0 - U * .22, N_ + U * .08] + [p for a in arms for p in a])
-    lo, hi = pts.min(0) - .24, pts.max(0) + .14
+    lo, hi = pts.min(0) - .24, pts.max(0) + (np.array([.24, .24, .14]) if hem else .14)      # the back of a wide hem needs room too
     cloth_ = paint('cloth', .62, .06, .16)
     cloth_.node_tree.nodes.get('Principled BSDF').inputs['Sheen Weight'].default_value = .35
     mesh_from(jacket, cjac, lo, hi, st, 'jacket', cloth_, E)
