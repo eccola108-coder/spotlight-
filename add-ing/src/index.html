@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Add -ing: Grammar Practice 5, exercise 1</title>
+<meta name="claude:search" content="An interactive English grammar lesson for the textbook exercise Add -ing to the verbs and put them in the correct box. Twelve verbs are acted out by wooden toy children who stand still as bare wood; the pupil picks the box, changes the 3D letters and clicks -ing on, and the figure gets its colours and starts to move. Ends with the completed spelling table.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <canvas id="pic"></canvas>
+  <canvas id="gl"></canvas>
+
+  <section id="cover" class="page">
+    <div class="book"><b>5</b><span>Grammar Practice</span></div>
+    <h1>Add <i>-ing</i></h1>
+    <p><b class="n">1</b>Add -ing to the verbs and put them in the correct box.</p>
+    <button class="pill dark big" data-do="start">Start</button>
+  </section>
+
+  <section id="verb" class="page">
+    <header><b class="n">1</b><span>Add <i>-ing</i> to the verbs and put them in the correct box.</span><div id="lamps"></div></header>
+    <h2 id="ask"></h2>
+    <div id="word" aria-live="polite"></div>
+    <div id="help"><div class="pills"><button class="pill" data-do="ru" id="ru">Перевод</button><button class="pill" data-do="why" id="why">Почему так?</button></div><div id="note"></div></div>
+    <div id="boxes"></div>
+  </section>
+
+  <section id="all" class="page">
+    <header><b class="n">1</b><span>Add <i>-ing</i> to the verbs and put them in the correct box.</span></header>
+    <div id="grid"></div>
+  </section>
+
+  <section id="table" class="page">
+    <header><b class="n">1</b><span>Add <i>-ing</i> to the verbs and put them in the correct box.</span></header>
+    <div id="sheet"></div>
+  </section>
+
+  <nav class="bar">
+    <button class="pill" data-do="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Назад</button>
+    <button class="pill" data-do="all" id="toall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Все глаголы</button>
+    <button class="pill" data-do="table" id="totable"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9.2 5v14M14.8 5v14"/></svg>Таблица</button>
+    <button class="pill" data-do="again" id="again">Начать заново</button>
+    <button class="pill" data-do="key" id="key">Ответы</button>
+    <span class="gap"></span>
+    <button class="pill" data-do="wipe" id="wipe">Стереть</button>
+    <button class="round" data-do="pen" id="pen" aria-label="Красная ручка"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 012.9 0l.5.5a2 2 0 010 2.9L8.6 18.8z"/><path d="M14.5 6.2l3.3 3.3"/></svg></button>
+    <button class="pill dark" data-do="next" id="next">Дальше<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+<canvas id="ink"></canvas>
+<noscript>This lesson needs JavaScript.</noscript>
+<script>/*JS*/</script>
+<!--DATA-->
+</body>
+</html>
