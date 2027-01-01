@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import GLYPHS from 'glyphs';
 import { Magic, GOLD, rnd } from './magic.js';
 
-const COL = { base: '#2b3f78', mark: '#eda21c', ing: '#dd4b38', bad: '#d3281d' };
+export const COL = { base: '#2b3f78', mark: '#eda21c', ing: '#dd4b38', bad: '#d3281d' };
 const geo = {};
-function geometry(ch) {
+export function geometry(ch) {
   if (geo[ch]) return geo[ch];
   const sp = new THREE.ShapePath(), g = GLYPHS.g[ch], E = 1 / GLYPHS.upm;
   for (const c of g.c) {
@@ -18,7 +18,7 @@ function geometry(ch) {
   G.translate(-g.w * E / 2, 0, -.075);
   return geo[ch] = G;
 }
-const adv = ch => GLYPHS.g[ch].w / GLYPHS.upm + .028;
+export const adv = ch => GLYPHS.g[ch].w / GLYPHS.upm + .028;
 export const width = s => [...s].reduce((a, c) => a + adv(c), 0);
 
 export class Letters {

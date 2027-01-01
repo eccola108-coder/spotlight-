@@ -11,7 +11,7 @@ export function unlock() {
     if (ac.state !== 'running') ac.resume();
   } catch (e) { /* no sound */ }
 }
-function drop(f, g = 1, at = 0) {
+export function drop(f, g = 1, at = 0) {
   if (!ac) return;
   const t = ac.currentTime + .01 + at, o = ac.createOscillator(), a = ac.createGain();
   o.type = 'sine';

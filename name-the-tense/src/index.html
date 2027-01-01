@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Name the tense: Grammar Practice 5, exercise 2</title>
+<meta name="claude:search" content="An interactive English grammar lesson for the textbook exercise Put the verbs in the correct tense, name the tense: four short dialogues, nine gaps. The pupil turns wooden reels to build the verb form and then names the tense; little wooden worlds get their colours and come alive, seasons go round for the Present Simple, and time runs backwards for the Past Simple. Ends with the four complete dialogues.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="aura"></div>
+  <div id="shot"><div id="paper"></div><canvas id="pic"></canvas></div>
+  <div id="time" aria-hidden="true"></div>
+
+  <section id="cover" class="page">
+    <div class="book"><b>5</b><span>Grammar Practice</span></div>
+    <h1>Name<br>the tense</h1>
+    <p><b class="n">2</b>Put the verbs in the correct tense. Name the tense.</p>
+    <button class="pill dark big" data-do="start">Start</button>
+  </section>
+
+  <section id="gap" class="page">
+    <header><b class="n">2</b><span>Put the verbs in the correct tense. Name the tense.</span><div id="lamps"></div></header>
+    <div id="line"></div>
+    <div id="talk"></div>
+    <h2 id="ask"></h2>
+    <div id="simple"></div>
+    <button class="round swap" data-do="swap" id="swap" aria-label="Поменять местами"><svg viewBox="0 0 24 24"><path d="M4 8.5h14M14.5 5l3.5 3.5L14.5 12M20 16H6M9.5 12.5L6 16l3.5 3.5"/></svg></button>
+    <button class="pill dark mid" data-do="check" id="check">Проверить</button>
+    <div id="tenses"></div>
+    <div id="end"><h3></h3><div class="pills"><button class="pill" data-do="ru" id="ru">Перевод</button><button class="pill" data-do="why" id="why">Почему так?</button></div><div id="note"></div></div>
+  </section>
+
+  <section id="all" class="page">
+    <header><b class="n">2</b><span>Put the verbs in the correct tense. Name the tense.</span></header>
+    <div id="cards"></div>
+  </section>
+
+  <canvas id="gl"></canvas>
+
+  <nav class="bar">
+    <button class="pill" data-do="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Назад</button>
+    <button class="pill" data-do="all" id="toall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Все диалоги</button>
+    <button class="pill" data-do="key" id="key">Ответы</button>
+    <button class="pill" data-do="rus" id="rus">Перевод</button>
+    <button class="pill" data-do="again" id="again">Начать заново</button>
+    <span class="gapx"></span>
+    <button class="pill" data-do="wipe" id="wipe">Стереть</button>
+    <button class="round" data-do="pen" id="pen" aria-label="Красная ручка"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 012.9 0l.5.5a2 2 0 010 2.9L8.6 18.8z"/><path d="M14.5 6.2l3.3 3.3"/></svg></button>
+    <button class="pill dark" data-do="next" id="next">Дальше<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+<canvas id="ink"></canvas>
+<noscript>This lesson needs JavaScript.</noscript>
+<script>/*JS*/</script>
+<!--DATA-->
+</body>
+</html>
