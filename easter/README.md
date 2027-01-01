@@ -8,7 +8,7 @@ The book asks for an article about a special celebration and gives only a plan o
 - Writing: four paragraphs, thirteen sentences. The pupil puts each sentence together from ready pieces; no keyboard. The picture is a pencil drawing at first; with every right piece a brush paints the next part of it. A wrong piece turns red at once.
 - "Подсказка" gives the sentence in Russian and, where there is one, the matching sentence of Ex. 1; after the sentence is ready the same button is "Почему?".
 - The finished article on two pages: a tap on a sentence shows its picture, the Russian is on request.
-- The notebook: the plan and the beginnings of the sentences; a tap opens the rest.
+- The last page, for the teacher: the whole text on one sheet. "Перевод" shows the whole text in Russian, or only the sentence that was tapped.
 - Red pen, eraser, protection from accidental touches (`src/input.js`).
 
 The calendar in the picture of sentence 2 shows the real dates of Orthodox Easter: 12 April 2026, 2 May 2027, 16 April 2028.

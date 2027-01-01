@@ -91,17 +91,15 @@ h2 { font-size: 43px; line-height: 1.15; font-weight: 780; letter-spacing: -.02e
 #read h2 { margin-bottom: .36em; }
 #read .txt p + p { margin-top: .6em; }
 
-/* ---------- the page for the notebook ---------- */
+/* ---------- the whole text on one page ---------- */
 #book { background: linear-gradient(170deg, #fbeceb, #f3d6d8); }
-#nb { position: absolute; left: 34px; right: 34px; top: 24px; bottom: 92px; background: #fffef9; border-radius: 24px; box-shadow: 0 8px 26px rgba(120, 50, 58, .18); padding: 18px 40px 16px; }
+#nb { position: absolute; left: 34px; right: 34px; top: 24px; bottom: 92px; background: #fffef9; border-radius: 24px; box-shadow: 0 8px 26px rgba(120, 50, 58, .18); padding: 24px 52px 16px; }
 #nt { text-align: center; }
-#cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 62px; line-height: 1.38; font-weight: 570; position: relative; }
-#cols::before { content: ''; position: absolute; left: 50%; top: 8px; bottom: 0; border-left: 3px solid #efc9c6; }
-.lab span { white-space: nowrap; }
-.lab { font-size: 27px; line-height: 1.2; font-weight: 720; color: var(--red); margin: .44em 0 .1em; }
-.ln { position: relative; cursor: pointer; padding: .06em 0 .1em; }
-.ln i { font-style: normal; color: transparent; text-decoration: underline dotted #c9979d; text-decoration-thickness: 3px; text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: .16em; transition: color .35s; }
-.ln.open i { color: var(--ok); text-decoration-color: transparent; }
+#cols, #rus { position: absolute; left: 52px; right: 52px; top: 92px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 76px; line-height: 1.44; font-weight: 560; letter-spacing: -.004em; }
+#cols p + p, #rus p + p { margin-top: .6em; }
+#rus, .ru #cols { visibility: hidden; }
+.ru #rus { visibility: visible; }
+#book #tip { font-size: 34px; line-height: 1.34; right: auto; bottom: auto; padding: 14px 22px 16px; display: flex; flex-direction: column; justify-content: center; border: 2px solid #ecc26a; z-index: 2; }
 
 /* bar */
 #bar { position: absolute; left: var(--side); right: 0; bottom: 0; height: 84px; padding: 0 30px 6px 34px; display: flex; align-items: center; gap: 13px; pointer-events: none; transition: opacity .4s; z-index: 2; }
@@ -114,7 +112,7 @@ h2 { font-size: 43px; line-height: 1.15; font-weight: 780; letter-spacing: -.02e
 #pen.on { background: #d02b26; color: #fff; }
 .pill { height: 56px; padding: 0 26px 2px; border-radius: 28px; background: #fffef9; font-size: 27px; font-weight: 620; white-space: nowrap; box-shadow: 0 4px 12px rgba(120, 50, 58, .18); border: 1.5px solid var(--line); transition: transform .15s, background .2s; }
 .pill.on { background: var(--mark); }
-#score { font-size: 28px; font-weight: 660; margin: 0 auto 0 12px; white-space: nowrap; }
+#gap { flex: 1; }
 #next { width: auto; padding: 0 24px 0 30px; font-size: 27px; font-weight: 680; display: flex; align-items: center; gap: 12px; background: #ffd56f; border-color: #d9a52e; }
 #next.wait { background: #fffef9; border-color: var(--line); }
 #next.ring { box-shadow: 0 0 0 6px rgba(255, 224, 130, .8), 0 4px 12px rgba(120, 50, 58, .18); }
@@ -128,6 +126,6 @@ h2 { font-size: 43px; line-height: 1.15; font-weight: 780; letter-spacing: -.02e
 .tall #cov { inset: auto 0 0; height: min(100%, calc(var(--w) * 1.02)); object-position: 84% 100%; }
 .tall #cover::after { background: linear-gradient(#fffaf6 0, rgb(255, 249, 245) max(calc(var(--t) + 1%), 28%), rgba(255, 248, 244, .86) max(calc(var(--t) + 4%), 41%), rgba(255, 246, 242, 0) max(calc(var(--t) + 13%), 56%)); }
 .tall #cover div { left: 64px; top: 5%; transform: none; }
-.tall #cols { display: block; }
-.tall #cols::before { display: none; }
+.tall #cols, .tall #rus { display: block; }
+.tall #cols > div + div, .tall #rus > div + div { margin-top: .6em; }
 @media (prefers-reduced-motion: reduce) { #pano, .ph, .ph *, #tip { transition-duration: .01s !important; } }

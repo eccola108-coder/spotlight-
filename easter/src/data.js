@@ -1,5 +1,5 @@
 /* Exercise 3, Spotlight 6, Workbook, p. 32, unit 5d. The article is the teacher's own text, word for word. */
-const TITLE = 'Easter in Russia';
+const TITLE = 'Easter in Russia', TITLE_RU = 'Пасха в России';
 const DO = 'Write an article about a special celebration in your country. Use Ex. 1 as a model.';
 const ABOUT = 'Write about:';
 
