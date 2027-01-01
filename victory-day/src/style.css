@@ -37,12 +37,16 @@ button:focus-visible { outline: 4px solid var(--red); outline-offset: 3px; }
 #cover { background: #cfe2ee; }
 #cov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; }
 #petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 86% at 8% 42%, rgba(250, 252, 240, .97) 0, rgba(249, 251, 238, .95) 52%, rgba(248, 250, 236, .74) 70%, rgba(247, 250, 235, .3) 86%, rgba(246, 249, 234, 0) 100%); }
+#cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 54% 44% at 4% 31%, rgba(250, 252, 240, 0.9) 0, rgba(249, 251, 238, 0.88) 50%, rgba(248, 250, 236, 0.66) 70%, rgba(247, 250, 235, 0.26) 86%, rgba(246, 249, 234, 0) 100%), radial-gradient(ellipse 41% 92% at 2% 50%, rgba(250, 252, 240, 0.97) 0, rgba(249, 251, 238, 0.94) 50%, rgba(248, 250, 236, 0.7) 70%, rgba(247, 250, 235, 0.26) 86%, rgba(246, 249, 234, 0) 100%); }      /* wide behind the title, narrow beside the people */
 #cover div { position: absolute; left: 84px; top: 50%; transform: translateY(-51%); width: 760px; z-index: 1; }
 #cover .src { font-size: 31px; font-weight: 650; }
 #cover h1 { font-size: 128px; line-height: .98; font-weight: 780; letter-spacing: -.04em; margin: 24px 0 32px -7px; color: var(--red); white-space: nowrap; }
 #cover small { display: block; font-size: 80px; line-height: 1.12; letter-spacing: -.03em; font-weight: 740; margin-left: 4px; }
 #cover .do { font-size: 35px; line-height: 1.36; font-weight: 590; width: 560px; }
+.pad #cover h1 { font-size: 110px; }                          /* on a tablet the picture begins earlier */
+.pad #cover small { font-size: 70px; }
+.pad #cover .src { font-size: 28px; }
+.pad #cover .do { width: 530px; font-size: 34px; }
 #cover div button { margin-top: 42px; height: 76px; padding: 0 42px 0 48px; border-radius: 38px; background: var(--red); color: #fff; font-size: 32px; font-weight: 650; display: inline-flex; align-items: center; gap: 18px; box-shadow: 0 10px 28px rgba(110, 20, 30, .32); transition: transform .15s; }
 #cover div button svg { width: 28px; height: 28px; }
 

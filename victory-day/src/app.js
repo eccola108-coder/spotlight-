@@ -296,6 +296,7 @@ function size() {
   W = innerWidth / scale; H = innerHeight / scale;
   const s = $('stage');
   s.classList.toggle('tall', tall);
+  s.classList.toggle('pad', !tall && H > 1000);
   Object.assign(s.style, { width: W + 'px', height: H + 'px', transform: `scale(${scale})` });
   s.style.setProperty('--w', W + 'px');
   s.style.setProperty('--side', tall ? '0%' : Math.min(53, Math.max(45, 80 * H / W)) + '%');      // a wider picture on a tablet, so that nobody is cut off
