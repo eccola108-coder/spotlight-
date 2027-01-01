@@ -629,6 +629,7 @@ def statue(loc, s=1.0, rot=0.0, flag_=True, ped=(1.5, 1.5, 1.7), parent=None, te
                head_=dict(hair=None, smile=.3, calm=True, lids=.3), headrot=(-.08, 0, .12), st=ST * 1.3, parent=E)
     helmet(K, b)
     sidehair(headof(K), '#806030')
+    lathe('nck', [(.085, 0), (.074, .1), (.074, .2)], (0, .01, 1.26), b, 28, parent=K, cap=False)
     drop(K, 'sashend', 'sknot', 'hl')
 
     def cloak(u, v):                                                         # a cape over the shoulders, blown to one side
@@ -636,6 +637,7 @@ def statue(loc, s=1.0, rot=0.0, flag_=True, ped=(1.5, 1.5, 1.7), parent=None, te
         r = .2 + .2 * v ** .8 + .03 * v * math.sin(a * 7)
         return (r * math.sin(a) + .2 * v * v, -(r * .8) * math.cos(a) + .1 * v, 1.24 - .1 * abs(math.sin(a)) * (1 - v) - .86 * v)
     grid('cloak', 70, 26, cloak, b, parent=K, solid=.02)
+    lathe('colr', [(.158, -.03), (.146, .02), (.152, .065), (.16, .088), (.147, .094), (.128, .065), (.12, .02)], (0, .005, 1.245), b, 40, scale=(1, .86, 1), parent=K, cap=False)      # a stand-up collar
     for o in kids(K):
         if hasattr(o.data, 'materials') and o.data is not None and len(o.data.materials):
             for i in range(len(o.data.materials)):

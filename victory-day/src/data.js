@@ -22,7 +22,7 @@ const TEXT = [
     why: '<b>Victory Day</b> — название праздника, оба слова с большой буквы. Праздник один, поэтому <b>a</b> very important <b>holiday</b>.', f: [.5, .66], fx: 'petals' },
   { p: 1, plan: [0], c: ['People', 'celebrate', 'it', 'on', 'the 9th of May.'], k: [1, 4, 0, 3, 2], n: 'People celebrate',
     ru: 'Люди празднуют его 9 мая.', m: ['The way the Chinese people all get together to celebrate the New Year makes it a very special time.', 'people', 'celebrate'],
-    why: '<b>it</b> — это Victory Day, чтобы не повторять название. С датой всегда <b>on</b>: <b>on</b> the 9th of May.', f: [.5, .62], fx: 'paper' },
+    why: '<b>it</b> — это Victory Day, чтобы не повторять название. С датой всегда <b>on</b>: <b>on</b> the 9th of May.', f: [.68, .62], fx: 'paper' },
   { p: 1, plan: [2], c: ['It is', 'a special day', 'because', 'it celebrates', 'the victory', 'in World War II.'], k: [3, 0, 5, 2, 1, 4], n: 'It is a special day because',
     ru: 'Это особенный день, потому что в этот день празднуют победу во Второй мировой войне.', m: ['The Spring Festival lasts for several weeks and celebrates the earth waking up after the cold winter.', 'celebrates'],
     why: '<b>because</b> — потому что: после него мы называем причину. С <b>it</b> у глагола окончание <b>-s</b>: it celebrate<b>s</b>.', f: [.5, .45], fx: 'embers' },

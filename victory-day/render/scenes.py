@@ -297,7 +297,7 @@ def s6():
     street(9, True)
     clouds(2)
     wd = wood('kioskw', '#f2e6cf', '#dcc7a0', coat=.2)
-    gw = mat('kioskg', '#3f7a5e', .4, coat=.5)
+    gw = mat('kioskg', '#4a8768', .7)
     K = empty('kiosk', (.15, 1.3, 0))
     bars('fr', [((x, 0, 1.45), (.13, .13, 2.9)) for x in (-1.95, 1.95)] + [((x, 1.5, 1.45), (.13, .13, 2.9)) for x in (-1.95, 1.95)] + [((0, 0, 2.86), (4.05, .16, .16)), ((0, 1.5, 1.45), (4.0, .06, 2.9))], gw, K, .012)
     box('cnt', (3.9, .62, .09), (0, -.12, .98), wood('counter', '#b9763c', '#8a5228', coat=.5), .02, parent=K)
@@ -325,10 +325,10 @@ def s6():
         lathe('b', [(0, 0), (.14, 0), (.18, .4), (.19, .41), (.17, .4), (0, .38)], (0, 0, 0), mat('zinc#7fa6b8', '#7fa6b8', .32, .55), 40, parent=E, cap=False)
         lilacspray(E, (0, 0, .28), (0, 0, 0), 1.35, 7, c)
     # the florist
-    point((.1, .9, 2.6), 26, '#fff0d8', .5)
-    A = folk((.25, 1.72, .1), -.1, 1.02, top='#e9b9a4', hair='bun', haircol=CHEST, lady=True, slim=1, skirt=('#5f8a6a', '#e9b9a4'), legs_on=False, hands=((-.2, -.66, 1.16), (.3, -.3, 1.12)), look=(-.3, -.25), headrot=(.1, 0, -.15))
+    point((.25, .55, 2.35), 60, '#fff0d8', .4)
+    A = folk((.3, 1.72, .1), -.1, 1.02, top='#efc468', hair='bun', haircol=CHEST, lady=True, slim=1, skirt=('#5f8a6a', '#efc468'), legs_on=False, hands=((-.24, -.66, 1.08), (.3, -.3, 1.12)), look=(-.3, -.25), headrot=(.1, 0, -.15))
     apron(A, '#5f8a6a', '#f6efe0')
-    bouquet(A, (-.2, -.66, 1.16), (.45, 0, 0), 5, 1.15, paper='#f6ecd2')
+    bouquet(A, (-.24, -.66, 1.08), (.45, 0, 0), 5, 1.15, paper='#f6ecd2')
     # the girl and her father
     G_ = folk((-.42, -.62, 0), .5, .8, top='#5f8fb8', hair=None, haircol=FAIR, skirt=('#5f8fb8', '#fbf7ee'), skirtz=.34, legs='#fbf7ee', shoe='#c23a3c', hs=.46, slim=.5, hands=((-.2, -.26, .92), (.26, -.32, 1.16)), headrot=(-.05, 0, .1), look=(.15, .1), eye='#4a7a9a', skin=2, face_=dict(hair='bob'))
     bow(headof(G_), (.26, -.06, .62), .3, rot=(.1, .3, .2))
