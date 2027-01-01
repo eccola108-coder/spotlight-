@@ -16,7 +16,7 @@ The book asks for an article about a special celebration and gives only a plan o
 
     node build.mjs
 
-The recordings lie in `voice/s1.mp3` ... `voice/s13.mp3` (one for each sentence, a young British voice, about -19 LUFS); a sentence is spoken only after a tap. `voice/tune.mp3` is the balalaika of the deck "Happy Maslenitsa!" (5.6 s): it plays by itself on the first page when the browser allows it, otherwise with the first tap; later a tap on the title or the picture of the first page plays it again or stops it. Without these files the page works too, only silently.
+The recordings lie in `voice/s1.mp3` ... `voice/s13.mp3` (one for each sentence, a young British voice, about -19 LUFS); a sentence is spoken only after a tap. In `s1.mp3` the word "Maslenitsa", stressed on its first syllable, is taken from the recordings of the deck "Happy Maslenitsa!" (there it was written for the voice as "Ма́сленица"; written in Latin letters it gets the stress on the second syllable). `voice/tune.mp3` is the balalaika of the deck "Happy Maslenitsa!" (5.6 s): it plays by itself on the first page when the browser allows it, otherwise with the first tap; later a tap on the title or the picture of the first page plays it again or stops it. Without these files the page works too, only silently.
 
 ## Pictures
 
