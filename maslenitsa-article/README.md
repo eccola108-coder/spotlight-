@@ -16,7 +16,7 @@ The book asks for an article about a special celebration and gives only a plan o
 
     node build.mjs
 
-There is no voice yet. Recordings, one for each sentence, go into `voice/s1.mp3` ... `voice/s13.mp3`; the build takes them in by itself.
+The recordings lie in `voice/s1.mp3` ... `voice/s13.mp3` (one for each sentence, a young British voice, about -19 LUFS); a sentence is spoken only after a tap. `voice/tune.mp3` is the balalaika of the deck "Happy Maslenitsa!" (5.6 s): it plays by itself on the first page when the browser allows it, otherwise with the first tap; later a tap on the title or the picture of the first page plays it again or stops it. Without these files the page works too, only silently.
 
 ## Pictures
 

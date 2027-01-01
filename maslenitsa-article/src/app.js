@@ -46,6 +46,23 @@ const play = src => { player.src = src; player.play().catch(() => {}); };
 const say = id => { player.pause(); if (VOICE[id]) { saying = id; play(blob(id)); } else Drops.tap(); };
 player.addEventListener('error', () => { if (saying && player.src.startsWith('blob:')) play(VOICE[saying]); });
 
+/* ---------- the balalaika: on the first page by itself when the browser allows it, otherwise with the first tap; later only with a tap on the title or the picture ---------- */
+const Tune = (() => {
+  const a = new Audio();
+  let heard = false, src = '';
+  a.addEventListener('playing', () => { heard = true; });
+  const play = () => { if (!src) return false; a.currentTime = 0; a.play().catch(() => {}); return true; };
+  const on = () => !a.paused && !a.ended;
+  return {
+    load(s) { src = s; a.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(s.split(',')[1]), c => c.charCodeAt(0))], { type: 'audio/mpeg' })); if (!page) play(); },
+    first: () => !page && !heard && play(),            // the very first tap, whatever it hits
+    tap: () => { on() ? a.pause() : play(); },
+    stop: () => a.pause(),
+    get on() { return on(); },
+  };
+})();
+window.TUNE = Tune.load;
+
 /* ---------- pictures: they arrive after the page has started ---------- */
 const have = {};
 const phs = TEXT.map((t, i) => {
@@ -462,7 +479,9 @@ Input.init({
   onTap(el) {
     Drops.wake();
     const k = el.dataset.tap;
-    if (k === 'task' || k === 'par') { Drops.turn(); open(+el.dataset.go, k === 'par'); }
+    if (k === 'tune') return Tune.tap();
+    if (!Tune.first()) { Tune.stop(); if (k === 'task' || k === 'par') Drops.turn(); }
+    if (k === 'task' || k === 'par') { open(+el.dataset.go, k === 'par'); }
     if (k === 'menu') { Drops.turn(); go(0); }
     if (k === 'next') next();
     if (k === 'back') back();
@@ -477,6 +496,7 @@ Input.init({
 });
 Ink.watch(n => $('wipe').classList.toggle('hide', !n));
 addEventListener('keydown', e => {
+  if (/^(Arrow|Page)/.test(e.key)) Tune.stop();
   if (e.key === 'ArrowRight' || e.key === 'PageDown') page ? next() : go(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') back();
 });

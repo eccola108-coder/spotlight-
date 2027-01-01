@@ -1,5 +1,5 @@
 // Puts everything into one file that works offline: node build.mjs [folder with the pictures] [output file]
-// The fonts are the ones of exercise 1 (../chinese-new-year). Recordings, when there are any, lie in voice/s1.mp3 ... s13.mp3.
+// The fonts are the ones of exercise 1 (../chinese-new-year). The recordings lie in voice/s1.mp3 ... s13.mp3, the balalaika of the first page in voice/tune.mp3.
 import { readFileSync as r, writeFileSync as w, statSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,7 @@ const pic = n => existsSync(join(img, n + '.webp')) ? `<script>PIC('${n}','data:
 const put = (h, k, v) => { if (!h.includes(k)) throw Error(k); return h.replace(k, () => v); };
 const ids = Array.from({ length: 13 }, (_, i) => 's' + (i + 1));
 const voice = Object.fromEntries(ids.filter(n => existsSync(join(d, 'voice', n + '.mp3'))).map(n => [n, 'data:audio/mpeg;base64,' + b64(join(d, 'voice', n + '.mp3'))]));
+const tune = existsSync(join(d, 'voice', 'tune.mp3')) ? `<script>TUNE('data:audio/mpeg;base64,${b64(join(d, 'voice', 'tune.mp3'))}')</script>` : '';
 let h = src('index.html');
 h = put(h, '/*FONTS*/', fonts);
 h = put(h, '/*CSS*/', src('style.css'));
@@ -19,6 +20,6 @@ h = put(h, '/*INPUT*/', src('input.js'));
 h = put(h, '/*FX*/', src('fx.js'));
 h = put(h, '/*APP*/', src('app.js'));
 // the page starts first; then the cover, the picture of Ex. 1, the first picture, the voice, the other pictures with their frost
-h = put(h, '<!--PICTURES-->', [...['cover0', 'sun', 'cover', 'model', 's1o', 's1'].map(pic), Object.keys(voice).length ? `<script>Object.assign(VOICE, ${JSON.stringify(voice)})</script>` : '', ...ids.slice(1).flatMap(n => [n + 'o', n]).map(pic)].join('\n'));
+h = put(h, '<!--PICTURES-->', [...['cover0', 'sun'].map(pic), tune, ...['cover', 'model', 's1o', 's1'].map(pic), Object.keys(voice).length ? `<script>Object.assign(VOICE, ${JSON.stringify(voice)})</script>` : '', ...ids.slice(1).flatMap(n => [n + 'o', n]).map(pic)].join('\n'));
 w(out, h);
 console.log(out, (statSync(out).size / 1e6).toFixed(2) + ' MB', Object.keys(voice).length + ' recordings');
