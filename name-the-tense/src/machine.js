@@ -19,14 +19,14 @@ function wood() {                                    // the whole way round the 
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const words = {};
-function wordGeo(w) {                                // a word as one mesh, its middle at 0
+export function wordGeo(w) {                                // a word as one mesh, its middle at 0
   if (words[w]) return words[w];
   const P = [], N = []; let x = -width(w) / 2;
   for (const ch of w) { const g = geometry(ch), k = adv(ch), p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 3) P.push(p[i] + x + k / 2, p[i + 1] - .25, p[i + 2]); N.push(...n); x += k; }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return words[w] = G;
 }
 const round = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-const block = (w, h, d, r, b = 4) => { const g = new THREE.ExtrudeGeometry(round(w - 2 * b, h - 2 * b, r), { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 6 }); return g.translate(0, 0, -d / 2 + b); };
+export const block = (w, h, d, r, b = 4) => { const g = new THREE.ExtrudeGeometry(round(w - 2 * b, h - 2 * b, r), { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 6 }); return g.translate(0, 0, -d / 2 + b); };
 
 export class Machine extends Letters {
   constructor(cv) {
