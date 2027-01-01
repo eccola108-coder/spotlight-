@@ -85,6 +85,13 @@ def flat(path, kind, seed=1):
     im = Image.open(path).convert('RGBA')
     a = np.asarray(im, float)
     al = a[..., 3:] / 255
+    if kind == 'night':                                                     # the rays of the salute glow in colour, not white
+        Y, X = np.mgrid[0:im.height, 0:im.width] / np.array([im.height, im.width])[:, None, None]
+        k = np.clip((.49 - Y) / .05, 0, 1) * np.clip(1 - np.clip(np.abs(X - .5) - .3, 0, 1) / .05 * (Y > .33), 0, 1)
+        c = a[..., :3]
+        lum = c.max(2, keepdims=True)
+        k = k * np.clip((lum[..., 0] - 205) / 30, 0, 1) * np.clip((c.min(2) - 45) / 50, 0, 1)      # only the pale rays, not the tower behind them
+        a = np.concatenate([np.clip(lum + (c - lum) * (1 + 1.15 * k[..., None]), 0, 255), a[..., 3:]], 2)
     return sky(im.width, im.height, kind, seed) * (1 - al) + a[..., :3] * al
 
 
