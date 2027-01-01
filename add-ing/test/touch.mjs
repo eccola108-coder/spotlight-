@@ -35,7 +35,7 @@ await Promise.all([
     ok('wrong letter: nothing doubled', await st('__ing.words.L.length') === 4 && await st('!!__ing.words.L[0].badAt'));
     q = await let_(3); await T('touchStart', q); for (let i = 1; i < 6; i++) await T('touchMove', [q[0] + i * 16, q[1] - 8]); await T('touchEnd'); await w(80);
     ok('pull the p: a second p', await st('__ing.words.L.length') === 5);
-    await w(1500);
+    await w(2600);
     q = await let_(1, true); await T('touchStart', q); await T('touchMove', [q[0] + 40, q[1] + 70]); await T('touchEnd'); await w(300);
     ok('-ing dropped elsewhere comes back', await st(step) === 'ing' && await st('!!__ing.words.tail'));
     q = await let_(1, true); await T('touchStart', q); await T('touchEnd'); await w(100);

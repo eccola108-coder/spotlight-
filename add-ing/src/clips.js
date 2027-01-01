@@ -49,6 +49,10 @@ export class Player {
     this.held = !c.full;
     this.mode = 'wipe'; this.t0 = performance.now();
   }
+  again() {                                       // the full action once more, from its beginning
+    const n = performance.now(); this.paused = 0;
+    if (this.mode === 'live' && !this.held && this.clip.mode !== 'loop') { this.t0 = n; this.last = -1; }
+  }
   toggle() { if (this.mode !== 'live') return; const n = performance.now(); if (this.paused) { this.t0 += n - this.paused; this.paused = 0; } else this.paused = n; }
   hide() { this.want = null; this.mode = 'off'; this.clip = null; this.c.clearRect(0, 0, this.cv.width, this.cv.height); }
   put(ctx, im, al = 1) { ctx.globalAlpha = al; ctx.drawImage(im.s, 0, 0, this.cv.width, this.cv.height); ctx.drawImage(im.f, 0, 0, this.cv.width, this.cv.height); ctx.globalAlpha = 1; }

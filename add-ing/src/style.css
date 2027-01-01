@@ -9,7 +9,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 button:focus{outline:none}button:focus-visible{outline:3px solid #2f7fc0}
 #bg{position:absolute;inset:0;background:radial-gradient(90% 95% at 32% 36%,var(--c1),var(--c2) 58%,var(--c3));transition:--c1 .6s,--c2 .6s,--c3 .6s}
 #stage{position:absolute;left:0;top:0;width:1600px;height:var(--H);transform-origin:0 0}
-#pic{position:absolute}
+#pic{position:absolute;transform-origin:50% 90%}
+#aura{position:absolute;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(255,250,226,.95) 0,rgba(255,240,190,.55) 34%,rgba(255,240,190,0) 70%)}
 #gl{position:absolute;left:0;top:0;pointer-events:none}
 #ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .page{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .25s}

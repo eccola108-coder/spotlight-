@@ -31,6 +31,7 @@ function size() {
   // the picture
   const ph = cover ? Math.min(850, H - 110) : Math.min(by - 82, 650), pw = ph * 1.25;
   Object.assign(pic.style, { width: pw + 'px', height: ph + 'px', left: (cover ? 1600 - pw + 40 : 405 - pw / 2) + 'px', top: (cover ? (H - ph) / 2 - 20 : 84 + (by - 84 - ph) / 2) + 'px' });
+  Object.assign(F, { x: 405, y: 84 + (by - 84) / 2, w: pw, h: ph });
   const cw = Math.min(1120, Math.round(pw * K * d)); pic.width = cw; pic.height = Math.round(cw * .8); player.dirty = true; player.full = false; player.last = -1;
   // the word
   const top = 84, mid = by - top, base = top + mid * .52;
@@ -42,6 +43,43 @@ function size() {
   if (S.page === 'all' || S.page === 'table') toys();
 }
 const toStage = (x, y) => ({ x: (x - X) / K, y: (y - Y) / K });
+
+// ───── the wooden child wakes up ─────
+const F = { x: 405, y: 400, w: 700, h: 560 };                         // where the picture stands, in stage units
+function hop(high, turns = 1) {
+  const k = [{ transform: 'none', easing: 'ease-out' }]; high = Math.min(high, F.y - F.h / 2 - 84 + 8);      // never into the heading
+  for (let i = 0; i < turns; i++) { const h = high * (1 - i * .3), r = turns > 1 ? (i % 2 ? 2.2 : -2.2) : 0; k.push({ transform: `translateY(${h * .1}px) scale(1.05,.93)`, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: `translateY(${-h}px) rotate(${r}deg) scale(.98,1.03)`, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: 'translateY(0) scale(1.045,.95)', easing: 'ease-out' }); }
+  k.push({ transform: 'none' }); pic.animate(k, { duration: 260 + 460 * turns });
+}
+function aura(size, ms) {
+  const a = $('#aura'), d = F.h * 1.5; Object.assign(a.style, { width: d + 'px', height: d + 'px', left: F.x - d / 2 + 'px', top: F.y - d / 2 + 'px' });
+  a.animate([{ transform: 'scale(.25)', opacity: 0 }, { opacity: .95, offset: .22 }, { transform: `scale(${size})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.2,.6,.3,1)' });
+}
+const PAINT = ['#f0a01e', '#1f8f83', '#e2466f', '#35508f', '#d93a2b', '#ffffff'];
+function alive() {                                                    // paint runs over the wood and the child starts to move
+  if (S.page !== 'verb') return;
+  sfx.alive(); player.wake(); aura(1.25, 1100); hop(46);
+  if (!words) return;
+  const m = words.magic, ox = F.x + F.w * .48, oy = F.y;
+  m.flash(F.x + 120, -F.y, 3); m.ring(F.x, -F.y, F.h * .62, '#ffffff', .8, .12);
+  for (let k = 1; k < 20; k++) words.later(k * 42, () => {            // drops fly off the edge of the wave
+    const u = k * 42 / 850, R = u * u * (3 - 2 * u) * F.w * 1.1;
+    for (let i = 0; i < 4; i++) { const a = (Math.random() - .5) * 1.5, x = ox - Math.cos(a) * R, y = oy + Math.sin(a) * R * .8; if (x > F.x - F.w * .4 && y > F.y - F.h * .48 && y < F.y + F.h * .4) m.add({ k: 'ball', x, y: -y, z: 60, vx: -Math.random() * 260 - 40, vy: Math.random() * 420 + 60, s: 5 + Math.random() * 10, life: .6 + Math.random() * .5, g: 1000, col: PAINT[Math.random() * 6 | 0] }); }
+  });
+}
+function cheer() {                                                    // -ing is on: the child jumps for joy
+  if (S.page !== 'verb') return;
+  player.again(); aura(1.6, 1300);
+  if (verb().v === 'die') {                                          // no jumping for joy over a dying flower: petals come down
+    for (let i = 0; i < 30; i++) words?.magic.add({ k: 'ball', x: F.x + (Math.random() - .3) * F.w * .7, y: -(F.y - F.h * .42) + Math.random() * 60, z: 50, vx: Math.random() * 80 - 40, vy: -Math.random() * 60, s: 6 + Math.random() * 7, wait: Math.random() * .9, life: 1.7 + Math.random() * .7, g: 190, drag: .6, col: ['#f58fb4', '#f7b3cc', '#e77aa2'][i % 3] });
+    return;
+  }
+  hop(74, 2);
+  if (!words) return;
+  const m = words.magic, y = -(F.y + F.h * .40);
+  m.flash(F.x, -F.y, 5); m.ring(F.x, -F.y, F.h * .8, '#ffe9a8', .8, .14);
+  for (const d of [-1, 1]) for (let i = 0; i < 26; i++) m.add({ k: i % 3 ? 'star' : 'ball', x: F.x + d * F.w * .34, y, z: 50, vx: -d * (Math.random() * 300 - 40), vy: 520 + Math.random() * 620, vz: Math.random() * 200 - 60, s: 6 + Math.random() * 8, life: .9 + Math.random() * .7, g: 1150, drag: .5, col: PAINT[i % 6] });
+}
 
 // ───── the small moving pictures: one sheet of 12 frames each ─────
 const sheets = {};
@@ -79,6 +117,7 @@ function go(page, i = S.i) {
   $('#again').hidden = page !== 'table' || !S.done.some(Boolean); $('#key').hidden = page !== 'table' || all;
   $('#next').hidden = page === 'table'; $('#next').classList.remove('call');
   live = [];
+  pic.getAnimations().forEach(a => a.cancel()); $('#aura').getAnimations().forEach(a => a.cancel());
   size();
   ink.page(page + (verbPage ? i : ''));
   if (page === 'cover') { bg(['#dcf0f4', '#a6d2de', '#83b8c8']); words?.clear(); player.show('cover', true); return; }
@@ -127,25 +166,36 @@ function boxes() {
 function lamps() { $('#lamps').innerHTML = VERBS.map((_, i) => `<s class="${S.done[i] ? 'ok' : ''}${i === S.i ? ' now' : ''}"></s>`).join(''); }
 
 function pick(el) {
-  if (S.step !== 'box') return;
+  if (S.step !== 'box' || S.busy) return;
   const v = verb(), b = el.dataset.b;
   if (b !== v.box) { el.classList.add('bad'); sfx.bad(); return; }
   document.querySelectorAll('.box.bad').forEach(e => e.classList.remove('bad'));
   el.classList.add('sel'); sfx.good();
-  if (v.hit.length && words) step('letters'); else tail();
+  el.animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.03)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  if (!words) { alive(); return tail(); }
+  // light goes from the box to the word, which shows what will happen to it, and to the child, who comes to life
+  const r = el.getBoundingClientRect(), from = toStage(r.left + r.width / 2, r.top);
+  words.charm(v.box, from); words.send(from, F, 26); words.later(440, alive);
+  if (v.hit.length) step('letters'); else tail(1250);
 }
-function tail() { step('ing'); words?.bringTail(); if (!words) attach(); }
+function tail(wait = 0) {
+  step('ing'); if (!words) return attach();
+  S.busy = true;
+  S.timer = setTimeout(() => { words.onLand = i => sfx.land(i); words.bringTail(); S.timer = setTimeout(() => { S.busy = false; }, 620); }, wait);
+}
 function change(k, from) {
-  const v = verb(); if (S.busy) return; S.busy = true; sfx.letter();
+  const v = verb(); if (S.busy) return; S.busy = true; sfx[v.box](!!from);
   if (v.box === 'dbl') words.double(k, from);
   else if (v.box === 'e') words.cut(k, from ? 160 : 0);
   else words.merge(1, 'y');
-  S.timer = setTimeout(() => { S.busy = false; tail(); }, v.box === 'ie' ? 900 : 620);
+  words.later(v.box === 'ie' ? 860 : from ? 60 : v.box === 'e' ? 430 : 320, () => hop(34));
+  S.timer = setTimeout(() => tail(), v.box === 'ie' ? 1500 : 1050);
 }
 function attach() {
-  if (S.step !== 'ing') return;
+  if (S.step !== 'ing' || (words && !words.tail)) return;
   const v = verb(), i = S.i;
-  words?.join(); sfx.alive(); player.wake();
+  clearTimeout(S.timer); S.busy = false; sfx.join();
+  if (words) { words.join(); words.send({ x: words.endX, y: words.area.base - 50 }, F, 24); words.later(430, cheer); }
   S.done[i] = true; S.fresh = true; save(); step('end'); lamps();
   // the finished word flies into its box
   const ul = $(`.box[data-b=${v.box}] ul`), li = document.createElement('li');
@@ -155,9 +205,17 @@ function attach() {
     const r = li.getBoundingClientRect(), to = toStage(r.left, r.top), f = document.createElement('div');
     f.className = 'fly w'; f.innerHTML = html(v); stage.append(f);
     const k = 3.4, w = f.offsetWidth * k, y0 = (words ? words.area.base : 400) - 105;
+    words?.trail({ x: 1185, y: words.area.base - 40 }, { x: to.x + 60, y: to.y + 18 }, 760);
     const an = f.animate([{ transform: `translate(${1185 - w / 2}px,${y0}px) scale(${k})`, opacity: 0 }, { opacity: .95, offset: .25 }, { transform: `translate(${to.x}px,${to.y + 1}px) scale(1)`, opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.5,0,.2,1)' });
-    an.onfinish = () => { f.remove(); li.classList.remove('wait'); sfx.tap(); if (S.done.every(Boolean)) sfx.done(); };
-  }, 950);
+    an.onfinish = () => {
+      f.remove(); li.classList.remove('wait'); sfx.tap();
+      const box = li.closest('.box'), b = box.getBoundingClientRect(), t = toStage(b.left + b.width / 2, b.top);
+      box.animate([{ transform: 'none' }, { transform: 'scale(1.035,.95)' }, { transform: 'translateY(-7px) scale(.99,1.03)' }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
+      li.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+      words?.magic.burst(t.x, -t.y - 4, { n: 26, half: true, v: [200, 620], up: 120 }); if (words) { words.magic.ring(t.x, -t.y, 210, '#ffe08a', .55); words.live = true; }
+      if (S.done.every(Boolean)) { sfx.done(); words?.fireworks(); }
+    };
+  }, 1250);
 }
 function note(k) {
   const n = $('#note'), v = verb(); S.note = k;
@@ -237,7 +295,7 @@ const drag = {
 };
 function figure(p) {
   const r = pic.getBoundingClientRect(), a = toStage(r.left, r.top), b = toStage(r.right, r.bottom);
-  if (S.step !== 'end' || p.x < a.x + 60 || p.x > b.x - 60 || p.y < a.y || p.y > b.y) return false;
+  if (player.mode !== 'live' || p.x < a.x + 60 || p.x > b.x - 60 || p.y < a.y || p.y > b.y) return false;
   grab = { kind: 'figure', p }; return true;
 }
 

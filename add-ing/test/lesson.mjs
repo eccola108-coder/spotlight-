@@ -17,15 +17,18 @@ await Promise.all([0, 1, 2, 3].map(async g => {
     const base = await p.evaluate(() => __ing.words.L.map(l => l.ch).join(''));
     for (const x of ['ing', 'ie', 'e', 'dbl'].filter(x => x !== box)) await p.click(`.box[data-b=${x}]`, { force: true });
     const red = await p.evaluate(() => document.querySelectorAll('.box.bad').length + __ing.S.step);
-    await p.click(`.box[data-b=${box}]`, { force: true }); await p.waitForTimeout(100);
+    const asleep = await p.evaluate(() => __ing.player.mode);
+    await p.click(`.box[data-b=${box}]`, { force: true });
+    await p.waitForFunction(() => __ing.player.mode === 'live', null, { timeout: 15000 });     // the child is alive before -ing is there
+    const early = asleep === 'raw' && await p.evaluate(() => !__ing.S.done[__ing.S.i]);
     if (w in TAP) {
       const q = await at(TAP[w]); await p.mouse.click(...q);
     }
-    await p.waitForFunction(() => __ing.S.step === 'ing' && !__ing.S.busy); await p.waitForTimeout(250);
+    await p.waitForFunction(() => __ing.S.step === 'ing' && !__ing.S.busy && __ing.words.tail?.[1].bob); await p.waitForTimeout(250);
     await p.mouse.click(...await at(1, true));
-    await p.waitForFunction(() => document.querySelector('.fly') === null && __ing.player.mode === 'live' && !document.querySelector('li.wait'), null, { timeout: 20000 });
+    await p.waitForFunction(() => __ing.S.done[__ing.S.i] && document.querySelector('.fly') === null && __ing.player.mode === 'live' && !document.querySelector('li.wait'), null, { timeout: 20000 });
     const got = await p.evaluate(() => [__ing.words.L.map(l => l.ch).join(''), document.querySelector('.box.sel').dataset.b, document.querySelector('.box.sel li[data-i="' + __ing.S.i + '"]').textContent, document.querySelector('#word').textContent]);
-    const good = base === w && red === '3box' && got[0] === full && got[1] === box && got[2] === full && got[3] === full;
+    const good = early && base === w && red === '3box' && got[0] === full && got[1] === box && got[2] === full && got[3] === full;
     if (!good) bad++;
     console.log(good ? 'ok  ' : 'FAIL', w, '→', full, good ? '' : JSON.stringify([base, red, got]));
     if (dir) { await p.click('#why', { force: true }); await p.waitForTimeout(900); await p.screenshot({ path: `${dir}/v_${String(i).padStart(2, 0)}.png` }); }
