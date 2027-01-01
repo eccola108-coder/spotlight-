@@ -8,7 +8,7 @@ from PIL import Image, ImageFilter
 SKY = {
     'day': [(0, '#7fb6e2'), (.3, '#a9d1ef'), (.52, '#d6eaf4'), (.66, '#f9eede'), (1, '#f8e4cc')],
     'warm': [(0, '#9dbfe6'), (.28, '#c6d6ee'), (.48, '#f5dfd8'), (.64, '#fce0b8'), (1, '#f8d6a8')],
-    'dawn': [(0, '#8fb4e2'), (.2, '#b9c9ea'), (.36, '#f0d2d6'), (.5, '#ffd6a0'), (.66, '#ffe6b4'), (1, '#ffe3b0')],
+    'dawn': [(0, '#86aee0'), (.16, '#b3c2e8'), (.28, '#e9c3d0'), (.39, '#fbbf98'), (.5, '#ffc470'), (.66, '#ffd890'), (1, '#ffe3b0')],
     'night': [(0, '#121a44'), (.3, '#202a68'), (.52, '#3b3f86'), (.64, '#6d5a96'), (.74, '#b9827f'), (1, '#8a6a80')],
     'room': [(0, '#8dbfe6'), (.5, '#c8e2f2'), (1, '#f4f0dc')],
 }
@@ -31,11 +31,12 @@ def sky(w, h, kind, seed=1):
             r = 3 if b > .6 else 2
             g[yy:yy + r, x:x + r] += 170 * b
         return np.clip(g, 0, 255)
-    if kind == 'dawn':                                                      # the sun rises behind the church
-        d = np.hypot((X - .5) * w / h, Y - .44)
-        a = np.arctan2(Y - .44, (X - .5) * w / h)
-        ray = .5 + .5 * np.sin(a * 22 + .6)
-        g += (np.array([255, 246, 214]) - g) * np.clip(np.exp(-(d / .2) ** 2) * .95 + np.exp(-(d / .42) ** 2) * (.25 + .3 * ray), 0, 1)[..., None]
+    if kind == 'dawn':                                                      # the sun rises behind the hills by the church
+        d = np.hypot((X - .385) * w / h, Y - .487)
+        a = np.arctan2(Y - .487, (X - .385) * w / h)
+        ray = np.clip(np.sin(a * 15 + .4) * 2.2, 0, 1)
+        g += (np.array([255, 240, 188]) - g) * np.clip(np.exp(-(d / .11) ** 2) * .9 + np.exp(-(d / .5) ** 2) * (.12 + .42 * ray), 0, 1)[..., None]
+        g += (np.array([255, 253, 236]) - g) * np.clip((.046 - d) / .003, 0, 1)[..., None]
     d = np.hypot((X - .16) * w / h, Y - .1)
     g += (255 - g) * (np.exp(-(d / .5) ** 2) * (.4 if kind in ('day', 'warm') else .15))[..., None]
     rg = np.random.default_rng(seed)                                        # thin high clouds
@@ -44,7 +45,7 @@ def sky(w, h, kind, seed=1):
         q = Image.fromarray((rg.uniform(0, 1, (o * 2, o)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)
         n += np.asarray(q, float) / 255 / o
     n = (n - n.min()) / (n.max() - n.min())
-    g += (255 - g) * (np.clip(n - (.55 if kind != 'dawn' else .7), 0, 1) * 1.1 * np.clip(1.1 - Y * 1.5, 0, 1))[..., None]
+    g += (255 - g) * (np.clip(n - (.55 if kind != 'dawn' else .7), 0, 1) * 1.1 * np.clip(1.1 - Y * 1.5, 0, 1) * (kind != 'dawn'))[..., None]
     return np.clip(g, 0, 255)
 
 
@@ -95,8 +96,8 @@ def pencil(im, seed=3, night=False):
         s += np.roll(np.roll(st, i, 0), -int(i * 1.3), 1)
     s = (s - s.mean()) / s.std()
     tone = np.asarray(bl(g, .004), float) / 255
-    dark = np.clip(.86 - tone, 0, 1)
-    hatch = 1 - np.clip(dark * (.62 + .3 * s), 0, .58)
+    dark = np.clip(.84 - tone, 0, 1)
+    hatch = 1 - np.clip(dark * (.5 + .27 * s), 0, .5)
     gr = rg.normal(0, .02, a.shape)
     v = np.clip(line * hatch + gr * (1.3 - hatch), 0, 1)[..., None]
     ink, paper = rgb('#4b4448'), rgb('#fffdf8')

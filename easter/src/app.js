@@ -257,7 +257,7 @@ function put(el) {
     draw();
     const s = $('par').querySelector(`.s[data-i="${at}"]`);
     s.classList.add('fresh'); setTimeout(() => s.classList.remove('fresh'), 1500);
-    Fx.go(TEXT[at].fx);
+    Fx.go(TEXT[at].fx, TEXT[at].f);
     bar();
     if (TEXT.every((_, i) => ready(i))) setTimeout(Drops.all, 900);
   }, 460);

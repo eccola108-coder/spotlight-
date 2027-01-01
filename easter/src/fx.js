@@ -70,13 +70,16 @@ const Fx = (() => {
   return {
     stop,
     size(w, h, d) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); k = d; },
-    go(kind) {
+    go(kind, f = [.5, .5]) {
       stop();
       if (calm) return;
       const P = [];
       if (kind === 'petals') for (let i = 0; i < 44; i++) P.push({ kind: 'flake', petal: true, x: R(0, 1.02), y: R(-.25, .55), vx: R(-.05, .02), vy: R(.08, .16), vr: R(-1.5, 1.5), q: R(0, 6), r: R(7, 12), c: ['#fffafa', '#ffe9ec', '#f9ccd8', '#fff3ee'][i % 4], at: R(0, 1.3), life: R(3.2, 4.8) });
       if (kind === 'sprinkles') for (let i = 0; i < 70; i++) P.push({ kind: 'sprinkle', x: R(0, 1), y: R(-.2, .25), vx: R(-.02, .02), vy: R(.2, .34), vr: R(-3, 3), q: R(0, 6), r: R(6, 9), c: ['#d8434a', '#4b86c6', '#f4c443', '#67a853', '#ee94ae', '#f08c42'][i % 6], at: R(0, 1.1), life: R(2, 3) });
-      if (kind === 'rings') for (let i = 0; i < 12; i++) P.push({ kind: 'ring', x: [.28, .53, .72][i % 3], y: [.36, .31, .27][i % 3], d: [230, 170, 120][i % 3], at: i * .28, life: 1.5 });
+      // the mouths of three bells, in parts of the picture (1300 x 1480), then in parts of the window
+      const z = Math.max(cv.width / 1300, cv.height / 1480), on = (v, side, all, q) => (v * side * z - (side * z - all) * q) / all;
+      const bell = [[.287, .4, 230], [.545, .335, 170], [.647, .285, 120]].map(([x, y, d]) => ({ x: on(x, 1300, cv.width, f[0]), y: on(y, 1480, cv.height, f[1]), d }));
+      if (kind === 'rings') for (let i = 0; i < 12; i++) P.push({ kind: 'ring', ...bell[i % 3], at: i * .28, life: 1.5 });
       if (kind === 'eggs') for (let i = 0; i < 9; i++) P.push({ kind: 'egg', x: R(-.16, -.06), y: .955 - .03 * (i % 3), vx: R(.24, .4), q: R(0, 3), r: R(20, 27), c: ['#c8323a', '#3f78b5', '#e8a93c', '#5d9a4a', '#8f62ad'][i % 5], at: i * .3, life: 3.9 });
       if (kind === 'embers') for (let i = 0; i < 46; i++) P.push({ kind: 'rise', x: R(.08, .92), y: R(.75, 1.02), d: R(.35, .8), q: R(0, 6), r: R(2.5, 5.5), c: ['#fff0bd', '#ffd367', '#ffb04a'][i % 3], at: R(0, 1.6), life: R(2.4, 3.8) });
       if (kind === 'bubbles') for (let i = 0; i < 26; i++) P.push({ kind: 'bubble', x: R(.05, .75), y: R(.7, .95), vx: R(-.01, .05), d: R(.4, .85), q: R(0, 6), r: R(9, 30), at: R(0, 1.6), life: R(2.6, 4) });

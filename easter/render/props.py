@@ -238,7 +238,7 @@ def paskha(loc, s=1.0, parent=None, rot=.35):
     for k in range(4):
         F_ = empty('pf', (0, 0, 0), (0, 0, k * pi / 2), 1, E)
         S_ = empty('ps', (0, -(b + t) / 2 - .002, h / 2), (-al, 0, 0), 1, F_)
-        text('x', 'ХВ', .105, (0, -.001, -.005), mat('xbred', RED, .25, coat=.8), (pi / 2, 0, 0), .005, XB, parent=S_)
+        text('x', 'ХВ', .105, (0, -.001, -.005), mat('xbmat', RED, .65), (pi / 2, 0, 0), .005, XB, parent=S_)
         for x, z, c in [(-.07, .1, ORA), (0, .105, RED), (.07, .1, ORA), (-.115, -.1, GRN), (-.04, -.11, ORA), (.04, -.11, RED), (.115, -.1, GRN)]:
             sphere('cf', .014, (x * (1 - .0 * z), -.002, z), mat('cand' + c, c, .2, coat=.8, sss=.2), (1, .5, 1), seg=12, parent=S_)
     for i in range(5):
@@ -475,7 +475,7 @@ def stove(loc, rot=0.0, s=1.0, parent=None):
     """A white Russian stove with a fire in it."""
     E = empty('stove', loc, (0, 0, rot), s, parent)
     wm = mat('stovew', '#fbf4e6', .7, bump=.05, bscale=14)
-    bl = mat('tileb', '#4f86b8', .2, coat=1)
+    bl = mat('tileb', '#4f86b8', .6)
     archwall(1.9, 2.3, .82, 1.22, .3, wm, (0, 0, 0), (0, 0, 0), E, rim=mat('tilew', '#fdf8ec', .2, coat=1), rimw=.13)
     bars('bk', [((0, .75, .5), (1.9, 1.2, 1.0)), ((-.95 + .05, .75, 1.15), (.1, 1.2, 2.3)), ((.95 - .05, .75, 1.15), (.1, 1.2, 2.3)), ((0, .75, 2.25), (1.9, 1.2, .1)), ((0, -.02, .96), (2.0, .5, .09)), ((0, .02, 2.34), (2.08, .5, .12)), ((.3, .6, 3.4), (1.1, .8, 2.2))], wm, E, .01)
     box('in', (.95, 1.0, .03), (0, .65, 1.03), mat('ashes', '#6a4a3a', .9), 0, parent=E)
@@ -483,9 +483,14 @@ def stove(loc, rot=0.0, s=1.0, parent=None):
     for i in range(7):
         a = pi * i / 6
         bars('tl', [((.475 * math.cos(a) * 1.0, -.2, 1.22 + .475 * math.sin(a)), (.07, .012, .07), pi / 4)], bl, E)
-    for i in range(3):
-        for sd in (-1, 1):
-            bars('tl', [((sd * .475, -.2, 1.06 - .0 + .0 * i), (.07, .012, .07), pi / 4)] if i == 0 else [((sd * (.62 + .2 * (i - 1)), -.16, 2.05), (.1, .012, .1), pi / 4)], bl, E)
+    for sd in (-1, 1):
+        bars('tl', [((sd * .475, -.2, 1.06), (.07, .012, .07), pi / 4)], bl, E)
+    for i in range(12):                                                      # a belt of tiles under the cornice
+        x = -.88 + .16 * i
+        bars('tl', [((x, -.16, 2.12), (.095, .014, .095), pi / 4)], bl, E)
+        if i < 11:
+            for z in (2.055, 2.185):
+                sphere('tl', .016, (x + .08, -.16, z), mat('tiler', '#d9665c', .6), (1, .5, 1), seg=12, parent=E)
     for i in range(9):
         c = inst(once('tongue', tongue_), (-.28 + .07 * i, .74 + .1 * (i % 3), 1.07), (0, .25 * math.sin(i * 2), i), (.17, .17, .2 + .11 * ((i * 2) % 3)), E)
         c.visible_shadow = False
