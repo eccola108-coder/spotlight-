@@ -1,9 +1,9 @@
-/* Victory Day in Russia: the plan, four paragraphs written sentence by sentence, the finished article, a page for the notebook. */
+/* Victory Day in Russia: the plan, four paragraphs written sentence by sentence, the finished article with its pictures, the whole text on one page. */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const PAR = 2, READ = 6, LAST = 8;     // 0 cover, 1 the plan, 2-5 the paragraphs, 6-7 the article, 8 the notebook
+const PAR = 2, READ = 6, LAST = 8;     // 0 cover, 1 the plan, 2-5 the paragraphs, 6-7 the article, 8 the whole text
 const ALL = TEXT.length, PW = MODEL[0] / 2, PH = MODEL[1] / 2;
 let page = 0, cur = 0, scale = 1, W = 1600, H = 900, picked = null, point = null;
-const state = TEXT.map(() => ({ n: 0, no: [], slips: 0 }));
+const state = TEXT.map(() => ({ n: 0, no: [] }));
 const ready = i => state[i].n === TEXT[i].c.length;
 const ofPar = p => TEXT.map((t, i) => i).filter(i => TEXT[i].p === p);
 
@@ -99,14 +99,16 @@ function marked(s, parts) {
   return out;
 }
 const task = DO.replace('Ex. ', 'Ex.\u00a0');
-$('do').textContent = task;
+$('tasks').innerHTML = [['План', 1], ['Пишем статью', PAR], ['Статья с картинками', READ], ['Весь текст', LAST]].map(([t, p], k) => `<div><button class="task" data-tap="task" data-go="${p}"><b>${k + 1}</b>${t}</button>${p === PAR
+  ? `<p>Абзац${[0, 1, 2, 3].map(n => `<button class="par" data-tap="par" data-go="${PAR + n}" aria-label="Абзац ${n + 1}">${n + 1}</button>`).join('')}</p>` : ''}</div>`).join('');
 $('ask').innerHTML = `<b>3</b>${task}<span>${ABOUT}</span>`;
 $('points').innerHTML = PLAN.map((p, i) => `<button class="pt" data-tap="pt" data-i="${i}">${p.t}</button>`).join('');
 $('strip').innerHTML = PLAN.map(p => `<span>${p.t}</span>`).join('');
-$('read').innerHTML = [[1, 2], [3, 4]].map((ps, k) => `<div class="txt hide">${k ? '' : `<h2>${TITLE}</h2>`}${ps.map(p => `<p>${ofPar(p).map(i => `<span class="s" data-tap="s" data-i="${i}">${TEXT[i].s}</span>`).join(' ')}</p>`).join('')}</div>`).join('');
+const text = (ps, k = 's') => ps.map(p => `<p>${ofPar(p).map(i => `<span class="s" data-tap="s" data-i="${i}">${TEXT[i][k]}</span>`).join(' ')}</p>`).join('');
+$('read').innerHTML = [[1, 2], [3, 4]].map((ps, k) => `<div class="txt hide">${k ? '' : `<h2>${TITLE}</h2>`}${text(ps)}</div>`).join('');
 $('nt').textContent = TITLE;
-$('cols').innerHTML = [[1, 2], [3, 4]].map(ps => `<div>${ps.map(p => `<p class="lab">${[...new Set(ofPar(p).flatMap(i => TEXT[i].plan))].sort().map((q, k, a) => `<span>${PLAN[q].t}${k < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>${ofPar(p).map(i =>
-  `<p class="ln" data-tap="ln" data-i="${i}">${TEXT[i].n}<i>${TEXT[i].s.slice(TEXT[i].n.length)}</i></p>`).join('')}`).join('')}</div>`).join('');
+$('cols').innerHTML = [[1, 2], [3, 4]].map(ps => `<div>${text(ps)}</div>`).join('');
+$('rus').innerHTML = [[1, 2], [3, 4]].map(ps => `<div>${text(ps, 'ru')}</div>`).join('');
 
 /* ---------- writing ---------- */
 const pieces = t => t.k.map(j => `<button class="cd" data-tap="cd" data-j="${j}">${t.c[j]}</button>`).join('');
@@ -154,7 +156,7 @@ function fly(el, to, done) {            // the card goes to its place in the sen
 function put(el) {
   const t = TEXT[cur], st = state[cur], j = +el.dataset.j;
   if (ready(cur) || j < st.n) return;
-  if (j !== st.n) { if (!st.no.includes(j)) { st.no.push(j); st.slips++; } Drops.wrong(); return cards(); }
+  if (j !== st.n) { if (!st.no.includes(j)) st.no.push(j); Drops.wrong(); return cards(); }
   st.n++; st.no = [];
   const slot = $('par').querySelector('.slot'), e = document.createElement('i');
   e.textContent = t.c[j]; e.className = 'wait';
@@ -185,13 +187,31 @@ function tip(on, html) {
   $('tip').classList.toggle('on', on);
   $('help').classList.toggle('on', on && !(page === 1 && !asked));
 }
+function russian(on) {                  // the last page: the whole text in Russian, on request
+  $('book').classList.toggle('ru', on);
+  $('nt').textContent = on ? TITLE_RU : TITLE;
+  $('help').classList.toggle('on', on);
+}
+function under() {                      // the last page: the card stands under its sentence, in the same column, and never cuts a line in two
+  const t = $('tip'), k = $('cols').querySelector(`.s[data-i="${picked}"]`).closest('div'), b = $('book').getBoundingClientRect(), y = v => (v - b.top) / scale;
+  const r = k.getBoundingClientRect(), lines = own => [...$('cols').querySelectorAll('.s')].filter(s => (+s.dataset.i === picked) === own).flatMap(s => [...s.getClientRects()]).filter(q => q.left < r.right && q.right > r.left).map(q => [y(q.top), y(q.bottom)]);
+  const mine = lines(true), rest = lines(false), foot = y($('nb').getBoundingClientRect().bottom) + 10;
+  Object.assign(t.style, { left: (r.left - b.left) / scale - 22 + 'px', width: r.width / scale + 44 + 'px', height: 'auto' });
+  const h = t.offsetHeight, whole = v => rest.find(([a, z]) => a < v && v < z);
+  let top = Math.max(...mine.map(l => l[1])) + 6, end = top + h, cut = whole(end);
+  if (cut) end = cut[1] + 3;
+  if (end > foot) { end = Math.min(...mine.map(l => l[0])) - 6; top = end - h; cut = whole(top); if (cut) top = cut[0] - 3; }
+  t.style.top = top + 'px';
+  t.style.height = end - top + 'px';
+}
 let asked = false;                      // the Russian of the model sentence has been asked for
 const model = m => `<p lang="en"><em>Ex. 1</em>${marked(m[0], m.slice(1))}</p>`;
 function help() {
   Drops.tap();
   if (page === 1) { asked = !asked; const m = PLAN[point].m; return tip(true, model(m.slice(0, 2)) + (asked ? `<p lang="ru">${m[2]}</p>` : '')); }
   if ($('tip').classList.contains('on')) return tip(false);
-  if (page >= READ) return tip(true, `<p lang="ru">${TEXT[picked].ru}</p>`);
+  if (page === LAST && picked === null) return russian(!$('book').classList.contains('ru'));
+  if (page >= READ) { tip(true, `<p lang="ru">${TEXT[picked].ru}</p>`); return page === LAST && under(); }
   const t = TEXT[cur];
   tip(true, ready(cur) ? `<p lang="ru">${t.why}</p>` : `<p lang="ru">${t.ru}</p>${t.m ? model(t.m) : ''}`);
 }
@@ -202,22 +222,26 @@ function bar() {
   $('bar').style.opacity = page ? 1 : 0;
   $('bar').style.visibility = page ? 'visible' : 'hidden';
   $('bar').classList.toggle('full', page === LAST);
-  $('help').classList.toggle('hide', page === LAST || (page === 1 && point === null) || (page >= READ && picked === null));
+  $('help').classList.toggle('hide', (page === 1 && point === null) || (page >= READ && page < LAST && picked === null));
   $('help').textContent = !w ? 'Перевод' : ok ? 'Почему?' : 'Подсказка';
-  $('score').textContent = page === LAST ? `С первого раза: ${state.filter((s, i) => ready(i) && !s.slips).length} из ${ALL}` : '';
   $('next').classList.toggle('wait', w && !ok);
   $('next').classList.toggle('ring', ok);
-  $('nextt').textContent = page === LAST ? 'Ещё раз' : 'Дальше';
+  $('menu').classList.toggle('hide', page === LAST);
+  $('nextt').textContent = page === LAST ? 'Задания' : 'Дальше';
   $('nexti').classList.toggle('hide', page === LAST);
 }
 function go(p, end) {
   page = p; picked = point = null; asked = false;
   player.pause();
+  russian(false);
   tip(false);
   const w = p >= PAR && p < READ, r = p >= READ && p < LAST;
   [['cover', p === 0], ['plan', p === 1], ['write', w], ['read', r], ['book', p === LAST]].forEach(([id, on]) => $(id).classList.toggle('on', on));
   $('view').style.visibility = p && p !== LAST ? 'visible' : 'hidden';
-  document.querySelectorAll('.pt.on, .s.on, .ln.open').forEach(e => e.classList.remove('on', 'open'));
+  document.querySelectorAll('.pt.on, .s.on').forEach(e => e.classList.remove('on'));
+  $('tip').style.cssText = '';
+  $(p === LAST ? 'book' : 'view').append($('tip'));           // the card with the Russian lies on the picture, on the last page on the sheet
+  if (!p) document.querySelectorAll('.par').forEach((e, n) => e.classList.toggle('done', done(n + 1)));
   Petals.run(p === 0);
   Fx.stop();
   if (p === 1) { show(null); glide([.62, .55, 1]); }
@@ -232,7 +256,7 @@ function go(p, end) {
   bar();
 }
 function next() {
-  if (page === LAST) { state.forEach(s => { s.n = 0; s.no = []; s.slips = 0; }); Ink.reset(); Drops.turn(); return go(0); }
+  if (page === LAST) { Drops.turn(); return go(0); }
   if (page >= PAR && page < READ) {
     if (!ready(cur)) return Drops.tap();
     const list = ofPar(page - 1), left = list.find(i => !ready(i));
@@ -241,15 +265,27 @@ function next() {
   Drops.turn();
   go(page + 1);
 }
+const done = n => ofPar(n).every(ready);       // a paragraph is written
+const anew = n => { ofPar(n).forEach(i => { state[i].n = 0; state[i].no = []; }); Ink.forget('p' + (n + 1)); };
+function open(p, one) {                 // from the list of tasks: a paragraph that is written begins again; "Пишем статью" goes on where it stopped
+  if (one && done(p - 1)) anew(p - 1);
+  if (p === PAR && !one) { let n = [1, 2, 3, 4].find(n => !done(n)); if (!n) { [1, 2, 3, 4].forEach(anew); n = 1; } p = n + 1; }
+  go(p);
+}
 function back() { if (page > 0) { Drops.turn(); go(page - 1); } }
 function sentence(el) {
   const i = +el.dataset.i, again = picked === i;
   tip(false);
   document.querySelectorAll('.s.on').forEach(e => e.classList.remove('on'));
   if (again && page < READ) { picked = null; Drops.tap(); player.pause(); return show(cur, amount(cur)); }
+  if (page === LAST) {
+    if (again) { picked = null; Drops.tap(); player.pause(); return; }
+    russian(false);                       // a tap on a Russian sentence shows it in English
+    el = $('cols').querySelector(`.s[data-i="${i}"]`);
+  }
   picked = i;
   el.classList.add('on');
-  show(i, 1);
+  if (page !== LAST) show(i, 1);
   say(TEXT[i].id);
   bar();
 }
@@ -296,6 +332,7 @@ function size() {
   W = innerWidth / scale; H = innerHeight / scale;
   const s = $('stage');
   s.classList.toggle('tall', tall);
+  s.classList.toggle('wide', r <= 1.6);
   s.classList.toggle('pad', !tall && H > 1000);
   Object.assign(s.style, { width: W + 'px', height: H + 'px', transform: `scale(${scale})` });
   s.style.setProperty('--w', W + 'px');
@@ -309,9 +346,10 @@ function size() {
   do { $('ask').style.fontSize = q + 'px'; pts.forEach(e => { e.style.fontSize = q + 'px'; e.style.paddingBlock = `${q * .3}px ${q * .34}px`; }); q -= .5; } while (pl.offsetHeight > $('plan').clientHeight - 84 - 52 && q > 24);
   // the article
   [...$('read').children].forEach(c => { const hid = c.classList.contains('hide'); c.classList.remove('hide'); grow(c, 44, 26, () => c.offsetHeight, () => $('read').clientHeight - 84 - 40); c.classList.toggle('hide', hid); });
-  // the notebook
+  // the whole text
+  if (page === LAST) tip(false);
   const nb = $('nb');
-  grow($('cols'), 36, 22, () => $('cols').offsetTop + $('cols').offsetHeight + 14, () => nb.clientHeight);
+  ['cols', 'rus'].forEach(k => grow($(k), 46, 24, () => $(k).offsetTop + $(k).offsetHeight + 14, () => nb.clientHeight));
   if (page >= PAR && page < READ) { lay(); draw(); }
   glide(point === null ? [.62, .55, 1] : PLAN[point].at);
 }
@@ -333,19 +371,20 @@ Input.init({
     const el = t.closest('[data-tap]');
     if (el) return el;
     if (t.closest('#read')) return near(e, $('read'), '.txt:not(.hide) .s', 26);
+    if (t.closest('#nb')) return near(e, $($('book').classList.contains('ru') ? 'rus' : 'cols'), '.s', 26);
     if (t.closest('#paper')) return near(e, $('par'), '.s', 16);
     return null;
   },
   onTap(el) {
     Drops.wake();
     const k = el.dataset.tap;
-    if (k === 'start') { Drops.turn(); go(1); }
+    if (k === 'task' || k === 'par') { Drops.turn(); open(+el.dataset.go, k === 'par'); }
+    if (k === 'menu') { Drops.turn(); go(0); }
     if (k === 'next') next();
     if (k === 'back') back();
     if (k === 'pt') choose(+el.dataset.i);
     if (k === 'cd') put(el);
     if (k === 's') sentence(el);
-    if (k === 'ln') { const on = el.classList.toggle('open'); if (on) say(TEXT[+el.dataset.i].id); else { player.pause(); Drops.tap(); } }
     if (k === 'help') help();
     if (k === 'tip' && page !== 1) { Drops.tap(); tip(false); }
     if (k === 'pen') { const on = Ink.toggle(); $('pen').classList.toggle('on', on); $('pen').setAttribute('aria-pressed', on); }
