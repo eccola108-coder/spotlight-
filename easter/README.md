@@ -17,7 +17,7 @@ The calendar in the picture of sentence 2 shows the real dates of Orthodox Easte
 
     node build.mjs
 
-Recordings, when there are any, lie in `voice/s1.mp3` ... `voice/s13.mp3`; a sentence is spoken only after a tap.
+The recordings lie in `voice/s1.mp3` ... `voice/s13.mp3` (one for each sentence, a young British voice, about -19 LUFS); a sentence is spoken only after a tap. Without them the page works too, only silently.
 
 ## Pictures
 
