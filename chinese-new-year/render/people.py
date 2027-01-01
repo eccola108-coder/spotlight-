@@ -36,11 +36,17 @@ def skinmat():
 
 
 # ---------- the head: about one unit high ----------
-def f_face(smile=1.0, slim=0.0):
+def f_face(smile=1.0, slim=0.0, calm=False, old=0.0):
     w = 1 - .07 * slim
+    sm_ = curve([(.045, -.5, -.115), (.15, -.47, -.17), (.215, -.42, -.27)], 7)           # from the nose round the mouth
+    bg_ = curve([(.09, -.47, -.045), (.18, -.455, -.075), (.27, -.4, -.035)], 6)           # under the eye
+    fh_ = [curve([(0, -.47, z), (.12, -.455, z + .012), (.24, -.39, z - .01)], 5) for z in (.285, .335)]
 
     def mouth(P):
         q = P.copy()
+        if calm:                                                   # a closed smile
+            q[..., 2] = q[..., 2] - 2.6 * smile * np.minimum(q[..., 0], .2) ** 2
+            return ell(q, (0, -.42, -.262), (.125, .16, .0055))
         q[..., 2] = q[..., 2] - 1.5 * np.minimum(q[..., 0], .2) ** 2 * (.6 + .4 * smile)
         up = ell(q, (0, -.42, -.262), (.15, .16, .02 + .062 * smile))
         return np.maximum(up, (q[..., 2] + .243) * .9)             # flat above, round below: a laughing mouth
@@ -61,14 +67,21 @@ def f_face(smile=1.0, slim=0.0):
         d = smax(d, -ell(P, (.49, .0, -.02), (.035, .045, .07)), .03)
         if smile > 0:
             m = mouth(P)
-            d = d - .013 * np.exp(-(m / .022) ** 2) * (P[..., 1] < -.2)            # lips
-            d = smax(d, -m, .012)
+            if calm:
+                d = d - .017 * np.exp(-((m - .012) / .02) ** 2) * (P[..., 1] < -.2) * np.clip((.15 - P[..., 0]) / .06, 0, 1)
+                d = smax(d, -m, .007)
+            else:
+                d = d - .013 * np.exp(-(m / .022) ** 2) * (P[..., 1] < -.2)            # lips
+                d = smax(d, -m, .012)
+        if old:
+            for pts, dp in [(sm_, .016), (bg_, .008)] + [(q_, .007) for q_ in fh_]:
+                d = d + dp * old * np.exp(-(chain(P, pts, [.001] * len(pts), .001) / .016) ** 2)
         d = smin(d, cap(P, (0, .06, -.4), (0, .1, -.75), .15, .15), .07)           # neck
         return d
     return f, mouth
 
 
-def c_face(mouth, skin, lip='#c0564e', blush='#e0705a'):
+def c_face(mouth, skin, lip='#c0564e', blush='#e0705a', calm=False):
     sk, lp, bl, inn = rgb(skin), rgb(lip), rgb(blush), rgb('#5b1118')
 
     def f(P):
@@ -80,7 +93,7 @@ def c_face(mouth, skin, lip='#c0564e', blush='#e0705a'):
         col = blend(col, bl, .3 * g((.47, .0, -.03), (.08, .1, .12)))
         m = mouth(M.copy())
         fr = (M[:, 1] < -.2).astype(float)
-        col = blend(col, lp, (1 - step(m, .016, .03)) * fr * .85)
+        col = blend(col, lp, ((1 - step(m, .03, .045)) * np.clip((.145 - M[:, 0]) / .03, 0, 1) if calm else 1 - step(m, .016, .03)) * fr * .85)
         col = blend(col, inn, (m < .004) * fr)
         return col
     return f
@@ -161,13 +174,13 @@ def f_hair(kind):
 
 
 def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='short', haircol=INK, smile=1.0, look=(0, 0), slim=0.0, st=.011,
-         band=None, hat=None, lids=.26, brow=0.0, lip='#c0564e', lady=False):
+         band=None, hat=None, lids=.26, brow=0.0, lip='#c0564e', lady=False, calm=False, old=0.0, eye='#4a2413', flowers=True):
     if lady:
         lip = '#b8303a'
     H = empty('face', loc, rot, scale, parent)
-    f, mo = f_face(smile, slim)
-    mesh_from(f, c_face(mo, skin, lip), (-.56, -.6, -.72), (.56, .62, .66), st, 'facem', skinmat(), H)
-    if smile > 0:                                                               # teeth and tongue
+    f, mo = f_face(smile, slim, calm, old)
+    mesh_from(f, c_face(mo, skin, lip, calm=calm), (-.56, -.6, -.72), (.56, .62, .66), st, 'facem', skinmat(), H)
+    if smile > 0 and not calm:                                                  # teeth and tongue
         def teeth(P):
             q = P.copy()
             q[..., 2] = q[..., 2] - 1.5 * np.minimum(np.abs(q[..., 0]), .2) ** 2 * (.6 + .4 * smile)
@@ -175,7 +188,7 @@ def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='
             return np.maximum(d, np.abs(q[..., 2] + .25) - .026)
         mesh_from(teeth, lambda P: np.repeat(rgb('#fffaf0')[None], len(P), 0), (-.2, -.45, -.33), (.2, 0, -.12), st * .8, 'teeth', mat('toothm', '#fffaf0', .25, coat=.5, emit='#fff4e4', estr=.12), H)
         sphere('tongue', .1, (0, -.27, -.33), mat('ton', '#d4626a', .35, coat=.4), (.95, 1, .42), parent=H, seg=24)
-    white, dark, black = mat('ew', '#fffaf2', .12, coat=1), mat('eb', '#4a2413', .12, coat=1), mat('ep', '#0c0607', .05, coat=1)
+    white, dark, black = mat('ew', '#fffaf2', .12, coat=1), mat('eb' + eye, eye, .12, coat=1), mat('ep', '#0c0607', .05, coat=1)
     lidm = mat('lid' + skin, skin, .5, sss=.1)
     lash = mat('lash', '#140c0c', .5)
     for s in (-1, 1):
@@ -192,7 +205,7 @@ def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='
                 f = f0 - curveup * (1 - math.cos(al)) + (f1 - f0) * v
                 return (r * math.sin(al), -r * math.cos(al) * math.cos(f), r * math.cos(al) * math.sin(f))
             return fn
-        up, lo = .92 - lids * 1.1, -.66 + .2 * max(smile, .3)
+        up, lo = .92 - lids * 1.1, -.66 + .2 * max(smile, .3) + .1 * old
         for k, (f0, f1, c) in enumerate(((up, 2.5, -.12), (lo, -2.3, -.3))):
             fn = lid(f0, f1, curveup=c)
             grid('lid', 22, 10, fn, lidm, parent=e, solid=.014 if k == 0 else .006, sub=1)
@@ -212,14 +225,14 @@ def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='
         if hair == 'buns':
             for s in (-1, 1):
                 tube('rib', [(s * .36 + .15 * math.cos(a), .1 + .15 * math.sin(a), .4) for a in np.linspace(0, 2 * pi, 13)[:-1]], .032, mat('ribbon', '#c3271f', .5, sheen=.4), H, cyclic=True)
-        if lady:                                                                # flowers in the hair
+        if lady and flowers:                                                    # flowers in the hair
             for x, z, q in ((.4, .42, 1.0), (.47, .3, .75), (.3, .52, .7)):
                 c0 = np.array([x, -.1, z])
                 for k in range(5):
                     a = 2 * pi * k / 5
                     sphere('fl', .045 * q, tuple(c0 + np.array([.045 * math.cos(a) * .8, -.02, .045 * math.sin(a)]) * q), mat('flw', '#f2a7b4', .5, sss=.1), (1, .5, 1), parent=H, seg=12)
                 sphere('fc', .026 * q, tuple(c0 + [0, -.035 * q, 0]), mat('goldleaf', '#eab040', .3, .82, bump=.08, bscale=22), parent=H, seg=10)
-        if hair == 'bun':
+        if hair == 'bun' and flowers:
             tube('pin', [(-.3, .56, .42), (.3, .6, .32)], .018, mat('goldleaf', '#eab040', .3, .82, bump=.08, bscale=22), H)
             sphere('flower', .06, (.3, .58, .32), mat('ribbon', '#c3271f', .5, sheen=.4), parent=H, seg=16)
     if band:                                                                    # a headband tied at the back
@@ -310,7 +323,7 @@ TORSO = np.array([[-.2, .205, .165], [-.12, .195, .158], [.0, .172, .14], [.08, 
 
 def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1), turn=0.0, hands=((-.3, -.1, .8), (.3, -.1, .8)), elbows=((-1, .4, -.6), (1, .4, -.6)),
            feet=((-.11, 0, 0), (.11, 0, 0)), knees=((0, -1, 0), (0, -1, 0)), grips=((0, 0, 1), (0, 0, 1)), head_=dict(), headrot=(0, 0, 0), top='#c3271f', trim='#e2a93a', sash='#e2a93a',
-           legs='#2d2a33', shoe='#241d22', skirt=None, fur_=False, st=.0095, buttons=True, pattern=None, hs=.36, skin='#eab491', parent=None, puff=1.0, vest=None, legs_on=True, wrap=None):
+           legs='#2d2a33', shoe='#241d22', skirt=None, fur_=False, st=.0095, buttons=True, pattern=None, hs=.36, skin='#eab491', parent=None, puff=1.0, vest=None, legs_on=True, wrap=None, hem=None, skirtz=.12):
     E = empty('person', loc, (0, 0, rot), scale, parent)
     P0 = np.array(pelvis, float)
     U = unit(lean)
@@ -356,7 +369,11 @@ def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1)
         d = (r - 1) * np.minimum(rx, ry) * .92
         a = np.arctan2(q[..., 0], -q[..., 1])
         d = d + .004 * np.sin(a * 9 + q[..., 2] * 18) * np.exp(-((q[..., 2] + .1) / .12) ** 2)
-        d = np.maximum(d, np.maximum(-(q[..., 2] + .2 - .02 * np.sin(a * 5)), q[..., 2] - .5))
+        if hem:                                                                  # a straight hem that stands off a little
+            d = d - (.024 if hem > .08 else 0) * np.clip((.03 - q[..., 2]) / .1, 0, 1)
+            d = np.maximum(d, np.maximum(-(q[..., 2] + hem), q[..., 2] - .5))
+        else:
+            d = np.maximum(d, np.maximum(-(q[..., 2] + .2 - .02 * np.sin(a * 5)), q[..., 2] - .5))
         if sash:
             d = np.minimum(d, np.maximum(d - .013 - .004 * np.sin(q[..., 2] * 160 + a * 2), np.abs(q[..., 2] - .055) - .042))
         return d
@@ -388,7 +405,8 @@ def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1)
             col = blend(col, ve, on)
         front = (q[:, 1] < 0)
         col = blend(col, tr, (1 - step(np.abs(q[:, 0]), .013, .02)) * front * on * (q[:, 2] < .47))
-        col = blend(col, tr, (1 - step(q[:, 2], -.168, -.158)) * on)
+        hz = (hem or .2) - .032
+        col = blend(col, tr, (1 - step(q[:, 2], -hz, .01 - hz)) * on)
         col = blend(col, tr, step(q[:, 2], .455, .465) * (np.abs(q[:, 0]) < .12))
         if sash:
             s_ = (1 - step(np.abs(q[:, 2] - .055), .044, .05)) * (np.abs(q[:, 0]) < rx * 1.3) * (1 - step(dt, .014, .03))
@@ -405,15 +423,19 @@ def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1)
     cloth_.node_tree.nodes.get('Principled BSDF').inputs['Sheen Weight'].default_value = .35
     mesh_from(jacket, cjac, lo, hi, st, 'jacket', cloth_, E)
     # trousers
-    if legs_on and not skirt:
+    if legs_on and (not skirt or skirtz > .15):
         lc = rgb(legs)
+        lk = .6 if skirt else 1.0
+        under = hem and U[2] > .95 and all(h_[2] - k[2] > .28 for h_, k, a in leg)
 
         def trous(P):
             d = ell(P, P0 - U * .06, (.165, .13, .13))
             for h_, k, a in leg:
-                e = smin(cap(P, h_, k, .098, .08), cap(P, k, a, .08, .066), .03)
-                e = smin(e, ell(P, a + np.array([0, 0, .035]), (.076, .076, .05)), .02)
-                d = smin(d, e + wrinkles(P, h_, k, a, .005), .03)
+                e = smin(cap(P, h_, k, .098 * lk, .08 * lk), cap(P, k, a, .08 * lk, .066 * lk), .03)
+                e = smin(e, ell(P, a + np.array([0, 0, .035]), (.076 * lk, .076 * lk, .05)), .02)
+                d = smin(d, e + wrinkles(P, h_, k, a, .005 if lk == 1 else .001), .03)
+            if under:                                                           # nothing of the trousers shows through the shirt
+                d = np.maximum(d, P[..., 2] - (P0[2] - hem + .045))
             return np.maximum(d, -(P[..., 2] - .06))
         pts = np.array([P0 + U * .02] + [p for l_ in leg for p in l_])
         lo, hi = pts.min(0) - .2, pts.max(0) + .16
@@ -444,7 +466,7 @@ def person(loc=(0, 0, 0), rot=0.0, scale=1.0, pelvis=(0, 0, .82), lean=(0, 0, 1)
             a = u * 2 * pi
             w = .165 + .12 * v ** .8
             pl = 1 + .035 * v * math.cos(a * 18) + .015 * math.sin(a * 5) * v
-            return (P0[0] + w * pl * math.sin(a), P0[1] - w * .86 * pl * math.cos(a), zt - (zt - .12) * v)
+            return (P0[0] + w * pl * math.sin(a), P0[1] - w * .86 * pl * math.cos(a), zt - (zt - skirtz) * v)
         o = grid('skirt', 120, 24, skf, mat('skirt' + sk_, sk_, .55, sheen=.45, bump=.06, bscale=40), parent=E, solid=.012)
         o = grid('skirtb', 120, 5, lambda u, v: tuple((np.array(skf(u, .86 + .1 * v)) - [P0[0], P0[1], 0]) * [1.018, 1.018, 1] + [P0[0], P0[1], 0]), mat('skirtb' + tr2, tr2, .5, sheen=.3), parent=E, solid=.008)
     for i in (0, 1):

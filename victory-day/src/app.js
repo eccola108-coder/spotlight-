@@ -1,0 +1,360 @@
+/* Victory Day in Russia: the plan, four paragraphs written sentence by sentence, the finished article, a page for the notebook. */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const PAR = 2, READ = 6, LAST = 8;     // 0 cover, 1 the plan, 2-5 the paragraphs, 6-7 the article, 8 the notebook
+const ALL = TEXT.length, PW = MODEL[0] / 2, PH = MODEL[1] / 2;
+let page = 0, cur = 0, scale = 1, W = 1600, H = 900, picked = null, point = null;
+const state = TEXT.map(() => ({ n: 0, no: [], slips: 0 }));
+const ready = i => state[i].n === TEXT[i].c.length;
+const ofPar = p => TEXT.map((t, i) => i).filter(i => TEXT[i].p === p);
+
+/* ---------- quiet water drops ---------- */
+const Drops = (() => {
+  let ac, out;
+  const wake = () => {
+    if (!ac) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return false;
+      ac = new C();
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1500;
+      out = ac.createGain(); out.gain.value = .2;
+      out.connect(lp); lp.connect(ac.destination);
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return true;
+  };
+  const drop = (f, t = 0, v = 1) => {
+    if (!wake()) return;
+    const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + .01 + t;
+    o.frequency.setValueAtTime(f * 1.5, at);
+    o.frequency.exponentialRampToValueAtTime(f, at + .05);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(v, at + .008);
+    g.gain.exponentialRampToValueAtTime(.001, at + .34);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + .4);
+  };
+  return { wake, turn: () => drop(392, 0, .5), step: n => drop([440, 494, 523, 587, 659, 698][n % 6], 0, .7), right: () => { drop(523); drop(659, .13); drop(784, .26, .8); }, wrong: () => { drop(330, 0, .8); drop(262, .14, .7); }, tap: () => drop(440, 0, .35), all: () => [523, 587, 659, 784, 880].forEach((f, i) => drop(f, i * .12, .8)) };
+})();
+
+/* ---------- voice: a sentence is spoken only after a tap ---------- */
+const VOICE = {};                     // filled by build.mjs after the page has started, when there are recordings
+const player = new Audio();
+const clip = {};                      // Safari plays a blob more reliably than a long data: address
+const blob = id => clip[id] || (clip[id] = URL.createObjectURL(new Blob([Uint8Array.from(atob(VOICE[id].split(',')[1]), c => c.charCodeAt(0))], { type: 'audio/mpeg' })));
+let saying = null;
+const play = src => { player.src = src; player.play().catch(() => {}); };
+const say = id => { player.pause(); if (VOICE[id]) { saying = id; play(blob(id)); } else Drops.tap(); };
+player.addEventListener('error', () => { if (saying && player.src.startsWith('blob:')) play(VOICE[saying]); });
+
+/* ---------- pictures: they arrive after the page has started ---------- */
+const have = {};
+const phs = TEXT.map((t, i) => {
+  const e = document.createElement('div');
+  e.className = 'ph';
+  e.innerHTML = '<img class="o" alt=""><img class="c" alt="">';
+  e.querySelectorAll('img').forEach(m => { m.style.objectPosition = `${t.f[0] * 100}% ${t.f[1] * 100}%`; m.draggable = false; });
+  $('view').insertBefore(e, $('fx'));
+  return e;
+});
+let shown = null;
+function load(i) {                     // only the pictures near the one on the screen stay in the memory
+  phs.forEach((e, k) => {
+    const keep = k === shown || Math.abs(k - i) <= 1;
+    [['.o', 's' + (k + 1) + 'o'], ['.c', 's' + (k + 1)]].forEach(([q, n]) => {
+      const m = e.querySelector(q);
+      if (keep && have[n]) { if (m.dataset.n !== n) { m.dataset.n = n; m.src = have[n]; } } else if (!keep && m.dataset.n) { delete m.dataset.n; m.removeAttribute('src'); }
+    });
+  });
+}
+window.PIC = (name, src) => {
+  have[name] = src;
+  if (name === 'cover0' || name === 'cover') { const im = new Image(); im.onload = () => { if (name === 'cover' || !have.cover) $('cov').src = src; }; im.src = src; }
+  else if (name === 'model') $('pano').style.backgroundImage = `url(${src})`;
+  else load(shown === null ? 0 : shown);
+};
+function show(i, part = 1, still) {    // part = how much of the colour has come back, 0..1
+  $('model').classList.toggle('on', i === null);
+  if (i !== null) {
+    const e = phs[i], c = e.querySelector('.c'), fresh = shown !== i;
+    if (fresh || still) { e.classList.add('still'); c.style.opacity = part; e.offsetWidth; e.classList.remove('still'); } else c.style.opacity = part;
+  }
+  phs.forEach((e, k) => e.classList.toggle('on', k === i));
+  if (shown !== i) Fx.stop();
+  shown = i;
+  load(i === null ? 0 : i);
+}
+const amount = i => ready(i) ? 1 : state[i].n / TEXT[i].c.length * .72;
+
+/* the picture of Ex. 1: the place a = [x, y, how much nearer] comes to the middle */
+function glide(a, soft) {
+  const w = $('view').clientWidth, h = $('view').clientHeight, k = Math.max(w / PW, h / PH) * a[2];
+  const tx = Math.min(0, Math.max(w - PW * k, w / 2 - a[0] * PW * k)), ty = Math.min(0, Math.max(h - PH * k, h * .42 - a[1] * PH * k));
+  Object.assign($('pano').style, { width: PW + 'px', height: PH + 'px', transition: soft ? 'transform 1.4s cubic-bezier(.45,.05,.2,1)' : 'none', transform: `matrix(${k},0,0,${k},${tx},${ty})` });
+}
+
+/* ---------- the pages that never change ---------- */
+function marked(s, parts) {
+  let out = esc(s), from = 0;
+  parts.forEach(p => { const at = out.toLowerCase().indexOf(p.toLowerCase(), from); if (at < 0) throw Error('no "' + p + '" in ' + s); out = out.slice(0, at) + '<b>' + out.slice(at, at + p.length) + '</b>' + out.slice(at + p.length); from = at + p.length + 7; });
+  return out;
+}
+$('do').textContent = DO;
+$('ask').innerHTML = `<b>3</b>${DO}<span>${ABOUT}</span>`;
+$('points').innerHTML = PLAN.map((p, i) => `<button class="pt" data-tap="pt" data-i="${i}">${p.t}</button>`).join('');
+$('strip').innerHTML = PLAN.map(p => `<span>${p.t}</span>`).join('');
+$('read').innerHTML = [[1, 2], [3, 4]].map((ps, k) => `<div class="txt hide">${k ? '' : `<h2>${TITLE}</h2>`}${ps.map(p => `<p>${ofPar(p).map(i => `<span class="s" data-tap="s" data-i="${i}">${TEXT[i].s}</span>`).join(' ')}</p>`).join('')}</div>`).join('');
+$('nt').textContent = TITLE;
+$('cols').innerHTML = [[1, 2], [3, 4]].map(ps => `<div>${ps.map(p => `<p class="lab">${[...new Set(ofPar(p).flatMap(i => TEXT[i].plan))].sort().map((q, k, a) => `<span>${PLAN[q].t}${k < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>${ofPar(p).map(i =>
+  `<p class="ln" data-tap="ln" data-i="${i}">${TEXT[i].n}<i>${TEXT[i].s.slice(TEXT[i].n.length)}</i></p>`).join('')}`).join('')}</div>`).join('');
+
+/* ---------- writing ---------- */
+const pieces = t => t.k.map(j => `<button class="cd" data-tap="cd" data-j="${j}">${t.c[j]}</button>`).join('');
+function lay() {                       // one size of letters for the whole paragraph; the cards keep their places
+  const list = ofPar(page - 1), tray = $('tray'), par = $('par'), box = $('paper'), inn = box.firstElementChild;
+  $('wt').textContent = page === PAR ? TITLE : '';
+  $('wt').classList.toggle('hide', page !== PAR);
+  tray.style.height = 'auto';
+  let th = 0;
+  list.forEach(i => { tray.innerHTML = pieces(TEXT[i]); th = Math.max(th, tray.offsetHeight); });
+  tray.style.height = th + 'px';
+  par.innerHTML = list.map(i => TEXT[i].s).join(' ') + ' <u class="slot"></u>';
+  const room = box.clientHeight - 44;
+  let f = $('stage').classList.contains('tall') ? 46 : 43;
+  do { par.style.fontSize = f + 'px'; f -= .5; } while (inn.offsetHeight > room && f > 24);
+}
+function draw() {                      // the paragraph as far as it is written, and the cards of the sentence
+  const t = TEXT[cur], st = state[cur], list = ofPar(t.p);
+  $('par').innerHTML = list.filter(i => i < cur || (i === cur && ready(i)) || ready(i)).map(i => `<span class="s" data-tap="s" data-i="${i}">${TEXT[i].s}</span>`).join(' ')
+    + (ready(cur) ? '' : ` <span class="now">${t.c.slice(0, st.n).map(c => `<i>${c}</i>`).join(' ')}${st.n ? ' ' : ''}<u class="slot"></u></span>`);
+  $('tray').innerHTML = pieces(t);
+  cards();
+  const on = TEXT[cur].plan;
+  [...$('strip').children].forEach((e, q) => {
+    const all = TEXT.map((x, i) => i).filter(i => TEXT[i].plan.includes(q));
+    e.classList.toggle('cur', on.includes(q));
+    e.classList.toggle('ok', all.every(ready));
+  });
+}
+function cards() {
+  const st = state[cur];
+  $('tray').querySelectorAll('.cd').forEach(e => { const j = +e.dataset.j; e.classList.toggle('used', j < st.n); e.classList.toggle('no', st.no.includes(j) && j >= st.n); });
+}
+function fly(el, to, done) {            // the card goes to its place in the sentence
+  const st = $('stage').getBoundingClientRect(), a = el.getBoundingClientRect(), b = to.getClientRects()[0], f = $('fly');
+  const fa = parseFloat(getComputedStyle(el).fontSize), fb = parseFloat(getComputedStyle(to).fontSize);
+  f.textContent = el.textContent; f.style.fontSize = fb + 'px'; f.style.lineHeight = b.height / scale + 'px';
+  const k = fa / fb, at = (x, y, z) => `translate(${(x - st.left) / scale}px, ${(y - st.top) / scale}px) scale(${z})`;
+  const land = () => { f.style.opacity = 0; done(); };
+  if (calm || !f.animate) return land();
+  f.style.opacity = 1;
+  const an = f.animate([{ transform: at(a.left + 26 * scale, a.top + (a.height - b.height * k) / 2, k) }, { transform: at(b.left, b.top, 1) }], { duration: 430, easing: 'cubic-bezier(.4,.05,.2,1)' });
+  an.onfinish = land; an.oncancel = land;
+}
+function put(el) {
+  const t = TEXT[cur], st = state[cur], j = +el.dataset.j;
+  if (ready(cur) || j < st.n) return;
+  if (j !== st.n) { if (!st.no.includes(j)) { st.no.push(j); st.slips++; } Drops.wrong(); return cards(); }
+  st.n++; st.no = [];
+  const slot = $('par').querySelector('.slot'), e = document.createElement('i');
+  e.textContent = t.c[j]; e.className = 'wait';
+  slot.before(e, ' ');
+  if (ready(cur)) slot.remove();
+  fly(el, e, () => e.classList.remove('wait'));
+  cards();
+  show(cur, amount(cur));
+  if (!ready(cur)) return Drops.step(j);
+  tip(false);
+  const at = cur;
+  setTimeout(() => {
+    Drops.right();
+    if (page !== TEXT[at].p + 1 || cur !== at) return;
+    draw();
+    const s = $('par').querySelector(`.s[data-i="${at}"]`);
+    s.classList.add('fresh'); setTimeout(() => s.classList.remove('fresh'), 1500);
+    Fx.go(TEXT[at].fx);
+    bar();
+    if (TEXT.every((_, i) => ready(i))) setTimeout(Drops.all, 900);
+  }, 460);
+}
+function start(i) { cur = i; picked = null; tip(false); draw(); show(i, amount(i)); bar(); }
+
+/* ---------- the card on the picture ---------- */
+function tip(on, html) {
+  if (html !== undefined) $('tip').innerHTML = html;
+  $('tip').classList.toggle('on', on);
+  $('help').classList.toggle('on', on && !(page === 1 && !asked));
+}
+let asked = false;                      // the Russian of the model sentence has been asked for
+const model = m => `<p lang="en"><em>Ex. 1</em>${marked(m[0], m.slice(1))}</p>`;
+function help() {
+  Drops.tap();
+  if (page === 1) { asked = !asked; const m = PLAN[point].m; return tip(true, model(m.slice(0, 2)) + (asked ? `<p lang="ru">${m[2]}</p>` : '')); }
+  if ($('tip').classList.contains('on')) return tip(false);
+  if (page >= READ) return tip(true, `<p lang="ru">${TEXT[picked].ru}</p>`);
+  const t = TEXT[cur];
+  tip(true, ready(cur) ? `<p lang="ru">${t.why}</p>` : `<p lang="ru">${t.ru}</p>${t.m ? model(t.m) : ''}`);
+}
+
+/* ---------- pages ---------- */
+function bar() {
+  const w = page >= PAR && page < READ, ok = w && ready(cur);
+  $('bar').style.opacity = page ? 1 : 0;
+  $('bar').style.visibility = page ? 'visible' : 'hidden';
+  $('bar').classList.toggle('full', page === LAST);
+  $('help').classList.toggle('hide', page === LAST || (page === 1 && point === null) || (page >= READ && picked === null));
+  $('help').textContent = !w ? 'Перевод' : ok ? 'Почему?' : 'Подсказка';
+  $('score').textContent = page === LAST ? `С первого раза: ${state.filter((s, i) => ready(i) && !s.slips).length} из ${ALL}` : '';
+  $('next').classList.toggle('wait', w && !ok);
+  $('next').classList.toggle('ring', ok);
+  $('nextt').textContent = page === LAST ? 'Ещё раз' : 'Дальше';
+  $('nexti').classList.toggle('hide', page === LAST);
+}
+function go(p, end) {
+  page = p; picked = point = null; asked = false;
+  player.pause();
+  tip(false);
+  const w = p >= PAR && p < READ, r = p >= READ && p < LAST;
+  [['cover', p === 0], ['plan', p === 1], ['write', w], ['read', r], ['book', p === LAST]].forEach(([id, on]) => $(id).classList.toggle('on', on));
+  $('view').style.visibility = p && p !== LAST ? 'visible' : 'hidden';
+  document.querySelectorAll('.pt.on, .s.on, .ln.open').forEach(e => e.classList.remove('on', 'open'));
+  Petals.run(p === 0);
+  Fx.stop();
+  if (p === 1) { show(null); glide([.62, .55, 1]); }
+  if (w) {
+    const list = ofPar(p - 1);
+    lay();
+    const left = list.find(i => !ready(i));
+    start(left === undefined ? list[list.length - 1] : left);
+  }
+  if (r) { [...$('read').children].forEach((c, i) => c.classList.toggle('hide', i !== p - READ)); show(ofPar(p === READ ? 1 : 3)[0]); }
+  Ink.page('p' + p);
+  bar();
+}
+function next() {
+  if (page === LAST) { state.forEach(s => { s.n = 0; s.no = []; s.slips = 0; }); Ink.reset(); Drops.turn(); return go(0); }
+  if (page >= PAR && page < READ) {
+    if (!ready(cur)) return Drops.tap();
+    const list = ofPar(page - 1), left = list.find(i => !ready(i));
+    if (left !== undefined) { Drops.turn(); return start(left); }
+  }
+  Drops.turn();
+  go(page + 1);
+}
+function back() { if (page > 0) { Drops.turn(); go(page - 1); } }
+function sentence(el) {
+  const i = +el.dataset.i, again = picked === i;
+  tip(false);
+  document.querySelectorAll('.s.on').forEach(e => e.classList.remove('on'));
+  if (again && page < READ) { picked = null; Drops.tap(); player.pause(); return show(cur, amount(cur)); }
+  picked = i;
+  el.classList.add('on');
+  show(i, 1);
+  say(TEXT[i].id);
+  bar();
+}
+function choose(i) {                    // a point of the plan: its sentence in Ex. 1
+  document.querySelectorAll('.pt.on').forEach(e => e.classList.remove('on'));
+  point = i; asked = false;
+  $('points').children[i].classList.add('on');
+  glide(PLAN[i].at, 1);
+  tip(true, model(PLAN[i].m.slice(0, 2)));
+  Drops.tap();
+  bar();
+}
+
+/* ---------- petals of apple trees fall on the first page ---------- */
+const Petals = (() => {
+  const cv = $('petals'), g = cv.getContext('2d');
+  let id = 0, t0 = 0;
+  const C = ['#ffffff', '#fff0f0', '#fbdde3', '#f3d3ec'];
+  const fl = Array.from({ length: 26 }, (_, i) => ({ x: .42 + Math.random() * .6, y: Math.random(), r: 5 + Math.random() * 6, v: .025 + Math.random() * .03, p: Math.random() * 6, c: C[i % C.length] }));
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  const step = t => {
+    const dt = Math.min(.05, (t - t0) / 1000); t0 = t;
+    g.clearRect(0, 0, cv.width, cv.height);
+    fl.forEach(f => {
+      f.y += f.v * dt; f.x -= .006 * dt; if (f.y > 1.03) { f.y = -.03; f.x = .42 + Math.random() * .6; }
+      g.save();
+      g.translate((f.x + Math.sin(t / 1900 + f.p) * .014) * cv.width, f.y * cv.height);
+      g.rotate(f.p + t / 1800);
+      g.scale(1, .3 + .7 * Math.abs(Math.sin(t / 900 + f.p * 2)));
+      g.fillStyle = f.c;
+      g.beginPath(); g.ellipse(0, 0, f.r * scale, f.r * .72 * scale, 0, 0, 7); g.fill();
+      g.restore();
+    });
+    id = requestAnimationFrame(step);
+  };
+  return { size, run(on) { cancelAnimationFrame(id); id = 0; if (on && !calm) { t0 = performance.now(); id = requestAnimationFrame(step); } else g.clearRect(0, 0, cv.width, cv.height); } };
+})();
+
+/* ---------- size: the pages always fill the whole screen, nothing is cut off ---------- */
+const grow = (el, top, low, high, room) => { let q = top; do { el.style.fontSize = q + 'px'; q -= .5; } while (high() > room() && q > low); };
+function size() {
+  const r = innerHeight / innerWidth, tall = r > 1.05;
+  scale = tall ? innerWidth / (r > 1.6 ? 900 : 1080) : Math.min(innerWidth / 1600, innerHeight / 900);
+  W = innerWidth / scale; H = innerHeight / scale;
+  const s = $('stage');
+  s.classList.toggle('tall', tall);
+  Object.assign(s.style, { width: W + 'px', height: H + 'px', transform: `scale(${scale})` });
+  s.style.setProperty('--w', W + 'px');
+  Petals.size(); Ink.size(scale);
+  const v = $('view');
+  Fx.size(v.clientWidth, v.clientHeight, Math.min(2, scale * (devicePixelRatio || 1)));
+  // the plan
+  const pl = $('plan').firstElementChild, pts = [...pl.querySelectorAll('.pt')];
+  let q = 37;
+  do { $('ask').style.fontSize = q + 'px'; pts.forEach(e => { e.style.fontSize = q + 'px'; e.style.paddingBlock = `${q * .3}px ${q * .34}px`; }); q -= .5; } while (pl.offsetHeight > $('plan').clientHeight - 84 - 52 && q > 24);
+  // the article
+  [...$('read').children].forEach(c => { const hid = c.classList.contains('hide'); c.classList.remove('hide'); grow(c, 44, 26, () => c.offsetHeight, () => $('read').clientHeight - 84 - 40); c.classList.toggle('hide', hid); });
+  // the notebook
+  const nb = $('nb');
+  grow($('cols'), 36, 22, () => $('cols').offsetTop + $('cols').offsetHeight + 14, () => nb.clientHeight);
+  if (page >= PAR && page < READ) { lay(); draw(); }
+  glide(point === null ? [.62, .55, 1] : PLAN[point].at);
+}
+
+/* ---------- taps ---------- */
+const near = (e, root, sel, far) => {          // between two lines: the nearest sentence
+  let best = null, d0 = far * scale;
+  root.querySelectorAll(sel).forEach(s => [...s.getClientRects()].forEach(r => {
+    const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+    if (d < d0) { d0 = d; best = s; }
+  }));
+  return best;
+};
+Input.init({
+  ink: Ink,
+  target(e) {
+    const t = e.type === 'pointerdown' ? e.target : document.elementFromPoint(e.clientX, e.clientY);
+    if (!t || !t.closest) return null;
+    const el = t.closest('[data-tap]');
+    if (el) return el;
+    if (t.closest('#read')) return near(e, $('read'), '.txt:not(.hide) .s', 26);
+    if (t.closest('#paper')) return near(e, $('par'), '.s', 16);
+    return null;
+  },
+  onTap(el) {
+    Drops.wake();
+    const k = el.dataset.tap;
+    if (k === 'start') { Drops.turn(); go(1); }
+    if (k === 'next') next();
+    if (k === 'back') back();
+    if (k === 'pt') choose(+el.dataset.i);
+    if (k === 'cd') put(el);
+    if (k === 's') sentence(el);
+    if (k === 'ln') { const on = el.classList.toggle('open'); if (on) say(TEXT[+el.dataset.i].id); else { player.pause(); Drops.tap(); } }
+    if (k === 'help') help();
+    if (k === 'tip' && page !== 1) { Drops.tap(); tip(false); }
+    if (k === 'pen') { const on = Ink.toggle(); $('pen').classList.toggle('on', on); $('pen').setAttribute('aria-pressed', on); }
+    if (k === 'wipe') Ink.clear();
+  },
+});
+Ink.watch(n => $('wipe').classList.toggle('hide', !n));
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') page ? next() : go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') back();
+});
+addEventListener('resize', size);
+size();
+go(0);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
