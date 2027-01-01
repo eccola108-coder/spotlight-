@@ -18,7 +18,7 @@ export function gate({ toStage, press, drag, ink, penOn }) {
   const begin = (e, pen) => {
     const p = toStage(e.clientX, e.clientY);
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-do]');
-    cur = { id: e.pointerId, pen, el, x0: e.clientX, y0: e.clientY, t0: now(), moved: false, mode: 'tap' };
+    cur = { id: e.pointerId, pen, el, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, moved: false, mode: 'tap' };
     const write = pen || (penOn() && !el?.closest('.bar'));
     if (write) { cur.mode = 'ink'; ink.start(p); return; }
     if (el) { el.classList.add('down'); return; }
@@ -64,7 +64,8 @@ export function gate({ toStage, press, drag, ink, penOn }) {
     const p = toStage(e.clientX, e.clientY);
     if (c.mode === 'ink') {
       // a dab of the Pencil on a button or a letter is a tap, not a dot
-      const dab = !c.moved && now() - c.t0 < 350;
+      // (timed by the touch itself: the page may have been busy and come to it late)
+      const dab = !c.moved && e.timeStamp - c.t0 < 350;
       if (dab && c.pen && !(penOn() && !c.el)) {
         if (c.el) { ink.cancel(); press(c.el); return; }
         if (drag.start(p)) { ink.cancel(); drag.end(p, true); return; }

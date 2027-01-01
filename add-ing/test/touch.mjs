@@ -62,8 +62,10 @@ await Promise.all([
     ok('0.6 s later the finger works again', await st("!!document.querySelector('.box.bad')"));
     await w(100); await pen('mousePressed', ...right); await pen('mouseReleased', ...right); await w(80);
     ok('a dab of the Pencil presses the box', await st(step) === 'letters' && await st(lines) === 2, await st(step) + await st(lines));
-    const q = await let_(2); await pen('mousePressed', ...q); await pen('mouseReleased', ...q); await w(80);
-    ok('a dab of the Pencil on the n doubles it', await st('__ing.words.L.length') === 4 && await st(lines) === 2);
+    // the page is busy for half a second just as the Pencil touches the letter: still a dab, not a dot
+    await st("addEventListener('pointerdown', () => { const t = performance.now(); while (performance.now() - t < 500); }, { once: true, capture: true })");
+    const q = await let_(2); await Promise.all([pen('mousePressed', ...q), pen('mouseReleased', ...q)]); await w(80);
+    ok('a dab of the Pencil on the n doubles it, even on a busy page', await st('__ing.words.L.length') === 4 && await st(lines) === 2);
     await w(700);
     const pb = await mid('#pen'); await T('touchStart', pb); await T('touchEnd'); await w(60);
     const x = await mid('#pic'); await T('touchStart', x); for (let i = 1; i < 8; i++) await T('touchMove', [x[0] + i * 12, x[1] + i * 5]); await T('touchEnd'); await w(60);
