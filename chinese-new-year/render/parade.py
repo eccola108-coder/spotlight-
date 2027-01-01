@@ -54,7 +54,8 @@ def emis(name, c, s):
 
 def carrier(loc, rot, s, kind, h=1.55, lean=(.1, 0), ls=.8, light=5, st=1.0, step_=.2, side=1, **kw):
     """Somebody walking with a lantern on a stick; the stick runs through both hands."""
-    base = np.array([.02 * side, -.27, .82])
+    lean = (lean[0], (.13 + abs(lean[1]) * .5) * side, 0)                       # past the face, not across it
+    base = np.array([.1 * side, -.27, .82])
     ax = np.array(Euler((lean[0], lean[1], 0)).to_matrix() @ Vector((0, 0, 1)))
     lo, hi = base + ax * .16, base + ax * .36
     hd = (hi, lo) if side > 0 else (lo, hi)
@@ -117,9 +118,8 @@ def scene(det):
     carrier((-2.55, 1.7, 0), .12, .8, 'fish', 1.66, (.1, .08), .66, st=st, side=-1, hs=.45, top='#2f669c', trim='#f1c04a', sash=None, fur_=True, puff=1.12, legs='#3a3440', head_=dict(hat=('#b3231c', 'w')))
     carrier((-1.28, 2.9, 0), -.05, .98, rnd, 1.75, (.08, .08), .95, st=st, top='#1f7a6a', trim='#e2a93a', sash=None, skirt=('#f0dcb4', '#b3231c'), pattern='#e2a93a', fur_=True, head_=dict(hair='long', slim=1, lady=True))
     carrier((-2.25, 3.9, 0), .1, 1.04, 'fish', 1.85, (.08, -.06), .85, st=1.3 * st, side=-1, top='#7d2f48', trim='#e2a93a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
-    carrier((-3.0, 3.1, 0), .25, 1.0, 'lotus', 1.8, (.08, .05), .75, st=1.3 * st, top='#d98a3a', trim='#fff0d8', sash=None, skirt=('#7a2438', '#e2a93a'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
-    carrier((3.05, 2.5, 0), -.42, .97, rnd, 1.8, (.08, .05), .95, st=1.2 * st, top='#4a6fa5', trim='#f0ddb4', sash=None, skirt=('#e9d3a4', '#4a6fa5'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
-    carrier((1.95, 3.3, 0), -.25, 1.0, 'lotus', 1.95, (.08, -.05), .75, st=1.3 * st, side=-1, top='#3c6e8f', trim='#f1c04a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
+    carrier((-3.05, 3.1, 0), .25, 1.0, 'lotus', 1.95, (.08, .05), .75, st=1.3 * st, side=-1, top='#d98a3a', trim='#fff0d8', sash=None, skirt=('#7a2438', '#e2a93a'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
+    carrier((2.2, 2.7, 0), -.3, .97, rnd, 1.8, (.08, .05), .95, st=1.2 * st, top='#4a6fa5', trim='#f0ddb4', sash=None, skirt=('#e9d3a4', '#4a6fa5'), fur_=True, head_=dict(hair='bun', slim=1, lady=True))
     carrier((-1.5, 5.6, 0), .05, 1.0, rnd, 1.9, (.06, .05), .95, st=1.6 * st, top='#b3433a', trim='#f1c04a', sash=None, legs='#2d2a33', head_=dict(hair='short'))
 
 

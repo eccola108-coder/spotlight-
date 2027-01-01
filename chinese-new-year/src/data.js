@@ -42,7 +42,7 @@ const TEXT = [
     pairs: [['On New Year’s Day', 'В первый день Нового года'], ['visit friends and family', 'ходят в гости к друзьям и родным'], ['lots of delicious food', 'много вкусного']], look: [.62, .62, 1.25] },
   { id: 's13', par: 3, room: 3, s: 'In the middle of the holiday season, people walk through the streets carrying beautiful lanterns.',
     ru: 'В середине праздников люди идут по улицам с красивыми фонариками в руках.',
-    pairs: [['In the middle of the holiday season', 'В середине праздников'], ['walk through the streets', 'идут по улицам'], ['carrying beautiful lanterns', 'с красивыми фонариками в руках']], look: [.46, .5, 1.36] },
+    pairs: [['In the middle of the holiday season', 'В середине праздников'], ['walk through the streets', 'идут по улицам'], ['carrying beautiful lanterns', 'с красивыми фонариками в руках']], look: [.43, .58, 1.5] },
   { id: 's14', par: 3, room: 3, s: 'They follow a parade that includes big dragons, lion dancers in colourful costumes and people playing drums.',
     ru: 'Они идут за парадом, в котором участвуют большие драконы, танцоры в ярких костюмах львов и барабанщики.',
     pairs: [['big dragons', 'большие драконы'], ['lion dancers in colourful costumes', 'танцоры в ярких костюмах львов'], ['people playing drums', 'барабанщики']], look: null },

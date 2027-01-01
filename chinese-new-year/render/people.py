@@ -144,7 +144,7 @@ def f_hair(kind):
 
 
 def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='short', haircol=INK, smile=1.0, look=(0, 0), slim=0.0, st=.011,
-         band=None, hat=None, lids=.34, brow=0.0, lip='#c0564e', lady=False):
+         band=None, hat=None, lids=.26, brow=0.0, lip='#c0564e', lady=False):
     if lady:
         lip = '#b8303a'
     H = empty('face', loc, rot, scale, parent)
@@ -211,7 +211,7 @@ def face(parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=.33, skin='#eab491', hair='
 
         def bd(u, v):
             a = u * 2 * pi
-            z = .27 + .09 * math.cos(a - pi) * -1 * -.35 + (v - .5) * .11
+            z = .315 - .05 * math.cos(a - pi) * -1 + (v - .5) * .1
             k = math.sqrt(max(0, 1 - ((z - .14) / .5) ** 2))
             return (.525 * k * math.sin(a), .09 - .555 * k * math.cos(a), z)
         grid('band', n, 5, bd, bm_, parent=H, solid=.03, sub=1)

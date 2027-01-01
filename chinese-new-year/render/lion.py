@@ -263,13 +263,13 @@ def lion(loc, rot=0, s=1.0, detail=1.0, st=1.0, look=(0, 0), face_look=(0, 0), j
     a = person((0, 0, 0), 0, 1, pelvis=(0, .06, .7), lean=(0, -.06, 1), hands=((-.31, -.12, 1.7), (.31, -.12, 1.7)), elbows=((-1, -.25, -.35), (1, -.25, -.35)), grips=((1, .15, .1), (1, -.15, .1)),
                feet=((-.34, -.26, 0), (.3, .3, 0)), knees=((-.45, -1, 0), (.5, -1, 0)), top=suit[0], trim=suit[1], sash=suit[1], legs='#e9a52a', shoe='#c9322a',
                head_=dict(band=suit[0], hair='up', look=face_look), headrot=headrot, st=.0095 * st, parent=E)
-    b = person((0, 1.12, 0), 0, 1, pelvis=(0, .22, .7), lean=(0, -.78, .85), hands=((-.17, -.8, .86), (.17, -.8, .86)), elbows=((-1, 0, -.3), (1, 0, -.3)), grips=((1, 0, 0), (1, 0, 0)),
+    b = person((0, .92, 0), 0, 1, pelvis=(0, .22, .7), lean=(0, -.78, .85), hands=((-.12, -.7, .85), (.12, -.7, .85)), elbows=((-1, 0, -.3), (1, 0, -.3)), grips=((1, 0, 0), (1, 0, 0)),
                feet=((-.27, .02, 0), (.27, .46, 0)), knees=((-.3, -1, 0), (.3, -1, 0)), top=suit[0], trim=suit[1], sash=None, legs='#e9a52a', shoe='#c9322a',
                head_=dict(hair='up', band=suit[0], look=face_look), headrot=(-.62, 0, backyaw), st=.014, parent=E, buttons=False)
     furlegs(a, detail)
     furlegs(b, detail, 31)
     mask((0, -.06, 2.1), tilt, .5, jaw, look, detail, .024 * st, E, **kw)
-    cape(E, [(0, .3, 2.4), (0, .52, 2.12), (0, .78, 1.76), (0, 1.12, 1.52), (0, 1.45, 1.3), (0, 1.72, 1.08)], (.1, .16, .1, .2, .24, .12), detail)
+    cape(E, [(0, .3, 2.36), (0, .5, 2.08), (0, .72, 1.76), (0, 1.0, 1.54), (0, 1.3, 1.32), (0, 1.55, 1.08)], (.1, .16, .1, .2, .24, .12), detail)
     return E
 
 
