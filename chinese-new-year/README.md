@@ -10,7 +10,7 @@
 
 ## Voice
 
-Not recorded yet. Put `voice/s1.mp3` ... `s16.mp3` (the sentences in `src/data.js`) next to `build.mjs` and build again: each sentence then sounds after a tap.
+`voice/s1.mp3` ... `s16.mp3`: every sentence of `src/data.js`, read by "Elliot - Light & Professional" (Vibi, eleven_v4, speed 1.0), evened out to -19 LUFS. A sentence sounds only after a tap; a second tap says it again.
 
 ## Build
 

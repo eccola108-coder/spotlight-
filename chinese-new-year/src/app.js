@@ -35,7 +35,7 @@ const Drops = (() => {
 })();
 
 /* ---------- voice: VOICE = { s1: 'data:audio/mpeg;base64,...', ... s16 }, only after a tap ---------- */
-const VOICE = window.VOICE || {};
+const VOICE = {};                     // filled by build.mjs after the page has started
 const player = new Audio();
 const clip = {};                      // Safari plays a blob more reliably than a long data: address
 const blob = id => clip[id] || (clip[id] = URL.createObjectURL(new Blob([Uint8Array.from(atob(VOICE[id].split(',')[1]), c => c.charCodeAt(0))], { type: 'audio/mpeg' })));

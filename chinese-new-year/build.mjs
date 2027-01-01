@@ -14,10 +14,11 @@ const voice = existsSync(join(d, 'voice')) ? Object.fromEntries(readdirSync(join
 let h = src('index.html');
 h = put(h, '/*FONTS*/', fonts);
 h = put(h, '/*CSS*/', src('style.css'));
-h = put(h, '/*DATA*/', `const LAYERS = ${JSON.stringify(json('layers.json'))}, LAMPX = [.146, .382, .618, .854];\nconst DRAGON = ${JSON.stringify(json('dragon.json'))};\nwindow.VOICE = ${JSON.stringify(voice)};\n` + src('data.js'));
+h = put(h, '/*DATA*/', `const LAYERS = ${JSON.stringify(json('layers.json'))}, LAMPX = [.146, .382, .618, .854];\nconst DRAGON = ${JSON.stringify(json('dragon.json'))};\n` + src('data.js'));
 h = put(h, '/*INPUT*/', src('input.js'));
 h = put(h, '/*DRAGON*/', src('dragon.js'));
 h = put(h, '/*APP*/', src('app.js'));
-h = put(h, '<!--PICTURES-->', names.map(pic).join('\n'));
+// the page starts first; then the cover, the first room, the voice, the other pictures
+h = put(h, '<!--PICTURES-->', names.map(n => pic(n) + (n === 'garden' ? `\n<script>Object.assign(VOICE, ${JSON.stringify(voice)})</script>` : '')).join('\n'));
 w(join(d, 'Chinese_New_Year.html'), h);
 console.log('Chinese_New_Year.html', (statSync(join(d, 'Chinese_New_Year.html')).size / 1e6).toFixed(2) + ' MB');
