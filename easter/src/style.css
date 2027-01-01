@@ -40,17 +40,20 @@ button:focus-visible { outline: 4px solid var(--red); outline-offset: 3px; }
 #cov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; }
 #petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 78% at 6% 44%, rgba(255, 250, 246, .95) 0, rgba(255, 249, 245, .9) 46%, rgba(255, 248, 244, .66) 68%, rgba(255, 247, 243, .24) 86%, rgba(255, 246, 242, 0) 100%); }
-#cover div { position: absolute; left: 84px; top: 50%; transform: translateY(-51%); width: 760px; z-index: 1; }
-#cover .src { font-size: 31px; font-weight: 650; }
-#cover h1 { font-size: 168px; line-height: .98; font-weight: 780; letter-spacing: -.04em; margin: 24px 0 32px -7px; color: var(--red); white-space: nowrap; }
-#cover small { display: block; font-size: 92px; line-height: 1.12; letter-spacing: -.03em; font-weight: 740; margin-left: 4px; }
-#cover .do { font-size: 35px; line-height: 1.36; font-weight: 590; width: 560px; }
-.pad #cover h1 { font-size: 142px; }                          /* on a tablet the picture begins earlier */
-.pad #cover small { font-size: 78px; }
+#cover > div { position: absolute; left: 84px; top: 50%; transform: translateY(-50%); width: 720px; z-index: 1; }
+#cover .src { font-size: 30px; font-weight: 650; }
+#cover h1 { font-size: 148px; line-height: .98; font-weight: 780; letter-spacing: -.04em; margin: 20px 0 34px -6px; color: var(--red); white-space: nowrap; }
+#cover small { display: block; font-size: 82px; line-height: 1.12; letter-spacing: -.03em; font-weight: 740; margin-left: 4px; }
 .pad #cover .src { font-size: 28px; }
-.pad #cover .do { width: 530px; font-size: 34px; }
-#cover div button { margin-top: 42px; height: 76px; padding: 0 42px 0 48px; border-radius: 38px; background: var(--red); color: #fff; font-size: 32px; font-weight: 650; display: inline-flex; align-items: center; gap: 18px; box-shadow: 0 10px 28px rgba(110, 20, 30, .32); transition: transform .15s; }
-#cover div button svg { width: 28px; height: 28px; }
+#tasks { display: grid; gap: 13px; width: 486px; }
+#tasks > div { background: #fffef9; border: 1.5px solid var(--line); border-radius: 24px; box-shadow: 0 6px 18px rgba(120, 50, 58, .16); }
+.task { display: flex; align-items: center; width: 100%; height: 70px; padding: 0 28px 2px; font-size: 33px; font-weight: 640; white-space: nowrap; }
+.task b { color: var(--red); font-weight: 760; width: 1.35em; text-align: left; }
+#tasks p { display: flex; align-items: center; gap: 12px; padding: 0 28px 15px 73px; margin-top: -4px; font-size: 28px; font-weight: 600; }
+.par { position: relative; width: 54px; height: 54px; border-radius: 27px; background: #fbeceb; border: 1.5px solid #e2b6ba; font-size: 28px; font-weight: 700; display: grid; place-items: center; }
+.par:first-child { margin-left: 8px; }
+.par::before { content: ''; position: absolute; inset: -6px; }
+.par.done { background: var(--ok-t); border-color: var(--ok); }
 
 /* the plan of the book */
 #plan > div { position: absolute; left: 54px; right: 44px; top: calc(50% - 42px); transform: translateY(-50%); }
@@ -117,6 +120,10 @@ h2 { font-size: 43px; line-height: 1.15; font-weight: 780; letter-spacing: -.02e
 #next.wait { background: #fffef9; border-color: var(--line); }
 #next.ring { box-shadow: 0 0 0 6px rgba(255, 224, 130, .8), 0 4px 12px rgba(120, 50, 58, .18); }
 
+.pad #bar:not(.full) { gap: 9px; padding: 0 16px 6px 20px; }        /* on a tablet all the buttons must stand in one row, the eraser too */
+.pad #bar:not(.full) .pill { padding: 0 16px 2px; font-size: 26px; }
+.pad #bar:not(.full) #next { padding: 0 16px 0 20px; font-size: 26px; gap: 8px; }
+
 /* ---------- a high narrow screen: the picture above, the sheet below ---------- */
 .tall { --side: 0%; }
 .tall #view { width: 100%; height: 41%; bottom: auto; }
@@ -125,7 +132,9 @@ h2 { font-size: 43px; line-height: 1.15; font-weight: 780; letter-spacing: -.02e
 .tall #cover { background: #fff9f5; --t: calc(100% - var(--w) * 1.02); }
 .tall #cov { inset: auto 0 0; height: min(100%, calc(var(--w) * 1.02)); object-position: 84% 100%; }
 .tall #cover::after { background: linear-gradient(#fffaf6 0, rgb(255, 249, 245) max(calc(var(--t) + 1%), 28%), rgba(255, 248, 244, .86) max(calc(var(--t) + 4%), 41%), rgba(255, 246, 242, 0) max(calc(var(--t) + 13%), 56%)); }
-.tall #cover div { left: 64px; top: 5%; transform: none; }
+.tall #cover > div { left: 64px; top: 5%; transform: none; width: auto; right: 64px; }
+.tall:not(.wide) #tasks { transform: scale(1.35); transform-origin: 0 0; }
+.tall.wide #tasks { grid-template: auto auto / 1fr 1fr; grid-auto-flow: column; width: auto; align-items: start; gap: 14px 18px; }
 .tall #cols, .tall #rus { display: block; }
 .tall #cols > div + div, .tall #rus > div + div { margin-top: .6em; }
 @media (prefers-reduced-motion: reduce) { #pano, .ph, .ph *, #tip { transition-duration: .01s !important; } }

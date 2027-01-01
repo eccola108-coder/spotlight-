@@ -125,6 +125,7 @@ const Ink = (() => {
     end() { if (cur) { list().push(cur); cur = null; draw(); changed(list().length); } },
     cancel() { cur = null; draw(); },
     clear() { store[key] = []; draw(); changed(0); },
+    forget(k) { delete store[k]; if (k === key) { draw(); changed(0); } },
     reset() { Object.keys(store).forEach(k => delete store[k]); draw(); changed(0); },
     watch(f) { changed = f; },
     strokes: () => list().length,

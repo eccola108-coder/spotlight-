@@ -18,7 +18,7 @@ h = put(h, '/*DATA*/', `const MODEL = ${JSON.stringify(JSON.parse(r(join(img, 'p
 h = put(h, '/*INPUT*/', src('input.js'));
 h = put(h, '/*FX*/', src('fx.js'));
 h = put(h, '/*APP*/', src('app.js'));
-// the page starts first; then the cover, the picture of Ex. 1, the thirteen pictures with their drawings, the voice
-h = put(h, '<!--PICTURES-->', ['cover0', 'cover', 'model', ...ids.flatMap(n => [n + 'o', n])].map(pic).join('\n') + (Object.keys(voice).length ? `\n<script>Object.assign(VOICE, ${JSON.stringify(voice)})</script>` : ''));
+// the page starts first; then the cover, the picture of Ex. 1, the first picture, the voice, the other pictures with their drawings
+h = put(h, '<!--PICTURES-->', [...['cover0', 'cover', 'model', 's1o', 's1'].map(pic), Object.keys(voice).length ? `<script>Object.assign(VOICE, ${JSON.stringify(voice)})</script>` : '', ...ids.slice(1).flatMap(n => [n + 'o', n]).map(pic)].join('\n'));
 w(out, h);
 console.log(out, (statSync(out).size / 1e6).toFixed(2) + ' MB', Object.keys(voice).length + ' recordings');

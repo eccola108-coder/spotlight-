@@ -184,7 +184,8 @@ function marked(s, parts) {
   return out;
 }
 const task = DO.replace('Ex. ', 'Ex.\u00a0');
-$('do').textContent = task;
+$('tasks').innerHTML = [['План', 1], ['Пишем статью', PAR], ['Статья с картинками', READ], ['Весь текст', LAST]].map(([t, p], k) => `<div><button class="task" data-tap="task" data-go="${p}"><b>${k + 1}</b>${t}</button>${p === PAR
+  ? `<p>Абзац${[0, 1, 2, 3].map(n => `<button class="par" data-tap="par" data-go="${PAR + n}" aria-label="Абзац ${n + 1}">${n + 1}</button>`).join('')}</p>` : ''}</div>`).join('');
 $('ask').innerHTML = `<b>3</b>${task}<span>${ABOUT}</span>`;
 $('points').innerHTML = PLAN.map((p, i) => `<button class="pt" data-tap="pt" data-i="${i}">${p.t}</button>`).join('');
 $('strip').innerHTML = PLAN.map(p => `<span>${p.t}</span>`).join('');
@@ -310,7 +311,8 @@ function bar() {
   $('help').textContent = !w ? 'Перевод' : ok ? 'Почему?' : 'Подсказка';
   $('next').classList.toggle('wait', w && !ok);
   $('next').classList.toggle('ring', ok);
-  $('nextt').textContent = page === LAST ? 'Ещё раз' : 'Дальше';
+  $('menu').classList.toggle('hide', page === LAST);
+  $('nextt').textContent = page === LAST ? 'Задания' : 'Дальше';
   $('nexti').classList.toggle('hide', page === LAST);
 }
 function go(p, end) {
@@ -324,6 +326,7 @@ function go(p, end) {
   document.querySelectorAll('.pt.on, .s.on').forEach(e => e.classList.remove('on'));
   $('tip').style.cssText = '';
   $(p === LAST ? 'book' : 'view').append($('tip'));           // the card with the Russian lies on the picture, on the last page on the sheet
+  if (!p) document.querySelectorAll('.par').forEach((e, n) => e.classList.toggle('done', done(n + 1)));
   Petals.run(p === 0);
   Fx.stop();
   if (p === 1) { show(null); glide([.62, .55, 1]); }
@@ -338,7 +341,7 @@ function go(p, end) {
   bar();
 }
 function next() {
-  if (page === LAST) { state.forEach(s => { s.n = 0; s.no = []; }); Ink.reset(); Drops.turn(); return go(0); }
+  if (page === LAST) { Drops.turn(); return go(0); }
   if (page >= PAR && page < READ) {
     if (!ready(cur)) return Drops.tap();
     const list = ofPar(page - 1), left = list.find(i => !ready(i));
@@ -346,6 +349,13 @@ function next() {
   }
   Drops.turn();
   go(page + 1);
+}
+const done = n => ofPar(n).every(ready);       // a paragraph is written
+const anew = n => { ofPar(n).forEach(i => { state[i].n = 0; state[i].no = []; }); Ink.forget('p' + (n + 1)); };
+function open(p, one) {                 // from the list of tasks: a paragraph that is written begins again; "Пишем статью" goes on where it stopped
+  if (one && done(p - 1)) anew(p - 1);
+  if (p === PAR && !one) { let n = [1, 2, 3, 4].find(n => !done(n)); if (!n) { [1, 2, 3, 4].forEach(anew); n = 1; } p = n + 1; }
+  go(p);
 }
 function back() { if (page > 0) { Drops.turn(); go(page - 1); } }
 function sentence(el) {
@@ -407,6 +417,7 @@ function size() {
   W = innerWidth / scale; H = innerHeight / scale;
   const s = $('stage');
   s.classList.toggle('tall', tall);
+  s.classList.toggle('wide', r <= 1.6);
   s.classList.toggle('pad', !tall && H > 1000);
   Object.assign(s.style, { width: W + 'px', height: H + 'px', transform: `scale(${scale})` });
   s.style.setProperty('--w', W + 'px');
@@ -453,7 +464,8 @@ Input.init({
   onTap(el) {
     Drops.wake();
     const k = el.dataset.tap;
-    if (k === 'start') { Drops.turn(); go(1); }
+    if (k === 'task' || k === 'par') { Drops.turn(); open(+el.dataset.go, k === 'par'); }
+    if (k === 'menu') { Drops.turn(); go(0); }
     if (k === 'next') next();
     if (k === 'back') back();
     if (k === 'pt') choose(+el.dataset.i);

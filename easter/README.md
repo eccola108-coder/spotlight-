@@ -4,6 +4,7 @@
 
 The book asks for an article about a special celebration and gives only a plan of seven points. The article is the teacher's own text, checked and made a little shorter (`src/data.js`).
 
+- The first page is the list of tasks: 1 the plan, 2 writing the article (each of the four paragraphs can be opened by itself), 3 the article with pictures, 4 the whole text. Each opens at once; the button "Задания" leads back from every page. A paragraph that is written begins again when it is opened from the list.
 - The task as printed in the book. A tap on a point of the plan shows the model sentence of Ex. 1 and its place on the picture of Ex. 1; its Russian comes only with the button "Перевод".
 - Writing: four paragraphs, thirteen sentences. The pupil puts each sentence together from ready pieces; no keyboard. The picture is a pencil drawing at first; with every right piece a brush paints the next part of it. A wrong piece turns red at once.
 - "Подсказка" gives the sentence in Russian and, where there is one, the matching sentence of Ex. 1; after the sentence is ready the same button is "Почему?".
