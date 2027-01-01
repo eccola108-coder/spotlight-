@@ -472,15 +472,15 @@ class tv(what):
         # she eats popcorn and laughs
         kk = .84
         loc, yaw = s.sofa
-        loc = V(loc) + rz(rad(yaw)) @ V((-.20, -.02, 0))
+        loc = V(loc) + rz(rad(yaw)) @ V((-.20, -.14, 0))
         h = bell(u, .05, .55)
         gig = .5 + .5 * sin(TAU * u * 4) if u > .58 else .5
-        bow = V((.02, -.27, .70))
-        r_ = V((-.16, -.26, .84)).lerp(V((-.05, -.40, 1.12)), h)
+        bow = V((.02, -.25, .80))
+        r_ = V((-.16, -.26, .94)).lerp(V((-.05, -.40, 1.215)), h)
         scr = s.tvm @ V((.55, -.9, .6))
         sway = .05 * sin(TAU * u * 2)
-        put(s.f, loc, yaw, kk, hip=(0, .08, -.19), chest=(rad(-4) + .03 * gig, 0, 0), head=tuple(V(look(loc, yaw, kk, scr, 1.3)) + V((-.05 + .05 * gig, .03 * sin(TAU * u), 0))),
-            hands={'L': bow + V((.15, .03, .05)), 'R': r_}, feet={'L': (.13, -.52, .24 + sway), 'R': (-.13, -.52, .24 - sway)}, elbow={'L': (.8, .2, -.6), 'R': (-.8, .1, -.6)},
+        put(s.f, loc, yaw, kk, hip=(0, .08, -.095), chest=(rad(-4) + .03 * gig, 0, 0), head=tuple(V(look(loc, yaw, kk, scr, 1.4)) + V((-.05 + .05 * gig, .03 * sin(TAU * u), 0))),
+            hands={'L': bow + V((.15, .03, .05)), 'R': r_}, feet={'L': (.13, -.33 - sway, .285 + sway * .3), 'R': (-.13, -.33 + sway, .285 - sway * .3)}, elbow={'L': (.8, .2, -.6), 'R': (-.8, .1, -.6)},
             footpitch=(rad(-10) + sway * 2, rad(-10) - sway * 2), swing=(rad(5) * sin(TAU * u * 2), 0))
         s.bowl.put(M.Translation(wpt(loc, yaw, kk, bow)) @ rz(rad(yaw)) @ M.Diagonal((.95, .95, .95, 1)))
 
@@ -754,12 +754,12 @@ class home:
         # the armchair
         so, cu = paint('#c96a4c', rough=.75, coat=0), paint('#d98263', rough=.75, coat=0)
         g = Group()
-        g.add(rbox(.98, .74, .24, .08, so), (0, 0, .23))
+        g.add(rbox(.98, .60, .17, .07, so), (0, .05, .165))
         g.add(rbox(.94, .22, .98, .10, so), (0, .32, .62), (rad(-9), 0, 0))
         for sg in (-1, 1):
-            g.add(rbox(.21, .74, .46, .09, so), (sg * .46, -.02, .36))
-            g.add(cyl(.032, .13, wood('#8a5a34', '#6b4326')), (sg * .36, -.28, 0))
-        g.add(rbox(.70, .62, .16, .06, cu), (0, -.06, .40))
+            g.add(rbox(.21, .64, .42, .09, so), (sg * .46, .03, .30))
+            g.add(cyl(.032, .13, wood('#8a5a34', '#6b4326')), (sg * .36, -.18, 0))
+        g.add(rbox(.70, .50, .15, .06, cu), (0, -.01, .27))
         s.ch = ((.16, .20, .03), 6)
         g.put(M.Translation(V(s.ch[0])) @ rz(rad(s.ch[1])))
         # a floor lamp, a little table, a plant
@@ -795,7 +795,7 @@ class home:
 
     def seat(s, **p):
         loc, yaw = s.ch
-        loc = V(loc) + rz(rad(yaw)) @ V((0, -.04, 0))
+        loc = V(loc) + rz(rad(yaw)) @ V((0, -.11, 0))
         put(s.f, loc, yaw, .78, **p)
         return loc, yaw
 
@@ -807,8 +807,8 @@ class home:
         cup = V((-.17, -.36, 1.12)).lerp(V((-.07, -.37, 1.56)), sip)
         loc, yaw = s.seat(hip=(0, .10, -.335 - .01 * br), hiprot=(rad(-6), 0, 0), chest=(rad(2) + rad(3) * br, rad(3), 0),
                           head=(rad(6) - rad(14) * sip, rad(-5) * away, rad(-34) * away),
-                          hands={'L': (.43, -.30, .99), 'R': tuple(cup)}, elbow={'L': (1, .3, -.6), 'R': (-1, .1, -.5)},
-                          feet={'L': (.17, -.62, ANK + .02), 'R': (-.17, -.52, ANK + .02 + tap)}, footpitch=(0, -tap * 5))
+                          hands={'L': (.56, -.17, .715), 'R': tuple(cup)}, elbow={'L': (1, .5, -.1), 'R': (-1, .1, -.5)},
+                          feet={'L': (.18, -.46, ANK + .02), 'R': (-.18, -.38, ANK + .02 + tap)}, footpitch=(0, -tap * 5))
         h = s.f.m['handR']
         s.mug.put(M.Translation(wpt(loc, yaw, .78, cup + V((.045, -.075, .02)))) @ rz(rad(yaw + 180)) @ M.Rotation(rad(-32) * sip, 4, 'X'))
 
@@ -846,7 +846,7 @@ class looking(home):
         fold = rad(16 + 4 * sin(TAU * t))
         loc, yaw = s.seat(hip=(0, .10, -.335), hiprot=(rad(-4), 0, 0), chest=(rad(7), 0, 0), head=(rad(1) + rad(6) * nod, rad(4) * sin(TAU * t), rad(13) * rd),
                           hands={'L': tuple(c + V((.375, .10, -.13))), 'R': tuple(c + V((-.375, .10, -.13)))}, elbow={'L': (1, .2, -.7), 'R': (-1, .2, -.7)},
-                          feet={'L': (.17, -.56, ANK + .02), 'R': (-.17, -.48, ANK + .02)})
+                          feet={'L': (.18, -.46, ANK + .02), 'R': (-.18, -.38, ANK + .02)})
         m = M.Translation(wpt(loc, yaw, .78, c)) @ rz(rad(yaw)) @ M.Rotation(rad(-10), 4, 'X') @ M.Diagonal((.84, .84, .84, 1))
         for sg, g in s.pg.items():
             g.put(m @ rz(-sg * fold * -1))

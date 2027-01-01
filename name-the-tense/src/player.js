@@ -16,12 +16,13 @@ async function bitmap(blob) {
   if (window.createImageBitmap) try { return await createImageBitmap(blob); } catch (e) { /* below */ }
   const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); return im;
 }
-const KEEP = 6;
+// decoded pictures are big: only as many clips stay as a tablet carries easily
+const ROOM = 260e6, bytes = n => { const c = CLIPS[n]; return 4 * ((c.raw ? 4 : 2) * c.w * c.h + c.box.reduce((s, b) => s + (b ? b[2] * b[3] : 0), 0)); };
 export function clip(name) {
   const at = order.indexOf(name);
   if (at >= 0) order.splice(at, 1);
   order.push(name);
-  while (order.length > KEEP) { const old = order.shift(), c = ready[old]; delete ready[old]; c?.then(c => c.rest).then(() => c).then(c => { c.fr.forEach(b => b?.close?.()); }).catch(() => {}); }
+  while (order.length > 3 && order.reduce((s, n) => s + bytes(n), 0) > ROOM) { const old = order.shift(), c = ready[old]; delete ready[old]; c?.then(c => c.rest).then(() => c).then(c => { c.fr.forEach(b => b?.close?.()); }).catch(() => {}); }
   return ready[name] ||= (async () => {
     await arrived(name);
     const L = parts(raw[name]), c = { name, ...CLIPS[name], fr: [] }, W = c.w, H = c.h;

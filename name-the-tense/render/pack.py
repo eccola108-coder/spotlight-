@@ -3,7 +3,7 @@ and for every frame only the part that differs from the still (melted into it at
 import sys, os, io, json, struct, ast, concurrent.futures as cf
 import numpy as np
 from PIL import Image, ImageFilter
-from scipy.ndimage import gaussian_filter, maximum_filter, uniform_filter
+from scipy.ndimage import gaussian_filter, label, maximum_filter, uniform_filter
 src, dst = sys.argv[1:3]
 here = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(dst, exist_ok=True)
@@ -102,6 +102,14 @@ def one(n):
         on = np.zeros((H, W), bool)
         on[y0 + 9:y1 - 9 if y1 < H else H, x0 + (9 if x0 else 0):x1 - 9 if x1 < W else W] = True
         k = (d > 7) & on
+        core = (d > 10) & on                                       # nor do small lonely spots: only noise of the render
+        spots, c = label(maximum_filter(core, 5))
+        core &= (np.bincount(spots[core], minlength=c + 1) > 260)[spots]
+        spots, c = label(k)                                        # what hangs together with a real movement stays, soft shadow and all
+        keep = np.zeros(c + 1, bool)
+        keep[spots[core]] = True
+        keep[0] = False
+        k = keep[spots]
         if not k.any():
             info['box'].append(None)
             blobs.append(webp(Image.new('RGBA', (1, 1)), 50))

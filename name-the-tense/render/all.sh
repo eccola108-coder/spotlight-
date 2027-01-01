@@ -2,7 +2,7 @@
 # all.sh PYTHON_WITH_BPY OUT_DIR   (TOY_FONT = a bold .ttf)  — the still pictures first, then every frame; four renders side by side
 cd "$(dirname "$0")"; mkdir -p "$2"
 run() { xargs -P 4 -L 1 sh -c 'nice "$0" shoot.py "$1" "$2" "$3" 1120 "$4" 1 > "$1/$2_$3.log" 2>&1' "$1" "$2"; }
-for n in park what went home; do echo "$n raw 24"; done | run "$1" "$2"
+for n in park what went home you looking lost; do echo "$n raw 24"; done | run "$1" "$2"
 for n in cover park what tv went you home looking lost park_spring park_autumn park_winter; do echo "$n still 28"; done | run "$1" "$2"
 run "$1" "$2" <<'L'
 tv all 12
