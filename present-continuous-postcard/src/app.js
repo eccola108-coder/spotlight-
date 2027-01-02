@@ -80,7 +80,7 @@ function bar(){
  $('#next').classList.toggle('ready',ready(page));
 }
 function cover(){
- slide.innerHTML='<section><p class="label">Упражнение 8</p><h1>Present<br><b>Continuous</b></h1><p class="sub">Открытка из Петербурга</p><p class="goal">Помоги Энн дописать открытку: поставь глаголы в Present Continuous. Печатать не нужно, выбирай готовые слова.</p><button class="primary" data-act="go:1">Начать урок'+icon('right')+'</button></section>';
+ slide.innerHTML='<section><p class="label">Упражнение 8</p><h1>Present<br><b>Continuous</b></h1><p class="sub">Открытка из Петербурга</p><p class="goal">Помоги Энн дописать открытку: поставь глаголы <span class="glue">в Present Continuous.</span></p><button class="primary" data-act="go:1">Начать урок'+icon('right')+'</button></section>';
 }
 
 /* ---------- the rule ---------- */
@@ -102,7 +102,7 @@ function rule(){
 function exercise(){
  const p=pairs[page-2],[a,b]=own(page);
  cur=vb[a]?vb[b]?-1:b:a;
- slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous:<b class="be">am / is / are</b>+<b class="in">глагол с -ing</b></p><div class="paper">'+p.text.map((t,i)=>line(t,a+i,gapHTML)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div></section>';
+ slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous.</p><div class="paper">'+p.text.map((t,i)=>line(t,a+i,gapHTML)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div></section>';
  paintGaps();tray();
 }
 function paintGaps(fresh=-1){

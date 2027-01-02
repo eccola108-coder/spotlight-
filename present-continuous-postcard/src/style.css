@@ -60,6 +60,7 @@ footer nav{margin-left:auto}
 .sheetpage{height:100%;display:grid;gap:1.6rem 2.2rem;grid-template:"todo todo" auto "paper card" minmax(0,1fr) "tray tray" 20rem/minmax(0,1fr) 38rem}
 .sheetpage.r{grid-template:"todo todo" auto "paper card" minmax(0,1fr) "tray help" 20rem/minmax(0,1fr) 38rem}
 .todo{grid-area:todo;display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.2rem;font-size:3.1rem;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.task .todo{font-size:3.4rem;line-height:1.35}
 .todo b{display:inline-block;padding:.2rem 1.4rem .4rem;border-radius:1.2rem;background:var(--paper);font-weight:800;white-space:nowrap}
 .todo b.be,.be-c{color:var(--be)}.todo b.in,.ing-c{color:var(--ing)}
 .paper{grid-area:paper;background:var(--paper);color:var(--ink);border-radius:2.2rem;padding:1.8rem 3rem;box-shadow:0 1.2rem 3rem #00141866;display:flex;flex-direction:column;justify-content:safe center;gap:.5em;font-size:3.7rem;font-weight:650;line-height:1.5;letter-spacing:-.015em;overflow:hidden}
@@ -160,7 +161,7 @@ footer nav{margin-left:auto}
  body{padding:0 2.4rem}
  #title{font-size:3.8rem}
  .sheetpage{gap:1.3rem;grid-template:"todo" auto "card" 24rem "paper" minmax(0,1fr) "tray" 19.6rem/minmax(0,1fr)}
- .todo{font-size:2.9rem}
+ .todo{font-size:2.9rem}.task .todo{font-size:3.1rem}
  .post{width:33rem;height:22rem;margin:0 auto}
  .face.r{inset:-1rem -3rem;padding:.8rem 2rem}.r .face.r{inset:-1rem 0}
  .paper{padding:1.4rem 2.2rem}
