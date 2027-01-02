@@ -41,7 +41,7 @@ function size() {
   const q = $('#ink'); ink.size(Math.round(w * d), Math.round(h * d), K * d, X * d, Y * d); q.style.width = w + 'px'; q.style.height = h + 'px';
 }
 function lay(now) {                                                    // the picture between its frame (0) and the whole screen (1)
-  big.laid = now >= big.t0 + big.ms; const k = bigAt(now), m = (a, b) => a + (b - a) * k, W = innerWidth / K, h = innerHeight / K, r = { x: m(T.x, -X / K), y: m(T.y, -Y / K), w: m(T.w, W), h: m(T.h, h) }, cw = Math.max(r.w, r.h * A) + 1, chh = cw / A, e = 1 - k;
+  big.laid = now >= big.t0 + big.ms; const k = bigAt(now), m = (a, b) => a + (b - a) * k, W = innerWidth / K, full = innerHeight / K, h = Math.min(full, W / 1.2), r = { x: m(T.x, -X / K), y: m(T.y, h < full ? (H - h) / 2 - 40 : -Y / K), w: m(T.w, W), h: m(T.h, h) }, cw = Math.max(r.w, r.h * A) + 1, chh = cw / A, e = 1 - k;
   Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: 10 * e + 'px', boxShadow: e > .01 ? `0 0 0 ${5 * e}px #36457f,0 0 0 ${16 * e}px #f6ecd8,0 ${14 * e}px 34px ${10 * e}px rgba(35,42,77,.22)` : 'none' });
   Object.assign(pic.style, { width: cw + 'px', height: chh + 'px', left: (r.w - cw) / 2 + 'px', top: -(chh - r.h) * .2 + 'px' }); S.box = { ...r, cw, ch: chh, px: r.x + (r.w - cw) / 2, py: r.y - (chh - r.h) * .2 };
 }
