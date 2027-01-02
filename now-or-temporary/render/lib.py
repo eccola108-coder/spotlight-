@@ -375,13 +375,14 @@ def wall_window(y, x0, x1, z0, z1, wx0, wx1, wz0, wz1, m, t=.22):
 def frame(y, wx0, wx1, wz0, wz1, m, nx=2, nz=2, bar=.045, fr=.07, sill=True, d=.06):
     w, h = wx1 - wx0, wz1 - wz0
     cx, cz = (wx0 + wx1) / 2, (wz0 + wz1) / 2
+    y -= .012                    # a little in front of the wall: two faces in one plane come out black
     for s in (-1, 1):
         box((fr, d, h + fr), (cx + s * w / 2, y, cz), m, .01)
-        box((w + fr, d, fr), (cx, y, cz + s * h / 2), m, .01)
+        box((w + fr + .006, d, fr + .006), (cx, y - .004, cz + s * h / 2), m, .01)
     for i in range(1, nx):
         box((bar, d * .8, h), (wx0 + w * i / nx, y, cz), m, .008)
     for j in range(1, nz):
-        box((w, d * .8, bar * .8), (cx, y, wz0 + h * j / nz), m, .008)
+        box((w, d * .8, bar * .8), (cx, y - .004, wz0 + h * j / nz), m, .008)
     if sill:
         box((w + .26, .24, .035), (cx, y - .1, wz0 - .03), m, .012)
 
@@ -567,7 +568,11 @@ def tree(loc, h, stage, seed=1, crown=None):
     e = empty(loc)
     tube([(0, 0, 0, 1.3), (.02 * h, 0, .25 * h, 1), (-.01 * h, 0, .5 * h, .8), (0, 0, .8 * h, .3)], .028 * h, bark, parent=e)
     cols = {0: ('#f0c3cb', '#f7dcdd', '#e7a9b6'), 1: ('#a9c47a', '#bfd28c', '#93b268'), 2: ('#5f8f4e', '#76a45c', '#4d7a43')}[stage]
-    n = {0: 2600, 1: 2600, 2: 3600}[stage]
+    n = {0: 5200, 1: 4600, 2: 6000}[stage]
+    if stage:
+        shape = ((0, 0, 0), (.3, .28, .06), (.36, .6, .08), (0, 1.15, 0), (-.36, .6, .08), (-.3, .28, .06))
+    else:                        # a blossom with five petals
+        shape = [(math.sin(j * pi / 5) * (.34, .56)[j % 2], math.cos(j * pi / 5) * (.34, .56)[j % 2], (0, .14)[j % 2]) for j in range(10)]
     me = bpy.data.meshes.new('l')
     vs, fs, mi = [], [], []
     R = (crown or .3) * h
@@ -579,9 +584,9 @@ def tree(loc, h, stage, seed=1, crown=None):
         s = h * .024 * rnd.uniform(.7, 1.4)
         q = Matrix.Rotation(rnd.uniform(0, 6.28), 3, Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized())
         b = len(vs)
-        for p in ((0, 0, 0), (.5, .5, .1), (0, 1.1, 0), (-.5, .5, .1)):
+        for p in shape:
             vs.append(c + q @ (Vector(p) * s))
-        fs.append((b, b + 1, b + 2, b + 3))
+        fs.append(tuple(range(b, b + len(shape))))
         mi.append(rnd.randrange(3))
     me.from_pydata(vs, [], fs)
     for c in cols:

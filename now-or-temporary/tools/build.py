@@ -12,7 +12,7 @@ def pic(name, q=80, size=None):
     if not os.path.exists(p):
         p = os.path.join(draft, name + '.png')
     w = os.path.join(H, 'pictures', name + '.webp')
-    if draft or not os.path.exists(w) or os.path.getmtime(w) < os.path.getmtime(p):
+    if draft or '--fresh' in sys.argv or not os.path.exists(w) or os.path.getmtime(w) < os.path.getmtime(p):
         im = Image.open(p)
         if size and im.width > size: im = im.resize((size, round(im.height * size / im.width)), Image.LANCZOS)
         im.save(w, 'WEBP', quality=q, method=6 if not draft else 2)

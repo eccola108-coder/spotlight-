@@ -107,7 +107,7 @@ function paintRoom() {
 const fx = $('#fx'), fc = fx.getContext('2d');
 let wet = 0, rainOn = false;
 // the two panes and the road in the picture, as fractions of it
-const PANES = [[[.022, 0], [.397, 0], [.398, .655], [.118, .655], [.085, .615], [.03, .62]], [[.412, 0], [.783, 0], [.77, .655], [.413, .655]]];
+const PANES = [[[.027, 0], [.397, 0], [.398, .655], [.118, .655], [.085, .615], [.046, .62]], [[.412, 0], [.783, 0], [.765, .655], [.413, .655]]];
 const drops = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), z: .45 + Math.random() * .55 }));
 const rings = Array.from({ length: 16 }, () => ({ t: Math.random(), x: 0, y: 0 }));
 const slides = Array.from({ length: 9 }, () => ({ x: Math.random(), y: Math.random(), v: 0, w: Math.random() * 3 }));
