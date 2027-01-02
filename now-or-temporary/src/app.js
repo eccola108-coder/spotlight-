@@ -162,8 +162,8 @@ function drawReel() {
   for (let i = 0; i < 6; i++) {
     const a = (i - drum.p) * STEP; if (Math.abs(a) > 1.4) continue;
     const q = Math.cos(a), y = cy + R * Math.sin(a); c.save(); c.translate(0, y); c.scale(1, q); c.globalAlpha = Math.min(1, .25 + q * .8);
-    c.fillStyle = '#332c47'; c.font = `700 ${31 * u}px Onest, sans-serif`; c.textAlign = 'left'; c.fillText(STOPS[i], 68 * u, ru ? -11 * u : 1 * u);
-    if (ru) { c.font = `600 ${21 * u}px Onest, sans-serif`; c.fillText(STOPS_RU[i], 68 * u, 18 * u); }
+    c.fillStyle = '#332c47'; c.font = `700 ${29 * u}px Onest, sans-serif`; c.textAlign = 'left'; c.fillText(STOPS[i], 64 * u, ru ? -11 * u : 1 * u);
+    if (ru) { c.font = `600 ${21 * u}px Onest, sans-serif`; c.fillText(STOPS_RU[i], 64 * u, 18 * u); }
     lamp(c, 46 * u, 0, 11 * u, seen[i] ? (still(i) ? 1 : -1) : 0); c.restore();
   }
   for (const x of [0, w - rim]) {       // brass rims with fine notches

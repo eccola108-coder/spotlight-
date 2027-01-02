@@ -21,8 +21,8 @@ font = ''
 for s, r in (('latin', 'U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2026'), ('cyrillic', 'U+0301,U+0400-045F,U+0490-0491,U+2116')):
     b = base64.b64encode(open(os.path.join(H, 'src', f'onest-{s}.woff2'), 'rb').read()).decode()
     font += f"@font-face{{font-family:Onest;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2');unicode-range:{r}}}"
-h = rd('index.html').replace('/*FONT*/', font).replace('/*CSS*/', rd('style.css')).replace('/*JS*/', rd('app.js')).replace('/*CLOCK*/', pic('clock-bg', 82))
+h = rd('index.html').replace('/*FONT*/', font).replace('/*CSS*/', rd('style.css')).replace('/*JS*/', rd('app.js')).replace('/*CLOCK*/', pic('clock-bg', 88))
 names = [f'gear-{i}' for i in range(5)] + ['office-%d' % k for k in range(7)] + ['nursery-0', 'nursery-0b'] + ['nursery-%d' % k for k in range(1, 7)] + [f'{r}-{k}' for r in ('french', 'spanish', 'rain') for k in range(7)]
-h = h.replace('<!--PICTURES-->', '\n'.join(f"<script>PIC('{n}','{pic(n, 90 if n[:4] == 'gear' else 78, 460 if n[:4] == 'gear' else None)}')</script>" for n in names))
+h = h.replace('<!--PICTURES-->', '\n'.join(f"<script>PIC('{n}','{pic(n, 90 if n[:4] == 'gear' else 86, 460 if n[:4] == 'gear' else None)}')</script>" for n in names))
 open(out, 'w', encoding='utf-8').write(h)
 print(out, round(len(h) / 1e6, 2), 'MB')
