@@ -9,7 +9,7 @@ import { sfx, unlock, drop } from '../../add-ing/src/sound.js';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, N = ITEMS.length, A = 1.45;
 const stage = $('#stage'), box = $('#toy'), pic = $('#pic'), KEY = 'correct-order', PICS = ITEMS.map(t => t.pic);
 const S = { page: 'cover', i: 0, done: ITEMS.map(() => 0), row: ITEMS.map(() => null), note: null, ru: false, key: false, rus: false, pen: false, run: null, big: false };      // done: 1 the order, 2 the tense as well
-try { const d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (d?.done?.length === N) { S.done = d.done; S.row = d.row; } } catch (e) { /* private mode */ }
+try { const d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (d?.done?.length === N) { S.row = d.row; S.done = d.done.map((v, i) => v && judge(ITEMS[i], d.row[i] || []).ok ? v : 0); } } catch (e) { /* private mode */ }
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ done: S.done, row: S.row })); } catch (e) { /* private mode */ } };
 const item = () => ITEMS[S.i], all = () => S.done.every(d => d === 2), text = i => sentence(ITEMS[i], S.row[i]);
 let timers = []; const at = (ms, fn) => timers.push(setTimeout(fn, ms));

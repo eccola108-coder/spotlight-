@@ -13,7 +13,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const open = async (vp, init) => { const p = await (await b.newContext({ viewport: vp })).newPage(); p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); if (init) await p.addInitScript(init); await p.goto(url); await p.waitForFunction(() => window.__order); await fast(p); return p; };
 // typed from the page of the workbook
 const TASK = 'Put the words in the correct order. What tense is it?';
-const WORDS = ['wonderful this has sent Christmas us greeting somebody card', 'anything house got have to decorate we the with', 'party to play was at the anybody the drums there', 'loudly on the mobile somebody is too talking'];
+const WORDS = ['wonderful|this|has|sent|Christmas|us|greeting|somebody|card', 'anything|house|got|have|to decorate|we|the|with', 'party|to play|was|at the|anybody|the drums|there', 'loudly|on the mobile|somebody|is|too|talking'];
 const SAY = ['Somebody has sent us this wonderful Christmas greeting card.', 'Have we got anything to decorate the house with?', 'Was there anybody to play the drums at the party?', 'Somebody is talking too loudly on the mobile.'], TENSE = ['Present Perfect', 'Present Simple', 'Past Simple', 'Present Continuous'];
 const only = process.argv[2], same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
 await Promise.all([
@@ -26,12 +26,12 @@ await Promise.all([
   async () => {
     const p = await open({ width: 1366, height: 1024 }), t = s => p.locator(s).allTextContents(), c = s => p.click(s, { force: true });
     await c('[data-do=start]'); ok('Start opens all four', await p.evaluate(() => __order.S.page) === 'all' && await p.locator('.rw').count() === 4);
-    ok('the words are the words of the book in its order', same((await t('.st')).map(x => x.replace(/[.?]$/, '').split(/\s*\/\s*/).join(' ')), WORDS) && (await t('.task')).every(x => x.replace(/\s+/g, ' ') === TASK), (await t('.st')).join('|')); ok('no answer and no Russian at first', !(await t('.rw i')).join('') && !/[а-я]/i.test(await p.textContent('#rows')));
+    ok('the words are the words of the book in its order', same((await t('.st')).map(x => x.replace(/[.?]$/, '').split(/\s*\/\s*/).join('|')), WORDS) && (await t('.task')).every(x => x.replace(/\s+/g, ' ') === TASK), (await t('.st')).join('|')); ok('no answer and no Russian at first', !(await t('.rw i')).join('') && !/[а-я]/i.test(await p.textContent('#rows')));
     await c('#key'); ok('Answers show the sentences and the tenses', same(await t('.st'), SAY) && same(await t('.rw i'), TENSE), (await t('.st')).join('|')); await c('#key'); ok('… and hide them again', !(await t('.rw i')).join(''));
     await c('#rus'); ok('the translation on request', /чем украсить дом/.test(await p.textContent('#rows')));
     await p.locator('.rm').nth(2).click({ force: true }); ok('a tap on a room opens its sentence', await p.evaluate(() => `${__order.S.page}${__order.S.i}`) === 'play2');
     await c('#ru'); ok('the translation of one sentence on request', await p.locator('#cap.on').count() === 1);
-    await p.evaluate(() => { __order.S.done = [2, 0, 1, 0]; __order.S.row = [[7, 2, 3, 5, 1, 0, 4, 6, 8], null, [2, 5, 7, 1, 6, 3, 4, 0], null]; sessionStorage.setItem('correct-order', JSON.stringify({ done: __order.S.done, row: __order.S.row })); });
+    await p.evaluate(() => { __order.S.done = [2, 0, 1, 0]; __order.S.row = [[7, 2, 3, 5, 1, 0, 4, 6, 8], null, [2, 4, 6, 1, 5, 3, 0], null]; sessionStorage.setItem('correct-order', JSON.stringify({ done: __order.S.done, row: __order.S.row })); });
     await p.reload(); await p.waitForFunction(() => window.__order); await fast(p); ok('a reload keeps the work', await p.evaluate(() => __order.S.done.join('')) === '2010');
     await p.evaluate(() => __order.go('all')); ok('the pupil’s own right order is shown', (await t('.st'))[2] === 'Was anybody there to play the drums at the party?' && (await t('.rw i'))[2] === '', (await t('.st'))[2]); await c('#next'); ok('Next goes to the first open sentence', await p.evaluate(() => __order.S.i) === 1);
     await p.evaluate(() => __order.go('play', 0)); ok('a finished one opens with its picture and its card', await p.locator('#card.on').count() === 1 && await p.textContent('#say') === SAY[0] && !await p.locator('#check').isVisible());
@@ -61,7 +61,7 @@ await Promise.all([
   async () => {
     const j = (i, s) => { const t = ITEMS[i], u = []; for (const x of s.split('|')) u.push(t.w.findIndex((v, k) => v === x && !u.includes(k))); const r = judge(t, u); return r.ok ? 'ok' : r.bad; };
     ok('the judge', j(0, 'somebody|has|sent|us|this|wonderful|Christmas|greeting|card') === 'ok' && j(0, 'somebody|has|sent|this') === 3 && j(0, 'somebody|has') === -1 && j(0, 'this|has') === 0
-      && j(1, 'have|we|got|anything|to decorate|the|house|with') === 'ok' && j(1, 'we|have') === 0 && j(1, 'have|we|got|anything|with') === 4 && j(2, 'was|there|anybody|to play|the drums|at|the|party') === 'ok' && j(2, 'was|anybody|there|to play|the drums|at|the|party') === 'ok' && j(2, 'there|was') === 0
+      && j(1, 'have|we|got|anything|to decorate|the|house|with') === 'ok' && j(1, 'we|have') === 0 && j(1, 'have|we|got|anything|with') === 4 && j(2, 'was|there|anybody|to play|the drums|at the|party') === 'ok' && j(2, 'was|anybody|there|to play|the drums|at the|party') === 'ok' && j(2, 'there|was') === 0
       && j(3, 'somebody|is|talking|too|loudly|on the mobile') === 'ok' && j(3, 'somebody|is|talking|on the mobile|too|loudly') === 'ok' && j(3, 'somebody|is|talking|loudly') === 3 && j(3, 'is|somebody') === 0);
     ok('every word of every key is there once', ITEMS.every(t => t.orders.every(o => [...o].sort((a, c) => a - c).join() === t.w.map((_, i) => i).join())));
   },

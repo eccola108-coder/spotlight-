@@ -7,7 +7,7 @@ const url = new URL('../Correct_order.html', import.meta.url).href, dir = proces
 const KEY = [
   { s: 'Somebody has sent us this wonderful Christmas greeting card.', t: 'Present Perfect', o: 'somebody|has|sent|us|this|wonderful|Christmas|greeting|card', w: 'somebody|has|sent|this|us|wonderful|Christmas|greeting|card', red: 'this', no: 2, drag: true },
   { s: 'Have we got anything to decorate the house with?', t: 'Present Simple', o: 'have|we|got|anything|to decorate|the|house|with', w: 'we|have|got', red: 'we', no: 1 },
-  { s: 'Was there anybody to play the drums at the party?', t: 'Past Simple', o: 'was|there|anybody|to play|the drums|at|the|party', w: 'was|there|anybody|to play|the|the drums', red: 'the', no: 0 },
+  { s: 'Was there anybody to play the drums at the party?', t: 'Past Simple', o: 'was|there|anybody|to play|the drums|at the|party', w: 'was|there|anybody|to play|at the|the drums', red: 'at the', no: 0 },
   { s: 'Somebody is talking too loudly on the mobile.', t: 'Present Continuous', o: 'somebody|is|talking|too|loudly|on the mobile', w: 'somebody|is|too|talking', red: 'too', no: 0, drag: true },
 ];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
