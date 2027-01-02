@@ -25,6 +25,8 @@ const gaps=[
  {be:0,v:['write','writes','writing'],cut:1},
  {be:2,mid:'you',v:['plan','plans','planning'],add:'n'}];
 const BE=['am','is','are'];
+/* the recording of the sentence a gap stands in; the picnic is one sentence with two gaps */
+const SAID=['s1','s2','s3','s4','s5','s5','s6','s7','s8','s9'];
 /* the right form stands now first, now second, now third */
 const ORDER=[[0,2,1],[2,0,1],[1,0,2],[0,2,1],[2,1,0],[0,1,2],[1,2,0],[2,0,1],[0,1,2],[1,2,0]];
 
@@ -59,12 +61,15 @@ function gapHTML(k){
  const g=gaps[k];
  return '<span class="gap" data-act="gap:'+k+'" data-k="'+k+'"><span class="slot b">?</span>'+(g.mid?'<span>'+g.mid+'</span>':'')+'<span class="slot v" style="width:'+(g.v[2].length*.6+.9).toFixed(2)+'em">'+g.v[0]+'</span></span>';
 }
-const line=(t,k,how)=>'<p>'+t.replace(/#(\S*)/,(m,end)=>'<span class="glue">'+how(k)+end+'</span>')+'</p>';
+/* the last word never stands alone in a line */
+const tie=t=>t.replace(' a few ',' a\u00a0few ').replace(/ (\S+)$/,'\u00a0$1');
+const line=(t,k)=>'<p data-for="'+SAID[k]+'">'+said(SAID[k],tie(t).replace(/#(\S*)/,(m,end)=>'<span class="glue">'+gapHTML(k)+end+'</span>'))+'</p>';
+const said=(id,html)=>'<span class="s" data-say="'+id+'">'+html+'</span>';
 const postcard=(pic,ru)=>'<div class="card"><button class="post" data-act="flip" aria-label="Открытка: перевернуть"><span class="face f">'+img(pic)+'</span><span class="face r"><span>'+ru+'</span></span></button></div>';
 
 function go(n){
  if(n<0||n>7)return;
- page=n;busy=false;wrong=[];turnNo++;
+ hush();page=n;busy=false;wrong=[];turnNo++;
  root.className=n===0?'cover':n===1?'rule':n===7?'end':'task';
  root.classList.toggle('pen',penOn);
  $('#menu').hidden=true;
@@ -88,7 +93,7 @@ function rule(){
  const ru=[['Я пишу открытку.','Бетти пьёт лимонад.','Мы гуляем в парке.'],['Я не пишу открытку.','Бетти не пьёт лимонад.','Мы не гуляем в парке.'],['Я пишу открытку?','Бетти пьёт лимонад?','Мы гуляем в парке?']][mode][subject];
  const who=['I','Betty','We'][subject],rest=[['writing','a postcard'],['drinking','lemonade'],['walking','in the park']][subject];
  const a='<span class="be-c">'+(mode===2?BE[subject][0].toUpperCase()+BE[subject].slice(1):BE[subject])+'</span>',w='<span>'+(mode===2&&who==='We'?'we':who)+'</span>';
- const say='<p class="say1">'+(mode===2?a+w:w+a)+(mode===1?'<span class="be-c">not</span>':'')+'<span class="ing-c">'+rest[0]+'</span><span>'+rest[1]+(mode===2?'?':'.')+'</span></p>';
+ hush();const id='r'+mode+subject,say='<p class="say1" data-act="say:'+id+'" data-say="'+id+'">'+(mode===2?a+w:w+a)+(mode===1?'<span class="be-c">not</span>':'')+'<span class="ing-c">'+rest[0]+'</span><span>'+rest[1]+(mode===2?'?':'.')+'</span></p>';
  const seg=(act,names,on)=>'<div class="seg">'+names.map((t,i)=>'<button data-act="'+act+':'+i+'" aria-pressed="'+(i===on)+'">'+t+'</button>').join('')+'</div>';
  slide.innerHTML='<section class="sheetpage r"><p class="todo">Энн пишет, что происходит сейчас:<b class="be">am / is / are</b>+<b class="in">глагол с -ing</b></p>'+
  '<div class="paper">'+say+'<p class="why">'+nb(['Сначала кто, потом am, is или are, потом глагол с -ing.','Говорим «не»: добавляем not после am, is или are.','Спрашиваем: am, is или are ставим в самое начало.'][mode])+'</p>'+
@@ -102,7 +107,7 @@ function rule(){
 function exercise(){
  const p=pairs[page-2],[a,b]=own(page);
  cur=vb[a]?vb[b]?-1:b:a;
- slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous.</p><div class="paper">'+p.text.map((t,i)=>line(t,a+i,gapHTML)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div></section>';
+ slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous.</p><div class="paper">'+p.text.map((t,i)=>line(t,a+i)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div></section>';
  paintGaps();tray();
 }
 function paintGaps(fresh=-1){
@@ -114,7 +119,11 @@ function paintGaps(fresh=-1){
   e.classList.toggle('cur',k===cur);e.classList.toggle('done',vb[k]);
   e.setAttribute('aria-label',vb[k]?answer(k):'Пропуск: '+gaps[k].v[0]);
  }
+ tapToHear();
 }
+/* a sentence can be heard when it has no empty gap, so the voice never gives the answer away */
+const whole=id=>SAID.every((x,k)=>x!==id||vb[k]);
+function tapToHear(){for(const e of slide.querySelectorAll('[data-for]'))if(whole(e.dataset.for))e.dataset.act='say:'+e.dataset.for}
 const answer=k=>[BE[gaps[k].be],gaps[k].mid,gaps[k].v[2]].filter(Boolean).join(' ');
 /* "-ing" never breaks at the end of a line */
 const nb=t=>t.replace(/-ing/g,'<span class="glue">-ing</span>');
@@ -167,11 +176,13 @@ function ghost(t){
 function letter(){
  const first=vb.filter((v,k)=>v&&!slip[k]).length,rest=left();
  const shown=k=>vb[k]?'<mark class="'+(slip[k]?'slip':'')+'">'+answer(k)+'</mark>':gapHTML(k);
- const put=(p,i)=>p.text.map((t,j)=>t.replace(/#(\S*)/,(m,end)=>'<span class="glue">'+shown(i*2+j)+end+'</span>')).join(' ');
+ const say=(id,html)=>'<span data-for="'+id+'">'+said(id,html)+'</span>';
+ const put=(p,i)=>{const t=p.text.map((t,j)=>tie(t).replace('I #','I\u00a0#').replace(/#(\S*)/,(m,end)=>'<span class="glue">'+shown(i*2+j)+end+'</span>')),[a,b]=[SAID[i*2],SAID[i*2+1]];return a===b?say(a,t.join(' ')):say(a,t[0])+' '+say(b,t[1])};
  slide.innerHTML='<section class="letterpage"><div class="top"><div><p>'+(rest?'Осталось пропусков: <b>'+rest+'</b>':'Верно с первого раза: <b>'+first+' из 10</b>')+'</p>'+
  (rest?'<p class="legend">Нажми на пропуск, чтобы вернуться к нему.</p>':first<10?'<p class="legend">Так отмечено, <mark>что повторить</mark></p>':'')+'</div><button class="pill" data-act="again">Заново</button></div>'+
- '<div class="paper letter">'+'<div>'+img('palace','stamp')+'<p>Dear Sandy,</p><p>Greetings from St Petersburg! We are here for the lovely Golden Autumn. '+put(pairs[0],0)+'</p></div><p>'+pairs.slice(1).map((p,i)=>put(p,i+1)).join(' ')+'</p><p>I hope all is well back home.</p><p>Love, Ann</p></div></section>';
+ '<div class="paper letter">'+'<div>'+img('palace','stamp')+'<p>'+say('a1','Dear Sandy,')+'</p><p>'+say('a2','Greetings from St Petersburg!')+' '+say('a3','We are here for the lovely Golden Autumn.')+' '+put(pairs[0],0)+'</p></div><p>'+pairs.slice(1).map((p,i)=>put(p,i+1)).join(' ')+'</p><p>'+say('z1','I hope all is well back home.')+'</p><p>'+say('z2','Love, Ann')+'</p></div></section>';
  for(const e of slide.querySelectorAll('.gap')){const k=+e.dataset.k;if(be[k]){const b=e.querySelector('.slot');b.textContent=BE[gaps[k].be];b.classList.add('ok')}}
+ tapToHear();
 }
 
 /* ---------- text as large as the sheet allows ---------- */
@@ -199,7 +210,9 @@ function press(el){
  if(act==='go'){drop([440]);go(i)}
  else if(act==='next')go((page+1)%8);
  else if(act==='prev')go(page-1);
+ else if(act==='say')say(n);
  else if(act==='gap'){
+  if(vb[i])return whole(SAID[i])&&say(SAID[i]);
   if(page===7){go(2+Math.floor(i/2))}
   if(!busy&&!vb[i]&&cur!==i){cur=i;wrong=[];drop([440]);paintGaps();tray()}
  }
@@ -232,6 +245,17 @@ function drop(notes){
  });
 }
 
+/* ---------- the voice: one recording for a sentence, only after a tap; one more tap says it again ---------- */
+const player=new Audio(),clips={};let saying=null;
+const clip=id=>clips[id]||(clips[id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(window.VOICE[id]),c=>c.charCodeAt(0))],{type:'audio/mpeg'})));
+const mark=id=>{saying=id;for(const e of document.querySelectorAll('[data-say]'))e.classList.toggle('on',e.dataset.say===id)};
+const play=src=>{player.src=src;player.play().catch(()=>{})};
+function say(id){if(!window.VOICE?.[id])return;player.pause();mark(id);play(clip(id))}
+function hush(){player.pause();mark(null)}
+player.addEventListener('ended',()=>mark(null));
+player.addEventListener('error',()=>{if(!saying)return;if(player.src.startsWith('blob:'))play('data:audio/mpeg;base64,'+window.VOICE[saying]);else mark(null)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+
 /* ---------- red pen: every page keeps its own notes ---------- */
 const cv=$('#ink'),cx=cv.getContext('2d'),strokes=Array.from({length:8},()=>[]);let ink=null,drawn=0;
 const pt=e=>[e.clientX/innerWidth,e.clientY/innerHeight];
@@ -263,7 +287,7 @@ let queued=false;
 const later=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(g?.write)extend();else if(g?.ghost)carry()})}};
 
 /* ---------- touches: one finger taps or carries a card, a palm does nothing, the Pencil writes ---------- */
-let g=null,penId=null,penSeen=-1e4,crowd=false;const fingers=new Set();
+let g=null,penId=null,penSeen=-1e4,wrote=-1e4,crowd=false;const fingers=new Set();
 const cancel=()=>{if(!g)return;g.ghost?.remove();g.word?.classList.remove('lift');const w=g.write;if(w)ink=null;g=null;if(w)redraw()};
 const carry=()=>{g.ghost.style.transform='translate3d('+(g.px-g.x)+'px,'+(g.py-g.y)+'px,0)'};
 const under=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el!==document.documentElement?el:root};
@@ -281,7 +305,9 @@ addEventListener('pointerdown',e=>{
  if(g)return;
  const el=under(e),b=el.closest('[data-act]'),word=b?.classList.contains('word')&&!b.classList.contains('bad')&&!busy?b:null;
  const writes=(pen||penOn)&&!el.closest('footer,#menu');
- g={id:e.pointerId,x:e.clientX,y:e.clientY,el,word,pen,may:writes,write:writes&&!(pen&&b)};
+ /* dots and short strokes of a note over the text stay ink and do not start the voice */
+ const note=pen&&el.closest('.paper')&&(penOn||performance.now()-wrote<1500);
+ g={id:e.pointerId,x:e.clientX,y:e.clientY,el,word,pen,may:writes,write:writes&&(!pen||!b||!!note)};
  if(g.write)begin(pt(e));
 },true);
 addEventListener('pointermove',e=>{
@@ -301,7 +327,7 @@ const up=e=>{
  const me=g;
  if(e.type==='pointercancel'||many&&!me.pen){cancel();return}
  g=null;sound();
- if(me.write){strokes[page].push(ink);ink=null;redraw();return}
+ if(me.write){if(me.pen)wrote=performance.now();strokes[page].push(ink);ink=null;redraw();return}
  if(me.ghost){
   me.word.classList.remove('lift');
   const c=me.ghost;c.style.transform='translate3d('+(e.clientX-me.x)+'px,'+(e.clientY-me.y)+'px,0)';
@@ -321,7 +347,7 @@ addEventListener('click',e=>{if(e.detail===0&&e.target.closest?.('button')){soun
 const stop=e=>{if(e.cancelable)e.preventDefault()};
 for(const t of ['touchmove','touchend','gesturestart','gesturechange','gestureend','contextmenu','dblclick','dragstart','selectstart','wheel'])document.addEventListener(t,stop,{passive:false});
 document.addEventListener('touchstart',e=>{if(e.touches.length>1)stop(e)},{passive:false});
-document.addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ac.resume()},{passive:true});
+document.addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ac.resume();if(saying&&player.paused&&!player.ended)player.play().catch(()=>{})},{passive:true});
 addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='Escape')$('#menu').hidden=true;
@@ -382,5 +408,5 @@ if(!document.fullscreenEnabled)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{$('#full').innerHTML=icon(document.fullscreenElement?'shrink':'full')});
 go(0);
 document.fonts?.ready.then(fit);
-window.GAME={go,press,get s(){return{page,cur,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn}}};
+window.GAME={go,press,get s(){return{page,cur,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn,saying}}};
 }

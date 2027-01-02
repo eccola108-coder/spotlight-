@@ -66,6 +66,13 @@ footer nav{margin-left:auto}
 .paper{grid-area:paper;background:var(--paper);color:var(--ink);border-radius:2.2rem;padding:1.8rem 3rem;box-shadow:0 1.2rem 3rem #00141866;display:flex;flex-direction:column;justify-content:safe center;gap:.5em;font-size:3.7rem;font-weight:650;line-height:1.5;letter-spacing:-.015em;overflow:hidden}
 .paper p{text-wrap:pretty}
 
+/* a sentence that can be heard; the one that sounds now is marked */
+[data-act^="say:"]{cursor:pointer}
+.s{border-radius:.25em;padding:.04em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .2s,box-shadow .2s}
+.s.on,.say1.on{background:#ffdf9e;box-shadow:0 0 0 .14em #ffdf9e}
+.s .slot,.s mark{position:relative}
+.say1{border-radius:.25em;transition:background .2s,box-shadow .2s}
+
 /* a gap: place for am / is / are, the verb of the book */
 .gap{display:inline-flex;align-items:center;gap:.24em;white-space:nowrap;vertical-align:middle;line-height:1.1;font-weight:800;margin-left:.1em}
 .glue{white-space:nowrap}

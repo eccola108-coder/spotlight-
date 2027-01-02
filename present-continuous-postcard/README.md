@@ -14,7 +14,8 @@ Open `Present_Continuous_Postcard.html`. It is one file and works without the in
 - A right answer shows how the word changes: write loses e, plan doubles n.
 - A tap on the picture turns it over to the Russian text.
 - Red pen, «Стереть» and protection from palm and two-finger touches work on every page; every page keeps its own notes.
-- No voice-over; quiet water drops for right and wrong.
+- Voice only after a tap: a tap on a finished sentence says it, one more tap says it again. A sentence with an empty gap stays silent, so the voice does not give the answer away. The example of the rule and every sentence of the letter can be heard too.
+- Quiet water drops for right and wrong.
 
 The sentences, pictures, translations and key come from the teacher's own first version of the lesson.
 
@@ -22,8 +23,9 @@ The sentences, pictures, translations and key come from the teacher's own first 
 
 - `src/`: page, styles, code
 - `assets/`: pictures, font (Manrope), three.js for the falling leaves, licences
+- `assets/voice/`: one recording for each sentence (`a`, `s`, `z`: the letter, `r`: the rule). Vibi, "Emmaline - young British girl", eleven_v4, normal speed (`r02`, `r22`, `z1`: 0.88), -18 LUFS
 - `build.py`: puts everything into one file
-- `tools/touch-test.js`: the exercise, finger, palm, Pencil and two-finger checks
+- `tools/touch-test.js`: the exercise, the voice, finger, palm, Pencil and two-finger checks
 
 ```
 python3 build.py
