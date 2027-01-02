@@ -304,7 +304,7 @@ export class Letters {
       this.place(l);
     }
     if (this.magic.update(dt)) busy = true;
-    this.r.render(this.s, this.cam);
+    this.before?.(); this.r.render(this.s, this.cam);
     this.live = busy;
   }
   // a comet's tail, the sparks behind a pulled -ing, and the bridge of light when it comes near the word

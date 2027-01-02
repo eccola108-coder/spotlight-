@@ -10,19 +10,24 @@ os.makedirs(dst, exist_ok=True)
 Q, QS, SW = int(os.environ.get('Q', 60)), int(os.environ.get('QS', 62)), 480
 NAMES = ['card', 'decorate', 'drums', 'loud']
 meta = {}
-for c in ast.parse(open(here + '/rooms.py').read()).body:
-    if isinstance(c, ast.ClassDef):
-        d = {}
-        for x in c.body:
-            if isinstance(x, ast.Assign):
-                t, v = x.targets[0], x.value
-                if isinstance(t, ast.Tuple) and isinstance(v, ast.Tuple) and all(isinstance(e, ast.Constant) for e in v.elts):
-                    d.update({a.id: b.value for a, b in zip(t.elts, v.elts)})
-                elif isinstance(t, ast.Name) and isinstance(v, ast.Constant):
-                    d[t.id] = v.value
-                elif getattr(t, 'id', '') == 'box':
-                    d['box'] = [e.value for e in v.elts]
-        meta[c.name] = {**next((meta[b.id] for b in c.bases if getattr(b, 'id', '') in meta), {}), **d}
+
+
+def read(file):
+    """N, NC, FPS, box of every scene, from the class attributes."""
+    meta.clear()
+    for c in ast.parse(open(file).read()).body:
+        if isinstance(c, ast.ClassDef):
+            d = {}
+            for x in c.body:
+                if isinstance(x, ast.Assign):
+                    t, v = x.targets[0], x.value
+                    if isinstance(t, ast.Tuple) and isinstance(v, ast.Tuple) and all(isinstance(e, ast.Constant) for e in v.elts):
+                        d.update({a.id: b.value for a, b in zip(t.elts, v.elts)})
+                    elif isinstance(t, ast.Name) and isinstance(v, ast.Constant):
+                        d[t.id] = v.value
+                    elif getattr(t, 'id', '') == 'box':
+                        d['box'] = [e.value for e in v.elts]
+            meta[c.name] = {**next((meta[b.id] for b in c.bases if getattr(b, 'id', '') in meta), {}), **d}
 
 
 def rich(a):
@@ -135,6 +140,7 @@ def one(n):
 
 
 if __name__ == '__main__':
+    read(here + '/rooms.py')
     st, size = front()
     json.dump(st, open(dst + '/house.json', 'w'))
     print('house', size // 1000, 'KB', 'wake', st['wake'])
