@@ -68,7 +68,7 @@ function step() {                                                       // looki
 function lamps() { $$('.lamps').forEach(e => { e.innerHTML = ITEMS.map((_, i) => `<s class="${ok(i) ? 'ok' : ''}${i === S.i ? ' now' : ''}"></s>`).join(''); }); }
 // the white card with the whole sentence, when everything is right
 function show(on) {
-  root.classList.toggle('big', on); $('#card').classList.toggle('on', on); if (!on) return; step(); $('#say').innerHTML = sentence(item(), S.st[S.i]); $('#say').classList.toggle('long', item().w.length > 12); note(S.note);
+  root.classList.toggle('big', on); $('#card').classList.toggle('on', on); if (!on) return; $('#card').classList.toggle('high', !!item().high); step(); $('#say').innerHTML = sentence(item(), S.st[S.i]); $('#say').classList.toggle('long', item().w.length > 12); note(S.note);
 }
 function note(k) {
   S.note = k; const t = item(), e = $('#sub'), h = k === 'ru' ? `<p>${t.ru}</p>` : k === 'why' ? t.why.map(x => `<p>${x}</p>`).join('') : ''; $('#pru').classList.toggle('sel', k === 'ru'); $('#pwhy').classList.toggle('sel', k === 'why');

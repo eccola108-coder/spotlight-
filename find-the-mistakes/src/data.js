@@ -3,7 +3,7 @@
 // out: one word too many. free: may go as well, but nobody has to find it (New Year's Eve without "the").
 export const TASK = ['Find', 'and', 'correct the mistakes', 'in the sentences below.'];
 export const ITEMS = [
-  { pic: 'term', bg: ['#fdf4da', '#f5dfa9', '#e8c680'], wall: '#93c3cf', spark: [.50, .40],
+  { pic: 'term', high: true, bg: ['#fdf4da', '#f5dfa9', '#e8c680'], wall: '#93c3cf', spark: [.50, .40],
     w: ['What', 'classes', 'is', 'you', 'taking', 'this', 'term?'],
     fix: [{ at: [2], opts: ['am', 'is', 'are'], from: 1, to: 2 }],
     ru: 'Какие занятия ты посещаешь в этой четверти?',

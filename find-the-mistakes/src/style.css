@@ -58,6 +58,7 @@ header{position:absolute;left:40px;right:40px;top:20px;height:56px;display:flex;
 #sub p+p{margin-top:4px}
 .foot{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:12px}
 .tall #card{bottom:96px;padding:26px 32px 24px}
+#card.high,.tall #card.high{bottom:auto;top:84px}        /* where the picture has its things on the floor */
 
 #simple,#line{display:none}
 .nogl #simple{position:absolute;display:flex;flex-wrap:wrap;gap:14px;align-content:flex-start;font-size:38px;font-weight:600}

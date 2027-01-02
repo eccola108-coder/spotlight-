@@ -58,7 +58,7 @@ await Promise.all([
         const f = await p.evaluate(() => { const w = __mend.words, r = __mend.S.run, say = []; Object.assign(r, { fixed: r.fixed.map(() => true), cut: r.it.free || [] }); w.build(r, true); for (const b of w.B) if (b.t.x + b.w / 2 > w.area.row.x1 + 1) say.push('after too wide: ' + b.text); if (Math.max(...w.B.map(b => b.row)) + 1 !== w.F.n) say.push('after: an empty rail'); return say; }); out.push(...f.map(x => tag + ': ' + x));
         await p.evaluate(() => { document.querySelector('#check').hidden = false; }); out.push(...await over('#check', '#ru', tag), ...await over('#check', '#pen', tag)); }
       await p.evaluate(() => { __mend.S.st.forEach(s => { s.fixed = s.fixed.map(() => true); }); });
-      for (const i of ALL) { await p.evaluate(i => __mend.go('play', i), i); for (const k of ['#pru', '#pwhy']) { await p.click(k, { force: true }); out.push(...await look('end' + i + k), ...await over('#card', '#back', 'end' + i)); } }
+      for (const i of ALL) { await p.evaluate(i => __mend.go('play', i), i); for (const k of ['#pru', '#pwhy']) { await p.click(k, { force: true }); out.push(...await look('end' + i + k), ...await over('#card', '#back', 'end' + i), ...await over('#card', '.lamps.over', 'end' + i)); } }
       await p.evaluate(() => __mend.go('cover')); out.push(...await look('cover'), ...await over('#cover h1', '#clock', 'cover')); await p.evaluate(() => __mend.go('all')); out.push(...await look('all'), ...await over('#rows', '#clock', 'all')); await p.click('#rus', { force: true }); out.push(...await look('translation'));
       ok(`${w}×${h}: nothing cut off`, !out.length, out.join(' | ')); await p.close();
     } }),
