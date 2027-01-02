@@ -1,0 +1,47 @@
+{
+  "scenes": [
+    { "id": "cover", "alive": "cover/alive.webp", "loop": null,
+      "effects": [{ "type": "confetti", "count": 22 }] },
+
+    { "id": "s1", "waiting": "s1/waiting.webp", "alive": "s1/alive.webp",
+      "loop": { "frames": "s1/loop_*.webp", "x": 150, "y": 300, "w": 1300, "h": 500, "fps": 7, "mode": "pingpong", "rounds": 5 },
+      "effects": [
+        { "type": "candles", "points": [[0.4475, 0.653], [0.465, 0.653], [0.4825, 0.653], [0.5, 0.653], [0.5175, 0.653], [0.535, 0.653], [0.5525, 0.653]], "r": 76, "dur": 11 },
+        { "type": "confetti", "count": 26 }],
+      "focus": { "x": 0.5, "y": 0.47, "zoom": 1.0 } },
+
+    { "id": "s2", "waiting": "s2/waiting.webp", "alive": "s2/alive.webp",
+      "loop": { "frames": "s2/loop_*.webp", "x": 180, "y": 450, "w": 300, "h": 520, "fps": 7, "mode": "pingpong", "rounds": 4 },
+      "effects": [{ "type": "leaves", "poly": [[[0.2625, 0.08], [0.457, 0.08], [0.457, 0.62], [0.2625, 0.62]], [[0.468, 0.08], [0.6625, 0.08], [0.6625, 0.62], [0.468, 0.62]]], "count": 20, "dur": 12 }],
+      "focus": { "x": 0.52, "y": 0.36, "zoom": 1.0 } },
+
+    { "id": "s3", "waiting": "s3/waiting.webp", "alive": "s3/alive.webp",
+      "loop": { "frames": "s3/loop_*.webp", "x": 560, "y": 280, "w": 420, "h": 560, "fps": 7, "mode": "pingpong", "rounds": 4 },
+      "effects": [{ "type": "sparkle", "points": [[0.15, 0.2], [0.21, 0.2], [0.27, 0.19], [0.33, 0.19], [0.39, 0.2], [0.45, 0.21], [0.51, 0.2], [0.57, 0.19], [0.63, 0.19], [0.69, 0.2], [0.75, 0.21], [0.81, 0.2], [0.87, 0.19]], "rounds": 3 }],
+      "focus": { "x": 0.48, "y": 0.42, "zoom": 1.0 } },
+
+    { "id": "s4", "waiting": "s4/waiting.webp", "alive": "s4/alive.webp",
+      "loop": { "frames": "s4/loop_*.webp", "x": 430, "y": 300, "w": 420, "h": 460, "fps": 7, "mode": "pingpong", "rounds": 4 },
+      "effects": [
+        { "type": "steam", "x": 0.4, "y": 0.67, "w": 0.16, "h": 0.34, "dur": 9 },
+        { "type": "glow", "x": 0.794, "y": 0.75, "r": 0.15, "dur": 10 }],
+      "focus": { "x": 0.45, "y": 0.5, "zoom": 1.0 } },
+
+    { "id": "s5", "waiting": "s5/waiting.webp", "alive": "s5/alive.webp",
+      "loop": { "frames": "s5/loop_*.webp", "x": 420, "y": 400, "w": 760, "h": 420, "fps": 7, "mode": "pingpong", "rounds": 4 },
+      "effects": [{ "type": "stars", "points": [[0.35, 0.77], [0.5, 0.79], [0.65, 0.77]], "count": 15 }],
+      "focus": { "x": 0.5, "y": 0.56, "zoom": 1.0 } },
+
+    { "id": "s6", "waiting": "s6/waiting.webp", "alive": "s6/alive.webp",
+      "loop": { "frames": "s6/loop_*.webp", "x": 80, "y": 260, "w": 1340, "h": 700, "fps": 7, "mode": "pingpong", "rounds": 5 },
+      "effects": [{ "type": "notes", "points": [[0.27, 0.42], [0.67, 0.45], [0.125, 0.56], [0.805, 0.56]], "count": 13 }],
+      "focus": { "x": 0.5, "y": 0.42, "zoom": 1.0 } },
+
+    { "id": "s7", "waiting": "s7/waiting.webp", "alive": "s7/alive.webp",
+      "loop": { "frames": "s7/loop_*.webp", "x": 300, "y": 360, "w": 1060, "h": 640, "fps": 6, "mode": "pingpong", "rounds": 7 },
+      "mask": "s7/mask.png",
+      "lights": [{ "src": "s7/light_l.webp", "at": [0.26, 0.42] }, { "src": "s7/light_r.webp", "at": [0.74, 0.42] }],
+      "effects": [{ "type": "fireworks", "poly": [[0.206, 0.06], [0.794, 0.06], [0.794, 0.64], [0.206, 0.64]], "mask": true }],
+      "focus": { "x": 0.5, "y": 0.34, "zoom": 1.0 } }
+  ]
+}
