@@ -108,12 +108,8 @@ footer nav{margin-left:auto}
 .tray.fin{flex-direction:row;align-items:center;gap:3rem;padding:1.2rem 2.6rem 1.2rem 3.4rem}
 .well{flex:1;font-size:4.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;display:flex;align-items:center;gap:1.6rem}
 .well svg{color:#9fe0bd;font-size:5.4rem;stroke-width:2.8}
-.say{flex:1;max-height:100%;display:grid;gap:1rem;font-weight:650;line-height:1.3;letter-spacing:-.01em}
-.say b{color:var(--gold);font-weight:800}
-.acts{flex:none;width:29rem;display:grid;gap:1.4rem}
-.acts .primary,.help .primary{width:100%}
-.ask{height:5.4rem;border-radius:3rem;border:max(1px,.12rem) solid #fff5;background:#062529b3;font-size:2.7rem;font-weight:700}
-.ask[aria-expanded=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.fin .primary{flex:none;height:7.6rem;padding:0 4.4rem;font-size:3.4rem}
+.help .primary{width:100%}
 .help{grid-area:help;display:grid;place-items:center}
 
 /* ---------- the rule ---------- */
@@ -180,8 +176,7 @@ footer nav{margin-left:auto}
  .step{font-size:2.7rem;gap:1rem}.step em{padding:.3rem 1.3rem .5rem}
  .table{font-size:2.7rem;gap:.8rem}.table div{padding:.7rem .4rem .9rem}
  .help .primary{height:5.8rem;padding:0 1rem;font-size:2.7rem}
- .tray.fin{flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:.8rem;padding:1rem 2rem}.well{flex:none;justify-content:center;font-size:3.9rem}.say{flex:1 1 0;min-height:0;align-content:safe center;gap:.5rem}
- .acts{width:auto;grid-template-columns:1fr 1.2fr}.acts .primary{order:2;height:5.6rem}.ask{height:5.6rem}
+ .tray.fin{flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:.8rem;padding:1.2rem 2rem}.well{flex:none;justify-content:center;font-size:3.9rem}.fin .primary{height:6.8rem}
  .top div{gap:.4rem 2rem}.top p{font-size:3rem}
  .letter{padding:1.6rem 2.4rem}
  footer{gap:1.4rem}#steps{gap:.4rem}nav{gap:.8rem}

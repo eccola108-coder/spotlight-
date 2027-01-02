@@ -12,7 +12,7 @@ Open `Present_Continuous_Postcard.html`. It is one file and works without the in
 
 - A wrong card turns red at once and can be put right.
 - A right answer shows how the word changes: write loses e, plan doubles n.
-- A tap on the picture turns it over to the Russian text. «Почему так?» explains both answers when the page is done.
+- A tap on the picture turns it over to the Russian text.
 - Red pen, «Стереть» and protection from palm and two-finger touches work on every page; every page keeps its own notes.
 - No voice-over; quiet water drops for right and wrong.
 

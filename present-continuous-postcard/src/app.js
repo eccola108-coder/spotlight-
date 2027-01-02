@@ -14,26 +14,16 @@ const pairs=[
   ru:'Я пишу несколько открыток. Когда ты планируешь посетить этот чудесный город?'}];
 /* be: 0 am, 1 is, 2 are; mid: the word that stands between; v: book verb, its -s form, its -ing form; cut / add: letters that change before -ing */
 const gaps=[
- {be:2,v:['enjoy','enjoys','enjoying'],
-  why:'<b>We</b> сочетается с <b>are</b>. К enjoy просто добавляем -ing.'},
- {be:2,v:['enjoy','enjoys','enjoying'],
-  why:'<b>Betty and I</b> означает «мы», поэтому <b>are</b>. Буква y остаётся.'},
- {be:2,mid:'not',v:['visit','visits','visiting'],
-  why:'В отрицании <b>not</b> стоит после <b>are</b>. В visiting одна t.'},
- {be:2,v:['relax','relaxes','relaxing'],
-  why:'<b>We</b> сочетается с <b>are</b>. К relax просто добавляем -ing.'},
- {be:2,v:['walk','walks','walking'],
-  why:'<b>Many families</b> — «многие семьи», это они, поэтому <b>are</b>.'},
- {be:2,v:['have','has','having'],cut:1,
-  why:'Have теряет e. Можно и без второго are: <b>and having</b> picnics.'},
- {be:1,v:['rest','rests','resting'],
-  why:'<b>Betty</b> — это она (she), поэтому <b>is</b>.'},
- {be:1,v:['drink','drinks','drinking'],
-  why:'<b>She</b> сочетается с <b>is</b>. К drink просто добавляем -ing.'},
- {be:0,v:['write','writes','writing'],cut:1,
-  why:'<b>I</b> сочетается с <b>am</b>, а write теряет e.'},
- {be:2,mid:'you',v:['plan','plans','planning'],add:'n',
-  why:'В вопросе <b>are</b> стоит перед <b>you</b>. В planning две n.'}];
+ {be:2,v:['enjoy','enjoys','enjoying']},
+ {be:2,v:['enjoy','enjoys','enjoying']},
+ {be:2,mid:'not',v:['visit','visits','visiting']},
+ {be:2,v:['relax','relaxes','relaxing']},
+ {be:2,v:['walk','walks','walking']},
+ {be:2,v:['have','has','having'],cut:1},
+ {be:1,v:['rest','rests','resting']},
+ {be:1,v:['drink','drinks','drinking']},
+ {be:0,v:['write','writes','writing'],cut:1},
+ {be:2,mid:'you',v:['plan','plans','planning'],add:'n'}];
 const BE=['am','is','are'];
 /* the right form stands now first, now second, now third */
 const ORDER=[[0,2,1],[2,0,1],[1,0,2],[0,2,1],[2,1,0],[0,1,2],[1,2,0],[2,0,1],[0,1,2],[1,2,0]];
@@ -57,7 +47,7 @@ window.PIC=(n,src)=>{
 const img=(n,c='')=>'<img alt="" class="'+c+'" data-pic="'+n+'"'+(pics[n]?' src="'+pics[n]+'"':'')+'>';
 
 /* ---------- what is done ---------- */
-let page=0,subject=0,mode=0,cur=0,why=false,busy=false,turnNo=0;
+let page=0,subject=0,mode=0,cur=0,busy=false,turnNo=0;
 const be=Array(10).fill(false),vb=Array(10).fill(false),slip=Array(10).fill(false);let wrong=[];
 const own=p=>p>1&&p<7?[(p-2)*2,(p-2)*2+1]:[];
 const ready=p=>own(p).length>0&&own(p).every(k=>vb[k]);
@@ -74,7 +64,7 @@ const postcard=(pic,ru)=>'<div class="card"><button class="post" data-act="flip"
 
 function go(n){
  if(n<0||n>7)return;
- page=n;why=false;busy=false;wrong=[];turnNo++;
+ page=n;busy=false;wrong=[];turnNo++;
  root.className=n===0?'cover':n===1?'rule':n===7?'end':'task';
  root.classList.toggle('pen',penOn);
  $('#menu').hidden=true;
@@ -131,10 +121,7 @@ const nb=t=>t.replace(/-ing/g,'<span class="glue">-ing</span>');
 function tray(){
  const t=slide.querySelector('.tray');t.classList.remove('in');void t.offsetWidth;t.classList.add('in');
  t.classList.toggle('fin',cur<0);
- if(cur<0){
-  t.innerHTML=(why?'<div class="say">'+own(page).map(k=>'<p>'+nb(gaps[k].why)+'</p>').join('')+'</div>':'<p class="well">'+icon('tick')+'Готово, всё верно!</p>')+
-  '<div class="acts"><button class="primary" data-act="next">'+(page===6?'Всё письмо':'Дальше')+icon('right')+'</button><button class="ask" data-act="why" aria-expanded="'+why+'">Почему так?</button></div>';
-  if(why)shrink(t.querySelector('.say'),3.3,2);return}
+ if(cur<0){t.innerHTML='<p class="well">'+icon('tick')+'Готово, всё верно!</p><button class="primary" data-act="next">'+(page===6?'Всё письмо':'Дальше')+icon('right')+'</button>';return}
  const second=be[cur],g=gaps[cur],words=second?ORDER[cur].map(i=>[i,g.v[i]]):BE.map((w,i)=>[i,w]);
  t.innerHTML='<div class="step"><em>Шаг '+(second?2:1)+' из 2</em><span>'+(second?'Выбери форму глагола <b>'+g.v[0]+'</b>':'Выбери <b>am</b>, <b>is</b> или <b>are</b>')+'</span></div><div class="cards">'+
  words.map(([i,w])=>'<button class="word'+(wrong.includes(i)?' bad':'')+'" data-act="word:'+i+'">'+w+(wrong.includes(i)?icon('x'):'')+'</button>').join('')+'</div>';
@@ -160,7 +147,7 @@ function choose(i,from){
   drop(fin?[523,659,784]:[523,784]);
   setTimeout(()=>{
    if(no!==turnNo)return;
-   busy=false;wrong=[];why=false;
+   busy=false;wrong=[];
    if(second)cur=own(page).find(j=>!vb[j])??-1;
    paintGaps(second?k:-1);tray();bar();
   },calm.matches?0:second?850:260);
@@ -199,7 +186,6 @@ function fit(){
  const s=slide.querySelector('.say1');
  if(s){s.style.fontSize='';let n=5.6;s.style.fontSize=n+'rem';while(n>3&&s.offsetHeight>n*1.5*parseFloat(getComputedStyle(document.documentElement).fontSize))s.style.fontSize=(n=Math.round((n-.2)*10)/10)+'rem'}
  if(r)shrink(r,3.4,1.8);
- const h=slide.querySelector('.say');if(h)shrink(h,3.3,2);
 }
 
 /* ---------- what a tap does ---------- */
@@ -219,7 +205,6 @@ function press(el){
  }
  else if(act==='subject'||act==='mode'){if(act==='mode')mode=i;else subject=i;drop([440]);rule();fit()}
  else if(act==='flip'){slide.querySelector('.post').classList.toggle('back')}
- else if(act==='why'){why=!why;drop([440]);tray()}
  else if(act==='again'){for(const a of [be,vb,slip])a.fill(false);strokes.forEach(s=>s.length=0);setPen(false);go(2)}
  else if(act==='menu'){
   $('#menu>div').innerHTML='<h3>Содержание<button class="round" data-act="close" aria-label="Закрыть">'+icon('x')+'</button></h3>'+titles.map((t,j)=>'<button class="item'+(j===page?' on':'')+'" data-act="go:'+j+'"><b>'+(j+1)+'</b>'+t+(ready(j)?icon('tick'):'')+'</button>').join('');
@@ -397,5 +382,5 @@ if(!document.fullscreenEnabled)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{$('#full').innerHTML=icon(document.fullscreenElement?'shrink':'full')});
 go(0);
 document.fonts?.ready.then(fit);
-window.GAME={go,press,get s(){return{page,cur,why,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn}}};
+window.GAME={go,press,get s(){return{page,cur,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn}}};
 }
