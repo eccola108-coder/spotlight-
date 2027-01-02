@@ -27,18 +27,28 @@ Metres, Z up, characters face -Y (towards the camera), origin on the floor betwe
 Heights: girl 1.35, twins 1.18, Grandma 1.55, Mum 1.66. Big heads (child about 3.3 heads tall, adult about 4.6).
 Table tops 0.70, chair seats 0.42, kitchen worktop 0.86, window sill 0.55, room height 2.6.
 
-## Files
-render/chars.py (+ helpers)  people, poses, faces, outfits
-render/flat.py (+ helpers)   rooms, street, props
-render/shots.py              the 7 shots, cameras, lights, loops (made last)
-src/                         the deck; build.py makes Mums_Birthday.html
-Work pictures, caches, .blend files: NOT in the repo, but in $S/work/<agent>/ where
-S=/tmp/claude-0/s/884561866319/scratchpad
+## The living picture
+Every scene is rendered as two layers, the room and the people with the near things, each in dusk and in warm light.
+Each layer has a map of distances, so the page can turn the view (a finger on the picture) with real parallax, and maps
+of regions: every right word wakes its own part of the picture. The whole sentence wakes the rest, the people move
+(a loop of 6 to 8 frames) and small effects play. A tap on a person or thing plays the scene again and lights its words;
+a tap on a word lights its thing. Which card belongs to which region: `wake` in src/scenes.json.
 
-## Tools
-Blender as a Python module: $S/bl/bin/python (bpy 5.2.6, numpy, scipy, scikit-image, pillow). Cycles CPU + OIDN denoise.
-Four cores are shared by several workers: set scene.render.threads_mode='FIXED', threads=2.
-Keep every command short (aim at about a minute): test renders about 640x480, 16-32 samples, denoised; cache finished
-meshes/textures as .blend or .npz instead of rebuilding them; split independent renders into separate processes, at
-most 2 at once. Bigger pictures only for the last check.
-Do not look at other decks in this repository, do not download models, do not use picture services.
+Regions: 1 to 3 lie in the people layer, 4 to 6 in the room layer (see `s.region(...)` in render/shots.py).
+
+## Files
+render/chars*.py             people, poses, faces, outfits
+render/flat.py, rooms.py, kitchen.py, party.py, food.py, flowers.py, street.py, props.py ...   rooms, street, props
+render/shots.py              cover and the 7 shots: cameras, lights, loops, maps
+render/pack.py               raw renders -> render/out/<shot>/*.webp + meta.json (places of the effects, regions, depth)
+src/js/gl.js, scene.js       the living picture in the page; board.js cards and reels; input.js touches and the pen
+build.py                     makes Mums_Birthday.html (one file, works offline)
+
+## Making it again
+Work files, caches and raw renders lie outside the repo, in the folder $MUM_S (default: work/ in the temp folder).
+Python with bpy 5, numpy, scipy, scikit-image, pillow. Cycles on the CPU with OIDN denoise, four cores:
+    python render/chars.py                       the people once (caches)
+    python render/shots.py s4 layers 1600 20     both layers in both lights, then the maps
+    python render/shots.py s4 loop 1600 14       the moving frames
+    python render/shots.py s4 points             places of flames, mouths, oven ...
+    python render/pack.py s4 && python build.py

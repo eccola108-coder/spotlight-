@@ -83,7 +83,7 @@ export class SceneView {
   }
 
   tick(t) {
-    const dt = Math.min(60, this.last ? t - this.last : 16); this.last = t; let more = false;
+    const dt = Math.min(120, this.last ? t - this.last : 16); this.last = t; let more = false;
     if (this.opacity < 1) { this.ft = (this.ft || 0) + dt; this.opacity = ease(this.ft / this.fadeMs); more = true; }
     if (this.to) { const m = this.to; m.t += dt; const k = ease(m.t / m.ms), q = (n) => m.a[n] + (m.b[n] - m.a[n]) * k; this.cam = { s: q('s'), tx: q('tx'), ty: q('ty') }; if (m.t >= m.ms) { this.cam = m.b; this.to = null; } more = true; }
     this.lamps.forEach((l, k) => { if (!l) return; l.t += dt; const a = ease(l.t / 620); this.levels[k] = l.from + (1 - l.from) * a + l.up * Math.sin(Math.PI * clamp(l.t / 1300, 0, 1)); if (l.t >= 1300) { this.levels[k] = 1; this.lamps[k] = null; } more = true; });
@@ -105,6 +105,7 @@ export class SceneView {
 let view = null, host = null, redo = null;
 export const initHost = (n, again) => { host = n; redo = again; onRestored(() => redo && redo()); };
 export const current = () => view;
+export const leave = () => { if (view) view.destroy(); view = null; };
 export function show(id, opt, cam) {
   const old = view; view = new SceneView(id, host, opt); view.setCamera(cam); const v = view;
   if (old) { old.node.classList.remove('on'); v.ready.then(() => old.destroy(RM ? 150 : 620)); setTimeout(() => old.destroy(), 2600); }

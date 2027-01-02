@@ -2,7 +2,7 @@
 import { SENTENCES, UI } from './content.js';
 import { stage } from './stage.js';
 import { el, Scope, breakLines, RM } from './util.js';
-import { english } from './board.js';
+import { english, solvedList } from './board.js';
 import { sheet, twine, pin, peg } from './paper.js';
 import { SceneView, SCENES } from './scene.js';
 import { say } from './audio.js';
@@ -44,7 +44,7 @@ export class TextPage {
   pic(fade) {
     const id = state.at < 0 ? 'cover' : SENTENCES[state.at].id, old = this.view, v = (this.view = new SceneView(id, this.hole, { alive: true, fade: fade ? 420 : 200 }));
     v.setCamera({ W: this.frame.w, H: this.frame.h, free: [0, this.frame.h], cover: this.frame.h, focus: SCENES[id].full || undefined });
-    if (old) v.ready.then(() => old.destroy(500));
+    if (old) v.ready.then(() => old.destroy(500)); else if (solvedList().every(Boolean)) v.play(); // the whole text is done: a little party
     const b = el('img', 'bd', this.back); b.alt = ''; b.src = SCENES[id].thumb; const o = this.bd; this.bd = b; requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('on'))); if (o) setTimeout(() => o.remove(), 900);
   }
   apply(anim) {

@@ -217,7 +217,11 @@ def data(s, d):
 
 def loop(s, d, a, b):
     sc = bpy.context.scene; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; light_state(s, 'alive')
-    for i in range(a, b): s.move(i, s.n); bpy.context.view_layer.update(); only(s, 'fg'); render(f'{d}/loop_{i:02d}.png')
+    import shutil
+    for i in range(a, b):
+        j = (s.n // 2 - i) % s.n      # a pure to-and-fro passes every pose twice
+        if s.name in ('s2', 's3', 's4') and a == 0 and j < i: shutil.copy(f'{d}/loop_{j:02d}.png', f'{d}/loop_{i:02d}.png'); continue
+        s.move(i, s.n); bpy.context.view_layer.update(); only(s, 'fg'); render(f'{d}/loop_{i:02d}.png')
 
 
 def points(s, d):
@@ -237,7 +241,7 @@ def points(s, d):
 
 
 if __name__ == '__main__':
-    name, what = sys.argv[1:3]; w = int(sys.argv[3]) if len(sys.argv) > 3 else 800; sm = int(sys.argv[4]) if len(sys.argv) > 4 else 16; setup(w, sm, int(os.environ.get('THREADS', 4))); sh = Shot(); t = time.time(); SHOTS[name](sh); bpy.context.view_layer.update(); print(f'[{name}] scene {time.time() - t:.0f}s', flush=True); d = f'{OUT}/{name}'; os.makedirs(d, exist_ok=True)
+    name, what = sys.argv[1:3]; w = int(sys.argv[3]) if len(sys.argv) > 3 else 800; sm = int(sys.argv[4]) if len(sys.argv) > 4 else 16; setup(w, sm, int(os.environ.get('THREADS', 4))); sh = Shot(); sh.name = name; t = time.time(); SHOTS[name](sh); bpy.context.view_layer.update(); print(f'[{name}] scene {time.time() - t:.0f}s', flush=True); d = f'{OUT}/{name}'; os.makedirs(d, exist_ok=True)
     if what == 'test':
         light_state(sh, os.environ.get('STATE', 'alive')); only(sh, 'all')
         if 'FRAME' in os.environ: sh.move(int(os.environ['FRAME']), sh.n)

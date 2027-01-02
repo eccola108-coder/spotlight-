@@ -26,7 +26,7 @@ notes = []
 
 # ---------- script, style, fonts
 def esbuild():
-    dirs = [A.tools, '/tmp/claude-0/s/884561866319/scratchpad/work/deck', os.path.join(tempfile.gettempdir(), 'deck-esbuild')]
+    dirs = [A.tools, os.path.join(os.environ.get('MUM_S', ''), 'work', 'deck'), os.path.join(tempfile.gettempdir(), 'deck-esbuild')]
     for d in dirs:
         p = os.path.join(d, 'node_modules', '.bin', 'esbuild') if d else ''
         if p and os.path.exists(p): return p

@@ -140,14 +140,6 @@
    "effects": [
     {
      "type": "steam",
-     "at": "pie",
-     "w": 0.15,
-     "h": 0.3,
-     "dy": -0.02,
-     "dur": 10
-    },
-    {
-     "type": "steam",
      "at": "roast",
      "w": 0.18,
      "h": 0.26,

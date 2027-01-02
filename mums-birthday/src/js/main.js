@@ -8,7 +8,7 @@ import { Board, states, solvedList } from './board.js';
 import { TextPage } from './text.js';
 import { Cover } from './cover.js';
 import * as progress from './progress.js';
-import { initScenes, initHost, show, current, SCENES, warmIds } from './scene.js';
+import { initScenes, initHost, show, leave, current, SCENES, warmIds } from './scene.js';
 import { keepWarm } from './assets.js';
 
 const app = { n: -1, page: null };
@@ -47,7 +47,7 @@ function go(n) {
   hush(); if (app.page) app.page.destroy();
   app.n = n; document.body.dataset.page = n;
   app.page = n === 0 ? new Cover($page) : n === 8 ? new TextPage($page) : new Board(n - 1, $page, hooks);
-  const cam = camFor(0); if (cam) show(sceneOf(n), { alive: n === 0 || states[n - 1].solved, lit: litNow() }, cam);
+  const cam = camFor(0); if (cam) show(sceneOf(n), { alive: n === 0 || states[n - 1].solved, lit: litNow() }, cam); else leave();
   app.page.enter(); ink.setPage(inkKey()); refresh();
   // the neighbours are decoded when this picture stands
   clearTimeout(app.w); app.w = setTimeout(() => keepWarm([n + 1, n, n - 1].filter((k) => k >= 0 && k < 8).flatMap((k) => warmIds(sceneOf(k)))), 700);
