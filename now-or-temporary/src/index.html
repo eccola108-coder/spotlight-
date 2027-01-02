@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now or temporary?</title>
+<meta name="claude:search" content="An interactive grammar game for the Present Continuous (Grammar Practice 5, exercise 7). The pupil marks five statements N for now or T for temporary, turns a time drum to watch five 3D rooms change from now to June, and wins five gears that start a clock. Also known as: Present Continuous now or temporary exercise, grammar lesson deck.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<style>/*FONT*/</style>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="stage" data-page="cover">
+  <div id="pic" aria-hidden="true">
+    <div id="room"></div>
+    <div id="clock">
+      <img id="clockbg" alt="" src="/*CLOCK*/">
+      <div id="gears"></div>
+      <svg id="hands" viewBox="-100 -100 200 200"><g id="shade" transform="translate(1.6 2.4)" opacity=".28"><path id="hs" d="M-3 12L-2.2 -48L0 -56L2.2 -48L3 12Z"/><path id="ms" d="M-2.2 15L-1.6 -80L0 -88L1.6 -80L2.2 15Z"/></g><path id="hh" d="M-3 12L-2.2 -48L0 -56L2.2 -48L3 12Z"/><path id="mh" d="M-2.2 15L-1.6 -80L0 -88L1.6 -80L2.2 15Z"/><circle r="5.4" fill="#d2a862"/><circle r="2" fill="#8a6230"/></svg>
+    </div>
+    <canvas id="fx"></canvas>
+  </div>
+
+  <section id="cover">
+    <p class="ref">Grammar Practice 5, exercise 7</p>
+    <h1>Now or temporary?</h1>
+    <p class="task">Mark the statements <b class="n">N</b> when they describe actions happening now and <b class="t">T</b> when they describe temporary actions.</p>
+    <p class="goal">Win a gear for every right answer and start the clock.</p>
+    <button class="start" data-act="start">Start</button>
+  </section>
+
+  <section id="rule">
+    <div class="rc n"><div class="big">N</div><p>actions happening <b>now</b></p><div class="line" data-k="N"></div><p class="ru">происходит прямо сейчас</p></div>
+    <div class="rc t"><div class="big">T</div><p><b>temporary</b> actions</p><div class="line" data-k="T"></div><p class="ru">происходит какое-то время: сейчас да, потом закончится</p></div>
+  </section>
+
+  <nav id="top" aria-label="Statements"></nav>
+
+  <div id="drum" role="slider" aria-label="Time drum" aria-valuemin="0" aria-valuemax="5" tabindex="0">
+    <button class="chev up" data-act="earlier" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <canvas id="reel"></canvas>
+    <button class="chev down" data-act="later" aria-label="Later"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+  </div>
+
+  <section id="card">
+    <div class="num" id="num"></div>
+    <div class="say"><p id="sent"></p><p id="sentru" class="ru"></p></div>
+    <div id="slot" aria-live="polite"><span class="dots"></span><span id="mark"></span></div>
+    <div id="keys">
+      <button class="key n" data-act="N"><b>N</b><span>now</span></button>
+      <button class="key t" data-act="T"><b>T</b><span>temporary</span></button>
+    </div>
+    <div id="track"></div>
+    <div id="why" role="dialog" aria-label="Почему так?"><div id="whytext"></div><button class="x" data-act="why" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </section>
+
+  <div id="tray"></div>
+  <section id="sheet"><div class="head"><span class="sq">7</span><p>Mark the statements <i>N</i> when they describe actions happening now and <i>T</i> when they describe temporary actions.</p></div><ol id="rows"></ol></section>
+
+  <canvas id="ink"></canvas>
+
+  <footer id="bar">
+    <button data-act="prev" id="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Назад</button>
+    <span class="mid">
+      <button data-act="ru" id="ru">Перевод</button>
+      <button data-act="why" id="whyb">Почему так?</button>
+      <button data-act="again" id="again"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></svg>Ещё раз</button>
+    </span>
+    <span class="end">
+      <button data-act="wipe" id="wipe">Стереть</button>
+      <button data-act="pen" id="pen" class="round" aria-label="Красная ручка"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.5 6.2l3.3 3.3"/></svg></button>
+      <button data-act="next" id="next">Дальше<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </span>
+  </footer>
+</div>
+<script>/*JS*/</script>
+<!--PICTURES-->
+</body>
+</html>
