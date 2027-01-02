@@ -188,7 +188,7 @@ function letter(){
  const shown=k=>vb[k]?'<mark class="'+(slip[k]?'slip':'')+'">'+answer(k)+'</mark>':gapHTML(k);
  const put=(p,i)=>p.text.map((t,j)=>t.replace(/#(\S*)/,(m,end)=>'<span class="glue">'+shown(i*2+j)+end+'</span>')).join(' ');
  slide.innerHTML='<section class="letterpage"><div class="top"><div><p>'+(rest?'Осталось пропусков: <b>'+rest+'</b>':'Верно с первого раза: <b>'+first+' из 10</b>')+'</p>'+
- (rest?'<p class="legend">Нажми на пропуск, чтобы вернуться к нему.</p>':first<10?'<p class="legend">Так отмечено, <mark>что повторить</mark></p>':'')+'</div><button class="pill" data-act="again">Пройти заново</button></div>'+
+ (rest?'<p class="legend">Нажми на пропуск, чтобы вернуться к нему.</p>':first<10?'<p class="legend">Так отмечено, <mark>что повторить</mark></p>':'')+'</div><button class="pill" data-act="again">Заново</button></div>'+
  '<div class="paper letter">'+'<div>'+img('palace','stamp')+'<p>Dear Sandy,</p><p>Greetings from St Petersburg! We are here for the lovely Golden Autumn. '+put(pairs[0],0)+'</p></div><p>'+pairs.slice(1).map((p,i)=>put(p,i+1)).join(' ')+'</p><p>I hope all is well back home.</p><p>Love, Ann</p></div></section>';
  for(const e of slide.querySelectorAll('.gap')){const k=+e.dataset.k;if(be[k]){const b=e.querySelector('.slot');b.textContent=BE[gaps[k].be];b.classList.add('ok')}}
 }
