@@ -19,9 +19,13 @@ async function bitmap(blob) {
 }
 // decoded pictures are big: only as many plays stay as a tablet carries easily
 const ROOM = 250e6, bytes = n => { const c = CLIPS[n]; return 4 * (c.w * c.h * (1 + c.sh * .16) + c.box.reduce((s, b) => s + (b ? b[2] * b[3] : 0), 0)); };
+let used = () => [];
 export function clip(name) {
   const at = order.indexOf(name); if (at >= 0) order.splice(at, 1); order.push(name);
-  while (order.length > 3 && order.reduce((s, n) => s + bytes(n), 0) > ROOM) { const old = order.shift(), c = ready[old]; delete ready[old]; c?.then(c => c.rest).then(() => c).then(c => { [c.still, ...c.fr, ...c.sh].forEach(b => b?.close?.()); }).catch(() => {}); }
+  for (const old of order.filter(n => n !== name && !used().includes(n))) {          // never the play that stands on the stage or is just being put there
+    if (order.length < 4 || order.reduce((s, n) => s + bytes(n), 0) < ROOM) break;
+    order.splice(order.indexOf(old), 1); const c = ready[old]; delete ready[old]; c?.then(c => c.rest).then(c => { [c.still, ...c.fr, ...c.sh].forEach(b => b?.close?.()); }).catch(() => {});
+  }
   return ready[name] ||= (async () => {
     await arrived(name); const L = parts(raw[name]), m = CLIPS[name], c = { ...m, name, fr: [], sh: [] };
     c.still = await bitmap(L[0]);
@@ -34,13 +38,14 @@ export class Theatre {
   constructor(cv) {
     this.cv = cv; this.c = cv.getContext('2d'); cv.width = SET.w; cv.height = SET.h;
     this.shut = { a: 1, b: 1, t0: 0, ms: 1 }; this.night = { a: 0, b: 0, t0: 0, ms: 1 }; this.flash = 0; this.dirty = true; this.cur = null; this.ghost = null; this.loops = 0;
+    this.need = {}; used = () => [this.cur?.name, this.ghost?.c.name, this.need.play, this.need.shade];
     this.up = (async () => { await arrived('set'); const L = await Promise.all(parts(raw.set).map(bitmap)); this.arch = L[0]; this.cloth = L.slice(1); this.dirty = true; this.onUp?.(); })();
   }
   val(o, now) { return o.a + (o.b - o.a) * ease((now - o.t0) / o.ms); }
   move(o, to, ms) { const n = performance.now(); o.a = this.val(o, n); o.b = to; o.t0 = n; o.ms = Math.max(1, ms); this.dirty = true; }
   // which play stands on the stage; loops: how often it runs before it comes to rest (Infinity: on and on)
   async put(name, loops = 0) {
-    const key = this.want = name + Math.random(), c = await clip(name); if (this.want !== key) return;
+    const key = this.want = name + Math.random(); this.need.play = name; const c = await clip(name); if (this.want !== key) return;
     this.cur = c; this.loops = loops; this.t0 = performance.now(); this.f = -1; this.dirty = true;
     c.rest.then(() => { if (this.cur === c && this.want === key) { this.t0 = performance.now(); this.dirty = true; } });
   }
@@ -49,8 +54,8 @@ export class Theatre {
   open(ms = 1100) { this.ghost = null; this.move(this.shut, 0, ms); this.move(this.night, 0, ms * .8); }
   set(shut) { Object.assign(this.shut, { a: shut, b: shut, t0: 0, ms: 1 }); Object.assign(this.night, { a: shut, b: shut, t0: 0, ms: 1 }); this.ghost = null; this.dirty = true; }
   // somebody is behind the curtain: the shadows move a few times, then stand still
-  async shadows(name, loops = 3) { const key = this.sw = name + Math.random(), c = await clip(name); await c.rest; if (this.sw !== key || this.shut.b !== 1) return; this.ghost = { c, t0: performance.now(), loops }; this.dirty = true; }
-  hide() { this.want = this.sw = null; this.cur = this.ghost = null; this.dirty = true; }
+  async shadows(name, loops = 3) { const key = this.sw = name + Math.random(); this.need.shade = name; const c = await clip(name); await c.rest; if (this.sw !== key || this.shut.b !== 1) return; this.ghost = { c, t0: performance.now(), loops }; this.dirty = true; }
+  hide() { this.want = this.sw = null; this.need = {}; this.cur = this.ghost = null; this.dirty = true; }
   get moving() { const n = performance.now(); return n < this.shut.t0 + this.shut.ms; }
 
   which(c, t0, loops, now) {                        // the frame of a play at this moment; it comes to rest in its best pose

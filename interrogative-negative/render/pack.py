@@ -99,6 +99,16 @@ def one(n):
             blobs.append(webp(Image.new('RGB', (1, 1)), 50))
             continue
         k = np.clip(gaussian_filter(maximum_filter(k.astype(float), 9), 2.2) * 1.25, 0, 1)
+        # a soft shadow may go on beyond the part that was rendered: there it fades out instead of ending in a line; real things stay whole
+        gx, gy = np.arange(w), np.arange(h)
+        fx = np.minimum(gx / 90 if x0 else 1e9, (w - 1 - gx) / 90 if x0 + w < W else 1e9) * np.ones(w)
+        fy = np.minimum(gy / 60 if y0 else 1e9, (h - 1 - gy) / 60 if y0 + h < H else 1e9) * np.ones(h)
+        fade = np.clip(np.minimum(fx[None], fy[:, None]), 0, 1)
+        fade = fade * fade * (3 - 2 * fade)
+        hue = (p - s) - (p - s).mean(-1, keepdims=True)           # a shadow only darkens, a thing has another colour
+        hue = uniform_filter(np.abs(hue).max(-1), 5)
+        thing = np.clip(np.maximum(gaussian_filter(maximum_filter(d, 21), 5) - 34, (gaussian_filter(maximum_filter(hue, 21), 5) - 13) * 2) / 30, 0, 1)
+        k = k * np.maximum(fade, thing)
         ys, xs = np.where(k > .004)
         X0, X1, Y0, Y1 = xs.min() // 2 * 2, min(w, xs.max() + 2), ys.min() // 2 * 2, min(h, ys.max() + 2)
         mix = s * (1 - k[..., None]) + p * k[..., None]

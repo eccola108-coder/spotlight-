@@ -14,7 +14,7 @@ Sentences, instruction and order are the book's; «Почему так?» and th
 - `src/` – the page: `data.js` (sentences, key, reasons), `judge.js` (right order and mark), `app.js` (the lesson), `rail.js` (blocks, drum, effects, three.js),
   `stage.js` (the theatre), `index.html`, `style.css`; letters, sparks, touch protection, red pen and sounds come from `../add-ing/src`, the wood from `../name-the-tense/src/machine.js`
 - `render/` – the theatre and its ten plays, made in Blender's Python module: `theatre.py`, `shoot.py` / `all.sh` (render), `pack.py` (frames → WebP); the figures come from the two other decks
-- `test/` – `lesson.mjs` does all ten answers against a key, `touch.mjs` checks fingers, palm and Pencil, `rest.mjs [0-4]` no WebGL, text of the book, answers, reload, slow line, screen sizes, the judge
+- `test/` – `lesson.mjs` does all ten answers against a key, `touch.mjs` checks fingers, palm and Pencil, `rest.mjs [0-4]` no WebGL, text of the book, answers, reload, slow line, screen sizes, the judge; `rush.mjs` leafs through everything fast
 
 Build: `render/all.sh PYTHON_WITH_BPY FRAMES` (TOY_FONT = a bold .ttf), `python render/pack.py FRAMES PACK`,
 `node build.mjs NODE_MODULES PACK RUBIK_BOLD_TTF` (absolute paths; needs three, esbuild, opentype.js, @fontsource-variable/rubik).
