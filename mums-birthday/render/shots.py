@@ -87,9 +87,10 @@ def s3(s):
     box = []
     def hang(a=0.):
         g.set_pose('hang_garland', swing=a, spread=.40); g.set_face(mouth='smile')
+        s.fg[:] = [o for o in s.fg if o not in box]
         for o in box: bpy.data.objects.remove(o, do_unlink=True)
         box.clear(); L, Rr = [np.array(g.hand_matrix(k).translation) for k in 'LR']; up = np.array([0, -.012, .03]); h = geo.empty('held'); w = .03 * a
-        party.garland('held_l', (-2.55, 1.70, 2.36), Rr + up, .30 + w, 'bunting', h, 4, .92); party.garland('held_m', Rr + up, L + up, .035, 'bunting', h, 9, .92) if 0 else None; party.garland('held_r', L + up, (.92, .40, .32), .30 - w, 'bunting', h, 6, .92); box.extend(kids(h)[::-1]); s.fg[:] = [o for o in s.fg if o.name in bpy.data.objects] + [h]; s.held = h
+        party.garland('held_l', (-2.55, 1.70, 2.36), Rr + up, .30 + w, 'bunting', h, 4, .92); party.garland('held_m', Rr + up, L + up, .035, 'bunting', h, 9, .92) if 0 else None; party.garland('held_r', L + up, (.92, .40, .32), .30 - w, 'bunting', h, 6, .92); box.extend(kids(h)[::-1]); s.fg.append(h); s.held = h
     hang(); s.n = 8; s.move = lambda i, n: hang(math.sin(i / n * TAU)); s.cam((-.14, -2.60, 1.34), (-.14, 1.0, 1.30), 31)
     s.region(1, g.root, st); s.region(2, 'held', bx); s.region(4, r.parts['garlands'], r.parts['balloons']); s.region(5, r.parts['sofa'], r.parts['curtains'], r.parts['cupboard'], r.parts['floor_lamp'], r.parts['rug'], r.parts['pictures'])
 
