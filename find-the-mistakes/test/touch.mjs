@@ -1,4 +1,4 @@
-// node touch.mjs [0|1|2]  — fingers, palm, two fingers, Pencil and red pen on the built page (Chromium)
+// node touch.mjs [0|1|2|3]  — fingers, palm, two fingers, Pencil and red pen on the built page (Chromium)
 import { createRequire } from 'module';
 import { fast, places } from './fast.mjs';
 const { chromium } = createRequire('/')('playwright');
@@ -23,18 +23,22 @@ await Promise.all([
     const { T, mid, at, st, w, tap, calm, pull } = await open(3); let q = await at.word(1);
     await T('touchStart', [...q, 0, 45]); await T('touchMove', [q[0] + 5, q[1] + 6, 0, 45]); await T('touchEnd'); await w(50); await calm(); ok('a broad finger with a small slip is a tap: a right word turns red', await st(red) === '1', await st(red));
     await tap(await at.word(4)); await calm(); ok('the next one: the old red goes', await st(red) === '4', await st(red));
+    await tap(await at.word(6)); await st('until("w.B.some(b => b.look === \\"bad\\")")'); await tap(await at.word(7)); await calm(); ok('a word is taken at once, also while the glass still lies over it', await st(red) === '7', await st(red));
     const r0 = await st('[__mend.words.L_.p.x, __mend.words.L_.p.y]'); await pull(await at.grip(), (q = await at.grip(), [q[0] - 60, q[1] + 10])); await calm(); ok('the glass let go on the wall hangs itself up again', await st(`Math.hypot(__mend.words.L_.p.x - ${r0[0]}, __mend.words.L_.p.y - ${r0[1]}) < 3`) && await st(job) === null);
     const g = await at.glass(); await pull(g, await at.word(2), 10, false); await st('until("Math.abs(w.L_.p.x - w.L_.t.x) < 3")'); ok('the glass follows the finger and lights the word under it', await st('__mend.words.near?.id ?? null') !== null, await st('__mend.words.near?.id ?? null'));
     await T('touchStart', [500, 500, 0], [700, 300, 5]); await T('touchEnd'); await w(60); await calm(); ok('a second finger lets the glass go, nothing is answered', await st('!__mend.words.held && __mend.S.run.job === null && !__mend.S.busy') && await st('__mend.words.L_.mode') === 'rest');
+    await T('touchStart', [400, 300, 1], [700, 500, 2]); for (let i = 1; i < 6; i++) await T('touchMove', [400 - i * 20, 300 - i * 15, 1], [700 + i * 20, 500 + i * 15, 2]); await T('touchEnd'); await w(120); ok('pinch: no zoom, no drift', await st('visualViewport.scale') === 1 && await st('scrollY') === 0);
+    q = await mid('#back'); await T('touchStart', q); await T('touchEnd'); await T('touchStart', q); await T('touchEnd'); await w(300); ok('a double tap on Back: two pages, no zoom', await st('__mend.S.i') === 1 && await st('visualViewport.scale') === 1, await st('__mend.S.i'));
+    await T('touchStart', [300, 700]); await w(750); await T('touchEnd'); ok('long press: no menu, no selection', await st('String(getSelection())') === '');
+  },
+  async () => {                                       // the reel and the mallet
+    const { T, mid, at, st, w, tap, calm, pull } = await open(3);
     await tap(await at.word(17)); ok('a tap on a mistake', await st(busy)); await calm(); ok('… opens the shop', await st(job) === 1); const v = () => st('__mend.words.value');
     await tap(await at.button(-1)); await calm(); ok('a tap on the lower button turns the reel', await v() === 1, await v()); await tap(await at.button(1)); await calm(); ok('the upper one turns it back', await v() === 0, await v());
     await pull(await at.reel(0), await at.reel(1.05)); await calm(); ok('the finger turns the reel', await v() === 1, await v()); await tap(await at.reel(0)); await calm(); ok('a tap on the reel: the next form', await v() === 2, await v());
     const chk = await mid('#check'); await T('touchStart', [...chk, 1], [chk[0] + 90, chk[1] - 200, 2]); await w(50); await T('touchEnd'); await w(50); ok('two fingers on the button do nothing', !await st(busy));
     await tap(chk); await calm(); ok('a wrong form is red', await st('__mend.words.unit.look') === 'bad'); await tap(await at.button(-1)); await calm(); ok('… until the reel turns', await st('__mend.words.unit.look') === 'wood'); await tap(await at.mallet()); ok('a tap on the mallet knocks', await st(busy)); await st('until("S.run.fixed[1] && !S.busy && !w.busy")'); ok('the right form stays', await st('__mend.words.b(17).text') === 'herself.' && await st(job) === null);
     await tap(await at.word(17)); await w(60); ok('a corrected word is left in peace', !await st(busy) && await st(red) === '');
-    await T('touchStart', [400, 300, 1], [700, 500, 2]); for (let i = 1; i < 6; i++) await T('touchMove', [400 - i * 20, 300 - i * 15, 1], [700 + i * 20, 500 + i * 15, 2]); await T('touchEnd'); await w(120); ok('pinch: no zoom, no drift', await st('visualViewport.scale') === 1 && await st('scrollY') === 0);
-    q = await mid('#back'); await T('touchStart', q); await T('touchEnd'); await T('touchStart', q); await T('touchEnd'); await w(300); ok('a double tap on Back: two pages, no zoom', await st('__mend.S.i') === 1 && await st('visualViewport.scale') === 1, await st('__mend.S.i'));
-    await T('touchStart', [300, 700]); await w(750); await T('touchEnd'); ok('long press: no menu, no selection', await st('String(getSelection())') === '');
   },
   async () => {
     const { T, pen, mid, at, st, w, tap, calm } = await open(4); let q = await at.word(4); const k = '__mend.words.B.length';

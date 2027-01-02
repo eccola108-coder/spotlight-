@@ -115,11 +115,11 @@ export class Bench extends Machine {
   letGo() { const b = this.near; this.held = null; this.hover(null); if (b) return b.id; this.toRest(); return null; }
   // the glass goes to word k (at once, if it is there already), then()
   look(k, then) {
-    const b = this.b(k), L = this.L_; this.calm(); this.busy = true; L.mode = 'fly'; Object.assign(L.t, { x: b.sx, y: b.sy, z: this.dp / 2 + 64, rx: 0, rz: .80, R: this.small() }); b.q.y += 90; b.q.g += 2.5; this.live = true;
+    const b = this.b(k), L = this.L_; this.calm(); this.busy = true; this.seen_ = null; L.mode = 'fly'; Object.assign(L.t, { x: b.sx, y: b.sy, z: this.dp / 2 + 64, rx: 0, rz: .80, R: this.small() }); b.q.y += 90; b.q.g += 2.5; this.live = true;
     this.later(Math.hypot(L.p.x - b.sx, L.p.y - b.sy) < 70 ? 30 : 300, () => { this.busy = false; then(); });
   }
   // nothing is wrong with this word
-  bad(k) { const b = this.b(k); this.paint(b, 'bad'); b.q.y -= 190; this.onBad?.(); this.busy = true; this.later(360, () => { this.busy = false; this.toRest(); }); }
+  bad(k) { const b = this.b(k); this.paint(b, 'bad'); b.q.y -= 190; this.onBad?.(); const t = this.seen_ = {}; this.later(420, () => { if (this.seen_ === t && !this.held) this.toRest(); }); }
   // a word that may go as well
   cut(k) {
     const b = this.b(k), M = this.magic; this.paint(b, 'h'); this.busy = true; M.ring(b.p.x, b.p.y, b.w, '#ffcf52', .5); this.onNote?.(0, 3); this.toRest(); b.up = true; b.t.y += 120; b.t.z = 130; b.t.s = 1.1;
@@ -187,8 +187,8 @@ export class Bench extends Machine {
       if (Math.abs(u - U.bx) < 46 && Math.abs(v) < 100) return { key: v > 0 ? 1 : -1 }; const m = this.mallet.userData; if (Math.abs(u - m.x) < 84 && v < m.y + 66 && v > m.y - 280) return { knock: true };
       if (Math.abs(u - U.dx) < U.w1 / 2 + 8 && Math.abs(v) < this.area.cab.h / 2) return { reel: true, v }; return null;
     }
-    const dx = x - L.p.x, dy = y - L.p.y, r = Math.hypot(dx, dy), a = L.p.rz, along = dx * Math.sin(a) - dy * Math.cos(a), off = Math.abs(dx * Math.cos(a) + dy * Math.sin(a)); if (r < L.p.R * 1.22 || (along > 0 && along < L.p.R * 2.85 && off < 44)) return { lens: true };
-    const b = this.over(x, y); return b && !settled(S.it, S, b.id) ? { b } : b ? {} : null;
+    const dx = x - L.p.x, dy = y - L.p.y, r = Math.hypot(dx, dy), a = L.p.rz, along = dx * Math.sin(a) - dy * Math.cos(a), off = Math.abs(dx * Math.cos(a) + dy * Math.sin(a)), o = this.over(x, y); if (r < L.p.R * 1.22 || (along > 0 && along < L.p.R * 2.85 && off < 44)) return { lens: true, b: o && !settled(S.it, S, o.id) ? o : null };      // a tap on the glass means the word under the finger
+    return o && !settled(S.it, S, o.id) ? { b: o } : o ? {} : null;
   }
   clean() { const U = this.unit; if (U?.look === 'bad') this.tint('wood'); this.calm(); }
   tint(look) { const U = this.unit; U.now = U.look; U.look = look; U.mix = 0; U.x_.visible = look === 'bad'; this.live = true; }

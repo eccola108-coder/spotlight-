@@ -4,7 +4,7 @@ export const fast = p => p.evaluate(() => {
     const f = new Function('w', 'S', `return ${cond}`), draw = w.r.render; w.r.render = () => {}; let n = Math.max(w.t || 0, performance.now()), ok = false;
     for (let i = 0; i < 1250 && !(ok = !!f(w, __mend.S)); i++) { w.live = true; w.tick(n += 20); } w.r.render = draw; w.t = w.seen = w.t2 = 0; w.live = true; return ok;
   };
-  window.still = () => until('!w.busy && !S.busy && w.B.every(b => b.gone || Math.abs(b.p.x - b.t.x) < 2 && Math.abs(b.p.y - b.t.y) < 2) && Math.abs(w.door.p - w.door.t) < .004 && Math.hypot(w.L_.p.x - w.L_.t.x, w.L_.p.y - w.L_.t.y) < 2 && (!w.unit?.a || Math.abs(w.unit.a.p - w.unit.a.t) < .004)');
+  window.still = () => until('!w.busy && !S.busy && w.L_.mode !== "fly" && w.B.every(b => b.gone || Math.abs(b.p.x - b.t.x) < 2 && Math.abs(b.p.y - b.t.y) < 2) && Math.abs(w.door.p - w.door.t) < .004 && Math.hypot(w.L_.p.x - w.L_.t.x, w.L_.p.y - w.L_.t.y) < 2 && (!w.unit?.a || Math.abs(w.unit.a.p - w.unit.a.t) < .004)');
 });
 // where things are, in pixels of the window
 export const places = p => {
