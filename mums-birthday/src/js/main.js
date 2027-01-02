@@ -94,6 +94,9 @@ function start() {
   addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(app.n + 1); else if (e.key === 'ArrowLeft') go(app.n - 1); });
   onFit(() => { progress.draw(); app.page.rebuild(); const c = camFor(0), v = current(); if (c && v) v.setCamera(c); refresh(); ink.redraw(); });
   go(0);
+  // a new version of the page reloads it: the pupil stays where they were
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) try { hot.snapshot(() => ({ n: app.n, s: states.map((x) => ({ ...x, reel: null })) })); if (hot.ready) hot.ready((d) => { if (!d || !Array.isArray(d.s) || d.s.length !== states.length || app.n !== 0) return; d.s.forEach((x, i) => { if (Array.isArray(x.tray) && x.tray.length === SENTENCES[i].cards.length) states[i] = x; }); if (d.n) go(d.n); }); } catch (e) { /* the lesson begins anew */ }
   document.documentElement.classList.add('ready');
 }
 // the letters are measured, so the fonts (they lie in the page) must be there first
