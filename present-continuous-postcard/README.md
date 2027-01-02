@@ -10,9 +10,9 @@ Open `Present_Continuous_Postcard.html`. It is one file and works without the in
 2. Completes five pages of the postcard, two gaps on each. Step 1: am, is or are. Step 2: the form of the verb. A card is tapped or carried to the gap.
 3. Reads the whole letter with the ten answers and sees how many were right at the first try.
 
-- A wrong card turns red at once, the hint opens, and the answer can be put right.
+- A wrong card turns red at once and can be put right.
 - A right answer shows how the word changes: write loses e, plan doubles n.
-- «Перевод» turns the picture over to the Russian text. «Почему так?» explains both answers when the page is done.
+- A tap on the picture turns it over to the Russian text. «Почему так?» explains both answers when the page is done.
 - Red pen, «Стереть» and protection from palm and two-finger touches work on every page; every page keeps its own notes.
 - No voice-over; quiet water drops for right and wrong.
 

@@ -17,12 +17,13 @@ const { chromium } = require('playwright');
   const KEY = ['are enjoying', 'are enjoying', 'are not visiting', 'are relaxing', 'are walking', 'are having', 'is resting', 'is drinking', 'am writing', 'are you planning'];
 
   await tap('.primary'); ok('a finger tap opens the rule', (await st()).page === 1);
+  ok('no hint or translation button and no numbers in the text', await p.evaluate(() => { let bad = 0; for (let i = 1; i < 8; i++) { GAME.go(i); if (/Подсказка|Перевод/.test(document.body.innerText) || /\d/.test(document.querySelector('.paper').innerText)) bad++; } return !bad; }));
   ok('there is no field to type in on any page', await p.evaluate(() => { let n = 0; for (let i = 0; i < 8; i++) { GAME.go(i); n += document.querySelectorAll('input,textarea,[contenteditable]').length; } return !n; }));
   const rules = await p.evaluate(() => { GAME.go(1); const r = []; for (const m of [0, 1, 2]) for (const s of [0, 1, 2]) { document.querySelector(`[data-act="mode:${m}"]`) && GAME.press(document.querySelector(`[data-act="mode:${m}"]`)); GAME.press(document.querySelector(`[data-act="subject:${s}"]`)); r.push([...document.querySelectorAll('.say1 span')].map(e => e.textContent).join(' ')); } return r.join(' | '); });
   ok('the rule builds nine right sentences', rules === 'I am writing a postcard. | Betty is drinking lemonade. | We are walking in the park. | I am not writing a postcard. | Betty is not drinking lemonade. | We are not walking in the park. | Am I writing a postcard? | Is Betty drinking lemonade? | Are we walking in the park?');
 
   await fresh(); await tap(w(0), 70); ok('a broad fingertip answers; the wrong card is red', (await st()).wrong[0] === 0 && await p.evaluate(() => document.querySelector('.word').classList.contains('bad')));
-  ok('the hint opens after a mistake', (await st()).help); await tap(w(2)); await wait(700); ok('it can be put right', (await st()).be[0]);
+  await tap(w(2)); await wait(700); ok('it can be put right', (await st()).be[0]);
   await fresh(); const [x, y] = await at(w(2)), none = async () => { await wait(300); const s = await st(); return !s.be.some(Boolean) && !s.wrong.length; };
   await touch('touchStart', [[x, y, 0], [400, 300, 1]]); await wait(40); await touch('touchEnd', []); ok('two fingers answer nothing', await none());
   await touch('touchStart', [[x, y, 0]]); await wait(30); await touch('touchStart', [[x, y, 0], [500, 300, 1]]); await wait(30); await touch('touchEnd', []); ok('a second finger cancels the tap', await none());
@@ -42,7 +43,7 @@ const { chromium } = require('playwright');
     const t = await p.evaluate(k => document.querySelector(`[data-k="${k}"]`).innerText.replace(/\s+/g, ' ').trim(), k); // innerText keeps the hidden e of have / write
     const seen = await p.evaluate(k => [...document.querySelectorAll(`[data-k="${k}"] > span`)].map(e => [...(e.children.length ? e.children : [e])].filter(c => !c.classList.contains('cut')).map(c => c.textContent).join('')).join(' '), k);
     ok(`gap ${k + 1}: ${seen}`, seen === KEY[k]);
-    if (k % 2) { await tap('.help .primary'); await wait(80); }
+    if (k % 2) { await tap('.acts .primary'); await wait(80); }
   }
   ok('the lines do not jump when a word lands', still);
   const letter = await p.evaluate(() => document.querySelector('.letter').innerText.replace(/\s+/g, ' ')); ok('the letter opens with all ten answers', (await st()).page === 7 && KEY.every(a => letter.includes(a)) && letter.includes('so many families are walking in the woods and are having picnics on the grass. Betty is resting. She is drinking'));

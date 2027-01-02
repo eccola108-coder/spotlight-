@@ -14,25 +14,25 @@ const pairs=[
   ru:'Я пишу несколько открыток. Когда ты планируешь посетить этот чудесный город?'}];
 /* be: 0 am, 1 is, 2 are; mid: the word that stands between; v: book verb, its -s form, its -ing form; cut / add: letters that change before -ing */
 const gaps=[
- {be:2,v:['enjoy','enjoys','enjoying'],who:'<b>We</b> = мы.',how:'К enjoy просто добавляем -ing.',
+ {be:2,v:['enjoy','enjoys','enjoying'],
   why:'<b>We</b> сочетается с <b>are</b>. К enjoy просто добавляем -ing.'},
- {be:2,v:['enjoy','enjoys','enjoying'],who:'<b>Betty and I</b> = мы (we).',how:'Буква y в enjoy остаётся.',
+ {be:2,v:['enjoy','enjoys','enjoying'],
   why:'<b>Betty and I</b> означает «мы», поэтому <b>are</b>. Буква y остаётся.'},
- {be:2,mid:'not',v:['visit','visits','visiting'],who:'<b>We</b> = мы.',how:'В этом слове t не удваиваем.',
+ {be:2,mid:'not',v:['visit','visits','visiting'],
   why:'В отрицании <b>not</b> стоит после <b>are</b>. В visiting одна t.'},
- {be:2,v:['relax','relaxes','relaxing'],who:'<b>We</b> = мы.',how:'К relax просто добавляем -ing.',
+ {be:2,v:['relax','relaxes','relaxing'],
   why:'<b>We</b> сочетается с <b>are</b>. К relax просто добавляем -ing.'},
- {be:2,v:['walk','walks','walking'],who:'<b>Many families</b> = они (they).',how:'К walk просто добавляем -ing.',
+ {be:2,v:['walk','walks','walking'],
   why:'<b>Many families</b> — «многие семьи», это они, поэтому <b>are</b>.'},
- {be:2,v:['have','has','having'],cut:1,who:'<b>Many families</b> = они (they).',how:'В have убираем e перед -ing.',
+ {be:2,v:['have','has','having'],cut:1,
   why:'Have теряет e. Можно и без второго are: <b>and having</b> picnics.'},
- {be:1,v:['rest','rests','resting'],who:'<b>Betty</b> = она (she).',how:'К rest просто добавляем -ing.',
+ {be:1,v:['rest','rests','resting'],
   why:'<b>Betty</b> — это она (she), поэтому <b>is</b>.'},
- {be:1,v:['drink','drinks','drinking'],who:'<b>She</b> = она.',how:'К drink просто добавляем -ing.',
+ {be:1,v:['drink','drinks','drinking'],
   why:'<b>She</b> сочетается с <b>is</b>. К drink просто добавляем -ing.'},
- {be:0,v:['write','writes','writing'],cut:1,who:'<b>I</b> = я.',how:'В write убираем e перед -ing.',
+ {be:0,v:['write','writes','writing'],cut:1,
   why:'<b>I</b> сочетается с <b>am</b>, а write теряет e.'},
- {be:2,mid:'you',v:['plan','plans','planning'],add:'n',who:'<b>You</b> = ты. Это вопрос.',how:'В plan удваиваем n.',
+ {be:2,mid:'you',v:['plan','plans','planning'],add:'n',
   why:'В вопросе <b>are</b> стоит перед <b>you</b>. В planning две n.'}];
 const BE=['am','is','are'];
 /* the right form stands now first, now second, now third */
@@ -42,8 +42,7 @@ const $=s=>document.querySelector(s),root=document.body,slide=$('#slide');
 const I={mail:'M21.2 8.4c.5.4.8 1 .8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10c0-.6.3-1.2.8-1.6l8-6a2 2 0 0 1 2.4 0zM22 10l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10',
  menu:'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z',left:'M19 12H5M12 19l-7-7 7-7',right:'M5 12h14M12 5l7 7-7 7',
  full:'M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6',shrink:'M14 10l7-7M20 10h-6V4M3 21l7-7M4 14h6v6',x:'M18 6 6 18M6 6l12 12',tick:'m4 12.5 5 5L20 6.5',
- again:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5',turn:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
- bulb:'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4',
+ again:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5',
  pen:'M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14.5 6.1l3.4 3.4'};
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+I[n]+'"/></svg>';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -58,7 +57,7 @@ window.PIC=(n,src)=>{
 const img=(n,c='')=>'<img alt="" class="'+c+'" data-pic="'+n+'"'+(pics[n]?' src="'+pics[n]+'"':'')+'>';
 
 /* ---------- what is done ---------- */
-let page=0,subject=0,mode=0,cur=0,help=false,busy=false,turnNo=0;
+let page=0,subject=0,mode=0,cur=0,why=false,busy=false,turnNo=0;
 const be=Array(10).fill(false),vb=Array(10).fill(false),slip=Array(10).fill(false);let wrong=[];
 const own=p=>p>1&&p<7?[(p-2)*2,(p-2)*2+1]:[];
 const ready=p=>own(p).length>0&&own(p).every(k=>vb[k]);
@@ -68,14 +67,14 @@ const left=()=>vb.filter(v=>!v).length;
 const verb=(k,fresh)=>{const g=gaps[k],b=g.v[0];return '<span>'+(g.cut?b.slice(0,-1):b)+'</span>'+(g.cut?'<span class="cut">'+b.slice(-1)+'</span>':'')+(g.add?'<span class="add">'+g.add+'</span>':'')+'<span class="suf">ing</span>'};
 function gapHTML(k){
  const g=gaps[k];
- return '<span class="gap" data-act="gap:'+k+'" data-k="'+k+'"><i>'+(k+1)+'</i><span class="slot b">?</span>'+(g.mid?'<span>'+g.mid+'</span>':'')+'<span class="slot v" style="width:'+(g.v[2].length*.6+.9).toFixed(2)+'em">'+g.v[0]+'</span></span>';
+ return '<span class="gap" data-act="gap:'+k+'" data-k="'+k+'"><span class="slot b">?</span>'+(g.mid?'<span>'+g.mid+'</span>':'')+'<span class="slot v" style="width:'+(g.v[2].length*.6+.9).toFixed(2)+'em">'+g.v[0]+'</span></span>';
 }
 const line=(t,k,how)=>'<p>'+t.replace(/#(\S*)/,(m,end)=>'<span class="glue">'+how(k)+end+'</span>')+'</p>';
-const postcard=(pic,ru)=>'<div class="card"><button class="post" data-act="flip" aria-label="Открытка: перевернуть"><span class="face f">'+img(pic)+'</span><span class="face r"><span>'+ru+'</span></span></button><button class="flip" data-act="flip">'+icon('turn')+'<span>Перевод</span></button></div>';
+const postcard=(pic,ru)=>'<div class="card"><button class="post" data-act="flip" aria-label="Открытка: перевернуть"><span class="face f">'+img(pic)+'</span><span class="face r"><span>'+ru+'</span></span></button></div>';
 
 function go(n){
  if(n<0||n>7)return;
- page=n;help=false;busy=false;wrong=[];turnNo++;
+ page=n;why=false;busy=false;wrong=[];turnNo++;
  root.className=n===0?'cover':n===1?'rule':n===7?'end':'task';
  root.classList.toggle('pen',penOn);
  $('#menu').hidden=true;
@@ -113,8 +112,8 @@ function rule(){
 function exercise(){
  const p=pairs[page-2],[a,b]=own(page);
  cur=vb[a]?vb[b]?-1:b:a;
- slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous:<b class="be">am / is / are</b>+<b class="in">глагол с -ing</b></p><div class="paper">'+p.text.map((t,i)=>line(t,a+i,gapHTML)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div><div class="help"></div></section>';
- paintGaps();tray();helper();
+ slide.innerHTML='<section class="sheetpage"><p class="todo">Поставь глаголы в Present Continuous:<b class="be">am / is / are</b>+<b class="in">глагол с -ing</b></p><div class="paper">'+p.text.map((t,i)=>line(t,a+i,gapHTML)).join('')+'</div>'+postcard(p.pic,p.ru)+'<div class="tray"></div></section>';
+ paintGaps();tray();
 }
 function paintGaps(fresh=-1){
  for(const e of slide.querySelectorAll('.gap')){
@@ -123,7 +122,7 @@ function paintGaps(fresh=-1){
   if(vb[k]){if(!v.classList.contains('ok'))v.innerHTML=verb(k)}else v.textContent=gaps[k].v[0];
   v.classList.toggle('ok',vb[k]);v.classList.toggle('now',be[k]&&!vb[k]);v.classList.toggle('fresh',k===fresh);
   e.classList.toggle('cur',k===cur);e.classList.toggle('done',vb[k]);
-  e.setAttribute('aria-label','Пропуск '+(k+1)+(vb[k]?': '+answer(k):''));
+  e.setAttribute('aria-label',vb[k]?answer(k):'Пропуск: '+gaps[k].v[0]);
  }
 }
 const answer=k=>[BE[gaps[k].be],gaps[k].mid,gaps[k].v[2]].filter(Boolean).join(' ');
@@ -132,18 +131,13 @@ const nb=t=>t.replace(/-ing/g,'<span class="glue">-ing</span>');
 function tray(){
  const t=slide.querySelector('.tray');t.classList.remove('in');void t.offsetWidth;t.classList.add('in');
  t.classList.toggle('fin',cur<0);
- if(cur<0){t.innerHTML=help?'<div class="say">'+own(page).map(k=>'<p><i>'+(k+1)+'</i><span>'+nb(gaps[k].why)+'</span></p>').join('')+'</div>':'<p>'+icon('tick')+'Готово, всё верно!</p>';if(help)shrink(t.querySelector('.say'),3.1,2.4);return}
+ if(cur<0){
+  t.innerHTML=(why?'<div class="say">'+own(page).map(k=>'<p>'+nb(gaps[k].why)+'</p>').join('')+'</div>':'<p class="well">'+icon('tick')+'Готово, всё верно!</p>')+
+  '<div class="acts"><button class="primary" data-act="next">'+(page===6?'Всё письмо':'Дальше')+icon('right')+'</button><button class="ask" data-act="why" aria-expanded="'+why+'">Почему так?</button></div>';
+  if(why)shrink(t.querySelector('.say'),3.3,2);return}
  const second=be[cur],g=gaps[cur],words=second?ORDER[cur].map(i=>[i,g.v[i]]):BE.map((w,i)=>[i,w]);
  t.innerHTML='<div class="step"><em>Шаг '+(second?2:1)+' из 2</em><span>'+(second?'Выбери форму глагола <b>'+g.v[0]+'</b>':'Выбери <b>am</b>, <b>is</b> или <b>are</b>')+'</span></div><div class="cards">'+
  words.map(([i,w])=>'<button class="word'+(wrong.includes(i)?' bad':'')+'" data-act="word:'+i+'">'+w+(wrong.includes(i)?icon('x'):'')+'</button>').join('')+'</div>';
-}
-const WHO='<div class="who"><span>I</span>'+icon('right')+'<b>am</b><span>he, she, it</span>'+icon('right')+'<b>is</b><span>we, you, they</span>'+icon('right')+'<b>are</b></div>';
-function helper(){
- const h=slide.querySelector('.help'),fin=cur<0,open=help&&!fin;
- h.classList.toggle('open',open);
- h.innerHTML=(fin?'<button class="primary" data-act="next">'+(page===6?'Всё письмо':'Дальше')+icon('right')+'</button>':'')+'<button class="ask" data-act="help" aria-expanded="'+help+'">'+icon(help?'x':'bulb')+(fin?'Почему так?':'Подсказка')+'</button>'+
- (open?'<div class="say">'+nb(be[cur]?'<p>После am, is, are нужен глагол с <b>-ing</b>.</p><p>'+gaps[cur].how+'</p>':'<p>'+gaps[cur].who+'</p>'+WHO)+'</div>':'');
- const s=h.querySelector('.say');if(s)shrink(s,2.8,2.2);
 }
 function choose(i,from){
  if(busy||cur<0||wrong.includes(i))return;
@@ -153,7 +147,7 @@ function choose(i,from){
  if(!right){
   if(from?.classList.contains('ghost'))from.remove();
   wrong.push(i);slip[k]=true;b.classList.add('bad');b.insertAdjacentHTML('beforeend',icon('x'));
-  drop([330,262]);if(!help){help=true}helper();return;
+  drop([330,262]);return;
  }
  busy=true;const no=turnNo;
  b.classList.add('good');
@@ -166,9 +160,9 @@ function choose(i,from){
   drop(fin?[523,659,784]:[523,784]);
   setTimeout(()=>{
    if(no!==turnNo)return;
-   busy=false;wrong=[];help=false;
+   busy=false;wrong=[];why=false;
    if(second)cur=own(page).find(j=>!vb[j])??-1;
-   paintGaps(second?k:-1);tray();helper();bar();
+   paintGaps(second?k:-1);tray();bar();
   },calm.matches?0:second?850:260);
  };
  if(calm.matches){from?.classList.contains('ghost')&&from.remove();land();return}
@@ -205,7 +199,7 @@ function fit(){
  const s=slide.querySelector('.say1');
  if(s){s.style.fontSize='';let n=5.6;s.style.fontSize=n+'rem';while(n>3&&s.offsetHeight>n*1.5*parseFloat(getComputedStyle(document.documentElement).fontSize))s.style.fontSize=(n=Math.round((n-.2)*10)/10)+'rem'}
  if(r)shrink(r,3.4,1.8);
- const h=slide.querySelector('.say');if(h)shrink(h,cur<0?3.1:2.8,2.2);
+ const h=slide.querySelector('.say');if(h)shrink(h,3.3,2);
 }
 
 /* ---------- what a tap does ---------- */
@@ -221,11 +215,11 @@ function press(el){
  else if(act==='prev')go(page-1);
  else if(act==='gap'){
   if(page===7){go(2+Math.floor(i/2))}
-  if(!busy&&!vb[i]&&cur!==i){cur=i;wrong=[];help=false;drop([440]);paintGaps();tray();helper()}
+  if(!busy&&!vb[i]&&cur!==i){cur=i;wrong=[];drop([440]);paintGaps();tray()}
  }
  else if(act==='subject'||act==='mode'){if(act==='mode')mode=i;else subject=i;drop([440]);rule();fit()}
- else if(act==='flip'){const p=slide.querySelector('.post'),on=p.classList.toggle('back');slide.querySelector('.flip span').textContent=on?'Картинка':'Перевод'}
- else if(act==='help'){if(!busy){help=!help;helper();if(cur<0)tray()}}
+ else if(act==='flip'){slide.querySelector('.post').classList.toggle('back')}
+ else if(act==='why'){why=!why;drop([440]);tray()}
  else if(act==='again'){for(const a of [be,vb,slip])a.fill(false);strokes.forEach(s=>s.length=0);setPen(false);go(2)}
  else if(act==='menu'){
   $('#menu>div').innerHTML='<h3>Содержание<button class="round" data-act="close" aria-label="Закрыть">'+icon('x')+'</button></h3>'+titles.map((t,j)=>'<button class="item'+(j===page?' on':'')+'" data-act="go:'+j+'"><b>'+(j+1)+'</b>'+t+(ready(j)?icon('tick'):'')+'</button>').join('');
@@ -403,5 +397,5 @@ if(!document.fullscreenEnabled)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{$('#full').innerHTML=icon(document.fullscreenElement?'shrink':'full')});
 go(0);
 document.fonts?.ready.then(fit);
-window.GAME={go,press,get s(){return{page,cur,help,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn}}};
+window.GAME={go,press,get s(){return{page,cur,why,busy,be:be.slice(),vb:vb.slice(),slip:slip.slice(),wrong:wrong.slice(),pen:penOn}}};
 }
